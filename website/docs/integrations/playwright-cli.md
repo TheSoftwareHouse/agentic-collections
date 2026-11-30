@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/references/playwright-cli-exploration.md
-sources_hash: "0147f5266051116696cece95540d28761b7d478b2a282c8eeea64e9d276637ca"
+sources_hash: "da3463e510ee10ab93590448dc7054949ecbba0799a1827ec48303ae0c01f98e"
 ---
 
 # Playwright CLI

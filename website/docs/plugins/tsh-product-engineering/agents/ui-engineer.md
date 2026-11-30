@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements UI components and screens from a design reference, fetching the Figma design before writing code and verifying the rendered result against it, in a browser for a web app or in the iOS Simulator for a native iOS app.
 sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "8449fa884dd28057fc3d07259cf2273cd5485c8f559436786a1618d3a401daa2"
+sources_hash: "93baa76a781c5bb7d6a7136a72ac5b9c724e3572e16dcb5ae4616d89ed34f54d"
 ---
 
 # UI Engineer
@@ -39,7 +39,7 @@ The delegated dev server URL is pinned: the agent never switches ports, starts a
 
 ### Verifying a native iOS screen
 
-A native app has no dev server and no DOM, so the orchestrator's browser gate never runs for it: the agent's own comparison is the task's UI verification. With the delegated scheme and device, unchanged, it resolves the device's UDID and addresses the Simulator by it, never by `booted`. It builds with `xcodebuild` against the project or workspace the plan names, reads the application target's `.app` and bundle id from `-showBuildSettings -json`, boots the device with `xcrun simctl bootstatus -b`, installs the app and launches it with `--terminate-running-process`, and saves a screenshot with `xcrun simctl io <udid> screenshot`, which it reads and compares against the design. It captures the default state first, then every state the design defines, reached through launch arguments (relaunching for each), deep links or debug routes the project already has. It sets dark mode or a text size with `xcrun simctl ui` and resets both straight after capturing that variant. A state it cannot reach without adding code is reported as unverified, never as matched. It then runs the Definition of Done commands and fixes and re-verifies up to 5 iterations per screen.
+A native app has no dev server and no DOM, so the orchestrator's browser gate never runs for it: the agent's own comparison is the task's UI verification. With the delegated scheme and device, unchanged, it resolves the device's UDID and addresses the Simulator by it, never by `booted`. It builds with `xcodebuild` against the project or workspace the plan names, reads the application target's `.app` and bundle id from `-showBuildSettings -json`, boots the device with `xcrun simctl bootstatus -b`, installs the app and launches it with `--terminate-running-process`, and saves a screenshot with `xcrun simctl io <udid> screenshot`, which it reads and compares against the design. It captures the default state first, then every state the design defines, reached through launch arguments (relaunching for each, with the arguments after the bundle id), deep links or debug routes the project already has. It sets dark mode or a text size with `xcrun simctl ui` and resets both straight after capturing that variant. A state it cannot reach without adding code is reported as unverified, never as matched. It then runs the Definition of Done commands and fixes and re-verifies up to 5 iterations per screen.
 
 ### Working under the UI verification gate
 

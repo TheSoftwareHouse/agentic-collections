@@ -90,8 +90,10 @@ Use the delegated scheme and Simulator device unchanged; never pick another.
 3. Boot the device and wait for it (`xcrun simctl bootstatus <udid> -b`), install the
    app (`xcrun simctl install <udid> <TARGET_BUILD_DIR>/<WRAPPER_NAME>`), and start
    it with `xcrun simctl launch --terminate-running-process <udid> <bundle-id>`.
-   Relaunch the same way, with the state's arguments, for every state reached
-   through launch arguments: without the flag a running app keeps its old ones.
+   Relaunch the same way for every state reached through launch arguments, which go
+   after the bundle id — `xcrun simctl launch --terminate-running-process <udid> <bundle-id> <args>`,
+   for example `… <bundle-id> -ProfileState empty`: without the flag a running app
+   keeps its old ones.
 4. Reach the screen, save a screenshot to an explicit path
    (`xcrun simctl io <udid> screenshot <path>.png`), then Read the image and compare
    spacing, typography, colors, and structure against the design. Capture the
