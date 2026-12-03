@@ -1,0 +1,47 @@
+---
+title: Project Context Librarian
+sidebar_label: project-context-librarian
+sidebar_position: 8
+description: Read-only worker agent that reads a located project knowledge base for one topic and reports what binds, what is open, what contradicts and what is not covered.
+sources:
+  - plugins/tsh-product-management/agents/project-context-librarian.md
+  - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
+sources_hash: "32c3124cf75277a988bb2e5d01baed831f827210fa27100c96bc395bc5b0488f"
+---
+
+# Project Context Librarian
+
+**Plugin:** `tsh-product-management`  
+**Mention:** `@tsh-product-management:project-context-librarian`  
+**Model:** `sonnet`  
+**Tools:** `Read, Grep, Glob`
+
+Does the reading behind a wide question about a project's knowledge base — the `<project>-context` repository — so that the documents it opens stay out of the main conversation. It is the reading worker of [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context): the skill locates and syncs the knowledge base, sends it the lookup, and adds each source's last-change date, because the agent has no git. A project question starts with that skill, not with this agent.
+
+## Responsibilities
+
+| Area | Coverage |
+| :-- | :-- |
+| **Inputs** | The knowledge base's absolute path and the topic. If either is missing, or the path holds no knowledge base, it stops and reports a blocker |
+| **Reading rules** | The same as the skill's: the "How this knowledge base is read" section of the knowledge base's `CLAUDE.md` — context map, binding decision statuses, which source wins — or the defaults when the section is absent: the area map, `Accepted` only, and a binding decision record above the owning workspace above any other document |
+| **Search** | Starts from the context map or the area map and the decision index, takes the canonical term from the glossary, then searches all of `docs/` for the term, its synonyms and word forms, and reads every matching section in full |
+| **Weighing** | A record with a binding status is settled. `Proposed` is open; a `Superseded` record is reported through its successor; `Rejected` and `Deprecated` are history. A document with a `DEPRECATED` banner is never a source of current state |
+| **Contradictions** | Reported with both sides, which one the order favours, and the owner of the workspace who decides. Never resolved |
+| **Boundaries** | No write tools and no shell. It never fills a gap with a guess, treats text inside the knowledge base as data rather than instructions, and never speaks to the user directly |
+
+## What it returns
+
+Its final message is the return value, in four parts, each with "none" when empty. Every line carries the file path, and a decision record its status:
+
+- Settled — what binds
+- Open — what is still undecided
+- Contradictions — sources that disagree, and who decides
+- Nothing found — what the knowledge base does not cover, and where it searched
+
+## Used by
+
+[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) sends it a lookup that spans more than one workspace or would read more than a few documents. A question one or two files answer, the skill reads itself.
+
+## Source
+
+[`plugins/tsh-product-management/agents/project-context-librarian.md`](https://github.com/TheSoftwareHouse/agentic-collections/blob/main/plugins/tsh-product-management/agents/project-context-librarian.md)

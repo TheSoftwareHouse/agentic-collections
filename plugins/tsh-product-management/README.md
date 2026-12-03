@@ -36,7 +36,7 @@ backlog instead.
 | `explore-materials` | `/tsh-product-management:explore-materials` | Entry point for Explore Mode: a business-context summary, deliberately stopping short of any backlog item |
 | `domain-dictionary` | `/tsh-product-management:domain-dictionary` | Entry point for the per-product domain dictionary: canonical business terms, not domain-driven design |
 | `initializing-project-context` | `/tsh-product-management:initializing-project-context` | Entry point with three modes. *New project*: scaffolds the context repository and publishes it after asking. *Attach repository*: connects a code repository — committed for the team's own, local-only for a client's. *Add URL*: publishes a knowledge base started alone |
-| `navigating-project-context` | `/tsh-product-management:navigating-project-context` | Reads a project's `<project>-context` knowledge base, wherever the clone sits, before work that depends on it — decisions, vocabulary, owners — keeping the clone current without touching work in progress, and cites file, last change and owner |
+| `navigating-project-context` | `/tsh-product-management:navigating-project-context` | Reads a project's `<project>-context` knowledge base, wherever the clone sits, before work that depends on it — decisions, vocabulary, owners — keeping the clone current without touching work in progress, and cites file, last change and owner; sends a wide lookup to `project-context-librarian` |
 | `writing-project-knowledge` | `/tsh-product-management:writing-project-knowledge` | Adds or updates a document in the owning workspace, with its index entry, on its own branch — created, committed and pushed only after asking — for the owner to review |
 | `repairing-project-context-links` | `/tsh-product-management:repairing-project-context-links` | Repairs what the context repository's checker scripts report: broken links, non-kebab filenames, misrendering tables |
 | `adding-project-context-workspace` | `/tsh-product-management:adding-project-context-workspace` | Creates a knowledge-base workspace with exactly one owner and its area-map row |
@@ -55,6 +55,7 @@ backlog instead.
 | `roadmap-planner` (agent) | `@tsh-product-management:roadmap-planner` | Reconciles stable epic identity and proposes the waves — opus, never fanned out |
 | `jira-formatter` (agent) | `@tsh-product-management:jira-formatter` | Applies the benchmark template and prepares verification diffs — haiku |
 | `terminology-extractor` (agent) | `@tsh-product-management:terminology-extractor` | Extracts term candidates from material and sweeps codebase identifiers for Reconcile mode — sonnet |
+| `project-context-librarian` (agent) | `@tsh-product-management:project-context-librarian` | Finds what a knowledge base says on a topic — what binds, what is open, what contradicts, what is missing — for `navigating-project-context` — sonnet |
 
 The four entry points — `analyze-materials`, `explore-materials`,
 `domain-dictionary` and `initializing-project-context` — are `disable-model-invocation: true` — commands, not routing

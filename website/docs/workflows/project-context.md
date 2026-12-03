@@ -19,7 +19,7 @@ sources:
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "96adeacf2c1238b74c2ed28e358bf2758cb6e0bd38b3c5a94b387583236200b0"
+sources_hash: "1849198329c5f27b0c4b9d4f8ec1146c5ea191782faeb55c2068af84936b6e7b"
 ---
 
 # Project context
@@ -81,7 +81,7 @@ The closing report states that **the current session cannot see the new plugin**
 
 Every knowledge-base skill starts by locating and syncing the clone, which may sit beside the code, in a project folder or in `~/.tsh/context/<slug>/`. A teammate who has no clone yet is asked once where it should live; the choice is remembered for every repository of the project. The sync's only possible change is a fast-forward of a clean clone on its default branch, and its warnings — reading a branch, uncommitted changes, an out-of-date copy — go at the top of every answer.
 
-[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) then reads only what the task needs: the knowledge base's `CLAUDE.md` — first its "How this knowledge base is read" section, which can declare a context map, extra binding decision statuses such as `Assumed`, and which source wins when two disagree — then the area map in `docs/README.md`, the decision index filtered to the binding statuses, the owning workspace, and the glossary. A knowledge base without that section is read with the defaults: only `Accepted` binds. Every project fact is followed by its source, last change and owner, and a decision record by its status:
+[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) then reads only what the task needs: the knowledge base's `CLAUDE.md` — first its "How this knowledge base is read" section, which can declare a context map, extra binding decision statuses such as `Assumed`, and which source wins when two disagree — then the area map in `docs/README.md`, the decision index filtered to the binding statuses, the owning workspace, and the glossary. A question that spans several workspaces goes to the read-only [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) agent, so the reading stays out of the conversation; the skill answers from its report. A knowledge base without that section is read with the defaults: only `Accepted` binds. Every project fact is followed by its source, last change and owner, and a decision record by its status:
 
 ```text
 (docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)

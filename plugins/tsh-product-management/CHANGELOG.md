@@ -24,6 +24,12 @@ alone reaches nobody.
   `Assumed` binding: those records are treated as constraints and cited with their
   status. A knowledge base without the section is read exactly as before — only
   `Accepted` binds.
+- **The `project-context-librarian` agent reads a knowledge base for one topic** and
+  returns what binds, what is still open, where sources contradict each other and what
+  is not covered, each with its file and status. It is read-only: no write tools, no
+  shell. `navigating-project-context` sends it a question that spans several
+  workspaces, so the reading stays out of the conversation, and dates every source it
+  reports.
 
 ### Changed
 

@@ -39,7 +39,18 @@ design and the area map exists so you do not read all of it.
 4. The owning workspace's `README.md` and `CLAUDE.md`, then what they point at.
 5. `KB/docs/glossary.md` when a term is in question.
 
-**Step 3 — Date every source you will cite.** One command per file:
+**Send a wide lookup to the librarian.** When the question spans more than one
+workspace, or would mean reading more than a few documents — "everything we know
+about X", "is anything still open on X", "do the documents agree on X" — delegate the
+reading to the `project-context-librarian` agent instead of doing it here. Give it
+KB's absolute path and the question; it applies the same reading rules and returns
+what binds, what is open, what contradicts and what is missing, each with its path and
+status. Answer from its report, and read a file yourself only to check a line you are
+about to rely on. A question one or two files answer — a term, an owner, one record —
+you read yourself.
+
+**Step 3 — Date every source you will cite.** The librarian has no git, so this step is
+always yours. One command per file:
 
 ```shell
 git -C "<KB>" log -1 --format='%cs %an' -- "<path relative to KB>"
