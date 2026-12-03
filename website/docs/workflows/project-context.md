@@ -19,7 +19,7 @@ sources:
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "7aedb4053afcf137d4c521e181695377abac02f39f431c23792d3bf543f90846"
+sources_hash: "96adeacf2c1238b74c2ed28e358bf2758cb6e0bd38b3c5a94b387583236200b0"
 ---
 
 # Project context
@@ -81,10 +81,10 @@ The closing report states that **the current session cannot see the new plugin**
 
 Every knowledge-base skill starts by locating and syncing the clone, which may sit beside the code, in a project folder or in `~/.tsh/context/<slug>/`. A teammate who has no clone yet is asked once where it should live; the choice is remembered for every repository of the project. The sync's only possible change is a fast-forward of a clean clone on its default branch, and its warnings — reading a branch, uncommitted changes, an out-of-date copy — go at the top of every answer.
 
-[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) then reads only what the task needs: the knowledge base's `CLAUDE.md`, the area map in `docs/README.md`, the decision index filtered to `Accepted`, the owning workspace, and the glossary. Every project fact is followed by its source, last change and owner:
+[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) then reads only what the task needs: the knowledge base's `CLAUDE.md` — first its "How this knowledge base is read" section, which can declare a context map, extra binding decision statuses such as `Assumed`, and which source wins when two disagree — then the area map in `docs/README.md`, the decision index filtered to the binding statuses, the owning workspace, and the glossary. A knowledge base without that section is read with the defaults: only `Accepted` binds. Every project fact is followed by its source, last change and owner, and a decision record by its status:
 
 ```text
-(docs/decisions/0004-payments.md · changed 2026-09-12 · owner: Jane Doe)
+(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)
 ```
 
 When knowledge and code disagree, it reports both and names the workspace owner who decides. It never edits the knowledge base as a side effect of work in a code repository.
@@ -109,7 +109,7 @@ What each writer adds to the shared path:
 
 ### Decision records
 
-Project decisions live in one place: the knowledge base's `docs/decisions/`, with one number sequence and one index, whichever folder the session started in. A record about one code repository's own internal conventions may stay in that repository. Only `Accepted` records bind; a `Superseded` record is read together with its successor.
+Project decisions live in one place: the knowledge base's `docs/decisions/`, with one number sequence and one index, whichever folder the session started in. A record about one code repository's own internal conventions may stay in that repository. Only `Accepted` records bind, unless the knowledge base's `CLAUDE.md` declares another binding status; a `Superseded` record is read together with its successor.
 
 ## Guard rails
 

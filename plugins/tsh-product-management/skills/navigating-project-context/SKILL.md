@@ -21,12 +21,21 @@ resolves. Keep the sync's `warnings` for Step 4.
 **Step 2 — Read only what the task needs**, in this order. The corpus is large by
 design and the area map exists so you do not read all of it.
 
-1. `KB/CLAUDE.md` — the binding rules of the corpus.
-2. `KB/docs/README.md` — the area map: which workspace owns the topic, and who owns it.
+1. `KB/CLAUDE.md` — the binding rules of the corpus. Find its section **How this
+   knowledge base is read** and take three things from it: the **context map** (topic
+   → where it lives), the **binding decision statuses**, and the **order** that says
+   which source wins when two disagree. Whatever the section does not declare — or the
+   whole section, in a knowledge base created before it existed — takes the default:
+   - context map: the area map, the decisions index and the glossary, as below;
+   - binding statuses: `Accepted` only;
+   - order: a decision record with a binding status, then a document of the workspace
+     that owns the topic, then any other document under `docs/`.
+2. The context map's entry for the topic, when it has one. Otherwise
+   `KB/docs/README.md` — the area map: which workspace owns the topic, and who owns it.
 3. `KB/docs/decisions/README.md` — what was decided, for the whole project in one
-   index. Filter to `Accepted` first, then narrow by the `Scope` column to the layer
-   the task touches. This is the only archive; do not look for records in a code
-   repository, and do not write one there.
+   index. Filter to the binding statuses first, then narrow by the `Scope` column to
+   the layer the task touches. This is the only archive; do not look for records in a
+   code repository, and do not write one there.
 4. The owning workspace's `README.md` and `CLAUDE.md`, then what they point at.
 5. `KB/docs/glossary.md` when a term is in question.
 
@@ -40,14 +49,19 @@ No output means the file is not committed yet — say "uncommitted" instead of a
 The owner is the one named in the owning workspace's `CLAUDE.md`.
 
 **Step 4 — Answer.** First the sync's warnings, one line each. Then the answer, with
-every project fact followed by its source:
+every project fact followed by its source — a decision record with its status:
 
 ```text
-(docs/decisions/0004-payments.md · changed 2026-09-12 · owner: Jane Doe)
+(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)
 ```
 
-A source older than the code it describes, or than a later document on the same
-topic, is a finding: say so, and name the owner who decides.
+A record whose status binds is a constraint, stated as one, whatever its status is
+called; say what a status other than `Accepted` means when the answer relies on it.
+
+When two sources disagree, follow the order from Step 2 and say so: both sources, which
+one the answer follows, and the owner who decides. A source older than the code it
+describes, or than a later document on the same topic, is a finding too: say so, and
+name the owner who decides.
 
 ## Rules
 
@@ -55,7 +69,7 @@ topic, is a finding: say so, and name the owner who decides.
 | --- | --- |
 | MUST | Show every sync warning at the top of the answer. An answer read from a branch, from uncommitted changes or from an out-of-date copy must say so before anything else. |
 | MUST | Cite file, last-change date and owner for every project fact. |
-| MUST | Treat only `Accepted` records as constraints; read a `Superseded` record with its successor. |
+| MUST | Treat as constraints only records with a binding status — `Accepted`, plus any status `KB/CLAUDE.md` declares binding — and cite each with its status. Read a `Superseded` record with its successor. |
 | MUST | Check for a `DEPRECATED` banner under a title before citing the document. |
 | MUST | Use the glossary's canonical terms in identifiers, tickets and documents you write. |
 | NEVER | Edit anything under KB as a side effect of work in a code repository. Use `/tsh-product-management:writing-project-knowledge`, which writes on its own branch and routes the change to the owner. |

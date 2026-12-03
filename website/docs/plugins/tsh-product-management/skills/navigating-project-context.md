@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
-sources_hash: "960bb1f31e977698cd0257696be53f491fa8009ff31e95e0e8a9acb815fb1377"
+sources_hash: "abc6e5cb48e8b34d7b12150287b116d61b4889f1974c4b0acc6dd0b29856fd63"
 ---
 
 # Navigating Project Context
@@ -33,11 +33,12 @@ Reads a project's knowledge base, the `<project>-context` repository, before wor
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Locate**        | Finds the knowledge base (KB) wherever the clone sits: beside the code, in a project folder, or in `~/.tsh/context/<slug>/`. With a git URL in the arguments it resolves by URL                                                                          |
 | **Sync**          | Brings the clone up to date before reading. The only change it can make is a fast-forward of a clean clone on the default branch                                                                                                                         |
-| **Reading order** | `KB/CLAUDE.md`, then `KB/docs/README.md` (the area map), then `KB/docs/decisions/README.md`, then the owning workspace's `README.md` and `CLAUDE.md`, then `KB/docs/glossary.md` when a term is in question                                              |
-| **Decisions**     | Filters the index to `Accepted` first, then narrows by the `Scope` column. Only `Accepted` records are constraints; a `Superseded` record is read with its successor. This is the only archive: no records are looked up or written in a code repository |
-| **Citations**     | Every project fact is followed by its source: file, last-change date and owner, for example `(docs/decisions/0004-payments.md · changed 2026-09-12 · owner: Jane Doe)`. A file with no output from `git log` is reported as "uncommitted"                |
+| **Reading rules** | First the "How this knowledge base is read" section of `KB/CLAUDE.md`: a context map from topic to where it lives, the binding decision statuses, and the order that says which source wins when two disagree. Whatever it does not declare — or the whole section, in a knowledge base created before it — keeps the defaults: the area map, `Accepted` only, and a binding decision record above the owning workspace above any other document |
+| **Reading order** | `KB/CLAUDE.md`, then the context map's entry for the topic or `KB/docs/README.md` (the area map), then `KB/docs/decisions/README.md`, then the owning workspace's `README.md` and `CLAUDE.md`, then `KB/docs/glossary.md` when a term is in question                                              |
+| **Decisions**     | Filters the index to the binding statuses first, then narrows by the `Scope` column. Only records with a binding status are constraints — `Accepted`, plus any status the knowledge base declares, such as `Assumed` — and each is cited with its status; a `Superseded` record is read with its successor. This is the only archive: no records are looked up or written in a code repository |
+| **Citations**     | Every project fact is followed by its source: file, last-change date and owner, and a decision record's status, for example `(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)`. A file with no output from `git log` is reported as "uncommitted"                |
 | **Warnings**      | Every sync warning goes at the top of the answer, one line each, before anything else                                                                                                                                                                    |
-| **Conflicts**     | A source older than the code it describes, or than a later document on the same topic, is a finding. When knowledge and code disagree, both sources are reported and the workspace owner who decides is named                                            |
+| **Conflicts**     | When two sources disagree, the answer names both, says which one it follows under the declared order, and names the owner who decides. A source older than the code it describes, or than a later document on the same topic, is a finding. When knowledge and code disagree, both sources are reported and the workspace owner who decides is named                                            |
 | **Deprecation**   | A `DEPRECATED` banner under a title is checked before citing the document; such a document is history, not current state                                                                                                                                 |
 | **Vocabulary**    | Uses the glossary's canonical terms in identifiers, tickets and documents it writes                                                                                                                                                                      |
 

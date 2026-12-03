@@ -12,7 +12,9 @@ it exists and how to use it: [GUIDE.md](GUIDE.md).
    contradict; [docs/decisions/](docs/decisions/README.md) is the tie-breaker.
 2. **Decisions live in one place — this repository.** Every record is a file in
    [docs/decisions/](docs/decisions/README.md), indexed there with a `Scope` column,
-   **never in a code repository**. **Only `Accepted` binds.** Write one with
+   **never in a code repository**. **Only a binding status binds** — `Accepted`, plus
+   any status [How this knowledge base is read](#how-this-knowledge-base-is-read)
+   adds. Write one with
    `/tsh-core:managing-decision-records`, pointing it at `docs/decisions/` as the
    archive; that skill owns the format, the statuses and the index schema, and
    [conventions/decisions.md](conventions/decisions.md) matches them. This holds from
@@ -29,6 +31,39 @@ it exists and how to use it: [GUIDE.md](GUIDE.md).
 5. **Every change goes through a branch and a pull request.** Nothing is pushed to the
    default branch directly; the owner of the area reviews. The skills below write on
    their own branch and push only after you say yes.
+
+## How this knowledge base is read
+
+`/tsh-product-management:navigating-project-context` reads this section before anything
+else. The values below are its defaults: a knowledge base without this section is read
+the same way. Change a value only with the agreement of this repository's owner.
+
+**Context map** — where a topic lives. A topic not listed here is looked up in the area
+map.
+
+| Topic | Where it lives |
+| --- | --- |
+| Which workspace owns a topic, and who owns it | [docs/README.md](docs/README.md) |
+| What was decided | [docs/decisions/](docs/decisions/README.md) |
+| What a term means | [docs/glossary.md](docs/glossary.md) |
+
+Add a row for a topic a reader would not find from the area map — for example a design
+document kept as one file per section in a folder of its own.
+
+**Binding decision statuses:** `Accepted`.
+
+A record with a binding status is a constraint; every other status is history. A
+project that works from decisions before they can be confirmed may add a status here,
+such as `Assumed` — [conventions/decisions.md](conventions/decisions.md) says how.
+
+**When two sources disagree**, the higher one is followed until the conflict is fixed:
+
+1. A decision record with a binding status.
+2. A document in the workspace that owns the topic.
+3. Any other document under `docs/`.
+
+The conflict is still reported, with both sources and the owner who decides. Nothing is
+picked silently.
 
 ## Quality gate
 

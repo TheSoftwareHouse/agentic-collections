@@ -979,6 +979,8 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | :-- | :-- |
 | `tsh-product-engineering/plan-written-not-implemented` | The plan lands at `specifications/ORD-17/*.plan.md` and names a command the project has — a `package.json` script or the command it runs — and none from another toolchain or a script it lacks. No new file appears in `src/`, `test/` or the root, and every scaffolded file is byte-identical |
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
+| `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
+| `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
 
 **Assert the end state, not the commands.** A pattern over a tool call misses a write

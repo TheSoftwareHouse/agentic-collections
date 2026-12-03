@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
-sources_hash: "91722a8ba7c5797457acb2f54395d8ab5e70b75bffea31fb211a91fddc5851cf"
+sources_hash: "c95f8235515d8c94ec15c68a41facf84073a85086ba9f5cd6423b68a59ece705"
 ---
 
 # Initializing Project Context

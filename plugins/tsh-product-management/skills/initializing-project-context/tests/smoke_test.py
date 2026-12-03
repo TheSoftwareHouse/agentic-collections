@@ -99,6 +99,12 @@ def main():
         check("context repository created", (ctx / "docs" / "README.md").is_file())
         check("no placeholder, __SLUG__ or .tmpl left", not generated_leftovers(ctx.parent),
               ", ".join(generated_leftovers(ctx.parent))[:300])
+        claude_md = (ctx / "CLAUDE.md").read_text(encoding="utf-8") if (ctx / "CLAUDE.md").is_file() else ""
+        reading = claude_md.partition("## How this knowledge base is read")[2].partition("\n## ")[0]
+        check("CLAUDE.md declares how the knowledge base is read, with the defaults",
+              "**Context map**" in reading
+              and "**Binding decision statuses:** `Accepted`.\n" in reading
+              and "**When two sources disagree**" in reading, reading[:300])
         plugin = ctx / "plugins" / "acme-shared"
         check("generated plugin ships no skill", not (plugin / "skills").exists()
               and not (plugin / "shared").exists())

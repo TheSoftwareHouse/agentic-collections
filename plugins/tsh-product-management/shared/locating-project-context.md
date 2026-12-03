@@ -140,7 +140,9 @@ repository. Anything another repository or another role would need to know goes 
 
 - `KB/CLAUDE.md` and the owning workspace's `CLAUDE.md` outrank the skill that sent you
   here. They are the project's rules; the skill is the procedure.
-- Only decision records with status `Accepted` are constraints. A `Superseded` record
+- Only decision records with a binding status are constraints: `Accepted`, plus any
+  status the "How this knowledge base is read" section of `KB/CLAUDE.md` adds. Cite
+  each with its status. A `Superseded` record
   is read together with its successor, never alone.
 - A document carrying a `DEPRECATED` banner under its title is history, not current
   state. Check for it before citing anything.

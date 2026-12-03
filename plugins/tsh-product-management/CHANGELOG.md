@@ -12,6 +12,29 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.7.0] - 2026-12-03
+
+### Added
+
+- **A knowledge base can say how it is read.** Its `CLAUDE.md` may carry a section,
+  "How this knowledge base is read", with three things: a context map from topic to
+  where it lives, the decision statuses that bind, and which source wins when two
+  disagree. `navigating-project-context` reads it before anything else. A project that
+  builds on decisions before they can be confirmed can now declare a status such as
+  `Assumed` binding: those records are treated as constraints and cited with their
+  status. A knowledge base without the section is read exactly as before — only
+  `Accepted` binds.
+
+### Changed
+
+- **A decision record is cited with its status**, for example
+  `(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)`.
+- **A new knowledge base gets the section, filled with the defaults**, and
+  `conventions/decisions.md` says how a project adds a binding status of its own.
+  `tsh-core:managing-decision-records` is unchanged and still writes the five standard
+  statuses. An existing knowledge base picks this up only when someone copies the
+  section from a newly scaffolded `CLAUDE.md` into its own, by hand.
+
 ## [0.6.0] - 2026-11-13
 
 ### Changed

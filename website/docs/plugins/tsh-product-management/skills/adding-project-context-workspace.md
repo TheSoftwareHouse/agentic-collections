@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "0a2667af4d9a72f853b6d07b846e5307ee91738842ef694a77776d95f5d30c5c"
+sources_hash: "98ee18dbfea203232f7e49c1ebf01aa438d3a68c6a26668a8c1360ea1b23ec6a"
 ---
 
 # Adding a Project-Context Workspace
