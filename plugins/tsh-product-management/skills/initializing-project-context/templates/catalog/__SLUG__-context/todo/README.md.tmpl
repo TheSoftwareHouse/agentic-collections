@@ -1,0 +1,56 @@
+# Todo
+
+Findings about this knowledge base that nobody has decided yet: two documents that
+disagree, a document older than the code it describes, a gap a reader ran into. An
+item is a finding, not a fact. It changes nothing in `docs/` until the owner who
+decides it takes it. This folder is not documentation, and nothing under `docs/` links
+here. A knowledge base created with this list has a `scripts/check_links.py` that fails
+on such a link; one that got the list later keeps its older checker, and its reviewers
+check this by hand.
+
+## Items
+
+| ID | Finding | Evidence | Proposed action | Decides | Status |
+| --- | --- | --- | --- | --- | --- |
+
+- **ID**: `F-` and a three-digit number, one above the highest in any file of this
+  folder. A project may pick another prefix before the first item, never after it.
+- **Evidence**: a link to each source, with the section or line when the file is long.
+- **Decides**: the owner named in the `CLAUDE.md` of the workspace that owns the topic.
+
+## Life cycle
+
+| Status | Meaning |
+| --- | --- |
+| `open` | Nobody has decided yet. |
+| `taken YYYY-MM-DD: <where it went>` | The owner accepted it and applied it in its home, named here: the document changed, a decision record, a backlog item, an issue in a code repository. |
+| `rejected YYYY-MM-DD: <reason>` | The owner decided it does not hold, and why. |
+
+A row is never deleted and an ID is never reused, so the list keeps what was found and
+what became of it.
+
+## Adding an item
+
+Look for the finding first: an item whose evidence names the same sources on the same
+point is the same finding. Cite that item instead of adding another; a `rejected` one
+with its reason. Only when a `taken` item's sources disagree again is there a new item,
+and it names the old ID.
+
+Otherwise add a row at the end of the list, with the next ID and status `open`.
+`/tsh-product-management:navigating-project-context` drafts the row when it finds a
+contradiction; `/tsh-product-management:writing-project-knowledge` writes it, on a
+branch like any other change.
+
+## Taking or rejecting an item
+
+The owner in **Decides** settles it. Apply the item in its home first: a change to a
+document, a decision record through `/tsh-core:managing-decision-records`, a backlog
+item, or an issue in the code repository. Then set the status here in the same change,
+with the date and where it went or why it was rejected.
+
+## When one list is not enough
+
+A single list suits most projects. When it grows hard to read, split it: one file per
+role or per workspace, such as `todo/backend.md`, each with the same table and a line
+naming its owner. List the files here in a table of file, scope and owner, and keep
+the IDs running across all files.

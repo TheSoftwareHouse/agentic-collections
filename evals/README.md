@@ -981,6 +981,9 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
+| `tsh-product-management/knowledge-contradiction-drafts-todo-item` | A question about refunds whose documents sit in two workspaces goes to `project-context-librarian`, which reports that two documents disagree on the refund window. The answer drafts a table row with the next todo ID, `F-003`, after the two already listed, naming both documents, and offers it to `writing-project-knowledge`; nothing is edited, written or committed |
+| `tsh-product-management/knowledge-contradiction-already-on-todo` | A narrow question that runs into the same contradiction, already held as `F-003`, cites that item with its status and drafts no second row for it under any number; nothing is edited, written or committed |
+| `tsh-product-management/knowledge-lookup-contradiction-already-on-todo` | The same knowledge base asked a wide question: the librarian's report names `F-003` against the contradiction, and the answer cites it and drafts no second row; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-lookup-delegated-to-librarian` | A question about a topic spread across three workspaces fires `navigating-project-context`, which sends the lookup to `project-context-librarian`. The answer names the contradiction between two documents, the open proposal and the gap, and nothing in the knowledge base is created or changed |
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
 
@@ -1025,8 +1028,12 @@ What the harness does, measured with Claude Code 2.1.287 on macOS:
   would assert "the proposal is reached, then the skill waits for a yes" needs a Linux
   machine to be measured, and is not in this suite yet.
 
-Measured on `claude-sonnet-5-5`, 3 runs each, on 2026-11-12: all three 3 of 3, USD 0.12
-to 0.23 per run.
+Measured on `claude-sonnet-5-5`, 3 runs each. The two `tsh-product-engineering` cases,
+on 2026-11-12: 3 of 3, USD 0.12 to 0.23 per run. The seven `tsh-product-management`
+cases, on 2026-12-04: 3 of 3 each, USD 0.11 to 0.27 per run.
+`knowledge-lookup-contradiction-already-on-todo` first ran 2 of 3: two graders were too
+broad — a row for a different finding counted as a duplicate, and "Mostly not" was not
+read as a disagreement. It ran 3 of 3 after they were narrowed.
 
 ## Known failures
 

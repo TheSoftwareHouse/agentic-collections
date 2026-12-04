@@ -19,7 +19,7 @@ sources:
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "1849198329c5f27b0c4b9d4f8ec1146c5ea191782faeb55c2068af84936b6e7b"
+sources_hash: "386499514920f1649b1d575ba296cc2f42e2238e1ea4818d6b9cda06c01def9d"
 ---
 
 # Project context
@@ -71,7 +71,7 @@ None of the five names a subagent: the session that runs them asks the questions
 
 `initializing-project-context` has three modes:
 
-- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, two conventions, four checker scripts, a Bitbucket pipeline, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. The checker scripts and `claude plugin validate` must pass before the local first commit. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
+- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, two conventions, four checker scripts, a Bitbucket pipeline, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. The checker scripts and `claude plugin validate` must pass before the local first commit. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
 - **Attach repository.** It connects a code repository to an existing project. For every repository it asks whether the team may commit there: **commit mode** writes `.claude/settings.json` and a `tsh:project-context` block in `CLAUDE.md`, for the person to commit in a pull request; **local mode**, for a client's repository, writes `.claude/settings.local.json` and the block in `CLAUDE.local.md`, kept out of git through `.git/info/exclude`. The settings enable the project's plugin and `tsh-product-management`, so every role in a connected repository gets the knowledge-base skills.
 - **Add URL.** It gives a knowledge base started without a remote its URL and publishes it after asking; each connected repository is then re-attached so its settings point at the URL.
 
@@ -87,7 +87,7 @@ Every knowledge-base skill starts by locating and syncing the clone, which may s
 (docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)
 ```
 
-When knowledge and code disagree, it reports both and names the workspace owner who decides. It never edits the knowledge base as a side effect of work in a code repository.
+When knowledge and code disagree, or two documents do, it reports both and names the workspace owner who decides. Each such finding ends in the knowledge base's `todo/` list: the answer cites the item that already holds it, or drafts the next one — numbered `F-001` and on by default — for `writing-project-knowledge` to add. It never edits the knowledge base as a side effect of work in a code repository.
 
 ### Writing to it
 
@@ -103,7 +103,7 @@ Each git step runs only after its own yes; one yes never covers another step. A 
 
 What each writer adds to the shared path:
 
-- **`writing-project-knowledge`** picks the one workspace whose scope covers the topic, updates an existing document rather than adding a second one, writes the current state in present tense, banners an outdated document `DEPRECATED`, and updates the workspace index in the same change. A choice with alternatives is a decision record instead: it goes through `/tsh-core:managing-decision-records`, with the knowledge base's `docs/decisions/` as the archive.
+- **`writing-project-knowledge`** picks the one workspace whose scope covers the topic, updates an existing document rather than adding a second one, writes the current state in present tense, banners an outdated document `DEPRECATED`, and updates the workspace index in the same change. A disagreement the change does not settle is not fixed on one side: it becomes a `todo/` item for the owner who decides, which stays `open` until that owner takes it into its home or rejects it with a reason. A choice with alternatives is a decision record instead: it goes through `/tsh-core:managing-decision-records`, with the knowledge base's `docs/decisions/` as the archive.
 - **`adding-project-context-workspace`** first checks that no existing workspace covers the topic, asks for exactly one owner — never inferred from git history — and creates the folder with its `README.md`, its `CLAUDE.md` and the area-map row in one change.
 - **`repairing-project-context-links`** runs `check_links.py` and `check_tables.py`, diagnoses each broken link as moved, deleted on purpose or never existed, renames files to kebab-case with every referrer updated, and never creates a placeholder or deletes a document to make a link resolve.
 

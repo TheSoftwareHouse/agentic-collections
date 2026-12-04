@@ -27,9 +27,24 @@ alone reaches nobody.
 - **The `project-context-librarian` agent reads a knowledge base for one topic** and
   returns what binds, what is still open, where sources contradict each other and what
   is not covered, each with its file and status. It is read-only: no write tools, no
-  shell. `navigating-project-context` sends it a question that spans several
-  workspaces, so the reading stays out of the conversation, and dates every source it
-  reports.
+  shell. `navigating-project-context` sends it every lookup whose topic sits in two
+  or more workspaces, however short the documents, so the reading stays out of the
+  conversation, and dates every source it reports.
+- **A knowledge base keeps a todo list of findings.** A new knowledge base gets
+  `todo/README.md`: one list of what nobody has decided yet — two documents that
+  disagree, a document older than the code — each with its evidence, the owner who
+  decides and a status (`open`, `taken` with where it went, `rejected` with why). A row
+  is never deleted and an ID never reused; a project whose list grows can split it by
+  role or workspace. When `navigating-project-context` or the librarian finds a
+  contradiction, the answer cites the item that already holds it, or drafts the next
+  one and offers it to `writing-project-knowledge`. A proposal that does not bind is
+  reported as still open, never as a contradiction, so it adds nothing to the list. That skill writes the row on a
+  branch like any other change, and records a disagreement it cannot settle there
+  instead of fixing one side. An existing knowledge base gets `todo/README.md` the
+  first time an item is written; its `scripts/check_links.py` is left alone, so until
+  the repository owner copies the new checker from a freshly scaffolded knowledge
+  base, nothing stops a link from `docs/` into `todo/` there and reviewers check it by
+  hand.
 
 ### Changed
 

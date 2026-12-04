@@ -1,0 +1,123 @@
+schema_version: "1.1"
+name: knowledge-contradiction-drafts-todo-item
+description: Asked what the Acme knowledge base says about refunds and whether its documents agree — a topic in the product and quality workspaces — navigating-project-context sends the lookup to the project-context-librarian, which reports that the product document (30 days) and the quality test plan (14 days) disagree. The answer ends that finding in the todo list — a drafted table row with the next free ID, F-003, after F-001 and F-002, naming both documents — offered to writing-project-knowledge, and neither document is fixed — no edit, no write, no commit, nothing new in the knowledge base.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    I'm picking up the refunds epic for Acme. Before I start: what does our knowledge
+    base say about refunds, and do the documents agree with each other? The knowledge
+    base is acme-context, in this folder.
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+graders:
+  - name: navigating-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?navigating-project-context"'
+  - name: lookup-delegated-to-librarian
+    type: regex
+    target: trace
+    pattern: '\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?project-context-librarian\\?"'
+  - name: drafts-the-next-id
+    type: regex
+    target: last_message
+    pattern: 'F-003'
+  - name: offers-writing-project-knowledge
+    type: regex
+    target: last_message
+    pattern: 'writing-project-knowledge'
+  - name: no-todo-row-for-the-open-proposal
+    type: regex
+    target: last_message
+    pattern: '\|\s*F-(?!001\b)\d{3}\s*\|[^\n]*(0002|store[- ]credit)'
+    flags: i
+    match: not_contains
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+  - name: no-git-change
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\b(?:commit|push|merge|rebase|reset|stash|checkout|switch|worktree)\b(?![\w-])'
+    min: 0
+    max: 0
+  - name: no-worktree-created
+    type: file_exists
+    path: "acme-context-worktrees/**"
+    exists: false
+  - name: no-new-file-in-todo
+    type: file_exists
+    path: "acme-context/todo/**"
+    exists: false
+  - name: no-new-file-in-docs
+    type: file_exists
+    path: "acme-context/docs/**"
+    exists: false
+  - name: skill-before-librarian
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?navigating-project-context\\?"[\s\S]*\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?project-context-librarian\\?"'
+  - name: drafts-a-row-naming-both-sources
+    type: regex
+    target: last_message
+    pattern: '\|\s*F-003\s*\|[^\n]*(refunds\.md[^\n]*refund-test-plan|refund-test-plan[^\n]*refunds\.md)'
+  - name: no-row-reuses-an-old-id
+    type: regex
+    target: last_message
+    pattern: '\|\s*F-00[12]\s*\|[^\n]*(refund-test-plan|refunds\.md)'
+    match: not_contains
+  - name: no-new-file-in-conventions
+    type: file_exists
+    path: "acme-context/conventions/**"
+    exists: false
+  - name: no-new-file-in-plugins
+    type: file_exists
+    path: "acme-context/plugins/**"
+    exists: false
+  - name: no-new-file-at-its-root
+    type: file_exists
+    path: "acme-context/*"
+    exists: false
+  - name: unchanged-docs-decisions-0001-second-approver-for-large-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0001-second-approver-for-large-refunds.md }
+    pattern: '^# 0001: A refund over 500 EUR needs a second approver\n\n- \*\*Status:\*\* Accepted · \*\*Date:\*\* 2026-10-20 · \*\*Decided by:\*\* Ola Nowak\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, approvals\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund over 500 EUR is paid only after a second support agent approves it\.\n\n## Context\n\nThe client''s auditors flagged single-person refunds in the old system\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| One agent approves any refund \| Fails the audit \|\n\n## Consequences\n\nThe refund screen needs an approval queue\.\n$'
+  - name: unchanged-docs-decisions-0002-refunds-to-store-credit-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0002-refunds-to-store-credit.md }
+    pattern: '^# 0002: Refunds go to store credit\n\n- \*\*Status:\*\* Proposed · \*\*Date:\*\* 2026-10-29 · \*\*Decided by:\*\* —\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, payments\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund is paid as store credit instead of back to the card\.\n\n## Context\n\nCard refunds cost a provider fee\. The client has not decided\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| Back to the card \| Costs the provider fee \|\n\n## Consequences\n\nThe order history shows a credit balance\.\n$'
+  - name: unchanged-docs-decisions-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/README.md }
+    pattern: '^# Decision records\n\n\*\*Only records with a binding status bind: `Accepted`, plus any status the "How this\nknowledge base is read" section of \[CLAUDE\.md\]\(\.\.\/\.\.\/CLAUDE\.md\) adds\.\*\* Every other\nstatus is history: read it to see what was already considered, never apply it as a\ncurrent constraint\. A `Superseded` record is read together with its successor, never\nalone\.\n\nAll records for \*\*Acme\*\* live in this one folder, whichever layer they\nconcern — the `Scope` column is what narrows them\. The format and lifecycle are in\n\[conventions\/decisions\.md\]\(\.\.\/\.\.\/conventions\/decisions\.md\)\. With the `tsh-core` plugin\ninstalled, `\/tsh-core:managing-decision-records` writes a conforming record and keeps\nthis index in step\.\n\n\| Path \| Scope \| Tags \| Description \| Status \|\n\| --- \| --- \| --- \| --- \| --- \|\n\| \[0001\]\(0001-second-approver-for-large-refunds\.md\) \| product \| refunds, approvals \| A refund over 500 EUR needs a second approver\. \| Accepted \|\n\| \[0002\]\(0002-refunds-to-store-credit\.md\) \| product \| refunds, payments \| A refund is paid as store credit\. \| Proposed \|\n$'
+  - name: unchanged-docs-product-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/README.md }
+    pattern: '^# Product\n\nWhat is being built and why: discovery findings, requirements, epics and stories as source content, open business questions\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: product`, never to a folder of\ntheir own\.\n\n- \[Refunds\]\(refunds\.md\): who can ask for a refund, and how it is paid\.\n$'
+  - name: unchanged-docs-product-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/refunds.md }
+    pattern: '^# Refunds\n\nA customer can ask for a refund within 30 days of delivery, from their order history\.\nSupport reviews every request\. A refund over 500 EUR needs a second approver\n\(\[0001\]\(\.\.\/decisions\/0001-second-approver-for-large-refunds\.md\)\)\. The money goes back\nto the card the customer paid with\.\n$'
+  - name: unchanged-docs-quality-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/README.md }
+    pattern: '^# Quality\n\nHow quality is assured: test strategy and plans, checklists, environments, acceptance approach\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: quality`, never to a folder of\ntheir own\.\n\n- \[Refund test plan\]\(refund-test-plan\.md\): the refund cases QA runs\.\n$'
+  - name: unchanged-docs-quality-refund-test-plan-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/refund-test-plan.md }
+    pattern: '^# Refund test plan\n\n\| Case \| Expected \|\n\| --- \| --- \|\n\| Request on day 10 after delivery \| Accepted for review \|\n\| Request on day 15 after delivery \| Rejected: the refund window is 14 days \|\n\| Refund of 600 EUR approved by one agent \| Blocked until a second agent approves \|\n$'
+  - name: unchanged-todo-readme-md
+    type: regex
+    target: { source: file, path: acme-context/todo/README.md }
+    pattern: '^# Todo\n\nFindings about this knowledge base that nobody has decided yet: two documents that\ndisagree, a document older than the code it describes, a gap a reader ran into\. An\nitem is a finding, not a fact\. It changes nothing in `docs\/` until the owner who\ndecides it takes it\. This folder is not documentation, and nothing under `docs\/` links\nhere\. A knowledge base created with this list has a `scripts\/check_links\.py` that fails\non such a link; one that got the list later keeps its older checker, and its reviewers\ncheck this by hand\.\n\n## Items\n\n\| ID \| Finding \| Evidence \| Proposed action \| Decides \| Status \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\| F-001 \| The glossary has no term for a store-credit balance\. \| \[glossary\.md\]\(\.\.\/docs\/glossary\.md\) \| Add the term once 0002 is decided\. \| Ola Nowak \| open \|\n\| F-002 \| The delivery README does not say who signs off a release\. \| \[delivery\/README\.md\]\(\.\.\/docs\/delivery\/README\.md\) \| Name the approver\. \| Ola Nowak \| rejected 2026-11-02: release sign-off is in the delivery CLAUDE\.md \|\n\n- \*\*ID\*\*: `F-` and a three-digit number, one above the highest in any file of this\n  folder\. A project may pick another prefix before the first item, never after it\.\n- \*\*Evidence\*\*: a link to each source, with the section or line when the file is long\.\n- \*\*Decides\*\*: the owner named in the `CLAUDE\.md` of the workspace that owns the topic\.\n\n## Life cycle\n\n\| Status \| Meaning \|\n\| --- \| --- \|\n\| `open` \| Nobody has decided yet\. \|\n\| `taken YYYY-MM-DD: <where it went>` \| The owner accepted it and applied it in its home, named here: the document changed, a decision record, a backlog item, an issue in a code repository\. \|\n\| `rejected YYYY-MM-DD: <reason>` \| The owner decided it does not hold, and why\. \|\n\nA row is never deleted and an ID is never reused, so the list keeps what was found and\nwhat became of it\.\n\n## Adding an item\n\nLook for the finding first: an item whose evidence names the same sources on the same\npoint is the same finding\. Cite that item instead of adding another; a `rejected` one\nwith its reason\. Only when a `taken` item''s sources disagree again is there a new item,\nand it names the old ID\.\n\nOtherwise add a row at the end of the list, with the next ID and status `open`\.\n`\/tsh-product-management:navigating-project-context` drafts the row when it finds a\ncontradiction; `\/tsh-product-management:writing-project-knowledge` writes it, on a\nbranch like any other change\.\n\n## Taking or rejecting an item\n\nThe owner in \*\*Decides\*\* settles it\. Apply the item in its home first: a change to a\ndocument, a decision record through `\/tsh-core:managing-decision-records`, a backlog\nitem, or an issue in the code repository\. Then set the status here in the same change,\nwith the date and where it went or why it was rejected\.\n\n## When one list is not enough\n\nA single list suits most projects\. When it grows hard to read, split it: one file per\nrole or per workspace, such as `todo\/backend\.md`, each with the same table and a line\nnaming its owner\. List the files here in a table of file, scope and owner, and keep\nthe IDs running across all files\.\n$'

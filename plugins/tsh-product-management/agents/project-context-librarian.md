@@ -40,8 +40,14 @@ report that as a blocker. Every path you report is relative to KB.
    - A document with a `DEPRECATED` banner under its title is history, never a source
      of current state.
    - Two sources that disagree are a contradiction, whichever one the order favours.
+     A record that does not bind differing from a live document is not: it goes under
+     **Open**, not **Contradictions**.
 5. **Name who decides each contradiction**: the owner in the `CLAUDE.md` of the
    workspace that owns the topic.
+6. **Check the todo list for each contradiction.** Read `KB/todo/README.md` and any
+   file it lists. An item whose evidence names the same sources on the same point is
+   the same finding: give its ID and status. `todo/` is a list of findings, never a
+   source of what is true.
 
 ## Output
 
@@ -59,7 +65,7 @@ Your final message **is** the return value. No preamble, all four parts, each wi
 - <what is undecided> — `docs/decisions/0007-refund-channel.md` (Proposed)
 
 **Contradictions**
-- <A> in `<path>` vs <B> in `<path>` — the order favours `<path>`; decides: <owner>, owner of <workspace>
+- <A> in `<path>` vs <B> in `<path>` — the order favours `<path>`; decides: <owner>, owner of <workspace>; todo: F-004 (open), or "not listed"
 
 **Nothing found**
 - <sub-topic> — searched `<folders>` for <terms>

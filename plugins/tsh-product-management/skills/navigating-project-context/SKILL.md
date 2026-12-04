@@ -39,15 +39,17 @@ design and the area map exists so you do not read all of it.
 4. The owning workspace's `README.md` and `CLAUDE.md`, then what they point at.
 5. `KB/docs/glossary.md` when a term is in question.
 
-**Send a wide lookup to the librarian.** When the question spans more than one
-workspace, or would mean reading more than a few documents — "everything we know
-about X", "is anything still open on X", "do the documents agree on X" — delegate the
-reading to the `project-context-librarian` agent instead of doing it here. Give it
-KB's absolute path and the question; it applies the same reading rules and returns
-what binds, what is open, what contradicts and what is missing, each with its path and
-status. Answer from its report, and read a file yourself only to check a line you are
-about to rely on. A question one or two files answer — a term, an owner, one record —
-you read yourself.
+**Send a wide lookup to the librarian.** As soon as the area map, the decisions index
+or a search shows the topic in two or more workspaces, delegate the reading to the
+`project-context-librarian` agent — however few or short the documents are, and
+instead of reading them here in one batch. So does a question that would mean reading
+more than a few documents: "everything we know about X", "is anything still open on
+X", "do the documents agree on X". Give it KB's absolute path and the question; it
+applies the same reading rules and returns what binds, what is open, what contradicts
+and what is missing, each with its path and status. Answer from its report, and read a
+file yourself only to check a line you are about to rely on. A question that one
+workspace or one or two files answer — a term, an owner, one record — you read
+yourself.
 
 **Step 3 — Date every source you will cite.** The librarian has no git, so this step is
 always yours. One command per file:
@@ -74,6 +76,25 @@ one the answer follows, and the owner who decides. A source older than the code 
 describes, or than a later document on the same topic, is a finding too: say so, and
 name the owner who decides.
 
+**Step 5 — Put each finding on the todo list.** Every contradiction in the answer — one
+you found or one the librarian reported — and every out-of-date source is a finding for
+`KB/todo/`. A record that does not bind, such as a `Proposed` one, differing from a live
+document is no contradiction: it is open, answered under what is still open, and gets
+no todo item. Read `KB/todo/README.md` and any file it lists. An item whose evidence names
+the same sources on the same point is the same finding: cite its ID and status instead
+of proposing another, and a `rejected` one with its reason. Only for a finding no item
+holds, or a `taken` one whose sources disagree again, draft a row with the next ID — one
+above the highest in any file under `KB/todo/`, in the prefix the list already uses, or
+`F-001` when it is empty or missing:
+
+```markdown
+| F-004 | Refund window: 30 days in product, 14 in the test plan | [refunds.md](../docs/product/refunds.md), [refund-test-plan.md](../docs/quality/refund-test-plan.md) | The product owner confirms the window; the other document follows | Jane Doe | open |
+```
+
+Show the row and offer to add it with `/tsh-product-management:writing-project-knowledge`,
+which writes it on a branch like any other change. Never write it from here, and never
+fix either source to make the contradiction go away.
+
 ## Rules
 
 | Severity | Rule |
@@ -86,3 +107,4 @@ name the owner who decides.
 | NEVER | Edit anything under KB as a side effect of work in a code repository. Use `/tsh-product-management:writing-project-knowledge`, which writes on its own branch and routes the change to the owner. |
 | NEVER | Run git in KB beyond the two scripts and `git log` above. Side effects allowed here: a fast-forward of a clean default branch (sync), a clone and a registry entry after the person chose a folder, a `settings.local.json` entry after they said yes. |
 | MUST | When knowledge and code disagree, report both sources and name the workspace owner who decides. Do not silently pick one. |
+| MUST | End every finding in the todo list: the existing item, cited by ID, or a drafted row offered to `writing-project-knowledge` (Step 5). Never a second item for the same finding. |

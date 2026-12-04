@@ -13,7 +13,8 @@ Two checks over every markdown file in the repository:
    already broken for everyone else. Outside git it is the working tree minus
    ignored folders. External links (http, mailto) and bare `#anchor` links are
    skipped. A link that resolves outside the repository is treated as a citation
-   and skipped too.
+   and skipped too. A link from a document under `docs/` into `todo/` fails as
+   well: `todo/` holds findings nobody has decided yet, never documentation.
 
 2. NAMING — markdown filenames must be kebab-case. Allowed: kebab-case with
    optional dotted suffixes (`release-plan.draft.md`), a structural underscore
@@ -129,13 +130,17 @@ def main():
                else [REPO_ROOT / f for f in all_md])
     targets = [t for t in targets if t.suffix == ".md" and t.exists()]
 
-    broken = []
+    broken, forbidden = [], []
     for md in targets:
         for lineno, raw in links_in(md):
             kind, resolved = classify(md, raw)
             if kind != "internal":
                 continue
             rel = resolved.relative_to(REPO_ROOT).as_posix()
+            source = md.relative_to(REPO_ROOT).as_posix()
+            if source.startswith("docs/") and (rel == "todo" or rel.startswith("todo/")):
+                forbidden.append((md.relative_to(REPO_ROOT), lineno, raw))
+                continue
             if rel not in files and rel not in dirs:
                 note = (" (exists on disk but is not part of the corpus — broken for"
                         " everyone else)" if resolved.exists() else "")
@@ -143,6 +148,9 @@ def main():
 
     for rel, lineno, raw, note in broken:
         print(f"{rel}:{lineno}: broken link -> {raw}{note}")
+    for rel, lineno, raw in forbidden:
+        print(f"{rel}:{lineno}: forbidden link -> {raw} (docs/ never links into todo/:"
+              " an item is a finding, not documentation)")
 
     bad_names = [] if args else [
         f for f in all_md
@@ -155,8 +163,9 @@ def main():
         print("FAIL: nothing to check — no markdown files in the corpus. An empty corpus"
               " never passes.")
         return 1
-    if broken or bad_names:
-        print(f"FAIL: {len(broken)} broken link(s), {len(bad_names)} naming violation(s).")
+    if broken or forbidden or bad_names:
+        print(f"FAIL: {len(broken)} broken link(s), {len(forbidden)} forbidden link(s),"
+              f" {len(bad_names)} naming violation(s).")
         return 1
     print("OK: every link resolves and every filename is kebab-case.")
     return 0

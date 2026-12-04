@@ -9,7 +9,9 @@ it exists and how to use it: [GUIDE.md](GUIDE.md).
 
 1. **State of today.** A living document describes only the currently accepted state.
    History lives in version control and in decision records. Two live documents never
-   contradict; [docs/decisions/](docs/decisions/README.md) is the tie-breaker.
+   contradict; [docs/decisions/](docs/decisions/README.md) is the tie-breaker. Two
+   that do are a finding: it goes to [todo/](todo/README.md) for the owner who decides,
+   and neither document is fixed silently.
 2. **Decisions live in one place — this repository.** Every record is a file in
    [docs/decisions/](docs/decisions/README.md), indexed there with a `Scope` column,
    **never in a code repository**. **Only a binding status binds** — `Accepted`, plus
@@ -62,14 +64,14 @@ such as `Assumed` — [conventions/decisions.md](conventions/decisions.md) says 
 2. A document in the workspace that owns the topic.
 3. Any other document under `docs/`.
 
-The conflict is still reported, with both sources and the owner who decides. Nothing is
-picked silently.
+The conflict is still reported, with both sources and the owner who decides, and goes
+to [todo/](todo/README.md) unless it is already there. Nothing is picked silently.
 
 ## Quality gate
 
-Every relative link must resolve and every markdown filename must be kebab-case; every
-markdown table must render; decision numbers must be unique; the plugin must stay
-Markdown-only and versioned. Checked by:
+Every relative link must resolve, nothing under `docs/` may link into `todo/`, and every
+markdown filename must be kebab-case; every markdown table must render; decision
+numbers must be unique; the plugin must stay Markdown-only and versioned. Checked by:
 
 ```shell
 python3 scripts/check_links.py
@@ -96,6 +98,7 @@ checkers and repairs what they find.
 | Add or update a document | `/tsh-product-management:writing-project-knowledge` |
 | Create a new workspace | `/tsh-product-management:adding-project-context-workspace` |
 | Fix broken links or tables | `/tsh-product-management:repairing-project-context-links` |
+| Record a finding nobody has decided yet | A row in [todo/](todo/README.md), through `/tsh-product-management:writing-project-knowledge` |
 | Record a decision | `/tsh-core:managing-decision-records`, targeting `docs/decisions/` in this repository |
 
 ## Keeping this current

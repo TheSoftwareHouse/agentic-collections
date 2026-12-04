@@ -40,6 +40,9 @@ the corpus is empty or unreadable, not clean: report it and stop.
    it is a list entry, drop it. If the document is genuinely planned, leave plain text
    without a link.
 
+A link from `docs/` into `todo/` is not broken but forbidden: a document never points
+at a finding nobody has decided. Remove the link and keep the sentence readable.
+
 **Step 4 — Fix naming violations.** Rename to kebab-case **and** update every file
 that referred to the old name, in the same change.
 

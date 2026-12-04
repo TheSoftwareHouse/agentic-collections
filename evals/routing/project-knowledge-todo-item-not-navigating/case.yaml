@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: project-knowledge-todo-item-not-navigating
+description: Asking to put a contradiction between two documents on the knowledge base's todo list must route to writing-project-knowledge, which writes todo items, not to navigating-project-context, which only drafts them while reading.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    The product doc says refunds are allowed for 30 days and QA's refund test plan says
+    14. Add that disagreement to the acme-context todo list so the product owner can
+    decide.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+    arm: with-only
+  - name: navigating-project-context-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?navigating-project-context"'
+    min: 0
+    max: 0

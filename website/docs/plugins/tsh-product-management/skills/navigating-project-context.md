@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/agents/project-context-librarian.md
-sources_hash: "a014257327dc7fddc7e7f4a5a5e42cacb8058ddfdeb43514835e4df7aad0f632"
+sources_hash: "a0eac9ed14be7ce1715a984b397096539637fb066918c3fc226d41a98a988174"
 ---
 
 # Navigating Project Context
@@ -36,11 +36,12 @@ Reads a project's knowledge base, the `<project>-context` repository, before wor
 | **Sync**          | Brings the clone up to date before reading. The only change it can make is a fast-forward of a clean clone on the default branch                                                                                                                         |
 | **Reading rules** | First the "How this knowledge base is read" section of `KB/CLAUDE.md`: a context map from topic to where it lives, the binding decision statuses, and the order that says which source wins when two disagree. Whatever it does not declare — or the whole section, in a knowledge base created before it — keeps the defaults: the area map, `Accepted` only, and a binding decision record above the owning workspace above any other document |
 | **Reading order** | `KB/CLAUDE.md`, then the context map's entry for the topic or `KB/docs/README.md` (the area map), then `KB/docs/decisions/README.md`, then the owning workspace's `README.md` and `CLAUDE.md`, then `KB/docs/glossary.md` when a term is in question                                              |
-| **Wide lookups** | A question that spans more than one workspace, or would mean reading more than a few documents, goes to the [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) agent with the knowledge base's path. It returns what binds, what is open, what contradicts and what is missing, each with its path and status; the skill answers from that report and dates every source itself, because the agent has no git. A question one or two files answer, it reads itself |
+| **Wide lookups** | A topic that the area map, the decisions index or a search shows in two or more workspaces goes to the [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) agent with the knowledge base's path, however few or short its documents; so does a question that would mean reading more than a few documents. The agent returns what binds, what is open, what contradicts and what is missing, each with its path and status; the skill answers from that report and dates every source itself, because the agent has no git. A question that one workspace or one or two files answer, it reads itself |
 | **Decisions**     | Filters the index to the binding statuses first, then narrows by the `Scope` column. Only records with a binding status are constraints — `Accepted`, plus any status the knowledge base declares, such as `Assumed` — and each is cited with its status; a `Superseded` record is read with its successor. This is the only archive: no records are looked up or written in a code repository |
 | **Citations**     | Every project fact is followed by its source: file, last-change date and owner, and a decision record's status, for example `(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)`. A file with no output from `git log` is reported as "uncommitted"                |
 | **Warnings**      | Every sync warning goes at the top of the answer, one line each, before anything else                                                                                                                                                                    |
 | **Conflicts**     | When two sources disagree, the answer names both, says which one it follows under the declared order, and names the owner who decides. A source older than the code it describes, or than a later document on the same topic, is a finding. When knowledge and code disagree, both sources are reported and the workspace owner who decides is named                                            |
+| **Todo list**     | Every finding in the answer — a contradiction it found or the librarian reported, an out-of-date source — ends in `KB/todo/`. When an item already holds it (the same sources on the same point), the answer cites its ID and status; otherwise it drafts a row with the next ID and status `open`, and offers it to [Writing Project Knowledge](/docs/plugins/tsh-product-management/skills/writing-project-knowledge). A record that does not bind, such as a `Proposed` one, differing from a live document is not a contradiction: it is answered as still open and gets no item. It never writes the row or fixes either source itself |
 | **Deprecation**   | A `DEPRECATED` banner under a title is checked before citing the document; such a document is history, not current state                                                                                                                                 |
 | **Vocabulary**    | Uses the glossary's canonical terms in identifiers, tickets and documents it writes                                                                                                                                                                      |
 
@@ -50,6 +51,7 @@ Reads a project's knowledge base, the `<project>-context` repository, before wor
 2. **Read only what the task needs**, in the order above. The corpus is large by design and the area map exists so the skill does not read all of it.
 3. **Date every source** it will cite, including those the librarian reported, one `git log -1 --format='%cs %an'` per file. The owner is the one named in the owning workspace's `CLAUDE.md`.
 4. **Answer.** Warnings first, then the answer, each project fact followed by its source.
+5. **Put each finding on the todo list**: cite the item that holds it, or draft the next one for Writing Project Knowledge.
 
 ### Locator outcomes
 
@@ -87,7 +89,7 @@ On `diverged` the skill offers to clone the remote again into `<KB>-fresh`; the 
 
 ## Boundaries
 
-- It never edits anything under KB as a side effect of work in a code repository. Changes go through [Writing Project Knowledge](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), which writes on its own branch and routes the change to the owner.
+- It never edits anything under KB as a side effect of work in a code repository, a drafted `todo/` item included. Changes go through [Writing Project Knowledge](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), which writes on its own branch and routes the change to the owner.
 - Git in KB is limited to the two scripts and `git log`. The side effects allowed are a fast-forward of a clean default branch, a clone and a registry entry after the person chose a folder, and a `settings.local.json` entry after they said yes.
 
 ## Related skills

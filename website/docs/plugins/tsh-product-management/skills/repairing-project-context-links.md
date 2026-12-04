@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "3f2ee9c54312d632d9da696bd1550fea94718e9a7d2104f3240b0e08bfaac2c0"
+sources_hash: "2d783334f26e97090d2a43e22dc585270483273b9dc925812752d40cab0d8ae0"
 ---
 
 # Repairing Project-Context Links
@@ -40,7 +40,7 @@ The two scripts are copied into every knowledge base by [Initializing Project Co
 
 | Script            | Checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_links.py`  | Every relative markdown link points at a file or folder that is part of the corpus. Inside a git repository the corpus is the set of **tracked** files, because a link that resolves on one disk but was never committed is already broken for everyone else. External links, bare `#anchor` links and links that resolve outside the repository (citations) are skipped. Every markdown filename must be kebab-case, with a few allowed forms: dotted suffixes, a structural underscore prefix, zero-padded decision records, and the uppercase files README, CLAUDE, SKILL, GUIDE and CHANGELOG |
+| `check_links.py`  | Every relative markdown link points at a file or folder that is part of the corpus. Inside a git repository the corpus is the set of **tracked** files, because a link that resolves on one disk but was never committed is already broken for everyone else. External links, bare `#anchor` links and links that resolve outside the repository (citations) are skipped. A link from a document under `docs/` into `todo/` fails. Every markdown filename must be kebab-case, with a few allowed forms: dotted suffixes, a structural underscore prefix, zero-padded decision records, and the uppercase files README, CLAUDE, SKILL, GUIDE and CHANGELOG |
 | `check_tables.py` | A ragged row (cell count differs from the header), a header and separator with different cell counts, a split table (a blank line between two body rows), and a glued trailer (text on the line directly after the last row)                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## How it works
@@ -51,6 +51,8 @@ The two scripts are copied into every knowledge base by [Initializing Project Co
    1. **Moved or renamed.** Search the corpus for the basename. One plausible candidate means re-point the link; several means read the surrounding sentence to choose, and ask if it is still ambiguous.
    2. **Deleted on purpose.** Nothing matches and version control shows a deletion. Remove the link, keeping the sentence readable, or point it at the successor the deletion names.
    3. **Never existed.** No match anywhere. If it is a list entry, drop it. If the document is genuinely planned, leave plain text without a link.
+
+   A link from `docs/` into `todo/` resolves but is forbidden: a document never points at a finding nobody has decided. The link is removed and the sentence kept readable.
 4. **Fix naming violations**, then **fix tables**.
 5. **Verify, then commit and push only on a yes.** Re-run both scripts from W until clean, then the `Commit` question (message `docs: repair links and tables`) and the `Push` question. The report gives, per finding, what was broken, which of the three cases it was and what was done; it lists anything left unresolved and why, and names the branch.
 

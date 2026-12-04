@@ -1,7 +1,7 @@
 ---
 name: writing-project-knowledge
 description: "Adds or updates a document in a project's knowledge base — the `<project>-context` repository — picking the owning workspace, applying the state-of-today rule, updating the workspace index, and naming the owner who reviews it. Use when something learned or changed on such a project should be written down."
-when_to_use: "Trigger on: 'write this down', 'document this', 'update the doc on X' in a project with a `*-context` repository; recording a requirement, constraint, integration detail or process change; correcting a document that no longer matches reality; a workshop or call that produced knowledge worth keeping."
+when_to_use: "Trigger on: 'write this down', 'document this', 'update the doc on X' in a project with a `*-context` repository; recording a requirement, constraint, integration detail or process change; correcting a document that no longer matches reality; a workshop or call that produced knowledge worth keeping; adding a finding, such as two documents that disagree, to the knowledge base's `todo/` list."
 ---
 
 # Writing project knowledge
@@ -40,6 +40,24 @@ the same change, or delete it; if it must be kept, add the banner:
 
 Filenames are kebab-case. Link only to files that exist in the repository.
 
+**A disagreement this change does not settle goes to `todo/`.** Fix another document
+only when what the person told you settles which one is right. When two live documents
+disagree and nothing in this change says which holds, change neither: add an item to
+the todo list in this same change (below), and name the owner who decides.
+
+**Adding a todo item** — a row `navigating-project-context` drafted, one the person
+describes, or one from the paragraph above. Propose the branch as `docs/todo-<topic>`
+in Step 1. The target is `W/todo/README.md`, or the file it lists for that area. Use
+Step 2 only to find the owner who decides, for the **Decides** column; Steps 3 and 5 do
+not apply, because the list is its own index. Read the list's rules first.
+An item whose evidence names the same sources on the same point is the same finding:
+cite it, add nothing. Otherwise append the row with the next ID, one above the highest
+in any file under `W/todo/`, and status `open`. Evidence links point into `docs/`,
+never the other way round. A knowledge base without `todo/` gets it from
+`${CLAUDE_PLUGIN_ROOT}/skills/initializing-project-context/templates/catalog/__SLUG__-context/todo/README.md.tmpl`,
+copied as `todo/README.md`; its `scripts/check_links.py` stays as it is. Set an item `taken` or `rejected` only when the person
+reports the owner's decision, with the date and where it went or why.
+
 **Step 5 — Update the index.** Add or adjust the entry in the workspace's `README.md`
 in this same change. A document nothing links to will not be found.
 
@@ -59,11 +77,13 @@ after that review is merged.
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Read the target workspace's `CLAUDE.md` before writing. Its rules outrank this skill. |
+| MUST | Read the target workspace's `CLAUDE.md` before writing a document there. Its rules outrank this skill. For a todo item, read it for the owner who decides. |
 | NEVER | Add a document that contradicts a live one. Update the live one, or banner it. |
 | NEVER | Record a decision here. A choice with alternatives is a decision record: invoke `/tsh-core:managing-decision-records` with **`W/docs/decisions/`** as the archive — never a code repository's own folder, and never this skill. |
 | NEVER | Set or change a decision record's status. |
-| MUST | Update the workspace `README.md` index in the same change as the document. |
+| MUST | Update the workspace `README.md` index in the same change as a document. A todo item needs no index entry. |
 | MUST | Leave both checker scripts passing, and name the owner who reviews the change. |
 | NEVER | Create the branch, commit or push without that step's own yes; write in the person's clone (the one exception — a knowledge base with no remote yet — is in `locating-project-context.md`); push to the default branch; or open, merge or approve the pull request. |
 | NEVER | Invent a fact to fill a gap. Write what is known and name the gap as a gap. |
+| NEVER | Settle a disagreement nobody decided by fixing one side. It is a todo item for the owner who decides. |
+| NEVER | Delete a todo row, reuse its ID, or add a second item for a finding the list already holds. |

@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "87ca6655d83eceb48e60a30f73d6e41a12eb772ae4e4a43f19da10a58fe93935"
+sources_hash: "a5d2155876ebe704be8cf2f1d9568459c7ec409adf9f224b731cd881c7f22f30"
 ---
 
 # Writing Project Knowledge
@@ -25,6 +25,7 @@ Writes into the project's knowledge base under the rules of the workspace that o
 - Recording a requirement, constraint, integration detail or process change.
 - Correcting a document that no longer matches reality.
 - A workshop or call that produced knowledge worth keeping.
+- Adding a finding, such as two documents that disagree, to the knowledge base's `todo/` list.
 
 ## What it covers
 
@@ -34,6 +35,8 @@ Writes into the project's knowledge base under the rules of the workspace that o
 | **Owning workspace**  | Reads `docs/README.md`, picks the one workspace whose scope covers the topic, then reads that workspace's `CLAUDE.md` for its owner and rules. When two fit, it chooses the one that owns the outcome and says which it rejected                                                            |
 | **Update, don't add** | Reads the workspace `README.md` and the documents it names first. Updating a document in place beats adding another; a file is created only when nothing covers the topic                                                                                                                   |
 | **State of today**    | Present tense, current state, no history; history lives in version control. A document the change makes wrong is fixed in the same change, deleted, or given a `DEPRECATED` banner with a pointer to the successor                                                                          |
+| **Disagreements**     | Another document is fixed only when what the person said settles which one is right. Two live documents that disagree with nothing in the change to settle it stay as they are: the change adds a `todo/` item for the owner who decides instead |
+| **Todo items**        | A row drafted by Navigating Project Context, one the person describes, or one from a disagreement goes to `todo/README.md` (or the file it lists for that area), on a branch `docs/todo-<topic>`. The owning workspace's `CLAUDE.md` is read only for the owner who decides, and no index entry is needed, because the list is its own index. The row is checked against the list first, so a finding already there is cited rather than added twice, then appended with the next ID and status `open`. A knowledge base created before `todo/` existed gets it from the scaffold's template; its `scripts/check_links.py` is left as it is. An item becomes `taken` or `rejected` only when the person reports the owner's decision |
 | **Index**             | The entry in the workspace `README.md` is added or adjusted in the same change; a document nothing links to will not be found                                                                                                                                                               |
 | **Checks**            | `scripts/check_links.py` and `scripts/check_tables.py` run from the worktree until clean                                                                                                                                                                                                    |
 | **Review**            | The report names the workspace, the files, the branch, and the owner from that workspace's `CLAUDE.md` who reviews it. The change reaches everyone only after the pull request is merged                                                                                                    |
@@ -51,7 +54,7 @@ The deprecation banner, placed under the document's title:
 1. **Locate the knowledge base and open a branch.** Resolve and sync KB through the shared guide, propose the branch with `write_worktree.py start`, and create it only after the person answers `Create`. The worktree is called W; everything is read and written under W.
 2. **Find the owning workspace** in `W/docs/README.md`, then read its `CLAUDE.md`. Its rules outrank this skill.
 3. **Look for the document that already exists.**
-4. **Write it**, in kebab-case filenames, linking only to files that exist in the repository. Fix or banner anything the change contradicts.
+4. **Write it**, in kebab-case filenames, linking only to files that exist in the repository. Fix or banner anything the change contradicts; a disagreement the change does not settle becomes a `todo/` item.
 5. **Update the index** in the workspace `README.md`.
 6. **Verify, then commit and push only on a yes**: both checkers, then the `Commit` and `Push` questions.
 
@@ -84,6 +87,7 @@ The worktree is placed at `<KB parent>/<KB name>-worktrees/<branch>`, with each 
 | MUST     | Update the workspace `README.md` index in the same change; leave both checkers passing; name the reviewing owner                                                                                                 |
 | NEVER    | Create the branch, commit or push without that step's own yes; write in the person's clone (except for a knowledge base with no remote yet); push to the default branch; open, merge or approve the pull request |
 | NEVER    | Invent a fact to fill a gap                                                                                                                                                                                      |
+| NEVER    | Settle a disagreement nobody decided by fixing one side; delete a todo row, reuse its ID, or add a second item for a finding already listed                                                                       |
 
 ## Related skills
 

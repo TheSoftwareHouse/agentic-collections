@@ -58,7 +58,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "78691755dc39231bfe3d1baa7afd51aec42ca12934ebd5530017452147bc3a40"
+sources_hash: "9f0314a746f7b5938ef054d911b258ec4bfc20c33f7092fb43e0f841030325d6"
 ---
 
 # Use cases
@@ -219,7 +219,7 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 A project's scope, decisions, vocabulary and owners can live in one `<project>-context` repository. [`/tsh-product-management:initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context) scaffolds it as a local git repository, publishes it to Bitbucket, GitHub or any git host after asking, and connects code repositories to it: committed for the team's own repositories, local-only for a client's. Connecting a repository enables the plugin there, so an engineer or tester gets the knowledge-base skills without installing anything.
 
-From then on, [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) reads the knowledge base before work that depends on it and cites the file, its last change and its owner behind every project fact. [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) adds or updates a document in the owning workspace, on its own branch, creating, committing and pushing only after asking, and names the owner who reviews it.
+From then on, [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) reads the knowledge base before work that depends on it and cites the file, its last change and its owner behind every project fact. [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) adds or updates a document in the owning workspace, on its own branch, creating, committing and pushing only after asking, and names the owner who reviews it. Two documents that disagree are not fixed on the spot: the finding goes to the knowledge base's `todo/` list until the owner who decides takes it or rejects it.
 
 **Start:** `/tsh-product-management:initializing-project-context` in the folder where the project should live · Walkthrough: [Project context](/docs/workflows/project-context)
 

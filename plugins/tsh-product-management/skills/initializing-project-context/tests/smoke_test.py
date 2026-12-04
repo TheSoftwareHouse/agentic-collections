@@ -111,6 +111,9 @@ def main():
         links, tables = gates(ctx)
         check("check_links.py passes", links[0] == 0, links[1][-300:])
         check("check_tables.py passes", tables[0] == 0, tables[1][-300:])
+        todo = (ctx / "todo" / "README.md").read_text(encoding="utf-8") if (ctx / "todo" / "README.md").is_file() else ""
+        check("a new knowledge base has todo/README.md with an empty list",
+              "| ID | Finding | Evidence | Proposed action | Decides | Status |" in todo, todo[:200])
         for extra in ("check_decisions.py", "check_plugin.py"):
             r = py(ctx / "scripts" / extra, cwd=ctx)
             check(f"{extra} passes", r[0] == 0, r[1][-300:])
@@ -223,6 +226,12 @@ def main():
         code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
         check("after git init with nothing committed: warns, walks the tree, passes",
               code == 0 and "no tracked files yet" in out, out[-300:])
+        glossary = fresh / "docs" / "glossary.md"
+        glossary.write_text(glossary.read_text(encoding="utf-8")
+                            + "\nOpen findings: [todo](../todo/README.md).\n", encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("check_links.py fails a link from docs/ into todo/",
+              code == 1 and "forbidden link -> ../todo/README.md" in out, out[-300:])
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

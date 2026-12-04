@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "ed6722647b06a72844fe69f1d7e57d22cb9399d758bd20cdfa63da54c6251d3e"
+sources_hash: "e4f62e68e54b674e3ea21c6e6abd01e0a687a7a7e2662d5fea8de9c50331a2cd"
 ---
 
 # Orchestrating Business Analysis

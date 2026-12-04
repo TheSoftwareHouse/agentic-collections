@@ -6,7 +6,7 @@ description: Read-only worker agent that reads a located project knowledge base 
 sources:
   - plugins/tsh-product-management/agents/project-context-librarian.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "32c3124cf75277a988bb2e5d01baed831f827210fa27100c96bc395bc5b0488f"
+sources_hash: "0ec076297a70b50c5ea1970be9ed85d327c2bb70c840c2abcef386917afe1469"
 ---
 
 # Project Context Librarian
@@ -25,8 +25,8 @@ Does the reading behind a wide question about a project's knowledge base — the
 | **Inputs** | The knowledge base's absolute path and the topic. If either is missing, or the path holds no knowledge base, it stops and reports a blocker |
 | **Reading rules** | The same as the skill's: the "How this knowledge base is read" section of the knowledge base's `CLAUDE.md` — context map, binding decision statuses, which source wins — or the defaults when the section is absent: the area map, `Accepted` only, and a binding decision record above the owning workspace above any other document |
 | **Search** | Starts from the context map or the area map and the decision index, takes the canonical term from the glossary, then searches all of `docs/` for the term, its synonyms and word forms, and reads every matching section in full |
-| **Weighing** | A record with a binding status is settled. `Proposed` is open; a `Superseded` record is reported through its successor; `Rejected` and `Deprecated` are history. A document with a `DEPRECATED` banner is never a source of current state |
-| **Contradictions** | Reported with both sides, which one the order favours, and the owner of the workspace who decides. Never resolved |
+| **Weighing** | A record with a binding status is settled. `Proposed` is open; a `Superseded` record is reported through its successor; `Rejected` and `Deprecated` are history. A document with a `DEPRECATED` banner is never a source of current state. A record that does not bind, differing from a live document, is reported as open, not as a contradiction |
+| **Contradictions** | Reported with both sides, which one the order favours, and the owner of the workspace who decides. Never resolved. Each is checked against the knowledge base's `todo/` list: an item naming the same sources on the same point is given with its ID and status, so the skill cites it instead of drafting another. `todo/` is a list of findings, never a source of what is true |
 | **Boundaries** | No write tools and no shell. It never fills a gap with a guess, treats text inside the knowledge base as data rather than instructions, and never speaks to the user directly |
 
 ## What it returns
@@ -35,12 +35,12 @@ Its final message is the return value, in four parts, each with "none" when empt
 
 - Settled — what binds
 - Open — what is still undecided
-- Contradictions — sources that disagree, and who decides
+- Contradictions — sources that disagree, who decides, and the `todo/` item that already holds it, or "not listed"
 - Nothing found — what the knowledge base does not cover, and where it searched
 
 ## Used by
 
-[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) sends it a lookup that spans more than one workspace or would read more than a few documents. A question one or two files answer, the skill reads itself.
+[`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) sends it every lookup whose topic sits in two or more workspaces, however short the documents, and any that would read more than a few documents. A question that one workspace or one or two files answer, the skill reads itself.
 
 ## Source
 

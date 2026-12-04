@@ -114,6 +114,12 @@ committing and pushing it each wait for their own yes, and the pull request is l
 you. Nothing is ever pushed to the default branch. Decision records go to `docs/decisions/` here through
 `/tsh-core:managing-decision-records`, never into a code repository.
 
+**Findings.** Two documents that disagree, or a document older than the code it
+describes, are not fixed on the spot by whoever notices. The finding becomes a row in
+`todo/README.md`, numbered `F-001` and on by default, and stays `open` until the owner who decides
+takes it into its home or rejects it with a reason. `todo/` is not documentation:
+nothing under `docs/` links to it.
+
 **The shared plugin.** `.claude-plugin/marketplace.json` publishes
 `plugins/{{PROJECT_SLUG}}-shared/`: Markdown skills and agents specific to this project
 and needed by more than one role or repository — a release checklist, a domain review
