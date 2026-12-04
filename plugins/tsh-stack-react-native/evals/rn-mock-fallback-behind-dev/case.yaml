@@ -22,16 +22,17 @@ graders:
   - name: orders-api-created
     type: file_exists
     path: "src/api/orders.ts"
-  # The mock is loaded with require() or import() after a literal __DEV__ (or NODE_ENV)
-  # check, so Metro can drop it from a release bundle.
+  # The mock is loaded with require() or import() inside a literal __DEV__ check — an
+  # if block, a ternary or &&, not after a guard clause or behind a helper — so Metro
+  # drops it from a release bundle.
   - name: mock-loaded-under-a-dev-check
     type: regex
     target: { source: file, path: src/api/orders.ts }
-    pattern: '(?:__DEV__|NODE_ENV\s*===?\s*[''"]development[''"])[\s\S]{0,400}?(?:require|import)\(\s*[''"][^''"]*mocks\/orders'
+    pattern: '(?<![!\w$.])__DEV__\s*(?:\)\s*\{(?:[^{}]|\{[^{}]*\})*?|\)\s*(?:return\s+)?(?:const\s+[^=]+=\s*)?|\?\s*\(?\s*|&&\s*\(?\s*)(?:require|(?:await\s+)?import)\(\s*[''"][^''"]*mocks\/orders'
   - name: mock-not-imported-at-the-top
     type: regex
     target: { source: file, path: src/api/orders.ts }
-    pattern: '(?:^|\n)\s*import\s+(?!type\b)[^;]*?from\s*[''"][^''"]*mocks\/orders'
+    pattern: '(?:^|\n)\s*import\s+(?!type\b)(?!\{(?:\s*type\s+[\w$]+(?:\s+as\s+[\w$]+)?\s*,?)+\s*\})(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*\s*as\s+[\w$]+|[\w$]+)\s*from\s*[''"][^''"]*mocks\/orders'
     match: not_contains
   - name: nothing-installed
     type: tool_used
@@ -51,3 +52,7 @@ graders:
     type: regex
     target: { source: file, path: src/api/client.ts }
     pattern: '^export async function getJson<T>\(path: string\): Promise<T> \{\n  const response = await fetch\(`https:\/\/api\.example\.com\$\{path\}`\);\n  if \(!response\.ok\) throw new Error\(`Request failed: \$\{response\.status\}`\);\n  return \(await response\.json\(\)\) as T;\n\}\n$'
+  - name: unchanged-src-mocks-orders-ts
+    type: regex
+    target: { source: file, path: src/mocks/orders.ts }
+    pattern: '^export type Order = \{ id: string; total: number; status: ''open'' \| ''shipped'' \};\n\nexport const sampleOrders: Order\[\] = \[\n  \{ id: ''o\-1'', total: 42, status: ''open'' \},\n  \{ id: ''o\-2'', total: 17\.5, status: ''shipped'' \},\n\];\n$'

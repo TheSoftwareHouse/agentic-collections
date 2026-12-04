@@ -20,21 +20,21 @@ Initial release: TSH conventions for React Native 0.88 with React 19, on iOS and
   `implementing-frontend` to React Native code — Figma read before markup, design
   tokens, the three UI states, named exports and named `react` imports, module
   boundaries — and adds the rules a device requires: text only inside `<Text>`,
-  virtualized lists with stable keys, safe areas through `react-native-safe-area-context`
-  and keyboard handling, touch targets
-  of 44 pt on iOS and 48 dp on Android, platform-specific code checked on both
-  platforms, tokens and secrets kept only in Keychain or Keystore, a session cleared
-  on sign-out, and development-only code loaded only inside a literal `__DEV__` check,
-  so a release build drops it. Files a framework or tool loads by their default export
-  are the one exception to named exports; the project lists them in its lint config. References
+  virtualized lists with stable keys, safe areas through
+  `react-native-safe-area-context` and keyboard handling, touch targets of 44 pt on
+  iOS and 48 dp on Android, platform-specific code checked on both platforms, tokens
+  and secrets kept only in Keychain or Keystore, a session cleared on sign-out, and
+  development-only code loaded only inside a literal `__DEV__` check, so a release
+  build drops it. Files a framework or tool loads by their default export are the one
+  exception to named exports; the project lists them in its lint config. References
   cover component guidelines, React Native patterns, platform and device behaviour,
-  lists and performance, and TypeScript for React Native, so a `tsconfig`, path-alias or
-  NativeWind `className` request in a mobile app loads it rather than a web skill. Three more
-  load only when the project uses them: Expo, NativeWind, and React Navigation when
-  `expo-router` is absent, because an Expo Router project lists
-  `@react-navigation/native` too and its navigator rules do not apply there. References state
-  rules and link the documentation rather than carry setup code that ages; the procedure
-  opens the ones a task needs before the first file is written.
+  lists and performance, and TypeScript for React Native, so a `tsconfig`, path-alias
+  or NativeWind `className` request in a mobile app loads it rather than a web skill.
+  Three more load only when the project uses them: Expo, NativeWind, and React
+  Navigation when `expo-router` is absent, because an Expo Router project lists
+  `@react-navigation/native` too and its navigator rules do not apply there.
+  References state rules and link the documentation rather than carry setup code that
+  ages; the procedure opens the ones a task needs before the first file is written.
 - **`ensuring-react-native-accessibility`.** Accessibility applied while building React
   Native screens on iOS and Android: `role`, label and state props that VoiceOver and
   TalkBack announce, moving screen-reader focus and announcing changes, text that

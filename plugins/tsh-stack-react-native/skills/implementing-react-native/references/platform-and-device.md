@@ -54,7 +54,7 @@ Docs: [Pressable](https://reactnative.dev/docs/pressable), [View `hitSlop`](http
 ```tsx
 <Pressable
   onPress={onClose}
-  hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+  // closeButton sets minWidth and minHeight to 48 and centres the icon
   style={({ pressed }) => [styles.closeButton, pressed && styles.closeButtonPressed]}
   role="button"
   aria-label={t('close')}

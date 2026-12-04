@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "bd71f2d10e051750c01e64f2b8dbd05fb10eee9d6de7f2b14c165448086a0d79"
+sources_hash: "be7d056600526c4773f75b635be9618af3611c3ee392e3b64e0378c998d59e0c"
 ---
 
 # UI verification

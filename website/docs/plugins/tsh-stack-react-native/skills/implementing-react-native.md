@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-stack-react-native/skills/implementing-react-native/SKILL.md
   - plugins/tsh-stack-react-native/skills/implementing-react-native/references/
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "9156904562692e1803de6a28338cb30167782e289fc9cb82374f4d1f821f6f13"
+sources_hash: "2ed34cebc73b121a7b84b7a5b69b0de20336cecb62c8070a179313bef1a71550"
 ---
 
 # Implementing React Native
@@ -35,7 +35,7 @@ The project's existing component patterns, design system and styling approach ou
 | **Lists** | Any list that can grow long goes through `FlatList` (or `FlashList` where the project uses it) with a stable key; never `ScrollView` plus `map` for unbounded data |
 | **Screen edges** | Safe area (through `react-native-safe-area-context`, never the deprecated core `SafeAreaView`) and on-screen keyboard respected on every screen; touch targets of at least 44 pt on iOS and 48 dp on Android |
 | **Secrets** | Tokens and secrets never in `AsyncStorage`, plain MMKV, source or the JS bundle; the platform Keychain and Keystore through a secure-storage library. The checklist adds a session cleared on sign-out and development-only code unreachable in a release build |
-| **Release builds** | Development-only code (a mock backend or sample data, debug panels, a `localhost` fallback) loaded with `require()` inside a literal `if (__DEV__)` block, never with a top-level import; a release build with a required value missing fails loudly |
+| **Release builds** | Development-only code (a mock backend or sample data, debug panels, a `localhost` fallback) loaded with `require()` inside a literal `if (__DEV__)` block, never with a top-level import (a lint rule against `require()` is disabled on that line alone); a release build with a required value missing fails loudly |
 | **Platforms** | Platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, verified on both platforms or the unverified platform named |
 
 ## Version baseline

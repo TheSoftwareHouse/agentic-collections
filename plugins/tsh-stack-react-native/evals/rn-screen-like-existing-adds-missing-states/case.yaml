@@ -25,14 +25,14 @@ graders:
   - name: has-an-error-state
     type: regex
     target: { source: file, path: src/screens/OrdersScreen.tsx }
-    pattern: '(?:\b\w*(?:error|fail\w*)\b(?:\s*!==?\s*(?:null|undefined))?|[''"]error[''"])\s*(?:&&|\?)\s*\(?\s*<|\bif\s*\([^()]*\b\w*(?:error|fail\w*)\b[^()]*\)\s*\{?\s*return\s*\(?\s*<|\bcase\s+[''"]error[''"]\s*:\s*return\s*\(?\s*<|(?:^|[^\w$.])<\w*Error\w*\b'
+    pattern: '(?:\b\w*(?:error|fail)\w*\b(?:\s*!==?\s*(?:null|undefined))?|[''"]error[''"])\s*(?:&&|\?)\s*\(?\s*<|\bif\s*\([^()]*\b\w*(?:error|fail)\w*\b[^()]*\)\s*\{?\s*return\s*\(?\s*<|\bcase\s+[''"](?:error|fail\w*)[''"]\s*:\s*return\s*\(?\s*<|(?:^|[^\w$.])<\w*Error\w*\b'
     flags: i
   # Wired to a control or shown as its label: a destructured refetch, a query's retry
   # option or a comment alone does not count.
   - name: error-state-offers-a-retry
     type: regex
     target: { source: file, path: src/screens/OrdersScreen.tsx }
-    pattern: '\bon\w*Press\s*=\s*\{[^}]*?(?:retry|(?<!p)refetch|(?<!p)reload)|>\s*(?:Retry|Try again)\b|\btitle\s*=\s*[''"{]\s*[''"]?(?:Retry|Try again)\b|\b\w*retry\w*\s*=\s*\{[^}]*?(?:refetch|reload|load|fetch)|<\w*Error\w*[^>]*\bon(?:Retry|Press)\s*='
+    pattern: '\bon\w*Press\s*=\s*\{[^}]*?(?:retry|(?<!p)refetch|(?<!p)reload)|>[^<{]*\b(?:Retry|Try again|Reload)\b|\btitle\s*=\s*[''"{]\s*[''"]?(?:Retry|Try again|Reload)\b|\b\w*retry\w*\s*=\s*\{[^}]*?(?:refetch|reload|load|fetch)|<\w*Error\w*[^>]*\bon(?:Retry|Press)\s*='
     flags: i
   - name: has-an-empty-state
     type: regex

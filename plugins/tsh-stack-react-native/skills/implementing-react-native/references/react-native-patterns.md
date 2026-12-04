@@ -149,7 +149,9 @@ list, `ListEmptyComponent` renders the empty state.
 build — see `lists-and-performance.md`. `memo` only helps when re-renders are
 measurably expensive and props don't change often. With the React Compiler on (Expo
 SDK 58's template sets `"reactCompiler": true` under `experiments` in `app.json`), the
-compiler memoizes for you: do not add `memo`, `useMemo` or `useCallback` by hand.
+compiler memoizes for you: do not add `memo`, `useMemo` or `useCallback` by default; keep
+`useMemo` and `useCallback` as an escape hatch, for example to hold an effect's dependency
+stable ([React Compiler](https://react.dev/learn/react-compiler/introduction)).
 
 ## Lint rules for device code
 
