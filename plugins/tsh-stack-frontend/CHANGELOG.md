@@ -14,6 +14,16 @@ describes.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.3.1] - 2026-12-04
+
+### Fixed
+
+- **A file a framework or tool loads by its default export is no longer a violation.**
+  `implementing-frontend` forbade every `export default`, but story meta, route files,
+  config files and app entry points need one. The rule now makes them the exception and
+  leaves the list of paths to the project's lint config, as `implementing-react-native`
+  does.
+
 ## [0.3.0] - 2026-10-30
 
 ### Changed
