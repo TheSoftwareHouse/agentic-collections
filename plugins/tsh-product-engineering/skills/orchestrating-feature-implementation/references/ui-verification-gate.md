@@ -14,7 +14,8 @@ layout change as a "narrow code fix" to skip the gate. A UI task without a Figma
 reference: stop and get the URL from the user, then record it in the plan — never
 skip verification and never guess the design.
 
-**A React Native screen is outside this gate.** It renders on a device, not in the
+**A React Native screen is outside this gate** — a screen of an app whose `package.json`
+depends on `react-native`, Expo included, even when it also builds for the web. It renders on a device, not in the
 browser the capture worker drives, and a web build of it is not what ships. Delegate
 the task to `ui-engineer` as usual — it still reads the design first — then close
 the item as **VERIFICATION NOT RUN (React Native screen)**: tell the user which
@@ -199,6 +200,8 @@ user, rerun capture with the same pinned URL, and re-verify:
   item at `VERIFICATION NOT RUN` and resolve with the user.
 - An item may become `ESCALATED` from a blocker only when the user explicitly
   acknowledges it as unresolved.
+- **A React Native screen** is the one blocker with no rerun: it closes on the
+  user's acknowledgement, as the opening of this file says.
 - **Every iteration directory ends with a report, or an explanation.** When a
   capture round is superseded before any reviewer saw it, write a one-line
   `iteration-<N>/report.md` saying so and why. A directory holding artifacts nobody

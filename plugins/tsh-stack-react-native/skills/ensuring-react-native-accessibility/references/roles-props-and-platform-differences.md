@@ -93,7 +93,7 @@ From [accessibilityinfo](https://reactnative.dev/docs/accessibilityinfo):
 | --- | --- | --- |
 | `sendAccessibilityEvent(ref, 'focus')` | both | Move screen-reader focus; `ref` is the host component's ref (`ref.current`). The target needs `accessible={true}`. To return focus when a modal or sheet closes, call it on the trigger's ref. `'click'`, `'viewHoverEnter'` and `'windowStateChange'` are Android only. |
 | `setAccessibilityFocus(reactTag)` | — | Deprecated; use `sendAccessibilityEvent` with `'focus'`. |
-| `announceForAccessibility(text)` | both | Speak a message. Interrupts current speech by default. |
+| `announceForAccessibility(text)` | both | Speak a message. Interrupts current speech by default. Use it on iOS; Android 16 deprecates such announcements for all apps ([Android 16 behavior changes](https://developer.android.com/about/versions/16/behavior-changes-all)), so on Android mark the region with `aria-live` instead. |
 | `announceForAccessibilityWithOptions(text, { queue, priority })` | iOS options | `queue: true` waits behind current speech; `priority` is `'low'`, `'default'` or `'high'`. |
 | `getRecommendedTimeoutMillis(ms)` | Android | The user's "Time to take action" setting — use it for toasts and auto-dismissed UI. |
 

@@ -2,10 +2,10 @@
 title: UI Engineer
 sidebar_label: ui-engineer
 sidebar_position: 5
-description: Implements UI components and frontend changes from a design reference, fetching the Figma design before writing code and verifying the rendered result in a browser against it.
+description: Implements UI components and frontend changes from a design reference, fetching the Figma design before writing code and, for web UI, verifying the rendered result in a browser against it.
 sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "7572f864887cd9ab38fc63b8ab85d61489349340e9f669bc0ce3309b7b8862f1"
+sources_hash: "56d6a9ce387895a69a03562b89d227eab8695790c6c9b5a5ec89ad4d9ab1d341"
 ---
 
 # UI Engineer

@@ -18,9 +18,10 @@ alone reaches nobody.
 
 ### Fixed
 
-- **A Storybook `meta` default export is no longer a violation.** `implementing-frontend`
-  forbade every `export default`, but the story format requires one for the story
-  file's `meta`. The rule now names it as the exception, as `implementing-react-native`
+- **A file a framework or tool loads by its default export is no longer a violation.**
+  `implementing-frontend` forbade every `export default`, but story meta, route files,
+  config files and app entry points need one. The rule now makes them the exception and
+  leaves the list of paths to the project's lint config, as `implementing-react-native`
   does.
 
 ## [0.3.0] - 2026-10-30

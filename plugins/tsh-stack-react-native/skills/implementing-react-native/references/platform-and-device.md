@@ -32,7 +32,7 @@ Docs: [Flexbox](https://reactnative.dev/docs/flexbox),
 | Severity | Rule |
 | --- | --- |
 | MUST | Expect different flexbox defaults than CSS: `flexDirection` is `column`, `alignContent` is `flex-start`, `flexShrink` is `0`, and `flex` takes a single number. Do not port web layout unchanged. |
-| MUST | Write dimensions as unitless numbers (density-independent points). No `px`, `rem` or `%`-of-font units. |
+| MUST | Write fixed dimensions as unitless numbers (density-independent points); a percentage string (`'50%'`) is also valid. No `px`, `rem` or `em`. |
 | MUST | Take colours, spacing and radii from the project's tokens, as everywhere else in this skill. A token is a TypeScript value, not a CSS variable. |
 | PREFER | `StyleSheet.create` or the project's styling library over inline style objects; keep the lint rules `react-native/no-inline-styles` and `react-native/no-color-literals` on. |
 | MUST | Where the app supports dark mode, read the light or dark scheme with `useColorScheme` and map it to a token set. Never hard-code a second palette in a component. See [useColorScheme](https://reactnative.dev/docs/usecolorscheme). |
@@ -47,7 +47,7 @@ Docs: [Pressable](https://reactnative.dev/docs/pressable), [View `hitSlop`](http
 | MUST | Use `Pressable` for tappable elements. Do not write `onClick`, and do not use the older `Touchable*` components in new code. |
 | MUST | Show the pressed state by passing a function to `style`: `style={({ pressed }) => [styles.button, pressed && styles.pressed]}`. There is no hover state to rely on. |
 | MUST | Give every tappable element a touch area of at least 44 x 44 pt on iOS and 48 x 48 dp on Android. Apple: "a button needs a hit region of at least 44x44 pt" ([HIG — Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)); Android: 48 dp ([Touch target size](https://support.google.com/accessibility/android/answer/7101858)). The React Native docs' own 30–40 points is a lower bound we do not use. |
-| MUST | Grow a small visual (an icon) with `hitSlop`, not by enlarging the icon. The touch area never extends beyond the parent's bounds, so leave room in the parent. |
+| PREFER | Reach the touch target with `padding` or `minWidth` / `minHeight` on the `Pressable`, keeping the icon at its design size. Use `hitSlop` only when the layout cannot grow: on Android it does not enlarge the area a screen reader focuses, and it never extends beyond the parent's bounds. Never enlarge the icon itself. |
 | PREFER | On Android, add `android_ripple` for native feedback alongside the pressed style. |
 | MUST | Set `disabled` on a `Pressable` that must not react, and reflect it visually. |
 

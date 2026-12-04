@@ -53,7 +53,7 @@ deliberately does not block an `export default` declaration. Forbidding those ta
 | Severity | Rule |
 | --- | --- |
 | MUST | Enforce the no-default-export rule with `restrictDefaultExports`, not `restrictedNamedExports` alone — the latter lets `export default` pass lint. |
-| MUST | Scope the two exceptions in the config, not with inline disable comments: Storybook meta in `*.stories.tsx`, and Expo Router route files under `src/app/`. |
+| MUST | Scope the exceptions in the config, not with inline disable comments: list the paths of the files this project's framework and tools load by their default export, and nothing broader. |
 | NEVER | Widen an exception beyond those files. A default export anywhere else is a violation. |
 
 ```js
@@ -73,9 +73,9 @@ deliberately does not block an `export default` declaration. Forbidding those ta
   },
 },
 {
-  // Storybook reads the meta from the default export; Expo Router
-  // reads the screen component from a route file's default export.
-  files: ['**/*.stories.{ts,tsx}', 'src/app/**'],
+  // Files a framework or tool loads by their default export (route files,
+  // story meta, config files, the app entry point): this project's paths only.
+  files: [/* this project's paths */],
   rules: { 'no-restricted-exports': 'off' },
 },
 ```
@@ -147,7 +147,9 @@ list, `ListEmptyComponent` renders the empty state.
 
 **Rule of thumb**: don't memoize by default. Measure first, and measure on a release
 build — see `lists-and-performance.md`. `memo` only helps when re-renders are
-measurably expensive and props don't change often.
+measurably expensive and props don't change often. With the React Compiler on (Expo
+SDK 58's template sets `"reactCompiler": true` under `experiments` in `app.json`), the
+compiler memoizes for you: do not add `memo`, `useMemo` or `useCallback` by hand.
 
 ## Lint rules for device code
 

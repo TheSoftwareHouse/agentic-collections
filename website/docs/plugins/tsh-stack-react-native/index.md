@@ -23,7 +23,7 @@ TSH conventions for React Native 0.88 with React 19, on iOS and Android: the sam
 
 <PluginComponents plugin="tsh-stack-react-native" />
 
-The plugin ships two skills and one agent. Both skills are model-invocable: Claude loads them when the work matches their descriptions. The agent preloads both.
+The plugin ships the skills and the agent below. The skills are model-invocable: Claude loads them when the work matches their descriptions. The agent preloads them.
 
 `implementing-react-native` covers any change to React Native application code: Figma-first work, design tokens, the three UI states, named exports and `react` imports, and module boundaries. The device rules on top are text inside `<Text>`, virtualized lists with stable keys, safe areas and keyboard, touch targets (44 pt on iOS, 48 dp on Android), platform-specific code checked on both platforms, and tokens and secrets only in Keychain or Keystore. See [`implementing-react-native`](/docs/plugins/tsh-stack-react-native/skills/implementing-react-native).
 
@@ -33,9 +33,9 @@ The plugin ships two skills and one agent. Both skills are model-invocable: Clau
 
 ## References
 
-Five references are always available to `implementing-react-native`: `component-guidelines.md`, `react-native-patterns.md`, `platform-and-device.md`, `lists-and-performance.md` and `typescript-for-react-native.md`.
+These references are always available to `implementing-react-native`: `component-guidelines.md`, `react-native-patterns.md`, `platform-and-device.md`, `lists-and-performance.md` and `typescript-for-react-native.md`.
 
-Three more load only when the project uses the library. The core rules assume bare React Native; these add what each library changes.
+The rest load only when the project uses the library. The core rules assume bare React Native; these add what each library changes.
 
 | Reference | Loads when `package.json` depends on |
 | :-- | :-- |

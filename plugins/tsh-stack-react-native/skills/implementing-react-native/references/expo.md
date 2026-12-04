@@ -2,8 +2,8 @@
 
 Load this reference only when the project's `package.json` depends on `expo`; a bare React Native
 project never needs it. It targets Expo SDK 58 (React Native 0.88, React 19.3) and Expo Router.
-Check the pinned SDK in `package.json` first; for a newer SDK read the current docs through
-context7 before applying a row.
+Check the pinned SDK in `package.json` first; for an older or newer SDK read the current docs
+through context7 before applying a row.
 
 ## Routes and the `app` directory
 
@@ -15,8 +15,8 @@ project has and adjust the `src/app/**` globs here and in `react-native-patterns
 | --- | --- |
 | MUST | Keep `src/app/` for routes and layouts only. Every file in it becomes a screen (and a web page), so a component, hook or util placed there turns into a route. Put them in `src/components/`, `src/hooks/`, `src/utils/`. |
 | MUST | Keep route files thin: read params, compose components, return. Screen logic lives in components and hooks outside `app/`. |
-| MUST | Export a route file's component as `export default`. This is the one exception to `NEVER export default`, and it applies only to files inside `app/` (including `_layout.tsx`). |
-| NEVER | Use `export default` anywhere else, and never widen the ESLint `no-restricted-exports` override beyond the `app/` glob. |
+| MUST | Export a route file's component as `export default`: Expo Router loads it that way, so files inside `app/` (including `_layout.tsx`) are among the framework-required exceptions to `NEVER export default`. |
+| NEVER | Default-export a component outside `app/`, or widen the ESLint `no-restricted-exports` override to cover components. |
 | MUST | Name route files by their URL: `index.tsx` for the directory root, `[id].tsx` for a dynamic segment, `_layout.tsx` for shared UI such as headers and tab bars. |
 | PREFER | A named `ErrorBoundary` export from a route file over a hand-rolled boundary around the screen. It receives `error` and `retry` (`ErrorBoundaryProps` from `expo-router`); without one, the error goes to the nearest parent route's boundary. This is the "framework error boundary mechanism" for the third UI state. |
 
@@ -30,7 +30,7 @@ Sources: [core concepts](https://docs.expo.dev/router/basics/core-concepts/),
 | --- | --- |
 | PREFER | Turn on typed routes: `"experiments": { "typedRoutes": true }` in `app.json`, then `npx expo customize tsconfig.json` to add the required `include` entries, then `npx expo start` to generate the types. `href` on `<Link>` is then type-checked. The docs still label the feature beta, so say so when you enable it. |
 | MUST | Set a `scheme` in the app config before using deep links, and list the `expo-router` config plugin in `plugins`. |
-| MUST | Guard a screen with unsaved changes with `usePreventRemove` from `expo-router`, and continue the blocked action with the callback's `repeat()` after the user confirms ([router API](https://docs.expo.dev/versions/latest/sdk/router/)). Disabling the back gesture alone is not a guard. |
+| MUST | Guard a screen with unsaved changes with `usePreventRemove` from `expo-router`, and continue the blocked action with the callback's `repeat()` after the user confirms ([router API](https://docs.expo.dev/versions/latest/sdk/router/)). Both arrived in SDK 58: on SDK 56–57 import the hook from `expo-router/react-navigation`, whose callback has no `repeat()`, and dispatch the callback's `data.action` instead. Disabling the back gesture alone is not a guard. |
 | MUST | Treat every route param as untrusted input from outside the app: validate it before use, as you would a request parameter. |
 
 Sources: [typed routes](https://docs.expo.dev/router/reference/typed-routes/),

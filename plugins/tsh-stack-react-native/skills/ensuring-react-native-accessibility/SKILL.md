@@ -29,7 +29,7 @@ are the ones documented for React Native 0.88; on a newer major, check the
 | NEVER | Disable font scaling on body text (`allowFontScaling={false}`), or cap `maxFontSizeMultiplier` below 2 — Apple recommends letting text [enlarge to at least 200 percent](https://developer.apple.com/design/human-interface-guidelines/accessibility). Layouts grow with the text; no fixed heights on text containers. |
 | NEVER | Convey information through colour alone: error states need an icon or text besides the red border; status indicators need labels, not just coloured dots ([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility)). |
 | MUST | Meet contrast minimums: 4.5:1 for normal text, 3:1 for large text (thresholds per platform in the reference) — the thresholds [Apple](https://developer.apple.com/design/human-interface-guidelines/accessibility) and [Android](https://developer.android.com/guide/topics/ui/accessibility/apps) publish — in both light and dark appearances. |
-| MUST | Move screen-reader focus when context changes — into an opened custom modal or sheet (a native `<Modal>` opens its own window), back to the trigger when it closes, onto the first error after a failed submit — with `AccessibilityInfo.sendAccessibilityEvent(ref, 'focus')`, never the [deprecated `setAccessibilityFocus`](https://reactnative.dev/docs/accessibilityinfo); announce transient content (toasts, saved, errors) with `announceForAccessibility`, because `aria-live` is Android-only. |
+| MUST | Move screen-reader focus when context changes — into an opened custom modal or sheet (a native `<Modal>` opens its own window), back to the trigger when it closes, onto the first error after a failed submit — with `AccessibilityInfo.sendAccessibilityEvent(ref, 'focus')`, never the [deprecated `setAccessibilityFocus`](https://reactnative.dev/docs/accessibilityinfo); announce transient content (toasts, saved, errors) with `aria-live` on the region on Android, where Android 16 deprecates spoken announcements, and with `announceForAccessibility` on iOS, which has no live regions. |
 | NEVER | Make the screen reader say things twice or say noise: decorative images and duplicated text are hidden (`aria-hidden`), a label does not repeat the role ("Submit", not "Submit button" — [Android](https://developer.android.com/guide/topics/ui/accessibility/apps)), and a hint is added only where the label cannot say what happens. |
 | MUST | Honour Reduce Motion: read `AccessibilityInfo.isReduceMotionEnabled()`, subscribe to `reduceMotionChanged`, and replace automatic and repetitive animation when it is on ([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility)). |
 
@@ -56,8 +56,8 @@ this skill does not restate it.
    `accessibilityHint` only when the result is not obvious (VoiceOver users can turn
    hints off; TalkBack users cannot), form labels tied to inputs (`aria-labelledby`
    with `nativeID`, Android only — set `aria-label` on the input as well), state
-   props from rule 3, `sendAccessibilityEvent` and `announceForAccessibility` for
-   focus moves and transient messages. Full prop tables in the reference below.
+   props from rule 3, `sendAccessibilityEvent` for focus moves, and `aria-live` (Android) or
+   `announceForAccessibility` (iOS) for transient messages. Full prop tables in the reference below.
 4. **Check text, colour and touch** — run the screen at the largest system text
    size on both platforms: nothing clipped, overlapped or truncated without a way
    to read it; contrast at the minimums in both appearances; disabled states still

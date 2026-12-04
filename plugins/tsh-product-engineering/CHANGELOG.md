@@ -24,7 +24,9 @@ alone reaches nobody.
   installed, needs no dev server URL for such a screen, and reports its design
   fidelity as not verified, naming the platforms and states to check on a simulator.
   The UI verification gate, whose capture drives a browser, closes such a screen as
-  `VERIFICATION NOT RUN` once the user acknowledges it instead of capturing it.
+  `VERIFICATION NOT RUN` once the user acknowledges it instead of capturing it. It
+  counts as React Native any app whose `package.json` depends on `react-native`, Expo
+  included, even when the app also builds for the web.
 
 ## [0.12.2] - 2026-11-24
 

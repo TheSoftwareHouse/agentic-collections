@@ -1,7 +1,7 @@
 ---
 name: implementing-react-native
 description: "React Native rules for iOS and Android apps, Expo or bare: screens built from View, Text and Pressable, every string inside Text, virtualized lists with stable keys, safe area and keyboard handling, Keychain and Keystore for secrets, Platform.select and .ios/.android files, and a design read before layout when a mockup exists. Use when writing or refactoring app code that runs on a phone, simulator or emulator."
-when_to_use: "Trigger on: building or changing a React Native or Expo screen, Pressable touch targets, FlatList or FlashList screens, notch and keyboard overlap, StyleSheet work, Platform.select or .ios and .android files, storing a token on the device, sign-in, sign-out or refresh-token handling, a development-only mock or fallback that must not ship, a pull-to-refresh list, an unsaved-changes prompt on leaving a screen, running on a simulator or emulator, mobile data wiring or refactors, editing tsconfig.json or a path alias in a React Native or Expo app, a TypeScript upgrade there, or starting or upgrading a React Native app."
+when_to_use: "Trigger on: building or changing a React Native or Expo screen, Pressable touch targets, FlatList or FlashList screens, notch and keyboard overlap, StyleSheet work, Platform.select or .ios and .android files, storing a token on the device, sign-in, sign-out or refresh-token handling, a development-only mock or fallback that must not ship, a pull-to-refresh list, an unsaved-changes prompt on leaving a screen, NativeWind or Tailwind className styling, running on a simulator or emulator, mobile data wiring or refactors, editing tsconfig.json or a path alias in a React Native or Expo app, a TypeScript upgrade there, or starting or upgrading a React Native app."
 ---
 
 # Implementing React Native
@@ -53,7 +53,7 @@ The rules target **React Native 0.88 with React 19**. Read the project's
 | MUST | For a Figma-backed task, fetch and study the design through the Figma MCP before writing or editing any markup, layout, or styling. This pre-implementation design read is a hard gate, distinct from any post-implementation verification loop. |
 | NEVER | Implement from assumptions. Design context, tokens, or specs missing or unclear → stop and raise it (as a subagent, report the blocker to the caller; in the main conversation, ask the user). Missing information produces wrong UI; asking produces correct UI. |
 | MUST | Take every visual value (colors, spacing, typography, shadows, radii) from the project's design system tokens. No exact token match → use the closest existing token and document the deviation; a genuinely new value → flag it and ask before creating a token. |
-| NEVER | Use `export default`, untyped or `any` props, or a component with more than ~7 props where composition (children, slots, compound components) would do. Exceptions: a Storybook `meta` default export and Expo Router route files, where the framework requires it. |
+| NEVER | Use `export default`, untyped or `any` props, or a component with more than ~7 props where composition (children, slots, compound components) would do. Exception: a file a framework or tool loads by its default export (route files, story meta, config files, the app entry point). The project lists those paths in its lint config; everywhere else the rule holds. |
 | MUST | Handle all three UI states in every data-dependent component: loading (progress indicator), error (meaningful message plus recovery action), empty (helpful message when no data). |
 | MUST | Declare what the UI looks like from state; never imperatively manipulate the rendered views. Compose complex UIs from small, single-responsibility components. |
 | MUST | Import what you use from `react` by name: `import { useState, type ReactNode } from 'react'`. NEVER `import * as React`, `import React`, `React.useState`, `React.memo` or `React.FC`. A project that already uses the namespace style consistently keeps it; one that already mixes the two writes new code with named imports and converts a file only when it changes it anyway. |
@@ -63,6 +63,7 @@ The rules target **React Native 0.88 with React 19**. Read the project's
 | MUST | Render any list that can grow long through a virtualized list (`FlatList`, or `FlashList` where the project uses it) with a stable `keyExtractor` or `key`; NEVER `ScrollView` + `map` for unbounded data. |
 | MUST | Respect the safe area and the on-screen keyboard on every screen, and give each pressable a touch target of at least 44 pt on iOS and 48 dp on Android. |
 | NEVER | Store tokens or secrets in `AsyncStorage`, plain MMKV, source or the JS bundle; use the platform Keychain and Keystore through a secure-storage library. |
+| MUST | Keep development-only code — a mock backend or sample data, debug panels, a `localhost` fallback — out of release builds: load it with `require()` inside a literal `if (__DEV__)` block at the place that uses it, never with a top-level import or behind a helper function. A release build with a required value missing fails loudly; it never falls back to a development value. |
 | MUST | Isolate platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, and verify the change on both platforms — or name the platform you could not verify. |
 | MUST | Read `package.json` before writing code, and read the matching reference first when it depends on `expo` ([expo.md](./references/expo.md)), `nativewind` ([nativewind.md](./references/nativewind.md)) or `@react-navigation/native` without `expo-router` ([react-navigation.md](./references/react-navigation.md)); an Expo Router project navigates by `expo.md` even when `@react-navigation/native` is listed. Their framework rules — route files, class-based tokens, navigator structure — override the defaults here. |
 
@@ -142,7 +143,7 @@ the diff against it and the Non-negotiable Rules above.
 
 - UI verification against Figma (capture, tolerances, PASS gates) lives in the
   `tsh-product-engineering` plugin (`reviewing-ui` and its agents), which may not be
-  installed and drives a browser, so it does not cover React Native screens yet — name
+  installed and drives a browser, so it has no capture for React Native screens — name
   the gap rather than improvising verification here.
 - Screen-reader accessibility — roles, labels, state, focus, announcements, large text
   and reduced motion — is `ensuring-react-native-accessibility`, in this plugin

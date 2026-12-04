@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-stack-react-native/skills/implementing-react-native/SKILL.md
   - plugins/tsh-stack-react-native/skills/implementing-react-native/references/
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "fafb1617526f5e8ed03de01dca7e91f43923eefcb32373f1af995b6b147b2a5f"
+sources_hash: "945b4fca5a3a2ce102d887def16374f5f4e0491cb7d402b62afeb23ec2854e85"
 ---
 
 # Implementing React Native
@@ -27,7 +27,7 @@ The project's existing component patterns, design system and styling approach ou
 | **Figma-first** | For a Figma-backed task, the design is fetched and studied through the Figma MCP before any markup, layout or styling is written. This pre-implementation read is a hard gate, distinct from any post-implementation verification loop |
 | **No assumptions** | Missing or unclear design context, tokens or specs stop the work: a subagent reports the blocker to the caller, the main conversation asks the user |
 | **Design tokens** | Every visual value comes from the project's tokens. No exact match means the closest token plus a documented deviation; a genuinely new value is flagged and asked about before a token is created |
-| **Components** | Single responsibility, typed props, no `export default` (except a Storybook `meta` and Expo Router route files), no `any` props, no component with more than about 7 props where composition would do |
+| **Components** | Single responsibility, typed props, no `export default` (except files a framework or tool loads by their default export, listed in the project's lint config), no `any` props, no component with more than about 7 props where composition would do |
 | **React imports** | Named imports from `react`, for example `import { useState, type ReactNode } from 'react'`. Never `import * as React`, `import React`, `React.useState`, `React.memo` or `React.FC` |
 | **UI states** | Loading, error (a meaningful message plus a recovery action) and empty, in every data-dependent component |
 | **Modules** | A barrel `index.ts` only at a public API boundary, with named re-exports. After a move or rename, every importer is updated and the old file is deleted |
@@ -35,6 +35,7 @@ The project's existing component patterns, design system and styling approach ou
 | **Lists** | Any list that can grow long goes through `FlatList` (or `FlashList` where the project uses it) with a stable key; never `ScrollView` plus `map` for unbounded data |
 | **Screen edges** | Safe area and on-screen keyboard respected on every screen; touch targets of at least 44 pt on iOS and 48 dp on Android |
 | **Secrets** | Tokens and secrets never in `AsyncStorage`, plain MMKV, source or the JS bundle; the platform Keychain and Keystore through a secure-storage library. The checklist adds a session cleared on sign-out and development-only code unreachable in a release build |
+| **Release builds** | Development-only code (a mock backend or sample data, debug panels, a `localhost` fallback) loaded with `require()` inside a literal `if (__DEV__)` block, never with a top-level import; a release build with a required value missing fails loudly |
 | **Platforms** | Platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, verified on both platforms or the unverified platform named |
 
 ## Version baseline

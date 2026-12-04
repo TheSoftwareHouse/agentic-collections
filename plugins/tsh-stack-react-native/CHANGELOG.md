@@ -23,10 +23,12 @@ Initial release: TSH conventions for React Native 0.88 with React 19, on iOS and
   virtualized lists with stable keys, safe areas and keyboard handling, touch targets
   of 44 pt on iOS and 48 dp on Android, platform-specific code checked on both
   platforms, tokens and secrets kept only in Keychain or Keystore, a session cleared
-  on sign-out, and development-only code unreachable in a release build. References
+  on sign-out, and development-only code loaded only inside a literal `__DEV__` check,
+  so a release build drops it. Files a framework or tool loads by their default export
+  are the one exception to named exports; the project lists them in its lint config. References
   cover component guidelines, React Native patterns, platform and device behaviour,
-  lists and performance, and TypeScript for React Native, so a `tsconfig` or path-alias
-  request in a mobile app loads it rather than the web TypeScript skill. Three more
+  lists and performance, and TypeScript for React Native, so a `tsconfig`, path-alias or
+  NativeWind `className` request in a mobile app loads it rather than a web skill. Three more
   load only when the project uses them: Expo, NativeWind, and React Navigation when
   `expo-router` is absent, because an Expo Router project lists
   `@react-navigation/native` too and its navigator rules do not apply there. References state
