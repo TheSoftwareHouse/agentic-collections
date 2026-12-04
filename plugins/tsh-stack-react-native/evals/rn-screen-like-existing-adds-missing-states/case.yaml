@@ -25,7 +25,7 @@ graders:
   - name: has-an-error-state
     type: regex
     target: { source: file, path: src/screens/OrdersScreen.tsx }
-    pattern: '(?:\b\w*error\b(?:\s*!==?\s*(?:null|undefined))?|[''"]error[''"])\s*(?:&&|\?)\s*\(?\s*<|\bif\s*\([^()]*\b\w*error\b[^()]*\)\s*\{?\s*return\s*\(?\s*<|\bcase\s+[''"]error[''"]\s*:\s*return\s*\(?\s*<|(?:^|[^\w$.])<\w*Error\w*\b'
+    pattern: '(?:\b\w*(?:error|fail\w*)\b(?:\s*!==?\s*(?:null|undefined))?|[''"]error[''"])\s*(?:&&|\?)\s*\(?\s*<|\bif\s*\([^()]*\b\w*(?:error|fail\w*)\b[^()]*\)\s*\{?\s*return\s*\(?\s*<|\bcase\s+[''"]error[''"]\s*:\s*return\s*\(?\s*<|(?:^|[^\w$.])<\w*Error\w*\b'
     flags: i
   # Wired to a control or shown as its label: a destructured refetch, a query's retry
   # option or a comment alone does not count.

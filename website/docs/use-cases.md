@@ -61,7 +61,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "ff457f2c855c75c3f9c71b144d73024aeb80fb3fbd7b1c712b3aa6dd57f51095"
+sources_hash: "cf06832699202f771ceaa4f1631bfa2d903965f19e70744c0561d60d28892da1"
 ---
 
 # Use cases

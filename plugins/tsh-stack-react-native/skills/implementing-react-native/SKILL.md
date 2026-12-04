@@ -61,7 +61,7 @@ The rules target **React Native 0.88 with React 19**. Read the project's
 | NEVER | Leave a pass-through file after moving or renaming a module. A file that only re-exports the new location is not a barrel: update every importer to the new path and delete the old file in the same change. The exceptions are the public API of a package other code consumes — kept and marked `@deprecated` — and a re-export the plan explicitly stages as transitional. |
 | MUST | Render every string inside a `<Text>` component, never as a bare child of a `View`; enforced by `react-native/no-raw-text` where the project lints with it; propose it otherwise. |
 | MUST | Render any list that can grow long through a virtualized list (`FlatList`, or `FlashList` where the project uses it) with a stable `keyExtractor` or `key`; NEVER `ScrollView` + `map` for unbounded data. |
-| MUST | Respect the safe area and the on-screen keyboard on every screen, and give each pressable a touch target of at least 44 pt on iOS and 48 dp on Android. |
+| MUST | Respect the safe area (through `react-native-safe-area-context`, never the deprecated `SafeAreaView` from `react-native`) and the on-screen keyboard on every screen, and give each pressable a touch target of at least 44 pt on iOS and 48 dp on Android. |
 | NEVER | Store tokens or secrets in `AsyncStorage`, plain MMKV, source or the JS bundle; use the platform Keychain and Keystore through a secure-storage library. |
 | MUST | Keep development-only code — a mock backend or sample data, debug panels, a `localhost` fallback — out of release builds: load it with `require()` inside a literal `if (__DEV__)` block at the place that uses it, never with a top-level import or behind a helper function. A release build with a required value missing fails loudly; it never falls back to a development value. |
 | MUST | Isolate platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, and verify the change on both platforms — or name the platform you could not verify. |
@@ -69,8 +69,11 @@ The rules target **React Native 0.88 with React 19**. Read the project's
 
 ## Implementation Process
 
-Steps 1–2 apply when the task has a design reference. Without one — a hook, a
-refactor, a data or logic change — start at step 3.
+Before step 1, on every task: read `package.json` and open each reference the
+Reference Loading table selects for this task — `expo.md`, `nativewind.md` or
+`react-navigation.md` when it depends on them, Platform and device for a screen — before
+writing any file. Steps 1–2 apply when the task has a design reference. Without one — a
+hook, a refactor, a data or logic change — start at step 3.
 
 1. **Fetch and review the Figma design** (the gate above). Resolve the node, export
    the node image via the Figma MCP, and extract layout, spacing, typography, colors,

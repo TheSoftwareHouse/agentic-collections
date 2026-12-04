@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-stack-react-native/skills/implementing-react-native/SKILL.md
   - plugins/tsh-stack-react-native/skills/implementing-react-native/references/
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "945b4fca5a3a2ce102d887def16374f5f4e0491cb7d402b62afeb23ec2854e85"
+sources_hash: "9156904562692e1803de6a28338cb30167782e289fc9cb82374f4d1f821f6f13"
 ---
 
 # Implementing React Native
@@ -33,7 +33,7 @@ The project's existing component patterns, design system and styling approach ou
 | **Modules** | A barrel `index.ts` only at a public API boundary, with named re-exports. After a move or rename, every importer is updated and the old file is deleted |
 | **Text** | Every string inside a `<Text>` component, enforced by the `react-native/no-raw-text` lint rule where the project lints with it, and proposed otherwise |
 | **Lists** | Any list that can grow long goes through `FlatList` (or `FlashList` where the project uses it) with a stable key; never `ScrollView` plus `map` for unbounded data |
-| **Screen edges** | Safe area and on-screen keyboard respected on every screen; touch targets of at least 44 pt on iOS and 48 dp on Android |
+| **Screen edges** | Safe area (through `react-native-safe-area-context`, never the deprecated core `SafeAreaView`) and on-screen keyboard respected on every screen; touch targets of at least 44 pt on iOS and 48 dp on Android |
 | **Secrets** | Tokens and secrets never in `AsyncStorage`, plain MMKV, source or the JS bundle; the platform Keychain and Keystore through a secure-storage library. The checklist adds a session cleared on sign-out and development-only code unreachable in a release build |
 | **Release builds** | Development-only code (a mock backend or sample data, debug panels, a `localhost` fallback) loaded with `require()` inside a literal `if (__DEV__)` block, never with a top-level import; a release build with a required value missing fails loudly |
 | **Platforms** | Platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, verified on both platforms or the unverified platform named |
@@ -52,7 +52,7 @@ The rules target **React Native 0.88 with React 19**, and the skill reads the pr
 
 ## How it works
 
-Steps 1 and 2 apply when the task has a design reference. Without one, such as a hook, a refactor or a data or logic change, the process starts at step 3.
+On every task the skill first reads `package.json` and opens the references it selects before writing any file. Steps 1 and 2 apply when the task has a design reference. Without one, such as a hook, a refactor or a data or logic change, the process starts at step 3.
 
 1. **Fetch and review the Figma design**: resolve the node, export the node image via the Figma MCP, and extract layout, spacing, typography, colours, dimensions, variants and states.
 2. **Gather design context**: map every Figma value to an existing token and identify every state the design implies, including behaviour with a safe-area inset, the keyboard open, larger system font sizes, and on both platforms.
