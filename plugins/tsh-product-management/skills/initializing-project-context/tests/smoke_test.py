@@ -119,7 +119,15 @@ def main():
             check(f"{extra} passes", r[0] == 0, r[1][-300:])
         check("checker scripts are executable",
               all((ctx / "scripts" / s).stat().st_mode & 0o111
-                  for s in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py")))
+                  for s in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
+                            "check_repo.py")))
+        hook = ctx / ".githooks" / "pre-push"
+        check("pre-push hook shipped and executable", hook.is_file() and bool(hook.stat().st_mode & 0o111))
+        r = py(ctx / "scripts" / "check_repo.py", cwd=ctx)
+        check("check_repo.py runs every check and passes",
+              r[0] == 0 and all(f"== {s}" in r[1] for s in
+                                ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py")),
+              r[1][-300:])
         check("Bitbucket pipeline shipped", (ctx / "bitbucket-pipelines.yml").is_file())
         code, out = scaffold("--slug", "acme", "--parent", tmp / "empty", cwd=tmp)
         check("second run creates nothing", code == 0 and "Created (0)" in out, out[-200:])
@@ -232,6 +240,52 @@ def main():
         code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
         check("check_links.py fails a link from docs/ into todo/",
               code == 1 and "forbidden link -> ../todo/README.md" in out, out[-300:])
+        glossary.write_text(glossary.read_text(encoding="utf-8").replace(
+            "\nOpen findings: [todo](../todo/README.md).\n", "\n"), encoding="utf-8")
+
+        print("7. Heading links and the pre-push hook")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("clean again after removing the todo link", code == 0, out[-300:])
+        ok_links = ("\nSee [the reading rules](../CLAUDE.md#how-this-knowledge-base-is-read),"
+                    " [Bitbucket's form](../CLAUDE.md#markdown-header-how-this-knowledge-base-is-read).\n")
+        glossary.write_text(glossary.read_text(encoding="utf-8") + ok_links, encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("a heading link resolves, in GitHub's and Bitbucket's form", code == 0, out[-300:])
+        before = glossary.read_text(encoding="utf-8")
+        glossary.write_text(before + "\nCite a record as `[0004](../decisions/0004-x.md)`, or"
+                            " ``[Q-1](`../no-such.md`)`` with backticks inside.\n", encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("check_links.py skips a link inside inline code", code == 0, out[-300:])
+        glossary.write_text(before + "\nSee `code` and then [this](no-such-file.md).\n", encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("a real link beside inline code is still checked", code == 1 and "no-such-file.md" in out, out[-300:])
+        glossary.write_text(before, encoding="utf-8")
+        clean = glossary.read_text(encoding="utf-8")
+        for bad in ("../CLAUDE.md#no-such-heading", "#no-such-heading"):
+            glossary.write_text(clean + f"\n[broken]({bad})\n", encoding="utf-8")
+            code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+            check(f"check_links.py fails a broken heading link ({bad})",
+                  code == 1 and "no such heading" in out, out[-300:])
+        code, out = py(fresh / "scripts" / "check_repo.py", cwd=fresh)
+        check("check_repo.py fails when one check fails", code == 1 and "FAIL: check_links.py" in out, out[-300:])
+
+        def pre_push(line):
+            r = subprocess.run(["sh", ".githooks/pre-push", "origin", "unused"], cwd=fresh, input=line + "\n",
+                               capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+
+        zero, sha = "0" * 40, "1" * 40
+        code, out = pre_push(f"refs/heads/docs-x {sha} refs/heads/docs-x {zero}")
+        check("pre-push refuses a branch while a check fails", code == 1 and "a check failed" in out, out[-300:])
+        glossary.write_text(clean, encoding="utf-8")
+        code, out = pre_push(f"refs/heads/docs-x {sha} refs/heads/docs-x {zero}")
+        check("pre-push lets a clean branch through", code == 0 and "every check passed" in out, out[-300:])
+        code, out = pre_push(f"refs/heads/main {sha} refs/heads/main {'2' * 40}")
+        check("pre-push refuses a push to the default branch", code == 1 and "pull request" in out, out[-300:])
+        code, out = pre_push(f"(delete) {zero} refs/heads/main {'2' * 40}")
+        check("pre-push refuses deleting the default branch", code == 1, out[-300:])
+        code, out = pre_push(f"refs/heads/main {sha} refs/heads/main {zero}")
+        check("pre-push allows creating the default branch on an empty remote", code == 0, out[-300:])
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

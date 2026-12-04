@@ -45,8 +45,28 @@ alone reaches nobody.
   the repository owner copies the new checker from a freshly scaffolded knowledge
   base, nothing stops a link from `docs/` into `todo/` there and reviewers check it by
   hand.
+- **One command runs every check, and a pre-push hook runs it before a push.** A new
+  knowledge base gets `scripts/check_repo.py`, which runs the link, table, decision and
+  plugin checks and fails if any fails, and `.githooks/pre-push`, which runs it on every
+  branch push and refuses a push that changes or deletes the default branch. The first
+  push of a new knowledge base to an empty remote still goes through.
+  `initializing-project-context` turns the hook on (`core.hooksPath .githooks`) in the
+  clone it creates; everyone else runs that one command, which `README.md`, `GUIDE.md`
+  and the closing report give. Before a push, the knowledge-base skills check whether
+  the hook is on and, when it is off, show the command without running it.
+- **A link to a heading that does not exist fails.** `check_links.py` now checks
+  `#section` and `file.md#section` against the target file's headings and explicit
+  anchors, in GitHub's and Bitbucket's form; a link inside code, fenced or in backticks,
+  is not checked. `repairing-project-context-links` knows how
+  to repair one.
 
 ### Changed
+
+- **The pipeline of a new knowledge base runs `check_repo.py`** instead of each check in
+  turn, so the pipeline, the hook and a person run exactly the same checks. An existing
+  knowledge base keeps its scripts, pipeline and hook settings; to get these, copy
+  `scripts/`, `.githooks/` and `bitbucket-pipelines.yml` from a freshly scaffolded one,
+  by hand.
 
 - **A decision record is cited with its status**, for example
   `(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)`.

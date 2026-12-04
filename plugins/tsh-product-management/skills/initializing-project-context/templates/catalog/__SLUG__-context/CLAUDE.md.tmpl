@@ -69,21 +69,21 @@ to [todo/](todo/README.md) unless it is already there. Nothing is picked silentl
 
 ## Quality gate
 
-Every relative link must resolve, nothing under `docs/` may link into `todo/`, and every
-markdown filename must be kebab-case; every markdown table must render; decision
-numbers must be unique; the plugin must stay Markdown-only and versioned. Checked by:
+Every relative link and every link to a heading must resolve, nothing under `docs/` may
+link into `todo/`, and every markdown filename must be kebab-case; every markdown table
+must render; decision numbers must be unique; the plugin must stay Markdown-only and
+versioned. One command runs every check:
 
 ```shell
-python3 scripts/check_links.py
-python3 scripts/check_tables.py
-python3 scripts/check_decisions.py
-python3 scripts/check_plugin.py --base origin/<default branch>
+python3 scripts/check_repo.py
 ```
 
-`bitbucket-pipelines.yml` runs all four on every pull request; on another git host, run
-them in its pipeline. Protect the default branch on the host — no direct pushes, one
-approval, and the pipeline as a required check — that, not a script, is what guarantees
-nothing lands unreviewed.
+`bitbucket-pipelines.yml` runs it on every pull request; on another git host, run it in
+its pipeline. The pre-push hook in `.githooks/` runs it before a push and refuses a push
+to the default branch — once per clone, turn it on with
+`git config core.hooksPath .githooks`. Protect the default branch on the host — no
+direct pushes, one approval, and the pipeline as a required check — that, not a script,
+is what guarantees nothing lands unreviewed.
 
 Table defects in particular fail silently — the table renders, just wrongly — and these
 documents get exported for people outside the team.

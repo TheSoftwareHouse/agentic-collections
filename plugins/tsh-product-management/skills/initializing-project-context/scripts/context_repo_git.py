@@ -2,14 +2,17 @@
 """The three git steps of a new knowledge base, each a separate command so the
 skill can ask between them.
 
-    context_repo_git.py init <KB>                 git init + first commit, local only
+    context_repo_git.py init <KB>                 git init + first commit, local only;
+                                                  turns on the pre-push hook
     context_repo_git.py remote <KB> <URL>         check the URL, set it as origin
     context_repo_git.py first-push <KB> --yes     push the default branch to an EMPTY remote
 
 Every command acts only on KB's own repository: a KB folder inside another
 repository gets its own `git init`, and `remote` / `first-push` refuse a folder that
 is not the top of its own repository. `init` is idempotent: KB's own repository with
-commits is left as it is.
+commits is left as it is, its git config included. A repository `init` creates gets
+`core.hooksPath .githooks`, so the knowledge base's own pre-push hook runs in it, when
+the scaffold shipped one; that local setting is the only config it writes.
 
 `remote` refuses a URL it cannot reach without a prompt, and a remote that already
 has branches — someone has pushed there, so this knowledge base would overwrite or
@@ -67,7 +70,12 @@ def init(kb):
     code, _, err = git(kb, "commit", "--quiet", "-m", "Initial project context")
     if code != 0:
         return fail(1, f"git commit failed (is user.name / user.email set?): {err}")
-    print(f"Committed the scaffold locally on 'main' in {kb}. Nothing was pushed.")
+    hook = ""
+    if (kb / ".githooks" / "pre-push").is_file():
+        code, _, err = git(kb, "config", "core.hooksPath", ".githooks")
+        hook = (" The pre-push hook is on in this clone." if code == 0
+                else f" The pre-push hook could not be turned on ({err}).")
+    print(f"Committed the scaffold locally on 'main' in {kb}. Nothing was pushed.{hook}")
     return 0
 
 

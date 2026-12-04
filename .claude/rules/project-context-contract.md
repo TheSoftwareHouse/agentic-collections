@@ -48,6 +48,7 @@ behaviour is meant to change — change the test in the same change and say what
 | commit, stage, or touch `.gitignore` in a code repository | files written for the person to commit (commit mode), or kept out of git through `.git/info/exclude` (local mode) |
 | act on a repository that encloses the knowledge base | the knowledge base's own repository |
 | remove or edit the `tsh:project-context` block through an agent | `wire_repos.py` writes and replaces it |
+| change a person's git config | `context_repo_git.py init` sets `core.hooksPath .githooks` in the knowledge base it has just created; in any other clone the skills show the command and never run it |
 
 The rows that move data over the network — the sync's pull, the write worktree's push,
 the first push — are deliberately not tested automatically; their refusals are, because

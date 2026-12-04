@@ -85,7 +85,12 @@ machine or is sent to the git host; the person answers with the full picture.
    AskUserQuestion, header `Commit`: "Commit this change on `<BRANCH>`, in `<W>`? It stays
    on this machine; nothing is sent." Options `Commit` / `Change something` / `Cancel`. On `Commit`:
    `python3 PLUGIN/shared/write_worktree.py commit "<W>" --message "<message>" --yes`.
-5. **Ask `Push`.** AskUserQuestion, header `Push`: "Send branch `<BRANCH>` to `<REMOTE>`
+5. **Check the hook, then ask `Push`.** When `W/.githooks/pre-push` exists, run
+   `git -C "<W>" config --get core.hooksPath`. No output means the knowledge base's
+   pre-push check is off in this clone: say so in one line and give the command that
+   turns it on, once, for the person to run — `git -C "<KB>" config core.hooksPath
+   .githooks`. Never run it yourself; the push goes ahead either way, and the pipeline
+   still checks the pull request. Then AskUserQuestion, header `Push`: "Send branch `<BRANCH>` to `<REMOTE>`
    for review? `<BASE>` itself is not changed — it changes only when someone merges the
    pull request." Options `Push` / `Keep local`. On `Push`:
    `python3 PLUGIN/shared/write_worktree.py push "<W>" --yes`. The person opens the pull

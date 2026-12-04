@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "a5d2155876ebe704be8cf2f1d9568459c7ec409adf9f224b731cd881c7f22f30"
+sources_hash: "2047d83217da55592c03276f28296fbf1eaa29e127eb230faa6ad4c16e9da9c3"
 ---
 
 # Writing Project Knowledge
@@ -38,7 +38,7 @@ Writes into the project's knowledge base under the rules of the workspace that o
 | **Disagreements**     | Another document is fixed only when what the person said settles which one is right. Two live documents that disagree with nothing in the change to settle it stay as they are: the change adds a `todo/` item for the owner who decides instead |
 | **Todo items**        | A row drafted by Navigating Project Context, one the person describes, or one from a disagreement goes to `todo/README.md` (or the file it lists for that area), on a branch `docs/todo-<topic>`. The owning workspace's `CLAUDE.md` is read only for the owner who decides, and no index entry is needed, because the list is its own index. The row is checked against the list first, so a finding already there is cited rather than added twice, then appended with the next ID and status `open`. A knowledge base created before `todo/` existed gets it from the scaffold's template; its `scripts/check_links.py` is left as it is. An item becomes `taken` or `rejected` only when the person reports the owner's decision |
 | **Index**             | The entry in the workspace `README.md` is added or adjusted in the same change; a document nothing links to will not be found                                                                                                                                                               |
-| **Checks**            | `scripts/check_links.py` and `scripts/check_tables.py` run from the worktree until clean                                                                                                                                                                                                    |
+| **Checks** | `scripts/check_repo.py` runs from the worktree until clean — in a knowledge base created before it existed, `check_links.py` and `check_tables.py`. Before the `Push` question the skill checks whether the knowledge base's pre-push hook is on in this clone (`git config --get core.hooksPath`); when it is off, it shows the person the command that turns it on and never runs it |
 | **Review**            | The report names the workspace, the files, the branch, and the owner from that workspace's `CLAUDE.md` who reviews it. The change reaches everyone only after the pull request is merged                                                                                                    |
 | **Decisions**         | Never recorded here. A choice with alternatives goes to [Managing Decision Records](/docs/plugins/tsh-core/skills/managing-decision-records) with the worktree's `docs/decisions/` as the archive, never a code repository's own folder. This skill never sets or changes a record's status |
 
@@ -56,7 +56,7 @@ The deprecation banner, placed under the document's title:
 3. **Look for the document that already exists.**
 4. **Write it**, in kebab-case filenames, linking only to files that exist in the repository. Fix or banner anything the change contradicts; a disagreement the change does not settle becomes a `todo/` item.
 5. **Update the index** in the workspace `README.md`.
-6. **Verify, then commit and push only on a yes**: both checkers, then the `Commit` and `Push` questions.
+6. **Verify, then commit and push only on a yes**: `check_repo.py` (both checkers in an older knowledge base), then the `Commit` question, the pre-push hook check, and the `Push` question.
 
 The skill never invents a fact to fill a gap: it writes what is known and names the gap as a gap.
 
@@ -70,7 +70,7 @@ Shared by [Adding a Project-Context Workspace](/docs/plugins/tsh-product-managem
 | Create          | `start <KB> <branch> --yes --at <sha>`      | `Create` / `Cancel`. Creates the worktree at the confirmed commit. The person's own copy stays untouched; nothing is sent                                                                                             |
 | Write and check | none                                        | In W, as the skill says                                                                                                                                                                                               |
 | Commit          | `commit <W> --message <text> --yes`         | `Commit` / `Change something` / `Cancel`. Commits in W; stays on this machine                                                                                                                                         |
-| Push            | `push <W> --yes`                            | `Push` / `Keep local`. Sends the branch for review; the base branch changes only when someone merges the pull request. On Bitbucket and GitHub the push output carries the pull-request link, and the person opens it |
+| Push            | `push <W> --yes`                            | `Push` / `Keep local`. Sends the branch for review; the base branch changes only when someone merges the pull request. On Bitbucket and GitHub the push output carries the pull-request link, and the person opens it. Before asking, when the knowledge base ships `.githooks/pre-push` and `core.hooksPath` is not set, the skill shows the command that turns the hook on and never runs it |
 
 The worktree is placed at `<KB parent>/<KB name>-worktrees/<branch>`, with each `/` in the branch name replaced by `-` (for example `...-worktrees/docs-payments`). `push` refuses the default branch, a detached HEAD and uncommitted changes, and never forces. On `Cancel` or `Keep local` the skill stops and says where the work is; the worktree and branch stay on this machine and are never deleted by the skill.
 
@@ -84,9 +84,10 @@ The worktree is placed at `<KB parent>/<KB name>-worktrees/<branch>`, with each 
 | MUST     | Read the target workspace's `CLAUDE.md` before writing                                                                                                                                                           |
 | NEVER    | Add a document that contradicts a live one                                                                                                                                                                       |
 | NEVER    | Record a decision, or set or change a record's status                                                                                                                                                            |
-| MUST     | Update the workspace `README.md` index in the same change; leave both checkers passing; name the reviewing owner                                                                                                 |
+| MUST     | Update the workspace `README.md` index in the same change; leave the checks passing; name the reviewing owner                                                                                                 |
 | NEVER    | Create the branch, commit or push without that step's own yes; write in the person's clone (except for a knowledge base with no remote yet); push to the default branch; open, merge or approve the pull request |
 | NEVER    | Invent a fact to fill a gap                                                                                                                                                                                      |
+| NEVER    | Change the clone's git config: a pre-push hook that is off gets its command shown, never run |
 | NEVER    | Settle a disagreement nobody decided by fixing one side; delete a todo row, reuse its ID, or add a second item for a finding already listed                                                                       |
 
 ## Related skills

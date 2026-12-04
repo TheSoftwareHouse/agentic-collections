@@ -62,10 +62,13 @@ reports the owner's decision, with the date and where it went or why.
 in this same change. A document nothing links to will not be found.
 
 **Step 6 — Verify, then commit and push only on a yes.** From W, run
-`python3 scripts/check_links.py && python3 scripts/check_tables.py` until clean. Then
+`python3 scripts/check_repo.py` until clean — in a knowledge base created before it
+existed, `python3 scripts/check_links.py && python3 scripts/check_tables.py`. Then
 §3 steps 4–5 of the shared guide: show the change, ask `Commit`, and on yes run
 `python3 ${CLAUDE_PLUGIN_ROOT}/shared/write_worktree.py commit "<W>" --message
-"docs(<workspace>): <what changed>" --yes`; then ask `Push`, and on yes run
+"docs(<workspace>): <what changed>" --yes`; then check whether the pre-push hook is on,
+and when it is off give the person the command without running it (step 5); then ask
+`Push`, and on yes run
 `python3 ${CLAUDE_PLUGIN_ROOT}/shared/write_worktree.py push "<W>" --yes`.
 
 Report: which workspace, which files changed, the branch and where it lives, the owner
@@ -82,7 +85,8 @@ after that review is merged.
 | NEVER | Record a decision here. A choice with alternatives is a decision record: invoke `/tsh-core:managing-decision-records` with **`W/docs/decisions/`** as the archive — never a code repository's own folder, and never this skill. |
 | NEVER | Set or change a decision record's status. |
 | MUST | Update the workspace `README.md` index in the same change as a document. A todo item needs no index entry. |
-| MUST | Leave both checker scripts passing, and name the owner who reviews the change. |
+| MUST | Leave the checks passing, and name the owner who reviews the change. |
+| NEVER | Change the clone's git config. A pre-push hook that is off gets its command shown, never run. |
 | NEVER | Create the branch, commit or push without that step's own yes; write in the person's clone (the one exception — a knowledge base with no remote yet — is in `locating-project-context.md`); push to the default branch; or open, merge or approve the pull request. |
 | NEVER | Invent a fact to fill a gap. Write what is known and name the gap as a gap. |
 | NEVER | Settle a disagreement nobody decided by fixing one side. It is a todo item for the owner who decides. |

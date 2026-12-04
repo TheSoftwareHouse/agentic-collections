@@ -417,6 +417,30 @@ class Init(InitHelpers):
         self.py(WIRE, "--kb", kb, "--slug", "acme", "--self", "--commit", self.bare_repo(self.w / "acme-api"))
         self.assertEqual(self.git(kb, "status", "--porcelain"), "", "N5 re-wiring leaves the clone clean")
 
+    def test_init_turns_on_the_hook_only_in_the_repository_it_creates(self):
+        """Option 1: the clone init creates gets core.hooksPath; an existing repository
+        with commits keeps its config untouched."""
+        self.w.mkdir()
+        kb = self.scaffold("--catalog-dir", self.w)
+        code, out, _ = self.py(GITSTEPS, "init", kb)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.git(kb, "config", "--get", "core.hooksPath"), ".githooks")
+        self.assertIn("pre-push hook is on", out)
+        self.assertTrue(os.access(kb / ".githooks" / "pre-push", os.X_OK), "the hook is executable")
+
+        other = self.w / "other-context"
+        other.mkdir()
+        (other / "a.md").write_text("# a\n")
+        (other / ".githooks").mkdir()
+        (other / ".githooks" / "pre-push").write_text("#!/bin/sh\nexit 0\n")
+        self.git(other, "init", "-q", "-b", "main")
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", "someone else's")
+        self.assertEqual(self.py(GITSTEPS, "init", other)[0], 0)
+        r = subprocess.run(["git", "config", "--get", "core.hooksPath"], cwd=other, env=self.env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "", "an existing repository's config is left alone")
+
 
 class OneNameOneProject(InitHelpers):
     """Two clients, each with a project called `portal`, on one machine."""
