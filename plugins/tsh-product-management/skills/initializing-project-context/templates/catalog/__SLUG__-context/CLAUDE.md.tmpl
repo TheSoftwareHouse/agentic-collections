@@ -32,7 +32,10 @@ it exists and how to use it: [GUIDE.md](GUIDE.md).
    Rule: [plugins/{{PROJECT_SLUG}}-shared/README.md](plugins/{{PROJECT_SLUG}}-shared/README.md).
 5. **Every change goes through a branch and a pull request.** Nothing is pushed to the
    default branch directly; the owner of the area reviews. The skills below write on
-   their own branch and push only after you say yes.
+   their own branch, in a worktree beside the clone, and push only after you say yes.
+   While [.tsh-worktree-only](.tsh-worktree-only) sits at the root, the
+   `tsh-product-management` plugin refuses an agent's edit in a clone that has a remote;
+   a team that works on branches in its clone deletes that file through a pull request.
 
 ## How this knowledge base is read
 

@@ -123,6 +123,9 @@ def main():
                             "check_repo.py")))
         hook = ctx / ".githooks" / "pre-push"
         check("pre-push hook shipped and executable", hook.is_file() and bool(hook.stat().st_mode & 0o111))
+        marker = ctx / ".tsh-worktree-only"
+        check("worktree-only marker shipped, naming the opt-out",
+              marker.is_file() and "deletes this file" in marker.read_text())
         r = py(ctx / "scripts" / "check_repo.py", cwd=ctx)
         check("check_repo.py runs every check and passes",
               r[0] == 0 and all(f"== {s}" in r[1] for s in

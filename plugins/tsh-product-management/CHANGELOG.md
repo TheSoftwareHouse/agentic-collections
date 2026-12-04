@@ -59,6 +59,16 @@ alone reaches nobody.
   anchors, in GitHub's and Bitbucket's form; a link inside code, fenced or in backticks,
   is not checked. `repairing-project-context-links` knows how
   to repair one.
+- **An agent edits a knowledge base only in a write worktree.** A new hook denies an
+  Edit or Write in a person's clone of a knowledge base once the clone has a remote, and
+  names `writing-project-knowledge`, which makes the change on its own branch in a
+  worktree beside the clone. It acts only in a repository with a `.tsh-worktree-only`
+  file at its root, which `initializing-project-context` now creates in every new
+  knowledge base. A clone with no remote yet is exempt, and every other repository is
+  left alone, at about the cost of starting Node once per edit. **An existing knowledge
+  base is not covered until it adds that file**, through a pull request; copy it from a
+  freshly scaffolded one. A team that works on branches in its clone deletes it the same
+  way.
 
 ### Changed
 

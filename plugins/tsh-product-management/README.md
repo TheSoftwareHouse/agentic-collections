@@ -68,6 +68,12 @@ every repository it connects, so an engineer or tester gets them without install
 anything — together with the rest of this plugin. A second hook protects what it writes
 there: an edit that would remove or change the `tsh:project-context` block in
 `CLAUDE.md` or `CLAUDE.local.md` is denied. It runs only for edits of those two files.
+A third hook keeps an agent's edits of a knowledge base in a write worktree: an Edit or
+Write in a person's clone of one is denied once the clone has a remote, and the denial
+names `writing-project-knowledge`. It acts only in a repository with a
+`.tsh-worktree-only` file at its root, which every knowledge base created by
+`initializing-project-context` has; any other repository is left alone, and a team that
+works on branches in its clone deletes the file.
 
 Release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 

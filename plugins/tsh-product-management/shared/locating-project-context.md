@@ -115,6 +115,14 @@ machine." Options `Write here` / `Cancel`. On yes,
 write in KB, then step 4 with `commit "<KB>"`. Say that the change exists only on this
 machine until the project gets its URL.
 
+**An edit denied in KB.** A knowledge base with `.tsh-worktree-only` at its root — every
+one `initializing-project-context` creates — has a guard: this plugin denies an Edit or
+Write in KB itself once it has a remote. The denial means the edit was aimed outside W:
+make it under W, starting at step 1 if there is no W yet. Never write the file another
+way, such as a shell command, and never delete `.tsh-worktree-only` to get past the
+guard: removing it is the team's decision, made through a pull request like any other
+change.
+
 ## Git rules — every project-context skill
 
 | Operation | Allowed |

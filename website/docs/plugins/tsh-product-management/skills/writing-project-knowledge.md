@@ -9,7 +9,8 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "2047d83217da55592c03276f28296fbf1eaa29e127eb230faa6ad4c16e9da9c3"
+  - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
+sources_hash: "6c675ab40f77045893a539601f44aa691a3715944ecc6cb0a14f66ee5f145961"
 ---
 
 # Writing Project Knowledge
@@ -31,7 +32,7 @@ Writes into the project's knowledge base under the rules of the workspace that o
 
 | Area                  | Coverage                                                                                                                                                                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Isolated write**    | Every change is made in a separate worktree on a new branch `docs/<topic>`, beside the person's clone. The person's clone is never edited, whatever branch it is on, except for a knowledge base with no remote yet (see The branch flow)                                                   |
+| **Isolated write**    | Every change is made in a separate worktree on a new branch `docs/<topic>`, beside the person's clone. The person's clone is never edited, whatever branch it is on, except for a knowledge base with no remote yet (see The branch flow). In a knowledge base with `.tsh-worktree-only` at its root, every new one, a plugin hook denies an agent's edit in the clone, and the skill moves the edit into the worktree                                                   |
 | **Owning workspace**  | Reads `docs/README.md`, picks the one workspace whose scope covers the topic, then reads that workspace's `CLAUDE.md` for its owner and rules. When two fit, it chooses the one that owns the outcome and says which it rejected                                                            |
 | **Update, don't add** | Reads the workspace `README.md` and the documents it names first. Updating a document in place beats adding another; a file is created only when nothing covers the topic                                                                                                                   |
 | **State of today**    | Present tense, current state, no history; history lives in version control. A document the change makes wrong is fixed in the same change, deleted, or given a `DEPRECATED` banner with a pointer to the successor                                                                          |

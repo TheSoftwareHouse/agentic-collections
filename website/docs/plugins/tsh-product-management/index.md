@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/initializing-project-context/scripts/wire_repos.py
-sources_hash: "ca1f4c721fe31cb617923f5dd2ffa0164cd5d87c42fbd34f56b472bd0656de9e"
+sources_hash: "4cab53a2f742e2bf9491b677fce4c66836a4b8aee37a90bc146c6a26dbf25c2a"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -22,7 +22,7 @@ import PluginComponents from '@site/src/components/PluginComponents';
 
 Read-only worker subagents keep the heavy reading out of the main conversation: transcript cleaning, discovery analysis, epic extraction, quality review, roadmap planning, Jira formatting, terminology extraction and knowledge-base lookups each have one.
 
-The plugin has a second job. It sets up and reads a project's knowledge base: a `<project>-context` repository that every code repository and every role reads with cited sources, and that changes only through a branch and a pull request (a knowledge base with no remote yet is the one exception). That part is the project-context skills: [`initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context), [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context), [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), [`adding-project-context-workspace`](/docs/plugins/tsh-product-management/skills/adding-project-context-workspace) and [`repairing-project-context-links`](/docs/plugins/tsh-product-management/skills/repairing-project-context-links), with the [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) agent doing the reading behind wide lookups. A contradiction they find goes to the knowledge base's `todo/` list for the owner who decides, never fixed silently on one side. They are the one part of this plugin that people outside product management use, so `initializing-project-context` enables the plugin in every repository it connects, and an engineer or tester gets them without installing anything, together with the rest of this plugin, including both hooks.
+The plugin has a second job. It sets up and reads a project's knowledge base: a `<project>-context` repository that every code repository and every role reads with cited sources, and that changes only through a branch and a pull request (a knowledge base with no remote yet is the one exception). That part is the project-context skills: [`initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context), [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context), [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), [`adding-project-context-workspace`](/docs/plugins/tsh-product-management/skills/adding-project-context-workspace) and [`repairing-project-context-links`](/docs/plugins/tsh-product-management/skills/repairing-project-context-links), with the [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) agent doing the reading behind wide lookups. A contradiction they find goes to the knowledge base's `todo/` list for the owner who decides, never fixed silently on one side. They are the one part of this plugin that people outside product management use, so `initializing-project-context` enables the plugin in every repository it connects, and an engineer or tester gets them without installing anything, together with the rest of this plugin, including all three of its hooks. Two of them guard the knowledge base: one keeps the `tsh:project-context` block in `CLAUDE.md`, and one keeps an agent's edits in a write worktree, denying an `Edit` or `Write` in a person's clone that has a remote, in a repository with `.tsh-worktree-only` at its root.
 
 ## Install and scope
 
@@ -75,9 +75,11 @@ The hook reads the tool call and the files on disk and returns one of three outc
 
 **Known residual.** Two live, unarchived workshops that push to the same project share gate state, because a tool call carries no signal of which workshop it serves. Archiving the session right after post-push verification, which the workflow already requires, takes its ledger out of play.
 
-### The project-context hook
+### The project-context hooks
 
 A second hook in the same `hooks.json` runs `hooks/guard-project-context-block.mjs` only for `Edit` and `Write` calls on a file named `CLAUDE.md` or `CLAUDE.local.md`. It denies an edit whose result would remove or change the `tsh:project-context` block, which tells every session in a code repository where the project's knowledge base is. Any internal error allows the call, so a broken guard cannot lock people out of their own `CLAUDE.md`. It does not cover a shell command that rewrites the file. `initializing-project-context` writes the block through its own script, never through `Edit` or `Write`, so it is never blocked by this hook.
+
+A third hook runs `hooks/guard-project-context-write.mjs` on every `Edit` and `Write`, because no `if` filter can see what it checks. It acts only in a repository with a `.tsh-worktree-only` file at its root, which every knowledge base created by `initializing-project-context` has. There, it denies an edit in the main checkout of a clone that has a remote, and names `writing-project-knowledge`, which makes the change in a write worktree; an edit in a linked worktree, or in a clone with no remote yet, goes through. In any other repository it finds the nearest `.git`, sees no marker and exits without starting git, at about the cost of starting Node. An existing knowledge base is not covered until it adds the file, and a team that works on branches in its clone deletes it, through a pull request. Any internal error allows the call.
 
 ## Prerequisites
 

@@ -2,6 +2,7 @@
 paths:
   - "plugins/tsh-product-management/shared/**"
   - "plugins/tsh-product-management/hooks/guard-project-context-block.mjs"
+  - "plugins/tsh-product-management/hooks/guard-project-context-write.mjs"
   - "plugins/tsh-product-management/hooks/hooks.json"
   - "plugins/tsh-product-management/skills/initializing-project-context/**"
   - "plugins/tsh-product-management/skills/navigating-project-context/**"
@@ -9,6 +10,7 @@ paths:
   - "plugins/tsh-product-management/skills/adding-project-context-workspace/**"
   - "plugins/tsh-product-management/skills/repairing-project-context-links/**"
   - "tests/project-context/**"
+  - "tests/project-context-write-guard/**"
 ---
 
 # Project-context: the contract and its tests
@@ -17,11 +19,13 @@ The project-context skills run git on other people's clones and write into clien
 repositories, so their scripts carry a contract that prose alone cannot keep. **After
 any change to a file this rule covers, run both and show them passing before you report
 the work done** — CI runs them too, in the `project-context-tests` job of
-`.github/workflows/quality.yml`, on the latest Python 3:
+`.github/workflows/quality.yml`, on the latest Python 3, and the write guard's in the
+`project-context-write-guard` job:
 
 ```shell
 python3 tests/project-context/test_project_context.py
 python3 plugins/tsh-product-management/skills/initializing-project-context/tests/smoke_test.py --with-claude
+node --test tests/project-context-write-guard/guard-project-context-write.test.mjs
 ```
 
 They test **structure**: in both folder layouts — flat (`proj-context` beside
@@ -45,6 +49,7 @@ behaviour is meant to change — change the test in the same change and say what
 | create a branch or worktree, commit, or push without that step's own yes | `write_worktree.py start --yes --at <sha>`, `commit --yes`, `push --yes`, each after its own answer; the first push of a new knowledge base after `--yes`, to an empty remote |
 | push the default branch, force-push, delete a branch or a worktree | — |
 | commit in a person's clone | only a write worktree; the knowledge base itself only while it has no remote |
+| let an agent edit the main checkout of a knowledge base that has a remote | a write worktree. `guard-project-context-write.mjs` denies an Edit or Write there, only in a repository with `.tsh-worktree-only` at its root; a repository without it is never touched |
 | commit, stage, or touch `.gitignore` in a code repository | files written for the person to commit (commit mode), or kept out of git through `.git/info/exclude` (local mode) |
 | act on a repository that encloses the knowledge base | the knowledge base's own repository |
 | remove or edit the `tsh:project-context` block through an agent | `wire_repos.py` writes and replaces it |
@@ -60,10 +65,15 @@ who checks it against this table, line by line, and a manual run on a scratch re
 
 Check these by hand when a change touches them, and say so in the pull request:
 
-- The hook's `if` filter is evaluated by Claude Code, not by the tests: after changing
-  `hooks.json`, run `claude -p` with `--plugin-dir plugins/tsh-product-management` in a
-  scratch repository and confirm an edit that removes the block is denied and an edit of
-  another file never starts the hook.
+- The hooks' matcher and `if` filter are evaluated by Claude Code, not by the tests:
+  after changing `hooks.json`, run `claude -p` with `--plugin-dir
+  plugins/tsh-product-management` in a scratch repository and confirm an edit that
+  removes the block is denied and an edit of another file never starts the block guard;
+  and that an edit in the main checkout of a marked knowledge base with a remote is
+  denied, while the same edit in its write worktree goes through. Where managed settings
+  lock `tsh-product-management`, a `--plugin-dir` copy of it is ignored and the installed
+  version runs instead (`--debug hooks` says so): check with a copy of `hooks/` in a
+  scratch plugin of another name.
 - `wire_repos.py --register` calls the `claude` CLI and is not exercised by the tests.
 - Trust dialogs, `autoUpdate` and a real private host (SSH, HTTPS app password) need an
   interactive session.

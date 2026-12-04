@@ -87,7 +87,7 @@ after that review is merged.
 | MUST | Update the workspace `README.md` index in the same change as a document. A todo item needs no index entry. |
 | MUST | Leave the checks passing, and name the owner who reviews the change. |
 | NEVER | Change the clone's git config. A pre-push hook that is off gets its command shown, never run. |
-| NEVER | Create the branch, commit or push without that step's own yes; write in the person's clone (the one exception — a knowledge base with no remote yet — is in `locating-project-context.md`); push to the default branch; or open, merge or approve the pull request. |
+| NEVER | Create the branch, commit or push without that step's own yes; write in the person's clone (the one exception — a knowledge base with no remote yet — is in `locating-project-context.md`, and so is what to do when this plugin's guard denies such an edit); push to the default branch; or open, merge or approve the pull request. |
 | NEVER | Invent a fact to fill a gap. Write what is known and name the gap as a gap. |
 | NEVER | Settle a disagreement nobody decided by fixing one side. It is a todo item for the owner who decides. |
 | NEVER | Delete a todo row, reuse its ID, or add a second item for a finding the list already holds. |

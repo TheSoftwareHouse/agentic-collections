@@ -18,8 +18,9 @@ sources:
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
+  - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "f2f68d6a38eeaa580f49ad0eeed20958847168021036764b8b471db400793b1e"
+sources_hash: "85366d92f583f2ae64fa36c8474ec168903576eb2c8f432c55c2109640710ed2"
 ---
 
 # Project context
@@ -71,7 +72,7 @@ None of the five names a subagent: the session that runs them asks the questions
 
 `initializing-project-context` has three modes:
 
-- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, two conventions, four checker scripts with `check_repo.py` to run them all, a pre-push hook, a Bitbucket pipeline, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. `check_repo.py` and `claude plugin validate` must pass before the local first commit, and the pre-push hook is turned on in that clone; teammates turn it on once with `git config core.hooksPath .githooks`. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
+- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, two conventions, four checker scripts with `check_repo.py` to run them all, a pre-push hook, a Bitbucket pipeline, a `.tsh-worktree-only` marker that keeps agents' edits in a write worktree, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. `check_repo.py` and `claude plugin validate` must pass before the local first commit, and the pre-push hook is turned on in that clone; teammates turn it on once with `git config core.hooksPath .githooks`. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
 - **Attach repository.** It connects a code repository to an existing project. For every repository it asks whether the team may commit there: **commit mode** writes `.claude/settings.json` and a `tsh:project-context` block in `CLAUDE.md`, for the person to commit in a pull request; **local mode**, for a client's repository, writes `.claude/settings.local.json` and the block in `CLAUDE.local.md`, kept out of git through `.git/info/exclude`. The settings enable the project's plugin and `tsh-product-management`, so every role in a connected repository gets the knowledge-base skills.
 - **Add URL.** It gives a knowledge base started without a remote its URL and publishes it after asking; each connected repository is then re-attached so its settings point at the URL.
 
@@ -114,6 +115,7 @@ Project decisions live in one place: the knowledge base's `docs/decisions/`, wit
 ## Guard rails
 
 - **The `tsh:project-context` block is protected.** A `PreToolUse` hook denies any `Edit` or `Write` to `CLAUDE.md` or `CLAUDE.local.md` whose result no longer contains the block byte for byte. Only `initializing-project-context` rewrites it, through its own script. A shell command that rewrites the file is not covered; the locator reports a missing or drifted block on the next read and offers to restore it.
+- **An agent edits a knowledge base only in a write worktree.** A second `PreToolUse` hook denies an `Edit` or `Write` in a person's clone of a knowledge base once the clone has a remote, and points to `writing-project-knowledge`. It acts only in a repository with `.tsh-worktree-only` at its root, which every knowledge base created by `initializing-project-context` has: an existing knowledge base is not covered until it adds the file, and a team that works on branches in its clone deletes it, through a pull request. A clone with no remote yet is exempt, and every other repository is left alone. A shell command that writes the file is not covered.
 - **Git runs through the plugin's scripts.** No merge, rebase, stash, reset or branch switch in a person's clone; no commit, staging or `.gitignore` change in a code repository; no push to the default branch, no force-push, no branch or worktree deletion.
 - **Nothing is invented.** No owners, decisions or terms are made up, and no client, employer or other project's details reach a generated file.
 

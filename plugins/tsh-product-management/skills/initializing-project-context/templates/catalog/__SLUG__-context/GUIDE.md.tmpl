@@ -136,6 +136,13 @@ else turns it on once with `git config core.hooksPath .githooks`. Protect the de
 branch on the host — no direct pushes, one approval, the pipeline as a required check:
 the hook only saves a wait, the host is what guarantees nothing lands unreviewed.
 
+**Agents edit in a worktree, not in your clone.** The skills make each change on its
+own branch in a folder beside your clone, so the clone stays on a clean default branch
+they can bring up to date. `.tsh-worktree-only` at the root makes that a rule: with the
+`tsh-product-management` plugin, an agent's edit in a clone that has a remote is refused.
+A team that prefers to work on branches in its clone deletes the file, through a pull
+request.
+
 **Where a new skill goes.** Needed by every project the same way → the company
 marketplace, not here. Needed by more than one role or repository of this project → this
 plugin, named `{{PROJECT_SLUG}}-<what-it-does>`. One repository only → that repository's
