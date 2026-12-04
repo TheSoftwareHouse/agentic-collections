@@ -1,8 +1,10 @@
 # React Navigation
 
-Load this reference only when the project's `package.json` depends on `@react-navigation/native`.
-An Expo Router project navigates through `expo.md` and does not need it unless it also installs React
-Navigation directly. It targets React Navigation 7: the static API (`createStaticNavigation`) is
+Load this reference only when the project's `package.json` depends on `@react-navigation/native` and not
+on `expo-router`. Expo Router is built on React Navigation, and projects created from the Expo SDK 54 and
+55 templates list `@react-navigation/native` as a dependency for that reason; there `expo.md` applies,
+Expo Router owns the container and the root navigator, and the rules below do not
+([Expo Router](https://docs.expo.dev/router/introduction/)). It targets React Navigation 7: the static API (`createStaticNavigation`) is
 preferred, and the dynamic API (`NavigationContainer`) is supported where a project already uses it.
 Check the installed major version first; for v8 or later read the current docs through context7.
 

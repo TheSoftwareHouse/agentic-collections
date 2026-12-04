@@ -45,7 +45,7 @@ Loaded only when the project uses the library:
 | :-- | :-- |
 | `expo.md` | `expo` |
 | `nativewind.md` | `nativewind` |
-| `react-navigation.md` | `@react-navigation/native` |
+| `react-navigation.md` | `@react-navigation/native`, without `expo-router` |
 
 The core rules assume bare React Native; the conditional references add what Expo,
 NativeWind or React Navigation change.

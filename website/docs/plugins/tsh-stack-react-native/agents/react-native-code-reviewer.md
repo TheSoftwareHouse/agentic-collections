@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Read-only reviewer for React Native and Expo changes that checks them against the installed versions and the plugin's device, performance and accessibility rules, and runs the project's own checks.
 sources:
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "aeea6fd3e010c4f8b64808c2e6811dd088b7b85fb561b2543034f20527544372"
+sources_hash: "1d2fe9b55b52ffdf22ed9cd39e2962d3363d24e067bda76658a507d4de1821ec"
 ---
 
 # react-native-code-reviewer
@@ -22,15 +22,17 @@ versions and the plugin's device, performance and screen-reader rules. It runs t
 check, linter and tests and returns a structured findings report. It does not fix code: it reports,
 and the caller decides what to change.
 
-Use it after mobile app code is written or changed, before merge, or when asked to review a React
-Native screen, hook or list.
+Use it to delegate the review of a React Native or Expo change before merge: a screen, hook, list
+or a mobile-only change set. A review run in the main conversation, or of a change set that spans the
+app and its backend, belongs to [`reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) in `tsh-product-engineering`, which loads this
+plugin's skills for the mobile part.
 
 ## Responsibilities
 
 | Area                 | What the agent does                                                                                                                                                                                                                  |
 | :------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Scope**            | Expects the delegation to name the change set: a list of files, a branch, a diff or a commit range. If it cannot determine what changed, it says so and reviews nothing rather than guessing a scope.                                |
-| **Versions**         | Reads `package.json` first (React Native, React, Expo SDK, NativeWind, React Navigation, FlashList, Reanimated, the secure-storage library) and loads the conditional references for the installed libraries. A version newer than the skill's baseline is checked in current documentation through `context7`; without it, the report says which findings rest on the baseline alone. |
+| **Versions**         | Reads `package.json` first (React Native, React, Expo SDK, NativeWind, React Navigation, FlashList, Reanimated, the secure-storage library) and loads the conditional references for the installed libraries, React Navigation's only when `expo-router` is absent. A version newer than the skill's baseline is checked in current documentation through `context7`; without it, the report says which findings rest on the baseline alone. |
 | **Context**          | Opens the changed files and the components, hooks and modules they use and are used by, because a diff alone misses duplication, a reused component that already handles a state, and a list's item component.                      |
 | **Lenses**           | Applies six lenses in order: security and release hygiene, device correctness, framework rules, lists and performance, accessibility, and the component and module rules of the skill's checklist.                                   |
 | **Project checks**   | Runs the project's own checks in check-only mode: the type check, the linter, the tests for the changed area, and `npx expo install --check` in an Expo project. It never modifies files, installs packages, regenerates native projects or starts a build. |

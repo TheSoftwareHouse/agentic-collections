@@ -1,10 +1,7 @@
 schema_version: "1.1"
 name: rn-feature-orchestrated
 description: A multi-screen feature in a React Native app must route to orchestrating-feature-implementation, although implementing-react-native claims any app code on a phone. implementing-react-native may load alongside it; it must not displace it.
-# Quarantined 2026-11-17: orchestrating-feature-implementation fires in 3-5 of 6 runs on claude-sonnet-5-5;
-# most failing runs call no Skill on turn one, as frontend-feature-orchestrated does without this plugin.
-# Restore routing once that is fixed in tsh-product-engineering and this case measures 6 of 6.
-tags: [known-failure, cross-plugin]
+tags: [routing, cross-plugin]
 plugins: ["../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-react-native"]
 runs: 1
 execution:

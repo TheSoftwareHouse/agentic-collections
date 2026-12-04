@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements a feature, ticket or plan end to end from the main conversation by delegating each plan task to implementer subagents and closing with parallel code review and functional verification.
 sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/
-sources_hash: "2b2f0f6c07eee93734f36c5f00f7b18175caaa82666370c78de41b43dcbedb10"
+sources_hash: "5225d601ef57febee6444b212dc8af88f737865bf1ac8801d2006e0fb9cdff3a"
 ---
 
 # Orchestrating Feature Implementation
@@ -30,7 +30,7 @@ Use it for any feature request or multi-file change, before the first file is ed
 | **Report gating** | Each task report must name every Definition of Done command with a passing result. A failed, blocked or command-less report stops the flow. Nothing is re-run at the task tier |
 | **Phase checkpoints** | Each phase's `Verification:` line runs exactly once, when its last task completes: an integration-scoped check plus one typecheck or build |
 | **Deviations** | A material deviation from the plan stops the flow: update the plan file, tell the user what changed and why, and let them re-read before continuing |
-| **UI verification gate** | Every Figma-backed UI task closes through a verify-fix loop of up to 5 iterations per item, using fresh capture and an independent verdict |
+| **UI verification gate** | Every Figma-backed UI task closes through a verify-fix loop of up to 5 iterations per item, using fresh capture and an independent verdict. A React Native screen, which the browser capture cannot reach, closes as `VERIFICATION NOT RUN` once the user acknowledges it |
 | **Final verification phase** | `code-reviewer` and `feature-verifier` run concurrently, exactly once. Findings route back as scoped fixes, never as a second full pass |
 
 ## Task routing
@@ -69,7 +69,7 @@ The reference `ui-verification-gate.md` is loaded before the first UI delegation
 - **Reuse rules:** the named browser session survives the loop, and resuming the previous capture worker (SendMessage) is preferred for the next iteration, while the reviewer is always fresh.
 - **Hard rules:** the orchestrator saves every reviewer report to `iteration-<N>/report.md` itself, rejects a report that breaks the contract, and treats a FAIL with nothing to fix as `VERIFICATION NOT RUN`. A type check, build, unit test or code review never closes a UI item.
 - **Escalation after 5 FAIL iterations:** a structured summary and a user choice between continuing with an extra iteration count, accepting the item as `ESCALATED`, or a custom instruction.
-- **Closing:** every item ends PASSED or user-acknowledged ESCALATED before the final verification phase, and a UI Verification Summary is reported separately from code review.
+- **Closing:** every item ends PASSED, user-acknowledged ESCALATED, or, for a React Native screen, user-acknowledged VERIFICATION NOT RUN before the final verification phase, and a UI Verification Summary is reported separately from code review.
 
 ## Reference Loading
 

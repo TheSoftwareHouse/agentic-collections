@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-stack-react-native/skills/implementing-react-native/SKILL.md
   - plugins/tsh-stack-react-native/skills/implementing-react-native/references/
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "35c3572f59940e0fcd39ea9ff39b100dc028083ae6dd7fb0251dca3dbc3902a4"
+sources_hash: "fafb1617526f5e8ed03de01dca7e91f43923eefcb32373f1af995b6b147b2a5f"
 ---
 
 # Implementing React Native
@@ -60,7 +60,7 @@ Steps 1 and 2 apply when the task has a design reference. Without one, such as a
 5. **Organize modules**: barrels only at public boundaries, no importer left on an old path.
 6. **Verify**: run the project's type check and linter. For a change that renders or is platform-dependent, also run it on an iOS simulator and an Android emulator, or name the platform that could not be run. For a design-backed task, if the calling workflow provides a verification loop, defer to it; otherwise compare the rendered screen against the design and walk through each interaction state.
 
-The skill ends with a seventeen-item component checklist, which doubles as the React Native review checklist for the diff.
+The skill ends with a component checklist, which doubles as the React Native review checklist for the diff.
 
 ## References
 
@@ -73,7 +73,7 @@ The skill ends with a seventeen-item component checklist, which doubles as the R
 | TypeScript for React Native | Editing `tsconfig`, adding path aliases, typing navigation, or upgrading TypeScript |
 | Expo | `package.json` depends on `expo` |
 | NativeWind | `package.json` depends on `nativewind` |
-| React Navigation | `package.json` depends on `@react-navigation/native` |
+| React Navigation | `package.json` depends on `@react-navigation/native` and not on `expo-router` |
 
 The framework rules in the Expo, NativeWind and React Navigation references, such as route files, class-based tokens and navigator structure, override the skill's defaults.
 

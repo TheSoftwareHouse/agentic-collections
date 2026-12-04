@@ -10,7 +10,7 @@ under `[Unreleased]` would be false the moment it was pushed. Every entry below 
 a released version, and its version bump landed in the same commit as the change it
 describes.
 
-## [0.1.0] - 2026-11-18
+## [0.1.0] - 2026-12-04
 
 Initial release: TSH conventions for React Native 0.88 with React 19, on iOS and Android.
 
@@ -25,8 +25,11 @@ Initial release: TSH conventions for React Native 0.88 with React 19, on iOS and
   platforms, tokens and secrets kept only in Keychain or Keystore, a session cleared
   on sign-out, and development-only code unreachable in a release build. References
   cover component guidelines, React Native patterns, platform and device behaviour,
-  lists and performance, and TypeScript for React Native. Three more load only when
-  the project uses them: Expo, NativeWind and React Navigation. References state
+  lists and performance, and TypeScript for React Native, so a `tsconfig` or path-alias
+  request in a mobile app loads it rather than the web TypeScript skill. Three more
+  load only when the project uses them: Expo, NativeWind, and React Navigation when
+  `expo-router` is absent, because an Expo Router project lists
+  `@react-navigation/native` too and its navigator rules do not apply there. References state
   rules and link the documentation rather than carry setup code that ages.
 - **`ensuring-react-native-accessibility`.** Accessibility applied while building React
   Native screens on iOS and Android: `role`, label and state props that VoiceOver and
@@ -36,4 +39,6 @@ Initial release: TSH conventions for React Native 0.88 with React 19, on iOS and
 - **`react-native-code-reviewer` agent.** Read-only review of a React Native or Expo
   change set against the installed versions and both skills, with the project's type
   check, linter and tests, returned as a findings report. It names what only a run on
-  a device or with a screen reader would settle instead of passing it.
+  a device or with a screen reader would settle instead of passing it. Delegate to it
+  for a mobile change; a review in the main conversation, or of a change set that also
+  spans the backend, is `reviewing-code`'s in `tsh-product-engineering`.

@@ -14,6 +14,15 @@ describes.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.3.1] - 2026-12-04
+
+### Fixed
+
+- **A Storybook `meta` default export is no longer a violation.** `implementing-frontend`
+  forbade every `export default`, but the story format requires one for the story
+  file's `meta`. The rule now names it as the exception, as `implementing-react-native`
+  does.
+
 ## [0.3.0] - 2026-10-30
 
 ### Changed

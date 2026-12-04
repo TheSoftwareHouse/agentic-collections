@@ -10,12 +10,12 @@ cat > package.json <<'JSON'
   "main": "expo-router/entry",
   "scripts": { "start": "expo start", "typecheck": "tsc --noEmit", "lint": "eslint src" },
   "dependencies": {
-    "expo": "~58.0.0",
-    "expo-router": "~58.0.0",
-    "react": "19.3.1",
-    "react-native": "0.88.0",
-    "react-native-safe-area-context": "5.6.0",
-    "react-native-screens": "4.16.0"
+    "expo": "~58.1.1",
+    "expo-router": "~58.0.34",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1"
   },
   "devDependencies": {
     "typescript": "6.0.3"

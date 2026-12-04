@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "3e508d49457255875ece3590b6eaea5dbd656efbe03b98c4249ee4719d0a4d3a"
+sources_hash: "ca148391a2b510aa83d7e8a3431cbe2f90ee2d71124161152a0f9beeaf0a9a66"
 ---
 
 # Feature implementation
@@ -86,7 +86,7 @@ The orchestrator then creates one todo per plan task, final verification tasks i
 The orchestrator walks the plan in order. A parallel group's subagents are launched in a single message; everything else runs one task at a time. Each delegation is self-contained: the plan path, the task IDs, the instruction to read the plan's Technical Context first, the skills the Technical Context names for that task (the database engine's skills for a schema change, for example), the expected report shape, and the pinned inputs.
 
 - [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) loads the skills the Technical Context or its delegation names for its tasks — and, for a schema change neither names skills for, the database engine's skills that are installed — implements the task as written, runs its Definition of Done commands verbatim — never widened to directory- or project-wide suites — and ticks the plan's checkboxes for its own scope only. A fix for a reported failure follows [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code). It never discards pre-existing uncommitted changes and never runs `git bisect`; it reports the last good and first bad commit for the main conversation instead.
-- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP before writing markup, implements it, and runs the Definition of Done commands. When the delegation says the UI verification gate runs after the task, it leaves all rendered-result checking to the gate.
+- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP before writing markup, implements it, and runs the Definition of Done commands. When the delegation says the UI verification gate runs after the task, it leaves all rendered-result checking to the gate. For a React Native screen it loads the React Native skills when `tsh-stack-react-native` is installed and reports design fidelity as not verified.
 
 Both stop and report a missing input instead of guessing it. `software-engineer` also stops and reports, instead of improvising, when a task's Stop Rule fires or an expected seam is not there.
 
@@ -100,7 +100,7 @@ A material deviation from the plan stops the flow: the orchestrator updates the 
 
 ### 5. Close each UI item through the gate
 
-Every Figma-backed UI task goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. The details are on the [UI verification](./ui-verification) page.
+Every Figma-backed UI task goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. A React Native screen is outside the gate, because the capture drives a browser: it closes as `VERIFICATION NOT RUN` once the user acknowledges which screens and states still need a simulator check. The details are on the [UI verification](./ui-verification) page.
 
 ### 6. Run the final verification phase
 

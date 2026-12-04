@@ -1,6 +1,6 @@
 ---
 name: react-native-code-reviewer
-description: Reviews React Native and Expo code changes against the project's React Native, Expo and library versions and this plugin's device, performance and screen-reader rules — text, lists, safe area, keyboard, secrets and session handling, platform files, release-build hygiene, Expo Router, NativeWind and React Navigation conventions — runs the project's type check, linter and tests, and returns a structured findings report. Use after mobile app code is written or changed, before merge, or when asked to review a React Native screen, hook or list.
+description: Reviews React Native and Expo code changes against the project's React Native, Expo and library versions and this plugin's device, performance and screen-reader rules — text, lists, safe area, keyboard, secrets and session handling, platform files, release-build hygiene, Expo Router, NativeWind and React Navigation conventions — runs the project's type check, linter and tests, and returns a structured findings report. Use to delegate the review of a React Native or Expo change before merge — a screen, hook, list or a mobile-only change set. A review run in the main conversation, or one of a change set that spans the app and its backend, is reviewing-code's, which loads this plugin's skills for the mobile part.
 model: opus
 disallowedTools: Write, Edit
 skills:
@@ -34,7 +34,8 @@ baseline, check the current documentation through `context7` before ruling; when
 
 1. **Versions first**, as above. State them in the report. Then load each conditional
    reference the `implementing-react-native` skill names for the installed libraries
-   (Expo, NativeWind, React Navigation).
+   (Expo, NativeWind, and React Navigation only when `expo-router` is absent — an Expo
+   Router project lists `@react-navigation/native` too, and `expo.md` governs it).
 2. **Read the change in context.** Open the changed files and the components, hooks
    and modules they use and are used by. A diff alone misses duplication, a reused
    component that already handles a state, and a list's item component.

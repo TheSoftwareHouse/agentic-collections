@@ -6,7 +6,7 @@ description: TSH conventions for React Native 0.88 with React 19 on iOS and Andr
 sources:
   - plugins/tsh-stack-react-native/.claude-plugin/plugin.json
   - plugins/tsh-stack-react-native/README.md
-sources_hash: "74d1c08ff9866ae917280e6667028ed0a54db1344545d030d81cf9545c900e9e"
+sources_hash: "ea27a2220cf8245b5a51173aecb92ec7ef2decb43f7fc799ed3ad795ea4be006"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -41,7 +41,7 @@ Three more load only when the project uses the library. The core rules assume ba
 | :-- | :-- |
 | `expo.md` | `expo` |
 | `nativewind.md` | `nativewind` |
-| `react-navigation.md` | `@react-navigation/native` |
+| `react-navigation.md` | `@react-navigation/native`, without `expo-router` |
 
 ## Not covered yet
 

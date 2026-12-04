@@ -1046,6 +1046,4 @@ control that asserts the plugin's skills stay out, and give the skill a must-fir
 case around a request it does own. `claude-hook-neither-on-settings` and
 `claude-extension-not-context` are the worked pair.
 
-| Case | Observed | Fix lives in |
-| :-- | :-- | :-- |
-| `rn-feature-orchestrated` | `orchestrating-feature-implementation` fires in 3 to 5 of 6 runs (2026-11-17), the same no-Skill turn one; in about 1 of 10 runs `implementing-react-native` fires alone and displaces it | `tsh-product-engineering`: turn-one routing of `orchestrating-feature-implementation`; then re-measure, and narrow the `implementing-react-native` description if it still displaces orchestration |
+**No cases are quarantined right now.**

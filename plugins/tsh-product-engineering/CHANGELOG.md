@@ -12,6 +12,20 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.12.3] - 2026-12-04
+
+### Fixed
+
+- **A React Native screen in a planned feature no longer gets web guidance or a
+  browser check.** `ui-engineer` loaded `implementing-frontend` and verified in a
+  browser, so a Figma-backed React Native task was built to web conventions and its
+  design check could not run. It now loads `implementing-react-native` and
+  `ensuring-react-native-accessibility` by name when `tsh-stack-react-native` is
+  installed, needs no dev server URL for such a screen, and reports its design
+  fidelity as not verified, naming the platforms and states to check on a simulator.
+  The UI verification gate, whose capture drives a browser, closes such a screen as
+  `VERIFICATION NOT RUN` once the user acknowledges it instead of capturing it.
+
 ## [0.12.2] - 2026-11-24
 
 ### Fixed

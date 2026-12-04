@@ -54,7 +54,7 @@ Source: [Expo CLI](https://docs.expo.dev/more/expo-cli/).
 | Severity | Rule |
 | --- | --- |
 | MUST | When the project uses Continuous Native Generation (`npx expo prebuild`) and `ios/` and `android/` are generated, make native changes through config plugins or app config. Direct edits are lost on the next `npx expo prebuild --clean`. |
-| MUST | Check whether `ios/` and `android/` are committed before editing them. If they are, the project has left CNG and prebuild would overwrite them; say so and stop rather than regenerate. |
+| MUST | Check whether `ios/` and `android/` are committed before editing them. If they are, the project has left CNG: do not run prebuild, which would overwrite them; edit the native files directly. |
 | PREFER | A config plugin for any change to `Info.plist`, `AndroidManifest.xml` or a native target, so the change survives regeneration. |
 
 Sources: [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/),

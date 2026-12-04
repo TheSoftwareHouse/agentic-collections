@@ -1,7 +1,7 @@
 ---
 name: implementing-react-native
 description: "React Native rules for iOS and Android apps, Expo or bare: screens built from View, Text and Pressable, every string inside Text, virtualized lists with stable keys, safe area and keyboard handling, Keychain and Keystore for secrets, Platform.select and .ios/.android files, and a design read before layout when a mockup exists. Use when writing or refactoring app code that runs on a phone, simulator or emulator."
-when_to_use: "Trigger on: building or changing a React Native or Expo screen, Pressable touch targets, FlatList or FlashList screens, notch and keyboard overlap, StyleSheet work, Platform.select or .ios and .android files, storing a token on the device, sign-in, sign-out or refresh-token handling, a development-only mock or fallback that must not ship, a pull-to-refresh list, an unsaved-changes prompt on leaving a screen, running on a simulator or emulator, mobile data wiring or refactors, or starting or upgrading a React Native app."
+when_to_use: "Trigger on: building or changing a React Native or Expo screen, Pressable touch targets, FlatList or FlashList screens, notch and keyboard overlap, StyleSheet work, Platform.select or .ios and .android files, storing a token on the device, sign-in, sign-out or refresh-token handling, a development-only mock or fallback that must not ship, a pull-to-refresh list, an unsaved-changes prompt on leaving a screen, running on a simulator or emulator, mobile data wiring or refactors, editing tsconfig.json or a path alias in a React Native or Expo app, a TypeScript upgrade there, or starting or upgrading a React Native app."
 ---
 
 # Implementing React Native
@@ -64,7 +64,7 @@ The rules target **React Native 0.88 with React 19**. Read the project's
 | MUST | Respect the safe area and the on-screen keyboard on every screen, and give each pressable a touch target of at least 44 pt on iOS and 48 dp on Android. |
 | NEVER | Store tokens or secrets in `AsyncStorage`, plain MMKV, source or the JS bundle; use the platform Keychain and Keystore through a secure-storage library. |
 | MUST | Isolate platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, and verify the change on both platforms — or name the platform you could not verify. |
-| MUST | Read `package.json` before writing code, and read the matching reference first when it depends on `expo` ([expo.md](./references/expo.md)), `nativewind` ([nativewind.md](./references/nativewind.md)) or `@react-navigation/native` ([react-navigation.md](./references/react-navigation.md)). Their framework rules — route files, class-based tokens, navigator structure — override the defaults here. |
+| MUST | Read `package.json` before writing code, and read the matching reference first when it depends on `expo` ([expo.md](./references/expo.md)), `nativewind` ([nativewind.md](./references/nativewind.md)) or `@react-navigation/native` without `expo-router` ([react-navigation.md](./references/react-navigation.md)); an Expo Router project navigates by `expo.md` even when `@react-navigation/native` is listed. Their framework rules — route files, class-based tokens, navigator structure — override the defaults here. |
 
 ## Implementation Process
 
@@ -136,7 +136,7 @@ the diff against it and the Non-negotiable Rules above.
 | [TypeScript for React Native](./references/typescript-for-react-native.md) | Editing `tsconfig`, adding path aliases, typing navigation, or upgrading TypeScript | The preset-owned config, `tsc` as a separate gate, aliases, version policy |
 | [Expo](./references/expo.md) | `package.json` depends on `expo` | Expo-specific setup, config, routing, unsaved-changes guard, monorepo native modules, release-build guards and build conventions |
 | [NativeWind](./references/nativewind.md) | `package.json` depends on `nativewind` | Tokens through Tailwind classes, setup and its limits |
-| [React Navigation](./references/react-navigation.md) | `package.json` depends on `@react-navigation/native` | Navigator structure, typed routes, screen options, deep links, unsaved-changes guard |
+| [React Navigation](./references/react-navigation.md) | `package.json` depends on `@react-navigation/native` and not on `expo-router` | Navigator structure, typed routes, screen options, deep links, unsaved-changes guard |
 
 ## Related Skills
 

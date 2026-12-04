@@ -14,6 +14,14 @@ layout change as a "narrow code fix" to skip the gate. A UI task without a Figma
 reference: stop and get the URL from the user, then record it in the plan — never
 skip verification and never guess the design.
 
+**A React Native screen is outside this gate.** It renders on a device, not in the
+browser the capture worker drives, and a web build of it is not what ships. Delegate
+the task to `ui-engineer` as usual — it still reads the design first — then close
+the item as **VERIFICATION NOT RUN (React Native screen)**: tell the user which
+screens and states need checking on an iOS simulator and an Android emulator, and
+continue only once they acknowledge it, as for an escalation. Never run the browser
+capture against it.
+
 ## Inputs pinned before the first iteration
 
 - **Playwright CLI availability**, checked once, before the first UI delegation:
