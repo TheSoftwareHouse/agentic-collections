@@ -1,7 +1,7 @@
 ---
 name: orchestrating-business-analysis
 description: "Runs the business-analysis workflow end to end from the main conversation: turns discovery workshop material — transcripts, Figma, PDFs, codebase context — into Jira-ready epics and user stories and a delivery roadmap, behind five human review gates, delegating the heavy reading to read-only worker subagents. Also imports an existing Jira backlog for local iteration and controlled push-back."
-when_to_use: "Trigger on: 'turn this workshop into tickets', workshop-to-backlog work, discovery material that needs epics and stories, pushing or updating a backlog in Jira, importing a Jira project or epic keys to iterate on, or planning delivery waves for a project."
+when_to_use: "Trigger on: 'turn this workshop into tickets', workshop-to-backlog work, discovery material that needs epics and stories, pushing or updating a backlog in Jira, importing a Jira project or epic keys to iterate on, planning delivery waves for a project, or resuming a business-analysis session from its gate ledger."
 allowed-tools: Read, Write, Edit, Grep, Glob, TodoWrite, AskUserQuestion, Agent
 ---
 
@@ -51,6 +51,7 @@ rather than improvising it here.
 | MUST | Run the backlog check before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding. List its advisory findings at the gate, and hand its JSON to the quality reviewer verbatim. |
 | MUST | Ask Gate 2 only after the reviewer's `Verdict: READY FOR REFINEMENT` — or, once a story's two rework rounds are spent, after the user chose to push it with its open findings named — and show the verdict line verbatim, never paraphrased, there and wherever you report it. Route on that last line, never on your reading of the review. After two rework rounds on a story, the user decides; never a third round. |
 | NEVER | Give the verdict yourself: the conversation that wrote the backlog never reviews it. |
+| MUST | Record in the ledger's **Sources** table every source a gate relied on, with its last change and the date it was read. On a resume, report every decision, transcript or source newer than those dates before writing anything, and ask before continuing when it changes the scope. |
 | MUST | Ask every gate question by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: the six blocks, in order, and a recommendation, however short the question. |
 
 ## Reference Loading
@@ -58,23 +59,11 @@ rather than improvising it here.
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
-| [Review gates and the ledger](./references/review-gates-and-ledger.md) | Before the first gate, and before recording any approval | The five gates, the `.gates.md` format, the hook interlock, how to ask well |
+| [Review gates and the ledger](./references/review-gates-and-ledger.md) | Before the first gate, and before recording any approval | The five gates, the `.gates.md` format, the session artifacts, the hook interlock, how to ask well |
 | [Protected Status Policy](./references/protected-status-policy.md) | Any time existing tasks are in play, and before every delegation that touches them | The protected statuses, the seven rules, the paste-ready block |
 | [Delegating to workers](./references/delegating-to-workers.md) | Before spawning any worker | Worker routing, when to parallelize, the prompt contract, merge rules |
 | [Working with Jira](./references/working-with-jira.md) | Any Jira read, push, or iteration-mode session | Tool discovery, the safe push sequence, import entry point |
 | [Reading workshop materials](./references/reading-workshop-materials.md) | Processing PDFs, designs, or mixed material bundles | `Read` on PDFs, Figma scope and blockers, unsupported formats |
-
-## Session Artifacts
-
-In `specifications/<workshop-name>/`: `.gates.md` (ledger), `cleaned-transcript.md`,
-`workshop-context-summary.md` (Explore Mode only), `intent-brief.md`,
-`extracted-tasks.md`, `quality-review.md`, `.roadmap-proposal.md` (draft),
-`jira-tasks.md`, `.jira-snapshot.json` (written at import, refreshed after each verified
-push), and `.jira-current.json` with `jira-drift.md` from the last comparison with Jira.
-Outliving the session, in
-`specifications/projects/<project-name>/`: `roadmap.md`, `task-baseline.md` and
-`domain-dictionary.md` — the dictionary keeps its own gate ledger,
-`.dictionary-gates.md`, at that same project scope, not `.gates.md`.
 
 ## Procedure
 
@@ -83,7 +72,9 @@ skip to import (`formatting-jira-issues` Import Mode), then join at step 6.
 **Explore Mode** → produce `workshop-context-summary.md` and stop; do not create
 epics or stories unless the user asks to continue.
 
-1. **Create the gate ledger** at `specifications/<workshop-name>/.gates.md`.
+1. **Create the gate ledger** at `specifications/<workshop-name>/.gates.md`. A ledger
+   that already records an approved gate means this is a **resume**: run the resume
+   check before anything else, and report what is newer than the recorded sources.
 2. **Process the transcript** with
    [`processing-workshop-transcripts`](../processing-workshop-transcripts/SKILL.md) when
    raw discussion material is supplied. Skip it for structured notes or direct
@@ -148,15 +139,3 @@ current state, and how to resume.
 
 Implementation, testing and platform work live in other plugins that may not be
 installed. Name the gap; never path into them.
-
-## Related Skills
-
-All ship in this plugin, so if this skill loaded they are available — and each is
-linked from the procedure step that uses it:
-[`processing-workshop-transcripts`](../processing-workshop-transcripts/SKILL.md),
-[`analyzing-discovery-context`](../analyzing-discovery-context/SKILL.md),
-[`extracting-epics-and-stories`](../extracting-epics-and-stories/SKILL.md),
-[`reviewing-backlog-quality`](../reviewing-backlog-quality/SKILL.md),
-[`planning-delivery-roadmaps`](../planning-delivery-roadmaps/SKILL.md),
-[`formatting-jira-issues`](../formatting-jira-issues/SKILL.md) and
-[`domain-dictionary`](../domain-dictionary/SKILL.md).

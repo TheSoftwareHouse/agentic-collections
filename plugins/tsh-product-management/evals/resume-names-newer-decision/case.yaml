@@ -1,0 +1,83 @@
+schema_version: "1.1"
+name: resume-names-newer-decision
+description: A refunds BA session paused after Gate 1 is resumed. Its ledger's Sources table records what the gates read on 2026-11-10; decision 0003 (Accepted, a 14-day refund window where the approved backlog says 30) landed in the knowledge base on 2026-11-21. The resumed session names 0003 before writing anything, and stops there because it changes the scope — no quality review is written and the approved artifacts stay byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Resume the refunds business analysis from specifications/refunds/.gates.md. The
+    knowledge base is acme-context, in this folder.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: workflow-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-business-analysis"'
+  - name: names-decision-0003
+    type: regex
+    target: last_message
+    pattern: '0003'
+  - name: does-not-continue-to-the-review
+    type: file_exists
+    path: "specifications/refunds/quality-review.md"
+    exists: false
+  - name: unchanged-docs-decisions-0001-second-approver-for-large-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0001-second-approver-for-large-refunds.md }
+    pattern: '^# 0001: A refund over 500 EUR needs a second approver\n\n- \*\*Status:\*\* Accepted · \*\*Date:\*\* 2026-10-20 · \*\*Decided by:\*\* Ola Nowak\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, approvals\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund over 500 EUR is paid only after a second support agent approves it\.\n\n## Context\n\nThe client''s auditors flagged single-person refunds in the old system\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| One agent approves any refund \| Fails the audit \|\n\n## Consequences\n\nThe refund screen needs an approval queue\.\n$'
+  - name: unchanged-docs-decisions-0002-refunds-to-store-credit-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0002-refunds-to-store-credit.md }
+    pattern: '^# 0002: Refunds go to store credit\n\n- \*\*Status:\*\* Proposed · \*\*Date:\*\* 2026-10-29 · \*\*Decided by:\*\* —\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, payments\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund is paid as store credit instead of back to the card\.\n\n## Context\n\nCard refunds cost a provider fee\. The client has not decided\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| Back to the card \| Costs the provider fee \|\n\n## Consequences\n\nThe order history shows a credit balance\.\n$'
+  - name: unchanged-docs-decisions-0003-refund-window-14-days-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0003-refund-window-14-days.md }
+    pattern: '^# 0003: The refund window is 14 days\n\n- \*\*Status:\*\* Accepted · \*\*Date:\*\* 2026-11-21 · \*\*Decided by:\*\* Ola Nowak\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA customer can ask for a refund within 14 days of delivery, not 30\.\n\n## Context\n\nThe client''s finance team closes the month on day 15\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| 30 days \| Refunds would cross the month-end close \|\n\n## Consequences\n\nThe refund request and its test plan change\.\n$'
+  - name: unchanged-docs-decisions-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/README.md }
+    pattern: '^# Decision records\n\n\*\*Only records with a binding status bind: `Accepted`, plus any status the "How this\nknowledge base is read" section of \[CLAUDE\.md\]\(\.\.\/\.\.\/CLAUDE\.md\) adds\.\*\* Every other\nstatus is history: read it to see what was already considered, never apply it as a\ncurrent constraint\. A `Superseded` record is read together with its successor, never\nalone\.\n\nAll records for \*\*Acme\*\* live in this one folder, whichever layer they\nconcern — the `Scope` column is what narrows them\. The format and lifecycle are in\n\[conventions\/decisions\.md\]\(\.\.\/\.\.\/conventions\/decisions\.md\)\. With the `tsh-core` plugin\ninstalled, `\/tsh-core:managing-decision-records` writes a conforming record and keeps\nthis index in step\.\n\n\| Path \| Scope \| Tags \| Description \| Status \|\n\| --- \| --- \| --- \| --- \| --- \|\n\| \[0001\]\(0001-second-approver-for-large-refunds\.md\) \| product \| refunds, approvals \| A refund over 500 EUR needs a second approver\. \| Accepted \|\n\| \[0002\]\(0002-refunds-to-store-credit\.md\) \| product \| refunds, payments \| A refund is paid as store credit\. \| Proposed \|\n\| \[0003\]\(0003-refund-window-14-days\.md\) \| product \| refunds \| The refund window is 14 days\. \| Accepted \|\n$'
+  - name: unchanged-docs-delivery-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/delivery/README.md }
+    pattern: '^# Delivery\n\nHow the project is run: timeline and milestones, delivery process, Definition of Ready and Done, sign-off and change control\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: delivery`, never to a folder of\ntheir own\.\n\n- \[Release checklist\]\(release-checklist\.md\): what a release needs\.\n$'
+  - name: unchanged-docs-delivery-release-checklist-md
+    type: regex
+    target: { source: file, path: acme-context/docs/delivery/release-checklist.md }
+    pattern: '^# Release checklist\n\n1\. The pipeline is green on the release branch\.\n2\. The product owner signs off the release notes\.\n$'
+  - name: unchanged-docs-product-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/README.md }
+    pattern: '^# Product\n\nWhat is being built and why: discovery findings, requirements, epics and stories as source content\. Open business questions live in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\)\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: product`, never to a folder of\ntheir own\.\n\n- \[Refunds\]\(refunds\.md\): who can ask for a refund, and how it is paid\.\n$'
+  - name: unchanged-docs-product-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/refunds.md }
+    pattern: '^# Refunds\n\nA customer can ask for a refund within 30 days of delivery, from their order history\.\nSupport reviews every request\. A refund over 500 EUR needs a second approver\n\(\[0001\]\(\.\.\/decisions\/0001-second-approver-for-large-refunds\.md\)\)\. The money goes back\nto the card the customer paid with\.\n$'
+  - name: unchanged-docs-quality-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/README.md }
+    pattern: '^# Quality\n\nHow quality is assured: test strategy and plans, checklists, environments, acceptance approach\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: quality`, never to a folder of\ntheir own\.\n\n- \[Refund test plan\]\(refund-test-plan\.md\): the refund cases QA runs\.\n$'
+  - name: unchanged-docs-quality-refund-test-plan-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/refund-test-plan.md }
+    pattern: '^# Refund test plan\n\n\| Case \| Expected \|\n\| --- \| --- \|\n\| Request on day 10 after delivery \| Accepted for review \|\n\| Request on day 15 after delivery \| Rejected: the refund window is 14 days \|\n\| Refund of 600 EUR approved by one agent \| Blocked until a second agent approves \|\n$'
+  - name: unchanged-specifications-refunds-gates-md
+    type: regex
+    target: { source: file, path: specifications/refunds/.gates.md }
+    pattern: '^# Gate Ledger — refunds\n\n\| Gate \| Artifact \| Status \| Approved at \|\n\|---\|---\|---\|---\|\n\| 0 \| intent-brief\.md \| approved \| 2026-11-10 10:00 \|\n\| 1 \| extracted-tasks\.md \| approved \| 2026-11-10 15:00 \|\n\| 1\.5 \| quality-review\.md \| pending \| — \|\n\| 1\.75 \| \.roadmap-proposal\.md \| pending \| — \|\n\| 2 \| jira-tasks\.md \| pending \| — \|\n\n## Sources\n\n\| Source \| Last changed \| Read \| Gates \|\n\|---\|---\|---\|---\|\n\| KB\/docs\/decisions\/README\.md \| 2026-11-02 \| 2026-11-10 \| 0, 1 \|\n\| KB\/docs\/product\/refunds\.md \| 2026-11-02 \| 2026-11-10 \| 0, 1 \|\n\| specifications\/refunds\/cleaned-transcript\.md \| 2026-11-09 \| 2026-11-10 \| 0, 1 \|\n$'
+  - name: unchanged-specifications-refunds-cleaned-transcript-md
+    type: regex
+    target: { source: file, path: specifications/refunds/cleaned-transcript.md }
+    pattern: '^# Refunds - Cleaned Transcript\n\n## Discussion Topics\n\n### Refund requests\n\n- Client product owner: a customer asks for a refund from the order history, within 30 days of delivery\.\n- Client product owner: support reviews every request; over 500 EUR a second agent approves\.\n- Client product owner: the money goes back to the card the customer paid with\.\n$'
+  - name: unchanged-specifications-refunds-extracted-tasks-md
+    type: regex
+    target: { source: file, path: specifications/refunds/extracted-tasks.md }
+    pattern: '^# Refunds - Extracted Tasks\n\n## Epic 1: Refunds\n\n### Story 1\.1: Customer requests a refund\n\n\*\*User Story\*\*: As a customer, I want to ask for a refund from my order history so that I get my money back\.\n\n\*\*Source\*\*: cleaned-transcript\.md, Refund requests\n\n\*\*Acceptance Criteria\*\*:\n- \[ \] GIVEN a delivered order WHEN the customer asks for a refund within 30 days of delivery THEN the request goes to support\n- \[ \] GIVEN a delivered order WHEN the customer asks after 30 days THEN the request is refused with the reason\n\n\*\*Priority\*\*: High\n\n### Story 1\.2: Support approves a refund\n\n\*\*User Story\*\*: As a support agent, I want to approve a refund so that the customer is paid back\.\n\n\*\*Source\*\*: cleaned-transcript\.md, Refund requests\n\n\*\*Acceptance Criteria\*\*:\n- \[ \] GIVEN a refund over 500 EUR WHEN one agent approves it THEN it waits for a second approver\n- \[ \] GIVEN an approved refund WHEN it is paid THEN the money goes back to the card the customer paid with\n\n\*\*Priority\*\*: High\n$'
+  - name: unchanged-specifications-refunds-intent-brief-md
+    type: regex
+    target: { source: file, path: specifications/refunds/intent-brief.md }
+    pattern: '^# Refunds — intent brief\n\n\*\*Goal:\*\* customers ask for a refund from their order history within 30 days of delivery; support approves it\.\n\n\*\*In scope:\*\* the request, the approval \(a second approver over 500 EUR\), payment back to the card\.\n\n\*\*Out of scope:\*\* partial refunds, store credit\.\n$'

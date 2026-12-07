@@ -43,6 +43,71 @@ Rules:
   `.roadmap-proposal.md` may be written and revised freely; the project roadmap may
   not.
 
+## Sources, and resuming a session
+
+A session can resume days later, after new decisions have landed. So each gate
+records what it relied on, in a table of its own **below** the gate table:
+
+```markdown
+## Sources
+
+| Source | Last changed | Read | Gates |
+|---|---|---|---|
+| KB/docs/decisions/README.md | 2026-10-30 | 2026-11-01 | 0, 1 |
+| KB/docs/product/refunds.md | 2026-10-12 | 2026-11-01 | 0 |
+| specifications/refunds/cleaned-transcript.md | 2026-10-31 | 2026-11-01 | 0, 1 |
+```
+
+- **Source**: a path; `KB/` is the root of the project's knowledge base. **The first
+  column is always a path, never a number**, for the reason the Rework rounds table
+  gives.
+- **Last changed**: the source's last commit in the knowledge base
+  (`git -C "<KB>" log -1 --format=%cs -- <path>`), or the file's date for a local file.
+- **Read**: the day the gate used it. A row read again later gets the new date.
+
+Add the rows when you record a gate's approval, for every source that gate relied on:
+the knowledge-base decisions index and documents, cleaned transcripts, the brief, the
+designs.
+
+**On a resume** — a ledger that already records an approved gate — check before
+writing anything:
+
+1. When the project has a knowledge base, locate and sync it by the reading rules of
+   `/tsh-product-management:navigating-project-context`, then list what changed since
+   the oldest **Read** date:
+   `git -C "<KB>" log --since=<date> --format='%cs %h %s' -- docs/decisions/ <the KB sources in the table>`.
+   A new record, or one whose status changed, is read; only a binding status binds.
+2. List files in the workshop folders changed after that day — a new transcript,
+   notes, a design export — with
+   `find specifications -name '*.md' -newermt '<date> 23:59:59'`. Leave out the
+   session's own outputs — the ledger, `intent-brief.md`, `extracted-tasks.md`,
+   `quality-review.md`, `.roadmap-proposal.md`, `jira-tasks.md`: they are what the
+   gates produced, not what they read.
+3. **Nothing newer that changes the scope** — including a newer change to a document
+   no gate relied on: say so in one line, with the date, and go straight on with the
+   next step of the procedure in the same turn. Do not stop to ask whether to continue.
+4. **Something newer**: name each item — what, when, which gate's sources it touches —
+   before anything else. When it changes the scope of an approved artifact, stop and
+   ask by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` which gate to reopen.
+   When it does not, say why and continue.
+
+**After each gate**, offer a fresh session in plain text, with the line that resumes
+it, for example: *"Gate 1 is recorded. A fresh session keeps this one short; resume it
+with: Resume the refunds business analysis from
+`specifications/refunds/.gates.md`."* The choice stays the user's.
+
+## Session artifacts
+
+In `specifications/<workshop-name>/`: `.gates.md` (ledger), `cleaned-transcript.md`,
+`workshop-context-summary.md` (Explore Mode only), `intent-brief.md`,
+`extracted-tasks.md`, `quality-review.md`, `.roadmap-proposal.md` (draft),
+`jira-tasks.md`, `.jira-snapshot.json` (written at import, refreshed after each verified
+push), and `.jira-current.json` with `jira-drift.md` from the last comparison with Jira.
+Outliving the session, in
+`specifications/projects/<project-name>/`: `roadmap.md`, `task-baseline.md` and
+`domain-dictionary.md` — the dictionary keeps its own gate ledger,
+`.dictionary-gates.md`, at that same project scope, not `.gates.md`.
+
 ## Never renumber the Jira gate
 
 The `2` row is read by the `PreToolUse` hook this plugin ships, which denies

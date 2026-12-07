@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "8fc4cd48f90ae5495ead4b38f07f3de557645a2bd838308f8605890f96a40833"
+sources_hash: "62386003b374e37959553e3bd73f3facb7a9ddc2b02bbaeaa6d5238daf1d8f30"
 ---
 
 # Processing Workshop Transcripts

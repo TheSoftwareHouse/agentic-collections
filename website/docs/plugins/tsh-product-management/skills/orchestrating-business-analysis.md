@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "f0935b0143ebfa96bc2aa155e112333b1f8bff5853afdd9ec207e03d8d1bb11f"
+sources_hash: "68b6b9d6ac8329e7989be430e383dcc0b1c465d22b85d8e04b57c61af64716ab"
 ---
 
 # Orchestrating Business Analysis
@@ -46,7 +46,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 
 ## How it works
 
-1. Create the gate ledger at `specifications/<workshop-name>/.gates.md`.
+1. Create the gate ledger at `specifications/<workshop-name>/.gates.md`. A ledger that already records an approved gate means a resume: before writing anything, list every decision, transcript or source newer than the dates in its _Sources_ table — the knowledge base through `git log`, the workshop folders by file date — say so in one line when there is nothing, and stop to ask which gate to reopen when something newer changes the scope. Each gate records its sources there, and after each gate the workflow offers a fresh session with the line that resumes it.
 2. Process the transcript with [`processing-workshop-transcripts`](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) when raw discussion material is supplied.
 3. Analyze the remaining materials and the project baseline with [`analyzing-discovery-context`](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context). This is the phase that most often justifies parallel workers. If `domain-dictionary.md` exists for the project it is consumed as canonical terms; otherwise the skill suggests [`/tsh-product-management:domain-dictionary`](/docs/plugins/tsh-product-management/skills/domain-dictionary).
 4. Draft the intent brief with [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories), then run and record Gate 0.

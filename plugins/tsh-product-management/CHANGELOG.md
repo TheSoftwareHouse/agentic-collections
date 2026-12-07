@@ -188,6 +188,14 @@ alone reaches nobody.
   rework rounds, counted in a "Rework rounds" table of `.gates.md` keyed by story,
   never by a number the Jira hook could read as Gate 2; then the user decides. A
   change the user asks for is not a round. Gate 2 shows the verdict.
+- **A resumed session checks what landed since.** Each gate records the sources it
+  relied on in a "Sources" table of `.gates.md`, with their last change and the day
+  they were read. On a resume, before writing anything, the workflow lists every
+  decision, transcript or source newer than those dates — the knowledge base through
+  `git log`, the workshop folders by file date — says so in one line when there is
+  nothing, and stops to ask which gate to reopen when something newer changes the
+  scope. After each gate it offers a fresh session with the line that resumes it, in
+  plain text, not a hook.
 - **The quality review judges how each criterion is written.** New Pass L, in Lite and
   Full mode, asks of every criterion whether QA can test it, whether two developers
   would build the same thing, whether it has numbers instead of adjectives, one

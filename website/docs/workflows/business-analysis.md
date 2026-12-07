@@ -26,7 +26,7 @@ sources:
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "e1edd0660aa0896536ffd0f1370e9335691dbaf327f53347e53a1541bcd52dfd"
+sources_hash: "0b82f05fbe4cf75f24c505dd1cf02777b8e625abac88b0983190cf8d75407041"
 ---
 
 # Business analysis
@@ -77,7 +77,7 @@ Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearc
 
 ## Step by step
 
-1. **Create the gate ledger** at `specifications/<workshop-name>/.gates.md`.
+1. **Create the gate ledger** at `specifications/<workshop-name>/.gates.md`. Each gate records in it the sources it relied on, with their last change and the day they were read; a resumed session first reports anything newer, and stops to ask which gate to reopen when it changes the scope. After each gate the workflow offers a fresh session with the line that resumes it.
 2. **Process the transcript** when raw discussion material is supplied: topics, decisions, action items, open questions and exact quotes, saved as `cleaned-transcript.md`. Skipped for structured notes or direct requirements.
 3. **Analyse the remaining materials and the baseline** — designs, PDFs (read with `Read`), other documents, and `specifications/projects/<project-name>/task-baseline.md` if it exists. This phase most often justifies parallel workers. A project domain dictionary is consumed as canonical terms when present; otherwise the orchestrator suggests `/tsh-product-management:domain-dictionary`.
 4. **Draft the intent brief** — goal, in scope, out of scope, actors, likely epic candidates, baseline overlap, open questions — and run **Gate 0**.
