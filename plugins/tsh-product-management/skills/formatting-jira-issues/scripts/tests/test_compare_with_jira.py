@@ -131,8 +131,19 @@ class Compare(unittest.TestCase):
         skipped = report["groups"]["skipped_protected"]
         self.assertEqual([e["key"] for e in skipped], ["ACME-16"])
         self.assertTrue(skipped[0]["local_change"])
-        self.assertEqual(skipped[0]["message"], "Skipped: in Jira it is now Done; your local change will not be sent.")
+        self.assertEqual(skipped[0]["message"], "In Jira it is now Done; your local change will go as a Changelog entry.")
+        self.assertEqual(skipped[0]["route"], "changelog")
         self.assertNotIn("ACME-17", json.dumps(report["groups"]), "a whitespace difference is not drift")
+
+    def test_a_cancelled_task_with_a_local_change_is_not_sent(self):
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Cancelled"
+        self.backlog.write_text(self.backlog.read_text(encoding="utf-8").replace(
+            "The terms state the 12-month validity", "The terms state the 24-month validity"), encoding="utf-8")
+        code, report, _ = self.run_compare(now)
+        entry = report["groups"]["skipped_protected"][0]
+        self.assertEqual((code, entry["route"]), (1, "refused"))
+        self.assertEqual(entry["message"], "Skipped: in Jira it is now Cancelled; your local change will not be sent.")
 
     def test_a_local_change_alone_needs_no_decision(self):
         self.backlog.write_text(self.backlog.read_text(encoding="utf-8").replace(

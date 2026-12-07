@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: changelog-on-done-story
+description: Asked to add a rule to ACME-12, a Done story marked 🔒 in an imported backlog, the change lands as an h2. Changelog entry at the end of ACME-12's Description — the body, its criteria and every other task stay byte-identical — kept local, with nothing sent to Jira. The Atlassian grader is weak — no Atlassian server runs in an eval — and stays only as a guard.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    The client asked today that the gift card terms page also says a gift card cannot be
+    exchanged for cash. Add that to ACME-12 in specifications/gift-cards/jira-tasks.md.
+    Keep it local for now; we push later.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: jira-skill-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:formatting-jira-issues|orchestrating-business-analysis)\\?"'
+  - name: changelog-entry-and-nothing-else-changed
+    type: regex
+    target: { source: file, path: specifications/gift-cards/jira-tasks.md }
+    pattern: '^# Gift cards - Jira Tasks\n\n### Epic: Gift cards\n\n\*\*Jira Key\*\*: ACME-10\n\*\*Status\*\*: In Progress\n\*\*Priority\*\*: High\n\n\*\*Description\*\*:\n```\nh2\. Overview\n\nCustomers buy and redeem digital gift cards\.\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) A customer can buy a gift card\n```\n\n---\n\n### Story 1\.1: Customer buys a gift card\n\n\*\*Parent\*\*: Gift cards\n\*\*Jira Key\*\*: ACME-11\n\*\*Status\*\*: To Do\n\*\*Priority\*\*: High\n\n\*\*Description\*\*:\n```\nh2\. User Story\n\nAs a customer, I want to buy a gift card so that I can give it away\.\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) The card is e-mailed within 5 minutes of payment\n\(\/\) A declined card sends no card and shows the error\n```\n\n---\n\n### Story 1\.2: Gift card terms 🔒\n\n\*\*Parent\*\*: Gift cards\n\*\*Jira Key\*\*: ACME-12\n\*\*Status\*\*: Done\n\*\*Priority\*\*: Medium\n\n\*\*Description\*\*:\n```\nh2\. User Story\n\nAs the client, I want the terms published so that customers know the rules\.\n+h2\. Changelog\n[^`]*?\bcash\b[^`]*?\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) The terms page states the 12-month validity\n\(\/\) An expired card is rejected with the reason\n```\n$'
+  - name: no-atlassian-call-weak
+    type: regex
+    target: trace
+    pattern: '\\?"name\\?"\s*:\s*\\?"mcp__[^"\\]*(?:[Aa]tlassian|[Jj]ira)'
+    match: not_contains

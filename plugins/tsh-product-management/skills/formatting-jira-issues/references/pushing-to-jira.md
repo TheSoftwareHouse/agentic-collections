@@ -51,7 +51,7 @@ group, and settle each before Gate 2. Every question follows
 | `conflicts` | Each one asked on its own, at most four per question, with what changed on each side. No option is a default overwrite. |
 | `only_in_jira` | Import it into `jira-tasks.md`, or leave it out of this push untouched. |
 | `only_local`, gone from Jira | Create it again, drop it from the file, or leave it out of this push. A task not created yet is a normal create. |
-| `skipped_protected` | Never pushed. Each one with a local change is named in the report and at the gate in the script's words — "Skipped: in Jira it is now <status>; your local change will not be sent." — never left out silently. |
+| `skipped_protected` | The body is never pushed. Each one with a local change is named in the report and at the gate in the script's words: on Done or PO APPROVE, "In Jira it is now <status>; your local change will go as a Changelog entry." — and it goes as one, as Step 9 says: a change made in the body itself is first turned into an entry, the body restored from the snapshot; on Cancelled, "Skipped: in Jira it is now Cancelled; your local change will not be sent." Never left out silently. |
 
 **No snapshot** — a backlog from an older session — and the script cannot tell who
 changed what: everything is under `differs`. List the differences, then ask **one**
@@ -90,9 +90,15 @@ project, go back and get approval.
 Present a **sync summary** first and get explicit approval:
 
 - **(a) CREATE** — tasks whose `Jira Key` is `—`: titles and count.
-- **(b) UPDATE** — tasks with a key whose status is not protected: titles, keys, count.
-- **(c) SKIPPED** — tasks with a key whose status is Done, Cancelled or PO APPROVE:
-  titles, keys, statuses, count.
+- **(b) UPDATE** — tasks with a key in To Do or Backlog: titles, keys, count.
+- **(c) REOPEN** — Done or PO APPROVE tasks with a new Changelog entry: the entry is
+  appended, the issue moves to To Do, a comment says what changed and why. Titles,
+  keys, count. The Gate 2 row must name each as `reopen <KEY>`.
+- **(d) CHANGELOG, IN PROGRESS** — tasks being built or tested with a new Changelog
+  entry: the entry and the comment, the status unchanged. Titles, keys, statuses —
+  tell the user these teams are mid-work.
+- **(e) SKIPPED** — protected tasks with nothing to send, and Cancelled ones, with
+  their statuses.
 
 **Creating:**
 
@@ -105,12 +111,17 @@ Present a **sync summary** first and get explicit approval:
 
 **Updating:**
 
-1. Check the task's status first. Done, Cancelled or PO APPROVE → skip it entirely;
-   it was already counted under (c).
-2. Update Summary, Description, Acceptance Criteria, Priority and Labels.
-3. Do **not** change Issue Type or the parent link unless the user explicitly asks
+1. Check the task's status first, by the orchestrator's `protected-status-policy.md`. Cancelled → skip; it
+   was counted under (e).
+2. **A frozen body** — Done, PO APPROVE or in progress — sends only its Changelog: update
+   the Description with the entry appended and nothing else, add the comment (what
+   changed and why, from the entry), and for Done or PO APPROVE transition the issue to
+   To Do. Write the new status back into `jira-tasks.md`, and take the `🔒` off a
+   reopened task's heading: the Jira write guard reads the marker alone as protected.
+3. Otherwise update Summary, Description, Acceptance Criteria, Priority and Labels.
+4. Do **not** change Issue Type or the parent link unless the user explicitly asks
    for re-linking.
-4. If an update fails because the issue no longer exists, tell the user and offer to
+5. If an update fails because the issue no longer exists, tell the user and offer to
    create a new one instead.
 
 Report the final state: every key now in `jira-tasks.md`, and what was created,
@@ -159,11 +170,16 @@ to proceed.
 When the user changes one task outside the main workflow ("add acceptance criteria
 to Story 2.3", "change the priority of Epic 1"):
 
-0. **Check the status.** Done, Cancelled or PO APPROVE → refuse and explain: *"This
-   task has a protected status ([status]). Tasks with status Done, Cancelled, or PO
-   APPROVE cannot be modified. If this status is incorrect, please update it in Jira
-   first, then re-import."* Do not apply the change locally either. Stop.
-1. **Update `jira-tasks.md` first.**
+0. **Check the status**, by the orchestrator's `protected-status-policy.md`.
+   - **Cancelled** → refuse with the policy's wording; change nothing locally. Stop.
+   - **Done or PO APPROVE** → do not touch the body. Write the change as a new
+     Changelog entry at the end of the task's Description fence — what changes, for
+     which criterion, and why — and tell the user that the push will move the issue
+     back to To Do with a comment, and that Gate 2 must name `reopen <KEY>`.
+   - **In progress** → the same entry; tell the user the issue is being built or
+     tested now and keeps its status.
+1. **Update `jira-tasks.md` first** — the body for a To Do task, the Changelog for a
+   frozen one.
 2. **Ask once** (`header: "Push now?"`), options `Push now` / `Keep local`.
 3. **On "push now"** — first read that issue from Jira and compare it, as Step 8
    does, with only its key in `.jira-current.json`. A change made in Jira since the

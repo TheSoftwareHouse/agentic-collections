@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "68b6b9d6ac8329e7989be430e383dcc0b1c465d22b85d8e04b57c61af64716ab"
+sources_hash: "acf9bc94a57e91d603e76bf0465efa436a9b93fde1a9ec14754b133247af8b1f"
 ---
 
 # Orchestrating Business Analysis
@@ -26,7 +26,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 | **Entry points** | Workshop materials start at transcript processing. Jira issue keys or a project key skip to Import Mode in [`formatting-jira-issues`](/docs/plugins/tsh-product-management/skills/formatting-jira-issues) and join at the quality review. Explore Mode produces `workshop-context-summary.md` and stops, with no epics or stories unless the user asks to continue |
 | **Review gates** | Five gates: 0 (intent brief), 1 (extraction), 1.5 (quality review), 1.75 (roadmap proposal), 2 (Jira push). Every approval is written to the ledger before the action it unlocks |
 | **Gate ledger** | `specifications/<workshop-name>/.gates.md` is the source of truth, not the conversation. The Gate 2 row names the target project key, which the Jira-write hook matches against |
-| **Protected Status Policy** | Tasks with status Done, Cancelled or PO APPROVE are immutable everywhere in the workflow. The policy block is pasted verbatim into any delegation prompt that touches existing tasks |
+| **Protected Status Policy** | Tasks with status Done, PO APPROVE or Cancelled are protected, and a task in progress has a frozen body too. A change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry at the end of its description; at the push a Done or PO APPROVE issue reopens to To Do with a comment, and a Cancelled task takes no change. The policy block is pasted verbatim into any delegation prompt that touches existing tasks |
 | **Delegation** | Read-only workers do the reading and drafting; the orchestrator keeps every question, persistent write and Jira mutation. Parallel `Agent` calls go out in one message, after the user confirms the suggestion to parallelize. At most 5 workers run at once |
 | **Roadmap** | Planned by a single `roadmap-planner` by default and never fanned out, because reconciliation needs the whole epic set in one context. The proposal is written to `.roadmap-proposal.md`, then to the project roadmap only after Roadmap Review approval |
 | **Jira access** | Through whichever Atlassian MCP server the session exposes, with tool names discovered before the first push instead of assumed. Reads are never gated; the push follows a fixed safe sequence |

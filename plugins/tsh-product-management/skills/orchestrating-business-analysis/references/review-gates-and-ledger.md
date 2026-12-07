@@ -197,7 +197,7 @@ knowledge base). Route on its last line only:
 | Last line | Do |
 | --- | --- |
 | `Verdict: READY FOR REFINEMENT` | Go on to the comparison with Jira, then Gate 2. The Gate 2 question shows the verdict. |
-| `Verdict: REWORK REQUIRED — Story 1.2#2, …` | Fix each named story and criterion, add a round for each story in **Rework rounds**, run the backlog check again, then the verdict again. `#2` is the second criterion in that story's list. |
+| `Verdict: REWORK REQUIRED — Story 1.2#2, …` | Fix each named story and criterion — for a frozen task, in its Changelog entry only, by the Protected Status Policy — add a round for each story in **Rework rounds**, run the backlog check again, then the verdict again. `#2` is the second criterion in that story's list. |
 | Anything else, or no verdict line | Send it back once, naming the missing line. Never read a verdict into prose. |
 
 **Show the verdict line verbatim**, on a line of its own, wherever you report it — to

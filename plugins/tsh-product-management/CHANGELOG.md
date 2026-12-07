@@ -196,6 +196,16 @@ alone reaches nobody.
   nothing, and stops to ask which gate to reopen when something newer changes the
   scope. After each gate it offers a fresh session with the line that resumes it, in
   plain text, not a hook.
+- **A finished story takes a change through a Changelog.** A Done or PO APPROVE task
+  keeps its body frozen; a change goes in as a new `h2. Changelog` entry at the end of
+  its Description, and the push appends it, moves the issue back to To Do and comments
+  what changed and why. A task in progress takes an entry too, keeps its status, and
+  the user is told the issue is being built or tested. A Cancelled task takes no
+  change. The Jira write guard lets a Done or PO APPROVE issue be written only when its
+  block carries the Changelog and the approved Gate 2 row names it as `reopen <KEY>`;
+  the backlog check allows a new Changelog entry on such a task and blocks any other
+  change to it; and the comparison with Jira now says a local change to a Done or PO
+  APPROVE issue "will go as a Changelog entry".
 - **The quality review judges how each criterion is written.** New Pass L, in Lite and
   Full mode, asks of every criterion whether QA can test it, whether two developers
   would build the same thing, whether it has numbers instead of adjectives, one
@@ -210,6 +220,10 @@ alone reaches nobody.
 
 ### Changed
 
+- **A Done, PO APPROVE or in-progress task is no longer refused outright.** Until now
+  every change to a Done, Cancelled or PO APPROVE task was refused, which pushed people
+  to edit Jira by hand; such a change now goes through the Changelog, and only
+  Cancelled is refused.
 - **The `DEPRECATED` banner names why the document is kept**: it gains
   `Retained because: <reason>`, since keeping an outdated document is now the
   exception.

@@ -20,7 +20,10 @@ and prints one JSON report. Findings come in two kinds:
             - in jira-tasks.md, a Description or Acceptance Criteria field over 32,767
               characters, Jira's limit for a text field;
             - with a snapshot, a change to a task whose status was protected at import
-              (Done, Cancelled, PO APPROVE), or its removal.
+              (Done, Cancelled, PO APPROVE), or its removal. The one change allowed is
+              a new Changelog entry (`h2. Changelog`) on a Done or PO APPROVE task,
+              with the rest of the task untouched: it is advisory, because the push
+              reopens the issue and Gate 2 must name it.
   advisory  heuristics over wording; listed at the gate, never failing it:
             - a vague word where a number belongs ("fast", "user-friendly");
             - one criterion that may carry two behaviours;
@@ -160,6 +163,25 @@ def register_ids(paths):
         for m in re.finditer(r"^(?:####\s+(Q-\d{3,})\b|\|\s*(Q-\d{3,})\s*\|)", open_part, re.M):
             open_ids.add(m.group(1) or m.group(2))
     return open_ids, closed_ids
+
+
+CHANGELOG_RE = re.compile(r"^\s*h2\.\s*Changelog\s*$", re.I)
+REOPENABLE = ("done", "po approve")
+
+
+def split_changelog(block):
+    """(the block without its Changelog section, the section) — the section runs from
+    its heading to the end of the code fence it sits in."""
+    lines = block.splitlines()
+    start = next((i for i, l in enumerate(lines) if CHANGELOG_RE.match(l)), None)
+    if start is None:
+        return normalise(block), ""
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("```")), len(lines))
+    head = lines[:start]
+    while head and not head[-1].strip():
+        head.pop()
+    body = head + lines[end:]
+    return normalise("\n".join(body)), normalise("\n".join(lines[start:end]))
 
 
 def normalise(block):
@@ -314,8 +336,19 @@ def check(backlog, questions, snapshot):
                 add("blocking", "protected-task-changed", key, None,
                     f"{key} had a protected status ({issue['status']}) at import and is gone from the backlog.")
             elif current[key] != normalise(before):
-                add("blocking", "protected-task-changed", key, None,
-                    f"{key} had a protected status ({issue['status']}) at import and has been changed locally.")
+                status = str(issue.get("status", "")).strip().lower()
+                body_now, log_now = split_changelog(current[key])
+                body_then, log_then = split_changelog(before)
+                if status in REOPENABLE and body_now == body_then and log_now != log_then \
+                        and log_now.startswith(log_then):
+                    add("advisory", "reopen-by-changelog", key, None,
+                        f"{key} ({issue['status']}) has a new Changelog entry: the push moves it to To Do "
+                        f"with a comment, and the Gate 2 row must name `reopen {key}`.")
+                else:
+                    add("blocking", "protected-task-changed", key, None,
+                        f"{key} had a protected status ({issue['status']}) at import and has been changed "
+                        "locally. Only a new Changelog entry may change a Done or PO APPROVE task; "
+                        "a Cancelled one takes no change.")
 
     return {"file": str(path), "format": fmt,
             "summary": {"stories": len(stories), "blocking": len(blocking), "advisory": len(advisory)},

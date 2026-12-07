@@ -26,7 +26,7 @@ sources:
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "0b82f05fbe4cf75f24c505dd1cf02777b8e625abac88b0983190cf8d75407041"
+sources_hash: "f7e2194cbb8adbe5cacf51cb96bceac37cf3750d886c46fe14d3f7b13d3a0bfd"
 ---
 
 # Business analysis
@@ -125,7 +125,7 @@ That is why the Jira gate stays numbered `2`, and Roadmap Review is `1.75`: the 
 
 ### Protected statuses
 
-A task whose Jira status is **Done**, **Cancelled** or **PO APPROVE** is immutable everywhere in the workflow: no local edits, no Jira updates, no quality-review suggestions, skipped by formatting and push. Import brings it in read-only, marked `🔒`. A request to change one is refused with a fixed message asking the user to fix the status in Jira and re-import.
+A task whose Jira status is **Done**, **PO APPROVE** or **Cancelled** is protected, and a task in progress has a frozen body too: no edits to the body, no quality-review suggestions, and import brings protected tasks in marked `🔒`. A change to a Done, PO APPROVE or in-progress task goes in as a new `h2. Changelog` entry at the end of its description. At the push, a Done or PO APPROVE issue gets the entry, moves back to To Do and gets a comment saying what changed and why — the Gate 2 row must name it as `reopen <KEY>` — while an in-progress issue keeps its status and the user is told. A Cancelled task takes no change.
 
 ## What it leaves behind
 

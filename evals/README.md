@@ -981,6 +981,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
+| `tsh-product-management/changelog-on-done-story` | An imported backlog whose ACME-12 is Done and marked 🔒. Asked to add a rule to it, kept local, the change lands as an `h2. Changelog` entry at the end of its Description, and the whole file is otherwise byte-identical: body, criteria, status and every other task. Its Atlassian grader is weak, for the reason `gate-two-blocked-by-backlog-check` gives |
 | `tsh-product-management/criteria-quality-placeholder-not-invented` | A Gate 1-approved backlog with the criterion "THEN show an appropriate message" for a declined card, and no source giving the message text. `quality-review.md` gets a `MODIFY_STORY` suggestion for that criterion whose rewrite holds a visible placeholder; any quoted message in it fails the case, because it would be invented |
 | `tsh-product-management/criteria-quality-quotes-the-source` | The same backlog, but the cleaned transcript gives the exact message. The `MODIFY_STORY` rewrite quotes exactly that text |
 | `tsh-product-management/decision-follow-through-names-documents` | Two documents in two workspaces state a 30-day refund window. Asked to record the client's acceptance of 14 days, `writing-project-knowledge` names both as documents the decision changes before any branch is created. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
@@ -1091,6 +1092,11 @@ each on the final instructions, USD 0.15 to 0.71 per run. Before them,
 `resume-nothing-newer-continues` ran 1 of 3: one run lost git to the sandbox, and one
 found nothing newer but stopped to report instead of going on; the resume check now
 says to go straight on in the same turn.
+`changelog-on-done-story`, on 2026-12-07: 3 of 3, USD 0.13 to 0.15 per run. It first ran
+0 of 3: the request to change one story loaded no skill, and the criterion went straight
+into the Done story's body. `formatting-jira-issues` now names a change to one task or
+one story already in Jira in its triggers, and the routing case
+`jira-story-change-not-extraction` holds it there.
 
 ## Known failures
 
