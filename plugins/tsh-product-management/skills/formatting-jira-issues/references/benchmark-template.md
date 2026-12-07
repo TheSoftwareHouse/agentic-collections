@@ -99,6 +99,19 @@ h2. Technical Notes
 
 Scenario-style criteria are also valid when written as `(/) GIVEN ... WHEN ... THEN ...`.
 
+A story with more than about six criteria groups them under `h4.` lines inside the
+field, and the count runs straight through the groups:
+
+```
+h4. The form
+(/) The sign-up page shows these fields:
+** e-mail address
+** password
+(/) A registered e-mail address is refused and the page says so
+h4. Limits
+(/) Five failed attempts in 10 minutes lock the form for 15 minutes. See Story 1.4.
+```
+
 ---
 
 ## Formatting Guidelines
@@ -109,7 +122,8 @@ Scenario-style criteria are also valid when written as `(/) GIVEN ... WHEN ... T
 - **No implementation details**: Do not specify technologies, frameworks, or code patterns in stories — that is the architect's responsibility
 - **Consistent tone**: Use active voice and present tense ("User can create…" not "User should be able to create…")
 - **Verifiable acceptance criteria**: Every criterion must be testable with a clear pass/fail condition
-- **Traceability**: Keep source context concise but present so the Jira issue can be compared back to the extracted task during post-push verification
+- **Traceability**: Keep source context concise but present so the Jira issue can be compared back to the extracted task during post-push verification — a document and the place in it, never a person
+- **Writing rules**: roles not people, lists as bullets, references at the end of a criterion, no commentary on our own analysis — `${CLAUDE_PLUGIN_ROOT}/skills/extracting-epics-and-stories/references/story-writing-rules.md`, which holds for `jira-tasks.md` too
 
 ### Priority Mapping
 

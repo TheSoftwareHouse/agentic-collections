@@ -12,242 +12,79 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.7.0] - 2026-12-03
+## [0.7.0] - 2026-12-07
 
 ### Added
 
-- **A knowledge base can say how it is read.** Its `CLAUDE.md` may carry a section,
-  "How this knowledge base is read", with three things: a context map from topic to
-  where it lives, the decision statuses that bind, and which source wins when two
-  disagree. `navigating-project-context` reads it before anything else. A project that
-  builds on decisions before they can be confirmed can now declare a status such as
-  `Assumed` binding: those records are treated as constraints and cited with their
-  status. A knowledge base without the section is read exactly as before — only
-  `Accepted` binds.
-- **The `project-context-librarian` agent reads a knowledge base for one topic** and
-  returns what binds, what is still open, where sources contradict each other and what
-  is not covered, each with its file and status. It is read-only: no write tools, no
-  shell. `navigating-project-context` sends it every lookup whose topic sits in two
-  or more workspaces, however short the documents, so the reading stays out of the
-  conversation, and dates every source it reports.
-- **A knowledge base keeps a todo list of findings.** A new knowledge base gets
-  `todo/README.md`: one list of what nobody has decided yet — two documents that
-  disagree, a document older than the code — each with its evidence, the owner who
-  decides and a status (`open`, `taken` with where it went, `rejected` with why). A row
-  is never deleted and an ID never reused; a project whose list grows can split it by
-  role or workspace. When `navigating-project-context` or the librarian finds a
-  contradiction, the answer cites the item that already holds it, or drafts the next
-  one and offers it to `writing-project-knowledge`. A proposal that does not bind is
-  reported as still open, never as a contradiction, so it adds nothing to the list. That skill writes the row on a
-  branch like any other change, and records a disagreement it cannot settle there
-  instead of fixing one side. An existing knowledge base gets `todo/README.md` the
-  first time an item is written; its `scripts/check_links.py` is left alone, so until
-  the repository owner copies the new checker from a freshly scaffolded knowledge
-  base, nothing stops a link from `docs/` into `todo/` there and reviewers check it by
-  hand.
-- **One command runs every check, and a pre-push hook runs it before a push.** A new
-  knowledge base gets `scripts/check_repo.py`, which runs the link, table, decision and
-  plugin checks and fails if any fails, and `.githooks/pre-push`, which runs it on every
-  branch push and refuses a push that changes or deletes the default branch. The first
-  push of a new knowledge base to an empty remote still goes through.
-  `initializing-project-context` turns the hook on (`core.hooksPath .githooks`) in the
-  clone it creates; everyone else runs that one command, which `README.md`, `GUIDE.md`
-  and the closing report give. Before a push, the knowledge-base skills check whether
-  the hook is on and, when it is off, show the command without running it.
-- **A link to a heading that does not exist fails.** `check_links.py` now checks
-  `#section` and `file.md#section` against the target file's headings and explicit
-  anchors, in GitHub's and Bitbucket's form; a link inside code, fenced or in backticks,
-  is not checked. `repairing-project-context-links` knows how
-  to repair one.
-- **An agent edits a knowledge base only in a write worktree.** A new hook denies an
-  Edit or Write in a person's clone of a knowledge base once the clone has a remote, and
-  names `writing-project-knowledge`, which makes the change on its own branch in a
-  worktree beside the clone. It acts only in a repository with a `.tsh-worktree-only`
-  file at its root, which `initializing-project-context` now creates in every new
-  knowledge base. A clone with no remote yet is exempt, and every other repository is
-  left alone, at about the cost of starting Node once per edit. **An existing knowledge
-  base is not covered until it adds that file**, through a pull request; copy it from a
-  freshly scaffolded one. A team that works on branches in its clone deletes it the same
-  way.
-- **Open questions for the client or the tech team have one register.** The new skill
-  `managing-open-questions` adds a question, records its answer, closes it and lists
-  what is open. It adds a card only after the knowledge base and the workshop material
-  turned out not to answer it. A card names what the question blocks and who answers
-  it, and sits in a business or a tech section, each with its owner. A card closes once
-  the answer is in a story, a document or a decision record: it leaves the open part,
-  and one row under *Closed* keeps the question, the answer, where it went and the
-  date; every document under `docs/` that cites the question then cites what carries
-  the answer, in the same change. IDs (`Q-001` and on) are never reused. The register is `questions/README.md` in
-  the knowledge base, which a new knowledge base now gets and an existing one gets with
-  its first question. A project without a knowledge base keeps it in the workshop
-  folder, `specifications/<workshop>/open-questions.md`, on that machine only; once a
-  knowledge base exists, the skill offers to move it there, so a project never has two.
-  `analyzing-discovery-context`, `processing-workshop-transcripts` and
-  `reviewing-backlog-quality` now offer to add the questions they leave unanswered.
-- **A refinement on a fixed-scope project can be checked for unpriced work.** The new
-  skill `detecting-scope-changes` compares a meeting's transcript with the agreed scope
-  and adds every difference to `docs/baseline/change-requests.md` as a proposed row:
-  category (new, extended, reduced, clarification), a proposed verdict (change-request
-  candidate, not a change request because it is a small logical change or a backlog
-  gap, clarification, unclear), a proposed size from XS to XL and the transcript's
-  timestamps. The comparison runs in the new read-only `scope-change-detector` agent;
-  the skill writes the rows on a branch, appends only, and leaves the business
-  analyst's, developers' and project manager's columns empty. Questions a row raises
-  become cards in `questions/`. The agreed scope is compared as it stood at a git tag
-  the project names in `docs/baseline/README.md`, never with the documents as they
-  are today; the new `shared/frozen_scope.py` copies it out without changing the
-  repository. A project that has not frozen a scope gets no comparison, only how to
-  freeze it. A new knowledge base's `docs/baseline/README.md` says where both live,
-  gives default size limits, and shows a contract rule such as "XS is never a change
-  request" only as an example: **no such rule is on until the repository owner lists
-  it**, so a default never hides a change the client should be asked to pay for. An
-  existing knowledge base copies that section from a freshly scaffolded one.
-- **A knowledge base says how a document is retired and how a source is cited.** A new
-  knowledge base gets `conventions/deprecation.md` — an outdated document is deleted in
-  the same change, kept only for a listed reason, and then carries a banner naming its
-  successor and the reason — and `conventions/citations.md`: links stay inside the
-  repository and never point into `todo/`, anything outside is cited as text, and a
-  question is cited by its ID with a link to `questions/README.md`, never to a card's
-  heading, which moves when the card closes. `CLAUDE.md` links both.
-  `writing-project-knowledge` follows them; in a knowledge base without them it uses the
-  same rules as its built-in default. An existing knowledge base copies the two files
-  from a freshly scaffolded one.
-- **A decision that binds is carried into the documents it changes.** Asked to record a
-  decision, change a record's status or replace a record in a knowledge base,
-  `writing-project-knowledge` first finds the documents the decision makes wrong and
-  names them before the branch is created. The record still goes through
-  `/tsh-core:managing-decision-records`. When the record ends with a binding status, each
-  document is brought in line in the same change, or gets a `todo/` item when it cannot
-  be yet, and the report names the owner of every workspace touched. A record that does
-  not bind changes nothing. Under a binding status the project added, such as
-  `Assumed`, the changed passages cite the record with its status, and the options the
-  decision chose between stay until it is `Accepted`; then they are retired by the
-  deprecation convention. The knowledge base's `CLAUDE.md` and the shared guide say so
-  too, so the rule holds whichever skill writes the record.
-- **A question that asks you to decide is a briefing.** The new
-  `shared/asking-for-a-decision.md` gives every such question six blocks, in order —
-  the decision, how it works today, what is already decided, the problem, at most
-  three options, and one recommendation — in plain words, with every term explained
-  in the same sentence and the recommended option first. A small choice gets one line
-  per block; the order and the recommendation stay. The business-analysis gates, from
-  Gate 0 to the Jira push, ask this way, and so does every skill of this plugin that
-  stops for a decision. The fixed consent questions of the knowledge-base write flow
-  are unchanged.
-- **A cleaned transcript is checked against the knowledge base.** When the project has
-  one, `processing-workshop-transcripts` adds "Against the knowledge base" to the
-  cleaned transcript: each decision and requirement of the meeting agrees with a
-  source, conflicts with one — both named, with the owner who decides, and a binding
-  decision is never silently overridden — or is new. With a local backlog in the
-  workshop folder it also lists the proposed impact on the backlog. It then routes each
-  conflict to its decider, a `todo/` item or an open question, and on a fixed-scope
-  project offers `detecting-scope-changes`.
-- **A refinement can be prepared as an agenda of decisions.** The new skill
-  `preparing-refinement-agendas` fixes the topic's scope in one sentence, reads the
-  knowledge base, the open questions, the todo list and the local backlog, and sorts
-  every finding as decided, contested, unknown or unsupported — asserted in the backlog
-  with no source behind it. A disagreement the owner of a topic settles goes to
-  `todo/`, to settle before the meeting; only what the client or the tech team must
-  answer becomes a question card, cited by its ID. Each agenda item is a decision
-  request with a recommendation, in plain words for the people in the room, ordered by
-  the process rather than by story number. It writes
-  `specifications/<workshop>/refinement-prep.md` and changes no story, document or
-  decision.
-- **A script checks the backlog before Gate 1 and Gate 2.**
-  `orchestrating-business-analysis/scripts/check_backlog.py` reads `extracted-tasks.md`
-  or `jira-tasks.md` and prints a JSON report. Blocking findings stop the gate until
-  they are fixed: a story with no acceptance criteria, numbering gaps or a criterion
-  written twice, a question ID no register holds, a reference to nothing, a Jira field
-  over 32,767 characters, a change to a task that was protected at import. Advisory
-  findings are listed at the gate: vague words where a number belongs, a criterion
-  with two behaviours, no error path, open markers with no question ID, closed
-  questions still cited. A check that cannot run is reported as skipped, never as
-  passed; the wording heuristics are English only. The quality reviewer gets the JSON
-  verbatim.
-- **An import from Jira keeps a snapshot.** Import mode now writes
-  `.jira-snapshot.json` beside `jira-tasks.md`: each issue as Jira returned it —
-  status, last update, summary, description, criteria — and its block as first
-  written locally. The backlog check uses it to refuse a changed protected task.
-- **A push never overwrites what someone changed in Jira.** Before Gate 2, and before
-  pushing a single task, `formatting-jira-issues` reads the issues again and
-  `scripts/compare_with_jira.py` compares them with the snapshot: changed locally,
-  changed in Jira, changed on both sides, present on one side only. A Jira change is
-  settled before the push — take Jira's version (recommended), keep the local one, or
-  edit by hand — and each conflict is asked on its own; a task whose Jira status is now
-  protected is named with its local change, never dropped silently. After taking
-  Jira's version the backlog check runs again. Without a snapshot, the differences are
-  listed with one decision for all of them. The snapshot is refreshed after every
-  verified push, and created then when the backlog was never imported.
-- **Gate 2 waits for a one-line verdict.** After the backlog check, the
-  `backlog-quality-reviewer` agent judges `jira-tasks.md` in a new verdict mode and ends
-  with exactly one line: `Verdict: READY FOR REFINEMENT`, or
-  `Verdict: REWORK REQUIRED — Story 1.2#2, …` naming each story and criterion. The
-  workflow routes on that line, never on its reading of the review, and never gives
-  the verdict itself. A missing error path blocks only a story with an action that can
-  fail — a save, a payment, a call to another system, a form, an import; elsewhere it
-  is a note, so nobody writes artificial failure criteria. Each story gets at most two
-  rework rounds, counted in a "Rework rounds" table of `.gates.md` keyed by story,
-  never by a number the Jira hook could read as Gate 2; then the user decides. A
-  change the user asks for is not a round. Gate 2 shows the verdict.
-- **A resumed session checks what landed since.** Each gate records the sources it
-  relied on in a "Sources" table of `.gates.md`, with their last change and the day
-  they were read. On a resume, before writing anything, the workflow lists every
-  decision, transcript or source newer than those dates — the knowledge base through
-  `git log`, the workshop folders by file date — says so in one line when there is
-  nothing, and stops to ask which gate to reopen when something newer changes the
-  scope. After each gate it offers a fresh session with the line that resumes it, in
-  plain text, not a hook.
-- **A finished story takes a change through a Changelog.** A Done or PO APPROVE task
-  keeps its body frozen; a change goes in as a new `h2. Changelog` entry at the end of
-  its Description, and the push appends it, moves the issue back to To Do and comments
-  what changed and why. A task in progress takes an entry too, keeps its status, and
-  the user is told the issue is being built or tested. A Cancelled task takes no
-  change. The Jira write guard lets a Done or PO APPROVE issue be written only when its
-  block carries the Changelog and the approved Gate 2 row names it as `reopen <KEY>`;
-  the backlog check allows a new Changelog entry on such a task and blocks any other
-  change to it; and the comparison with Jira now says a local change to a Done or PO
-  APPROVE issue "will go as a Changelog entry".
-- **The quality review checks known traps, and a project can grow its own.**
-  `reviewing-backlog-quality/references/known-traps.md` keeps defects that once passed a
-  review, each as a mechanism and a check: an empty search is not evidence of absence,
-  Jira's limit is measured after rendering, a decision parked "for the refinement", a
-  story gone stale under a sibling. A project adds its own in its knowledge base, in
-  `docs/product/known-traps.md` or the file its context map names, through
-  `writing-project-knowledge`; the review reads both lists and cites the trap a finding
-  comes from.
-- **The quality review judges how each criterion is written.** New Pass L, in Lite and
-  Full mode, asks of every criterion whether QA can test it, whether two developers
-  would build the same thing, whether it has numbers instead of adjectives, one
-  behaviour, "nothing found" kept apart from "the request failed", and an outcome its
-  actor can observe — a person or another system, so an API response, an error code
-  or an event is a valid outcome and only internal detail is flagged. Across sibling
-  stories it looks for a retry or time limit one story has and its sibling lacks,
-  numbers on one screen that do not add up, a race exposed by a removed waiting step,
-  and a mandatory field that skips records loaded at launch. Each finding carries the
-  rewritten criterion. A value no source gives — a number, a message text — is never
-  invented: the rewrite holds a visible placeholder and proposes a question.
+- **A knowledge base can declare how it is read** in its `CLAUDE.md`: a context map,
+  which decision statuses bind (a project may add one, such as `Assumed`), and which
+  source wins. Without that section only `Accepted` binds, as before.
+- **The `project-context-librarian` agent** answers a lookup that spans two or more
+  workspaces: what binds, what is open, what contradicts, each with its file and status.
+  It is read-only.
+- **A knowledge base keeps a todo list of findings**, `todo/README.md`: what nobody has
+  decided yet, with its evidence and the owner who decides. A contradiction found while
+  reading is cited from it, or drafted into it.
+- **`scripts/check_repo.py` runs every check, and a pre-push hook runs it before a
+  push.** `initializing-project-context` turns the hook on only in the clone it creates;
+  everyone else is shown the command.
+- **A link to a heading that does not exist fails** in `check_links.py`. A link inside
+  code is not checked.
+- **An agent edits a knowledge base only in a write worktree.** A hook denies an Edit or
+  Write in the main checkout of a knowledge base that has a remote and a
+  `.tsh-worktree-only` file.
+- **`managing-open-questions` keeps one register of questions** for the client or the
+  tech team, `questions/README.md`. Closing a question rewrites every place in `docs/`
+  that cites it.
+- **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
+  frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
+  difference. No contract rule, such as "XS is never a change request", is on by default.
+- **A knowledge base says how a document is retired and how a source is cited**, in
+  `conventions/deprecation.md` and `conventions/citations.md`. Without them,
+  `writing-project-knowledge` uses the same rules as its default.
+- **A binding decision is carried into the documents it changes**, in the same change as
+  the record, or into a `todo/` item when a document cannot follow yet.
+- **A question that asks someone to decide is a briefing**, in six blocks ending with a
+  recommendation: `shared/asking-for-a-decision.md`. Every gate and every skill that
+  stops for a decision asks this way.
+- **A cleaned transcript is checked against the knowledge base and the local backlog**:
+  each decision agrees with a source, conflicts with one, or is new, and each conflict
+  goes to its decider.
+- **`preparing-refinement-agendas` prepares a meeting as an agenda of decisions**, each
+  with a recommendation, in the order of the process. It changes no story or document.
+- **`check_backlog.py` checks the backlog before Gate 1 and Gate 2.** Blocking findings,
+  such as a story with no criteria or an unknown question ID, stop the gate; a check that
+  cannot run is reported as skipped.
+- **An import from Jira writes a snapshot**, `.jira-snapshot.json`, which the backlog
+  check and the comparison with Jira read.
+- **A push never overwrites what someone changed in Jira.** `compare_with_jira.py`
+  compares the issues with the snapshot before Gate 2, and every Jira change is settled
+  before the push.
+- **Gate 2 waits for a one-line verdict** from `backlog-quality-reviewer`:
+  `READY FOR REFINEMENT`, or `REWORK REQUIRED` naming each story and criterion. Each
+  story gets at most two rework rounds; then the user decides.
+- **A resumed session checks what landed since** the sources each gate relied on, and
+  goes straight on when nothing newer changes the scope.
+- **The quality review checks known traps**: a built-in list, plus the project's own in
+  `docs/product/known-traps.md`. A finding cites the trap it comes from.
+- **Stories follow a few writing rules**: roles, never people; a source is a document and
+  its place, never a person; long criteria grouped under headings.
+- **Pass L, "Criteria Quality", judges how each criterion is written**, and gives the
+  rewritten criterion. A value no source gives is never invented: the rewrite holds a
+  placeholder and proposes a question.
 
 ### Changed
 
-- **A Done, PO APPROVE or in-progress task is no longer refused outright.** Until now
-  every change to a Done, Cancelled or PO APPROVE task was refused, which pushed people
-  to edit Jira by hand; such a change now goes through the Changelog, and only
-  Cancelled is refused.
-- **The `DEPRECATED` banner names why the document is kept**: it gains
-  `Retained because: <reason>`, since keeping an outdated document is now the
-  exception.
-- **The pipeline of a new knowledge base runs `check_repo.py`** instead of each check in
-  turn, so the pipeline, the hook and a person run exactly the same checks. An existing
-  knowledge base keeps its scripts, pipeline and hook settings; to get these, copy
-  `scripts/`, `.githooks/` and `bitbucket-pipelines.yml` from a freshly scaffolded one,
-  by hand.
-
-- **A decision record is cited with its status**, for example
-  `(docs/decisions/0004-payments.md · Accepted · changed 2026-09-12 · owner: Jane Doe)`.
-- **A new knowledge base gets the section, filled with the defaults**, and
-  `conventions/decisions.md` says how a project adds a binding status of its own.
-  `tsh-core:managing-decision-records` is unchanged and still writes the five standard
-  statuses. An existing knowledge base picks this up only when someone copies the
-  section from a newly scaffolded `CLAUDE.md` into its own, by hand.
+- **An existing knowledge base gets the new files only when its owner copies them** from
+  a freshly scaffolded one: the "How this knowledge base is read" section,
+  `.tsh-worktree-only`, `scripts/`, `.githooks/`, `bitbucket-pipelines.yml` and the two
+  conventions.
+- **A Done, PO APPROVE or in-progress task takes a change as a Changelog entry**, instead
+  of being refused; Done and PO APPROVE go back to To Do. Cancelled is still refused.
+- **The `DEPRECATED` banner names why the document is kept**: `Retained because:
+  <reason>`.
+- **The pipeline of a new knowledge base runs `check_repo.py`**, so the pipeline, the hook
+  and a person run the same checks.
 
 ## [0.6.0] - 2026-11-13
 

@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "acf9bc94a57e91d603e76bf0465efa436a9b93fde1a9ec14754b133247af8b1f"
+sources_hash: "0ddfe3666b52858553ad26263a1c30af434f729bd715c74b45f02f040b18f14b"
 ---
 
 # Orchestrating Business Analysis

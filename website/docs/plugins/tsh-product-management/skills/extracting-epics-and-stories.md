@@ -6,7 +6,7 @@ description: Turns processed workshop materials into a business-oriented backlog
 sources:
   - plugins/tsh-product-management/skills/extracting-epics-and-stories/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "8f590c863bb2e40cdf6ac3a3f6de8bf6884189f9d3e0dc582f2aa5ed7b583081"
+sources_hash: "756eee1248ceb90558ef0903ae7e8be44ca118f57d56b459634c560cf8235be1"
 ---
 
 # Extracting Epics and Stories
@@ -26,6 +26,7 @@ Identifies discrete pieces of work from discovery material and structures them f
 | **Epic Delivery Contract** | Every epic carries Customer Outcome, End-to-End Boundary, Explicit Exclusions, Demonstrable Scenario or Criteria, Known Dependency or Required Shared Contract, and a Collaboration/Concurrency Classification. Downstream delivery-readiness review and roadmap planning both read these fields |
 | **Classification** | Exactly one of `Independent parallel work`, `Blocked work` or `Shared contract explicitly resolved`. It records evidence about the epic; waves and tracks are roadmap planning's decision |
 | **Stories** | Each story has a short action-oriented title, "As a [role], I want [capability] so that [benefit]", a `Source` field pointing back to the material, acceptance criteria primarily as `GIVEN / WHEN / THEN` scenarios, technical notes only where the workshop raised them, and a priority suggestion (Critical, High, Medium, Low) |
+| **Writing rules** | Roles and teams, never people — a name stays only as sample data in a UI string. `Source` is a document and the place in it ("workshop 3 transcript, 00:14:20"), never a person. A story with more than about six criteria groups them under short headings, counted straight through the groups; field lists are bullets; a cross-reference ends its criterion; nothing comments on our own analysis. The Jira template follows the same rules |
 | **Business language** | No implementation jargon, and stories are never treated as the primary delivery unit: they are detail beneath a contracted epic |
 | **Terminology** | If `domain-dictionary.md` exists for the project it is consumed as canonical terms. The skill never mints a canonical term: an unknown term goes to the dictionary's unresolved-terms inbox |
 | **Execution context** | In the main conversation it asks, runs the gates and writes the files. As the `backlog-extractor` subagent it has no interactive and no write tool, stays inside its assigned epic boundary and returns the content with questions under `## Open Questions` |

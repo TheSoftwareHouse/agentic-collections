@@ -30,7 +30,8 @@ invent one.
 | --- | --- |
 | MUST | Get the intent brief approved at Gate 0 before extracting a single story. |
 | MUST | Give every epic a complete Epic Delivery Contract (below). Downstream delivery-readiness review and roadmap planning both read these fields. |
-| MUST | Give every story a `Source` field pointing back to the material it came from. |
+| MUST | Give every story a `Source` field pointing back to the material it came from — a document and the place in it, never a person. |
+| NEVER | Name a person in an epic, a story or a criterion. Name the role or the team. |
 | MUST | Write acceptance criteria primarily as concise `GIVEN / WHEN / THEN` scenarios. |
 | MUST | Present a 15-story breakdown as a file plus one disposition question — never one popup per story. |
 | NEVER | Use implementation jargon. A stakeholder must understand what will be delivered without technical knowledge. |
@@ -41,6 +42,7 @@ invent one.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| [Story writing rules](./references/story-writing-rules.md) | Before writing the first story — always | Roles not people, sources as documents, grouped criteria counted straight through, lists as bullets, references at the end, no commentary |
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Intent brief example](./references/intent-brief-example.md) | Before drafting the brief in step 2 | Section order and the scope fields the brief carries |
 | [Extracted tasks example](./references/extracted-tasks-example.md) | Before writing `extracted-tasks.md` in step 9 | Epic and story shape, numbering, dependency and assumption sections |
@@ -93,7 +95,8 @@ would have asked under `## Open Questions`.
    Look in feature descriptions, user workflows, business rules, data requirements
    and integration points. Include non-functional stories only where explicitly
    discussed.
-6. **Write each story** with: title (short, action-oriented), "As a [role], I want
+6. **Write each story** by [the writing rules](./references/story-writing-rules.md),
+   with: title (short, action-oriented), "As a [role], I want
    [capability] so that [benefit]", `Source`, acceptance criteria as
    `GIVEN / WHEN / THEN` scenarios, high-level technical notes only where the
    workshop raised them, a priority suggestion (Critical / High / Medium / Low),

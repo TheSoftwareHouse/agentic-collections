@@ -44,7 +44,7 @@
 
 **User Story**: As a <role>, I want <capability> so that <benefit>.
 
-**Source**: <transcript section / design reference / baseline note>
+**Source**: <a document and the place in it, e.g. workshop 3 transcript, 00:14:20 — never a person>
 
 **Acceptance Criteria**:
 - [ ] GIVEN <business condition> WHEN <trigger> THEN <expected outcome>
@@ -62,7 +62,7 @@
 
 **User Story**: As a <role>, I want <capability> so that <benefit>.
 
-**Source**: <transcript section / design reference / baseline note>
+**Source**: <a document and the place in it, e.g. workshop 3 transcript, 00:14:20 — never a person>
 
 **Acceptance Criteria**:
 - [ ] GIVEN <business condition> WHEN <trigger> THEN <expected outcome>
@@ -97,7 +97,7 @@
 
 **User Story**: As a <role>, I want <capability> so that <benefit>.
 
-**Source**: <transcript section / design reference / baseline note>
+**Source**: <a document and the place in it, e.g. workshop 3 transcript, 00:14:20 — never a person>
 
 **Acceptance Criteria**:
 - [ ] GIVEN <business condition> WHEN <trigger> THEN <expected outcome>

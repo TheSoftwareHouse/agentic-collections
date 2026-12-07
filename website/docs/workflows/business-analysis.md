@@ -26,7 +26,7 @@ sources:
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "385e3c1d7dceb8a97fdc162df0fd0e6e8e1a987a8b7ee1554ce24740446d52f8"
+sources_hash: "10a828af8b890eb5ed352c8061825377fa62ef5dbb7c7fc2a286967a6f3f67af"
 ---
 
 # Business analysis
@@ -119,7 +119,7 @@ Every approval is written to `.gates.md` **before** the action it unlocks; the l
 
 ### The hook behind Gate 2
 
-The plugin ships a `PreToolUse` hook that runs on Atlassian MCP tools. It denies a recognised Jira write while no live ledger has an approved Gate 2 row, or when the write targets a project that row does not name. It also refuses to update an issue marked protected in `jira-tasks.md`. Reads are never gated, Confluence and Bitbucket operations are left to the normal permission prompt, and a tool or operation it cannot classify is held with `ask`. Ledgers archived under `sessions/` unlock nothing, so one workshop's approval never carries into the next. The hook is active whichever way the workflow is entered, including a direct `/tsh-product-management:formatting-jira-issues`, and stands down in a repository with no BA artifacts on disk.
+The plugin ships a `PreToolUse` hook that runs on Atlassian MCP tools. It denies a recognised Jira write while no live ledger has an approved Gate 2 row, or when the write targets a project that row does not name. It also refuses to update an issue marked protected in `jira-tasks.md`, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row names as `reopen <KEY>`. Reads are never gated, Confluence and Bitbucket operations are left to the normal permission prompt, and a tool or operation it cannot classify is held with `ask`. Ledgers archived under `sessions/` unlock nothing, so one workshop's approval never carries into the next. The hook is active whichever way the workflow is entered, including a direct `/tsh-product-management:formatting-jira-issues`, and stands down in a repository with no BA artifacts on disk.
 
 That is why the Jira gate stays numbered `2`, and Roadmap Review is `1.75`: the hook matches the row by number.
 

@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/check_backlog.py
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "20269dcaade0f4492062a9f59fba3928af40acaf81a16119ee4535e796f82a84"
+sources_hash: "c859de061e88c27d1b6a1239f69ce2843b1412d11520a4bd6380c0d34443268f"
 ---
 
 # Formatting Jira Issues
@@ -28,6 +28,7 @@ Applies one consistent template to every task, preserves source traceability, va
 | **Priority mapping** | Critical to Highest, High to High, Medium to Medium, Low to Low |
 | **Sizing** | A Small, Medium or Large suggestion marked as guidance for refinement, not an estimate |
 | **Jira Key and Status** | Every epic and story carries a `Jira Key`, the real key or `—` when never pushed. A task that already has a key is updated, never recreated. Each returned key is written back into `jira-tasks.md` immediately after the issue is created |
+| **Writing rules** | The rules of `extracting-epics-and-stories` hold in Jira markup too: roles not people, a source as a document and its place, grouped criteria under `h4.` lines counted straight through, nested lists with `**`, references at the end of a criterion |
 | **Protected tasks** | Done, Cancelled and PO APPROVE tasks are preserved exactly as imported, marked `🔒` in their `###` heading, and skipped by every formatting and validation step. The Jira write guard parses that heading marker. A change to a Done, PO APPROVE or in-progress task goes only as a new `h2. Changelog` entry at the end of its description: the push appends it and adds a comment, and for Done or PO APPROVE moves the issue back to To Do, which the Gate 2 row must name as `reopen <KEY>`. A Cancelled task takes no change |
 | **Gate 2** | Approval is recorded in `.gates.md` before the first Jira write call, naming the target project key. A `PreToolUse` hook enforces it. Before it, the orchestrator's backlog check runs on `jira-tasks.md`, and nothing about the push is asked while it reports a blocking finding. Then it reads the issues again and `scripts/compare_with_jira.py` compares them with the snapshot: changed locally, changed in Jira, changed on both sides, present on one side only. A change made in Jira is settled before the push — taking Jira's version is recommended — each conflict is asked on its own, and a task whose Jira status is now protected is named with its local change, never dropped silently. Without a snapshot the differences get one decision for all. The backlog check runs again after taking Jira's version, and the snapshot is refreshed after every verified push |
 | **Sync summary** | Created, updated and skipped tasks, with counts, are presented and approved before pushing |

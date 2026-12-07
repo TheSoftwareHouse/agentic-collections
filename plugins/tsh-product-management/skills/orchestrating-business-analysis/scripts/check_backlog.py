@@ -62,6 +62,9 @@ FIELD_RE = re.compile(r"^\*\*([^*]+)\*\*:\s*(.*)$")
 NUMBERED_RE = re.compile(r"^\s*(?:\d+\.|#)\s+(.*)$")
 NUMBER_RE = re.compile(r"^\s*(\d+)\.\s+")
 BULLET_RE = re.compile(r"^\s*(?:[-*]\s+(?:\[[ xX]\]\s+)?|\(/\)\s+)(.*)$")
+# Inside a Jira field: a group heading (h4.) and a nested list item (** or ##) are not
+# criteria of their own; they belong to the group or the criterion above them.
+JIRA_NOT_CRITERION = re.compile(r"^\s*(?:h[1-6]\.\s|\*\*\s|##\s)")
 OPEN_MARKER_RE = re.compile(r"\b(TBD|TBC|to be confirmed|to be decided)\b", re.I)
 VAGUE = ("fast", "faster", "quick", "quickly", "slow", "easy", "easily", "simple", "simply",
          "intuitive", "user-friendly", "friendly", "seamless", "seamlessly", "robust",
@@ -104,7 +107,7 @@ def parse(path):
             else:
                 cur.fences[fence].append(line)
                 cur.lines.append(line)
-                if field == "acceptance criteria" and line.strip():
+                if field == "acceptance criteria" and line.strip() and not JIRA_NOT_CRITERION.match(line):
                     cur.criteria.append(line.strip())
                     cur.criteria_lines.append(no)
             continue
@@ -140,7 +143,7 @@ def parse(path):
             fence = field
             cur.fences[fence] = []
             continue
-        listed = NUMBERED_RE.match(line) or BULLET_RE.match(line)
+        listed = (NUMBERED_RE.match(line) or BULLET_RE.match(line)) and not line[:1].isspace()
         if listed and (field == "acceptance criteria"
                        or (not cur.criteria_found and re.search(r"\bGIVEN\b", line))):
             cur.criteria.append(line.strip())

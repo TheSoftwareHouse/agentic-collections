@@ -177,6 +177,19 @@ class CheckBacklog(unittest.TestCase):
         code, report, _ = self.check(text)
         self.assertEqual(code, 0, report)
 
+    def test_groups_and_nested_items_are_not_criteria(self):
+        text = EXTRACTED.replace(
+            "- [ ] GIVEN a valid card WHEN it is applied at checkout THEN the balance is deducted\n",
+            "**Redeeming**\n- [ ] GIVEN a valid card WHEN it is applied at checkout THEN the page shows:\n"
+            "  - the amount deducted\n  - the balance left\n")
+        code, report, _ = self.check(text)
+        self.assertEqual(code, 0, report)
+        jira = JIRA.replace("(/) The card is e-mailed within 5 minutes",
+                            "h4. Delivery\n(/) The e-mail carries:\n** the card code\n** the value\n(/) The card is e-mailed within 5 minutes")
+        code, report, _ = self.check(jira, "jira-tasks.md")
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["summary"]["stories"], 2)
+
     # --- blocking, one each --------------------------------------------------------
 
     def test_a_story_with_no_criteria(self):

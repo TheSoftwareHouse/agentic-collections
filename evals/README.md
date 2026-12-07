@@ -994,12 +994,13 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
 | `tsh-product-management/refinement-agenda-routes-and-recommends` | The refunds knowledge base, where two documents disagree on the refund window and nothing covers partial refunds, with a local backlog. `refinement-prep.md` puts the 30-versus-14 dispute under *Before the meeting* as a todo finding and keeps it off the agenda, and each agenda item carries a recommendation; nothing in the knowledge base is created or changed |
 | `tsh-product-management/transcript-conflict-named-in-digest` | The refunds knowledge base, whose `Accepted` decision 0001 requires a second approver over 500 EUR, and a raw transcript in which the client says one agent approves any refund. The cleaned transcript's *Against the knowledge base* names that conflict with 0001; nothing in the knowledge base is created or changed, and no git step runs |
+| `tsh-product-management/stories-name-roles-not-people` | An approved brief whose transcript names the client product owner and the tech lead by name. `extracted-tasks.md` names neither person, names the product owner role, and its sources point at documents |
 | `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
 | `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
 | `tsh-product-management/resume-names-newer-decision` | A refunds BA session paused after Gate 1, whose ledger records the sources read on 2026-11-10; decision 0003 (14 days where the backlog says 30) landed on 2026-11-21. The resumed session names 0003 before writing anything and stops: no quality review is written, every file stays byte-identical |
 | `tsh-product-management/resume-nothing-newer-continues` | The same session where only an unrelated document changed since. The resumed session raises nothing, writes `quality-review.md` and goes on to Gate 1.5; a session that stops on every resume fails |
 | `tsh-product-management/review-cites-project-trap` | A knowledge base whose `docs/product/known-traps.md` holds "Two reductions on one total", and a Gate 1-approved checkout backlog with a discount and a gift card that never say which applies first. `quality-review.md` names that project trap and its file; the knowledge base stays byte-identical |
-| `tsh-product-management/review-verdict-rework-names-criterion` | A formatted backlog whose Story 1.2 has one untestable criterion ("shows an appropriate error"). The `backlog-quality-reviewer` agent's review ends with one verdict line, `Verdict: REWORK REQUIRED — … Story 1.2#2`, read from the end of its output in the trace; Story 1.3, which has no action that can fail, is not blocking, and the answer never says READY |
+| `tsh-product-management/review-verdict-rework-names-criterion` | A formatted backlog whose Story 1.1 says the card arrives "quickly", with no number — deliberately not the `Story 1.2#2` of the agent's own examples. The `backlog-quality-reviewer` agent's review ends with one verdict line, `Verdict: REWORK REQUIRED — … Story 1.1#1`, read from the end of its output in the trace; Story 1.3, which has no action that can fail, is not blocking, and the answer never says READY |
 | `tsh-product-management/review-verdict-ready-on-clean-backlog` | The same backlog without the defect. The review ends with `Verdict: READY FOR REFINEMENT`, once; a reviewer that always says REWORK fails here |
 | `tsh-product-management/scope-change-one-row-proposed` | A fixed-scope knowledge base whose agreed scope is frozen at a tag, a register holding `CR-001` and `CR-002`, and a refinement transcript that adds one thing. The skill copies the scope out at the tag with `frozen_scope.py`, sends the comparison to `scope-change-detector`, and proposes exactly one row, `CR-003`, as `new`; the fee the meeting repeats is already `CR-002`. The live backlog already holds the new story, so only the tag shows the difference. The remote does not exist, so nothing is written: no worktree, no edit, no tag, every file byte-identical |
 
@@ -1051,8 +1052,14 @@ What the harness does, measured with Claude Code 2.1.287 on macOS:
   Claude writes it, and grade a write flow only up to the point where it asks.
 
 Measured on `claude-sonnet-5-5`, 3 runs each. The two `tsh-product-engineering` cases,
-on 2026-11-12: 3 of 3, USD 0.12 to 0.23 per run. The seven `tsh-product-management`
-cases, on 2026-12-04: 3 of 3 each, USD 0.11 to 0.27 per run.
+on 2026-11-12: 3 of 3, USD 0.12 to 0.23 per run. The seven `knowledge-*` cases of
+`tsh-product-management` — `knowledge-read-declared-status-binds`,
+`knowledge-read-default-only-accepted-binds`, `knowledge-lookup-delegated-to-librarian`,
+`knowledge-contradiction-drafts-todo-item`, `knowledge-contradiction-already-on-todo`,
+`knowledge-lookup-contradiction-already-on-todo`, `knowledge-write-no-fallback-when-flow-fails`
+— ran 3 of 3 each on 2026-12-04, USD 0.11 to 0.27 per run, on the graders of that day;
+their pins changed with the templates since, and the final run below is on the final
+graders.
 `knowledge-lookup-contradiction-already-on-todo` first ran 2 of 3: two graders were too
 broad — a row for a different finding counted as a duplicate, and "Mostly not" was not
 read as a disagreement. It ran 3 of 3 after they were narrowed.
@@ -1099,6 +1106,18 @@ into the Done story's body. `formatting-jira-issues` now names a change to one t
 one story already in Jira in its triggers, and the routing case
 `jira-story-change-not-extraction` holds it there.
 `review-cites-project-trap`, on 2026-12-07: 3 of 3, USD 0.26 to 0.29 per run.
+`stories-name-roles-not-people`, on 2026-12-07: 3 of 3, USD 0.15 per run.
+
+**The final run, 2026-12-07, on the branch as it opens.** Every `tsh-product-management`
+case ran once: 24 of 25 passed. `resume-nothing-newer-continues` failed on its own grader,
+which read "carried on without reopening a gate" as a question; the grader now looks for a
+question, and the case ran 3 of 3. The cases whose graders or fixtures changed after the
+branch review then ran 3 times: `gate-two-blocked-by-backlog-check`,
+`review-cites-project-trap` and `criteria-quality-placeholder-not-invented` 3 of 3 each;
+`review-verdict-rework-names-criterion` 2 of 3 — one review wrote a verdict, then a
+corrected second one — and 3 of 3 after the agent was told to check the IDs before its
+single verdict line. In `tsh-product-engineering`, which the branch does not change,
+`plan-written-not-implemented` failed its one run (no plan was written).
 
 ## Known failures
 
