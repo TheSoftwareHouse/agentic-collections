@@ -51,7 +51,8 @@ file name; ask when neither gives it. A cleaned transcript or a note may come al
 only to find passages.
 
 **Step 4 — The register.** `KB/docs/baseline/change-requests.md`, when it exists: take
-its highest ID. When rows already carry this meeting date, ask with AskUserQuestion,
+its highest ID. When rows already carry this meeting date, ask — by
+`${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`, briefly — with AskUserQuestion,
 header `Same date`: "The register already has rows from the `<date>` meeting. Is
 `<transcript>` another meeting that day?" Options `Another meeting` / `Stop`. A second
 run on the same meeting would add every row twice.

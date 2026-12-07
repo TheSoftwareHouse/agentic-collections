@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/SKILL.md
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/references/reconciling-with-code.md
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/references/review-passes.md
-sources_hash: "4ba12e4cae82d467b5a1410140cdde83de151b8bc5fca4b947bca21e5afa31a6"
+sources_hash: "b7c046510705c845864edb80bd62adb3862d9ddd9a37cd4a0a7cd9a9421beded"
 ---
 
 # Terminology Extractor

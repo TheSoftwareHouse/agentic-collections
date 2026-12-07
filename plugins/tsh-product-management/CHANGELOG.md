@@ -124,6 +124,15 @@ alone reaches nobody.
   decision chose between stay until it is `Accepted`; then they are retired by the
   deprecation convention. The knowledge base's `CLAUDE.md` and the shared guide say so
   too, so the rule holds whichever skill writes the record.
+- **A question that asks you to decide is a briefing.** The new
+  `shared/asking-for-a-decision.md` gives every such question six blocks, in order —
+  the decision, how it works today, what is already decided, the problem, at most
+  three options, and one recommendation — in plain words, with every term explained
+  in the same sentence and the recommended option first. A small choice gets one line
+  per block; the order and the recommendation stay. The business-analysis gates, from
+  Gate 0 to the Jira push, ask this way, and so does every skill of this plugin that
+  stops for a decision. The fixed consent questions of the knowledge-base write flow
+  are unchanged.
 
 ### Changed
 

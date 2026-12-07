@@ -6,7 +6,7 @@ description: Read-only worker agent that compares one refinement transcript with
 sources:
   - plugins/tsh-product-management/agents/scope-change-detector.md
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
-sources_hash: "30ff67196c2c7371e6d9a4c62d5ebecae5cf657a0fb2e6f23a095af67f398179"
+sources_hash: "4f6bf7551084d23f702d6dd7017623967c48c93d09d89850455f3eb2fd73db10"
 ---
 
 # Scope Change Detector

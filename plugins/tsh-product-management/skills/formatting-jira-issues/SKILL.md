@@ -40,6 +40,7 @@ No roadmap content reaches Jira.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Benchmark template](./references/benchmark-template.md) | Before formatting anything — always | Required fields, description formats, priority mapping, labels, the `Jira Key` and `Status` fields |
 | [Worked example](./references/jira-tasks-example.md) | While formatting the first epic and its stories | A fully populated epic with three stories at the expected depth and tone |
 | [Pushing to Jira](./references/pushing-to-jira.md) | Steps 8–11, and any single-task change the user asks to push | Gate 2, sync summary, create/update order, verification, archive and baseline refresh, per-change flow |

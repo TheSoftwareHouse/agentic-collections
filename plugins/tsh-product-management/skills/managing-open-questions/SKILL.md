@@ -33,6 +33,7 @@ the sources are exhausted, and closed only once the work carries the answer.**
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Moving a local register](./references/moving-a-local-register.md) | A knowledge base exists and a register also sits in a workshop folder | The offer, renumbering, and what happens to the local file |
 
 ## Step 1 — Find the register

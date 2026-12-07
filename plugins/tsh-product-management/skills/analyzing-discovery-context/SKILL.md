@@ -35,6 +35,7 @@ known and what is missing.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Research report example](./references/research-report-example.md) | Before writing the report — always | Section order and the fields each section carries |
 
 ## Execution Context

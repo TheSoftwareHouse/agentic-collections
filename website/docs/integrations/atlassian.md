@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/working-with-jira.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-engineering/README.md
-sources_hash: "134b54b3c662580db78716b0bd4a51d9bfbb915a03a6f2b4ea82e3d5dbea2e6a"
+sources_hash: "fb28dbd8b0f4da142be476d5fc561002fdff5475f2e42e82c552110ad31717ce"
 ---
 
 # Atlassian

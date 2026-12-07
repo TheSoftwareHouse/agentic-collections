@@ -40,6 +40,7 @@ access, for enrichment only.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Analysis passes](./references/analysis-passes.md) | Before step 4 — always; it defines every pass, its findings and its defaults | Passes A–J and R, example patterns, confidence and action defaults |
 | [Quality review example](./references/quality-review-example.md) | Before writing `quality-review.md` in steps 7 and 9 | Report shape, suggestion format, disposition records |
 

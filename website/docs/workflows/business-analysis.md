@@ -17,12 +17,13 @@ sources:
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/SKILL.md
   - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
+  - plugins/tsh-product-management/shared/asking-for-a-decision.md
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
   - plugins/tsh-product-management/agents/scope-change-detector.md
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "2939c5babec767e3a5e7f9647e2210597cf92ffe41046e93c647b31923f205ed"
+sources_hash: "72abad16f0aa9946b003aeb373108f0a367b802a1fafb50a9c1c05eebf330af7"
 ---
 
 # Business analysis
@@ -108,6 +109,8 @@ The workflow ends with exactly one suggested next step — it does not run it. A
 | 2 | Jira formatting | Push this, to this project, now? |
 
 Every approval is written to `.gates.md` **before** the action it unlocks; the ledger, not the conversation, is the source of truth, because a long session gets summarised. Gate approvals get one question per call, and large review sets go to a file with one disposition question against it rather than a popup per item. Beyond the gates, the user also confirms parallelisation, answers item-level clarifications, confirms the updated task list after Gate 1.5, approves the sync summary (create / update / skipped) before the push, and decides how to proceed on any failed worker or Jira call.
+
+**Every gate question is a briefing, not a prompt.** It carries six blocks, in order: the decision, how it works today, what is already decided, the problem, at most three options, and one recommendation, in plain words with every term explained, the recommended option first. A small choice gets one line per block; the order and the recommendation stay. Every skill of the plugin that stops for a decision asks the same way, by `shared/asking-for-a-decision.md`.
 
 ### The hook behind Gate 2
 

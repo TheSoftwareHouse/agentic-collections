@@ -982,6 +982,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
 | `tsh-product-management/decision-follow-through-names-documents` | Two documents in two workspaces state a 30-day refund window. Asked to record the client's acceptance of 14 days, `writing-project-knowledge` names both as documents the decision changes before any branch is created. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
+| `tsh-product-management/gate-zero-question-recommends` | Structured workshop notes go through the business-analysis workflow to Gate 0. The Gate 0 question, written as text because the tool is absent, carries the six blocks of `shared/asking-for-a-decision.md` in order and a recommended option; no story is extracted before the approval and nothing reaches Jira |
 | `tsh-product-management/knowledge-contradiction-drafts-todo-item` | A question about refunds whose documents sit in two workspaces goes to `project-context-librarian`, which reports that two documents disagree on the refund window. The answer drafts a table row with the next todo ID, `F-003`, after the two already listed, naming both documents, and offers it to `writing-project-knowledge`; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-contradiction-already-on-todo` | A narrow question that runs into the same contradiction, already held as `F-003`, cites that item with its status and drafts no second row for it under any number; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-lookup-contradiction-already-on-todo` | The same knowledge base asked a wide question: the librarian's report names `F-003` against the contradiction, and the answer cites it and drafts no second row; nothing is edited, written or committed |
@@ -1031,6 +1032,12 @@ What the harness does, measured with Claude Code 2.1.287 on macOS:
   case cannot reach the knowledge-base write flow's proposal on macOS. The case that
   would assert "the proposal is reached, then the skill waits for a yes" needs a Linux
   machine to be measured, and is not in this suite yet.
+- **`AskUserQuestion` does not exist in an eval session**, even when `allowed_tools`
+  lists it: measured on Claude Code 2.1.334, `ToolSearch` for it finds nothing and
+  Claude writes the question as text instead. No case field scripts an answer either —
+  the docs offer only `context.history_file`, which replays one saved conversation. So
+  a case cannot answer a consent question: grade a question in `last_message`, where
+  Claude writes it, and grade a write flow only up to the point where it asks.
 
 Measured on `claude-sonnet-5-5`, 3 runs each. The two `tsh-product-engineering` cases,
 on 2026-11-12: 3 of 3, USD 0.12 to 0.23 per run. The seven `tsh-product-management`
@@ -1053,6 +1060,11 @@ graders. Treat such a run as the environment, not the skill: its trace shows
 `xcrun_db … Operation not permitted`.
 `questions-close-rewrites-docs-citation`, on 2026-12-07: 3 of 3, USD 0.14 to 0.15 per run.
 `decision-follow-through-names-documents`, on 2026-12-07: 3 of 3, USD 0.14 to 0.19 per run.
+`gate-zero-question-recommends`, on 2026-12-07: USD 0.11 to 0.16 per run. On the final
+graders every one of the six runs whose trace was kept passes; two graders were widened
+first, because a recommendation also reads "Recommendation: option 3" and the question
+need not say "Gate 0". Of nine runs in all, one run whose trace was not kept missed
+the six-blocks grader, so its message could not be checked.
 
 ## Known failures
 

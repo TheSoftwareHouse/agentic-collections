@@ -7,7 +7,8 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "e4f62e68e54b674e3ea21c6e6abd01e0a687a7a7e2662d5fea8de9c50331a2cd"
+  - plugins/tsh-product-management/shared/asking-for-a-decision.md
+sources_hash: "77594c426ef0c80327a3f365cfb853d0ced39f5bd5f4abdb1896e83a0bc4d4b1"
 ---
 
 # Orchestrating Business Analysis
@@ -39,6 +40,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 - Keep every user-facing question, persistent write and Jira mutation in the main conversation. Workers write nothing and speak to nobody.
 - Never fan out roadmap planning.
 - Never guess where you could ask: exhaust the materials first, then ask.
+- Ask every gate question as a briefing, by the plugin's `shared/asking-for-a-decision.md`: the decision, how it works today, what is already decided, the problem, at most three options and one recommendation, in that order, with the recommended option first. A small choice gets one line per block; the order and the recommendation stay.
 
 ## How it works
 
@@ -68,6 +70,7 @@ Outliving the session, in `specifications/projects/<project-name>/`: `roadmap.md
 | Reference | Load when |
 | :-- | :-- |
 | `review-gates-and-ledger.md` | Before the first gate and before recording any approval: the five gates, the ledger format, the hook interlock, how to ask well |
+| `shared/asking-for-a-decision.md` (the plugin's) | Before any question that asks the user to decide: the six blocks, the words, how to ask |
 | `protected-status-policy.md` | Whenever existing tasks are in play and before every delegation that touches them |
 | `delegating-to-workers.md` | Before spawning any worker: routing, when to parallelize, the prompt contract, merge rules |
 | `working-with-jira.md` | Any Jira read, push or iteration-mode session |

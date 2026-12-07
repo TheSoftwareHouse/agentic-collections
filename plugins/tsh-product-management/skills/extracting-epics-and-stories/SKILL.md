@@ -41,6 +41,7 @@ invent one.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Intent brief example](./references/intent-brief-example.md) | Before drafting the brief in step 2 | Section order and the scope fields the brief carries |
 | [Extracted tasks example](./references/extracted-tasks-example.md) | Before writing `extracted-tasks.md` in step 9 | Epic and story shape, numbering, dependency and assumption sections |
 
@@ -65,7 +66,9 @@ would have asked under `## Open Questions`.
 2. **Draft the intent brief** — goal, in scope, out of scope, key stakeholders and
    actors, likely epic candidates, baseline overlap, open questions. Scope
    decisions only, no backlog detail.
-3. **Gate 0.** Present the brief, confirm scope, exclusions and candidate epics, and
+3. **Gate 0.** Present the brief and ask by
+   `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`, with your recommendation;
+   confirm scope, exclusions and candidate epics, and
    iterate until the user approves. Do not extract before that approval.
 4. **Identify epics as end-to-end vertical slices.** Each is a cohesive business
    capability one developer can complete holistically and demonstrate to the

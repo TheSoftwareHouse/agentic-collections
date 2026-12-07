@@ -48,11 +48,13 @@ rather than improvising it here.
 | NEVER | Push to Jira before Gate 2 is recorded. If a write is blocked, verify the ledger — never work around the hook. |
 | NEVER | Fan out roadmap planning. Reconciliation needs the whole epic set in one context. |
 | NEVER | Guess where you could ask. Exhaust the materials first, then ask. |
+| MUST | Ask every gate question by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: the six blocks, in order, and a recommendation, however short the question. |
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Review gates and the ledger](./references/review-gates-and-ledger.md) | Before the first gate, and before recording any approval | The five gates, the `.gates.md` format, the hook interlock, how to ask well |
 | [Protected Status Policy](./references/protected-status-policy.md) | Any time existing tasks are in play, and before every delegation that touches them | The protected statuses, the seven rules, the paste-ready block |
 | [Delegating to workers](./references/delegating-to-workers.md) | Before spawning any worker | Worker routing, when to parallelize, the prompt contract, merge rules |

@@ -91,6 +91,14 @@ gate question nor survives compaction. Validate:
 
 ## Asking well
 
+**Every gate question is a decision question**, so it follows
+`${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: the six blocks as text before
+the call — the decision, today, already decided, the problem, the options, your
+recommendation — then one full-sentence `question`, the recommended option first with
+"(Recommended)". At Gate 0 the recommendation is approving the brief or one named
+revision, with the reason. A gate that points at a file keeps the blocks short: what
+the file holds, and what in it is uncertain or needs the person's eye.
+
 **Gate approvals and destructive confirmations: exactly one question per call.**
 Gate 0, Gate 1, the Gate 1.5 disposition, Roadmap Review, Gate 2, "which Jira
 project", "push now?" — each gets the user's full attention.
@@ -104,8 +112,8 @@ earlier one.
 - The `question` text carries the full context and opens with the parent epic and
   story title: *"[Epic: User Auth > Story 1.2: User can log in] The transcript
   mentions SSO but the Figma shows email/password only. Which scope is correct?"*
-- 2–4 options, `label` 1–5 words, the reasoning in `description`. The user always
-  gets a free-text "Other" — do not add one.
+- 2–4 options, `label` 1–5 words, the reasoning in `description`, the recommended
+  one first. The user always gets a free-text "Other" — do not add one.
 - **Order by impact**, so a user who stops answering after two has still answered
   the two that mattered.
 - **Large review sets go to a file, not to popups.** Gate 1.5 with 20–40

@@ -6,7 +6,7 @@ description: Produces, reviews and maintains a per-product domain dictionary thr
 sources:
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/
   - plugins/tsh-product-management/skills/domain-dictionary/SKILL.md
-sources_hash: "ff7e038b76fad4c1cde2f234a532044f40588d0cc7771cd60b63b53ad830cb6e"
+sources_hash: "183a5eaff0ac8aba6987077550ae23bb5c33814fa26fa47f80320756fa62b044"
 ---
 
 # Managing Domain Dictionaries
