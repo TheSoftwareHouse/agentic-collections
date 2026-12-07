@@ -18,9 +18,9 @@ the knowledge-base write flow (`Create`, `Commit`, `Push`), whose wording
 | --- | --- | --- |
 | 1 | **The decision.** | What is being decided, in one plain sentence, naming the feature the way the person would say it: "freezing a membership", not an epic code. |
 | 2 | **Today.** | How it works now: in the running system, in the current process, or in the agreed documents. Say who does what and what they see. When nobody knows, write that it is unknown. |
-| 3 | **Already decided.** | What each source says, in plain words, with its date and kind: "a decision accepted on 12 August", "the client said at the refinement on 24 August". A record number goes at the end, never alone. |
+| 3 | **Already decided.** | Only what binds, in plain words, with its date and kind: "a decision accepted on 12 August", "the client said at the refinement on 24 August". A record number goes at the end, never alone. A record that does not bind, such as a `Proposed` one, is not a decision: it goes under Today, as what someone suggested, or under The problem. |
 | 4 | **The problem.** | Why this cannot be settled without them, and what goes wrong if we guess. Two sources that disagree are two sentences anyone in the meeting would understand. |
-| 5 | **Options.** | At most three that genuinely differ. Each says what it means for the people who use the product, what it costs, what it rules out, and who has to agree. |
+| 5 | **Options.** | At most three that genuinely differ. Each says what it means for the people who use the product, what it costs, what it rules out, and whose approval it needs: "needs the client's approval", never a bare "the client agrees", which reads as if they already did. |
 | 6 | **My recommendation.** | One option, the reason, and what would change your mind. Never "it depends". |
 
 A block you cannot fill says "I do not know this". Write the leads in the language of

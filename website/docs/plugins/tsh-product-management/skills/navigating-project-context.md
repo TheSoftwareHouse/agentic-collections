@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/agents/project-context-librarian.md
-sources_hash: "c89d6d2b6cf83302b81b50bdb8067f870feb8c057f4ee54c9b71d28a0395bdd7"
+sources_hash: "5e45bab8a47e0af899265afa7b5a6fc67e3b2cab3c50f8f91c802baecc03e0a0"
 ---
 
 # Navigating Project Context

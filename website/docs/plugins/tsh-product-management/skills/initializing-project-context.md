@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
-sources_hash: "67282d6af3b1b183110407863361a9f10a8efc281020de9999ee7ff112f77da0"
+sources_hash: "515f041ed6322b918cb29dc4c81b607e71a4bfd1be2135114222737b7e53d1b1"
 ---
 
 # Initializing Project Context

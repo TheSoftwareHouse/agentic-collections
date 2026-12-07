@@ -6,7 +6,7 @@ description: Read-only worker agent that reads a located project knowledge base 
 sources:
   - plugins/tsh-product-management/agents/project-context-librarian.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "bc6f695860f6ecc1ecc0a79798cf744dbb1173f95c75d01649a8f9c1117ec7e2"
+sources_hash: "a2d432f166f003bfadc2dd8d956d5345bbad34266d9677507ecf5ff30fe80799"
 ---
 
 # Project Context Librarian

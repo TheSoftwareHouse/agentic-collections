@@ -51,7 +51,8 @@ alone reaches nobody.
   the record, or into a `todo/` item when a document cannot follow yet.
 - **A question that asks someone to decide is a briefing**, in six blocks ending with a
   recommendation: `shared/asking-for-a-decision.md`. Every gate and every skill that
-  stops for a decision asks this way.
+  stops for a decision asks this way. A record that does not bind, such as a `Proposed`
+  one, is never shown as already decided.
 - **A cleaned transcript is checked against the knowledge base and the local backlog**:
   each decision agrees with a source, conflicts with one, or is new, and each conflict
   goes to its decider.

@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/initializing-project-context/scripts/wire_repos.py
-sources_hash: "f0efffea38e6cc6092420fa9b6905d154e1049ebafaa7797c10837260ff96f20"
+sources_hash: "087375d1e9f015674470af814763db7a8bfc3e3ef7f5b3590684b81ff58cab67"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
