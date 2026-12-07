@@ -36,6 +36,7 @@ access, for enrichment only.
 | MUST | Re-check the target's status immediately before applying an accepted suggestion, and log it as skipped if it became protected. |
 | NEVER | Modify the task list without an explicit accept from the user. |
 | NEVER | Mark a finding sourced from external research as High confidence. |
+| MUST | Check every story against the known traps, the generic list and the project's own, and cite the trap a finding comes from. |
 | NEVER | Invent a value in a proposed rewrite — a number, a limit, a message text. Quote it from a source, or leave a visible placeholder and propose a question. |
 
 ## Reference Loading
@@ -45,6 +46,7 @@ access, for enrichment only.
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Analysis passes](./references/analysis-passes.md) | Before step 4 — always; it defines every pass, its findings and its defaults | Passes A–L and R, example patterns, confidence and action defaults |
 | [Quality review example](./references/quality-review-example.md) | Before writing `quality-review.md` in steps 7 and 9 | Report shape, suggestion format, disposition records |
+| [Known traps](./references/known-traps.md) | Before step 4 — always, with the project's own list when it has one | Defects that once passed a review, each as a mechanism and a check |
 
 ## Execution Context
 
@@ -71,6 +73,10 @@ and record the skip in the review output.
    `workshop-context-summary.md`, designs and any other source material for detail
    lost during extraction. Record the chosen mode in the review output before
    running anything.
+   Read the known traps: [known-traps.md](./references/known-traps.md), and the
+   project's own list when its knowledge base has one — `docs/product/known-traps.md`,
+   or the file its context map names for known traps. A finding a trap explains names
+   it, by its heading and file.
    When the orchestrator ran the backlog check, its JSON comes in verbatim: take
    each advisory finding as a lead for the passes, and stop if it still shows a
    blocking one — the check has to pass before the review.

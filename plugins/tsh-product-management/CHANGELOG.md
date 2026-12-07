@@ -206,6 +206,14 @@ alone reaches nobody.
   the backlog check allows a new Changelog entry on such a task and blocks any other
   change to it; and the comparison with Jira now says a local change to a Done or PO
   APPROVE issue "will go as a Changelog entry".
+- **The quality review checks known traps, and a project can grow its own.**
+  `reviewing-backlog-quality/references/known-traps.md` keeps defects that once passed a
+  review, each as a mechanism and a check: an empty search is not evidence of absence,
+  Jira's limit is measured after rendering, a decision parked "for the refinement", a
+  story gone stale under a sibling. A project adds its own in its knowledge base, in
+  `docs/product/known-traps.md` or the file its context map names, through
+  `writing-project-knowledge`; the review reads both lists and cites the trap a finding
+  comes from.
 - **The quality review judges how each criterion is written.** New Pass L, in Lite and
   Full mode, asks of every criterion whether QA can test it, whether two developers
   would build the same thing, whether it has numbers instead of adjectives, one
