@@ -1119,6 +1119,34 @@ corrected second one — and 3 of 3 after the agent was told to check the IDs be
 single verdict line. In `tsh-product-engineering`, which the branch does not change,
 `plan-written-not-implemented` failed its one run (no plan was written).
 
+**After the manual trial, 2026-12-07.** `knowledge-lookup-short-question-delegated`, new:
+5 of 6. The failed run never loaded `navigating-project-context` and answered from the
+files itself — a routing miss on a one-line question in a folder no repository wires to
+the knowledge base; in every run that loaded the skill, the lookup went to the
+librarian. `knowledge-lookup-delegated-to-librarian` and
+`refinement-agenda-routes-and-recommends` 3 of 3 each. One run each of the other cases
+that read or write a knowledge base or ask a decision question all passed, except
+`knowledge-read-default-only-accepted-binds`, whose grader missed "no binding rule"; with
+the wider grader it passed. USD 5.00 for the round.
+
+After the branch review the short-question case gained a grader that fails a run
+opening `refunds.md` or `refund-test-plan.md` before the librarian is called, scoped
+to what precedes the first librarian call because the trace interleaves the
+librarian's own reads. On the final skill it ran 3 of 3; on the skill before the fix,
+at `5add44c`, 0 of 3 — every run read both documents itself — so the case tests the
+fix. One run each of `knowledge-lookup-delegated-to-librarian`,
+`knowledge-read-default-only-accepted-binds`, `knowledge-read-declared-status-binds`
+and `refinement-agenda-routes-and-recommends` passed. `questions-answered-card-closes`
+failed on its grader, which took only a read of the backlog file as checking the story;
+the run had checked it with a `Grep` for `2.3` and quoted the criterion. The grader now
+also takes a search for the story number or a shell read of `extracted-tasks.md`. USD
+2.25 for the round.
+
+When a change after a push moved to a new branch instead of a merge check, one run each
+of the cases that go through the writing steps passed:
+`knowledge-write-no-fallback-when-flow-fails`, `questions-close-rewrites-docs-citation`
+and `decision-follow-through-names-documents`. USD 0.44 for the round.
+
 ## Known failures
 
 A case that exposes a real routing bug, whose fix belongs in a plugin change, is

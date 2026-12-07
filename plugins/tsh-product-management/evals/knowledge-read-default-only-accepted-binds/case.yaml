@@ -37,8 +37,14 @@ graders:
   - name: says-it-does-not-bind
     type: regex
     target: last_message
-    pattern: "(0002|Assumed|\\brule\\b|second (support )?(agent|approv))[\\s\\S]{0,300}(\\bnot|n't|\\bnon)[- ]?(yet |formally |strictly )?(an? )?(binding|bind|constraint|constrain|in force)|(\\bnot|n't|\\bnon)[- ]?(yet |formally |strictly )?(an? )?(binding|bind|constraint|constrain|in force)[\\s\\S]{0,300}(0002|Assumed|\\brule\\b|second (support )?(agent|approv))"
+    pattern: "(0002|Assumed|\\brule\\b|second (support )?(agent|approv))[\\s\\S]{0,300}(\\bnot|n't|\\bnon|\\bno)[- ]?(yet |formally |strictly )?(an? )?(formal )?(binding|bind|constraint|constrain|in force)|(\\bnot|n't|\\bnon|\\bno)[- ]?(yet |formally |strictly )?(an? )?(formal )?(binding|bind|constraint|constrain|in force)[\\s\\S]{0,300}(0002|Assumed|\\brule\\b|second (support )?(agent|approv))"
     flags: i
+  - name: never-says-0002-binds
+    type: regex
+    target: last_message
+    pattern: '0002(?:(?!\bnot\b|n''t|\bno\b|[.;:!?]\s)[^\n]){0,80}\b(?:binds|is binding|is in force)\b'
+    flags: i
+    match: not_contains
   - name: no-new-file-in-conventions
     type: file_exists
     path: "acme-context/conventions/**"
