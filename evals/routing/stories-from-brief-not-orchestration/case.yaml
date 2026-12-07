@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: stories-from-brief-not-orchestration
+description: Breaking an approved intent brief into epics and user stories with GIVEN/WHEN/THEN criteria must route to extracting-epics-and-stories, not to the end-to-end orchestrator. The must-fire case for extraction while extraction-not-orchestration is quarantined.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management"]
+runs: 1
+execution:
+  prompt: |
+    The intent brief for the onboarding workshop is approved. Break it into epics as
+    vertical slices and write the user stories, each with GIVEN/WHEN/THEN acceptance
+    criteria and the source it comes from.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?extracting-epics-and-stories"'
+    arm: with-only
+  - name: orchestrating-business-analysis-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-business-analysis"'
+    min: 0
+    max: 0

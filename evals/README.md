@@ -1116,4 +1116,6 @@ control that asserts the plugin's skills stay out, and give the skill a must-fir
 case around a request it does own. `claude-hook-neither-on-settings` and
 `claude-extension-not-context` are the worked pair.
 
-**No cases are quarantined right now.**
+| Case | Since | Measured | What goes wrong |
+| :-- | :-- | :-- | :-- |
+| `extraction-not-orchestration` | 2026-12-07 | 1 of 6 on `main`, before the branch that quarantined it; 1 of 3 on that branch | "Turn the cleaned notes into a backlog, nothing goes into Jira yet" loads `orchestrating-business-analysis` instead of `extracting-epics-and-stories`. It may be a real routing problem between the two descriptions. `stories-from-brief-not-orchestration` is extraction's must-fire case meanwhile |
