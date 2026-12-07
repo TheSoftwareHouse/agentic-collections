@@ -12,7 +12,18 @@ tools must not be called before Gate 2 is recorded.
 
 ## Step 8 — Push approval (Gate 2)
 
-Confirm with the user, **one question per `AskUserQuestion` call** — these are gate
+**Run the backlog check first**, on `jira-tasks.md` with the import snapshot when the
+backlog came from Jira, as the orchestrator's `review-gates-and-ledger.md` describes:
+
+```shell
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-business-analysis/scripts/check_backlog.py check \
+  specifications/<workshop-name>/jira-tasks.md --snapshot specifications/<workshop-name>/.jira-snapshot.json
+```
+
+Ask nothing about the push while it reports a blocking finding; fix and run it again.
+Name every advisory finding and every skipped check in the gate question.
+
+Then confirm with the user, **one question per `AskUserQuestion` call** — these are gate
 decisions, not field-level clarifications:
 
 - the target Jira project key,

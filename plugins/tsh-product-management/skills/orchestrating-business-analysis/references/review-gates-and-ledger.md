@@ -89,6 +89,39 @@ gate question nor survives compaction. Validate:
 - blockers and required shared contracts visible;
 - an updated Change Log.
 
+## The backlog check, before Gate 1 and Gate 2
+
+A gate rests on checks a script decided, not on how sure the model sounds. Before
+Gate 1 run it on `extracted-tasks.md`; before Gate 2 on `jira-tasks.md`, with the
+import snapshot when the backlog came from Jira:
+
+```shell
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-business-analysis/scripts/check_backlog.py check specifications/<workshop-name>/jira-tasks.md \
+  --questions <the open-questions register> \
+  --snapshot specifications/<workshop-name>/.jira-snapshot.json
+```
+
+`--questions` names the register `/tsh-product-management:managing-open-questions`
+uses: the knowledge base's `questions/README.md` and any file it lists, or the
+workshop folder's `open-questions.md`. It prints a JSON report.
+
+| Exit | Means | Do |
+| --- | --- | --- |
+| 0 | No blocking finding | Ask the gate. Put every advisory finding in the question's *problem* block, and name each check under `skipped`: a skipped check never counts as passed. |
+| 1 | Blocking findings | Do not ask the gate. Fix each finding in the file — a fix that needs the user's decision is asked by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` — and run the check again. A change to a protected task is never fixed by editing it further: restore it from the snapshot. |
+| 2 | The script failed | Stop and show the error. Never ask the gate as if the check had passed. |
+
+Blocking: a story with no acceptance criteria; numbered criteria with a gap or a
+repeat, or one criterion written twice; a question ID no register holds; a reference
+to nothing (a missing file, a story or epic not in the backlog, a parent naming no
+epic); a Jira field over 32,767 characters; a change to a task that was protected at
+import. Advisory: a vague word where a number belongs, a criterion that may carry two
+behaviours, a story with no error path, an open marker with no question ID, a closed
+question still cited, a field close to the limit.
+
+**The quality reviewer gets the JSON verbatim**, pasted into its prompt, never
+summarised.
+
 ## Asking well
 
 **Every gate question is a decision question**, so it follows

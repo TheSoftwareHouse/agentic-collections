@@ -7,7 +7,8 @@ sources:
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "ed04b198b0a816b49c696d6bac4763e26e0c1b45958e70ec2f6c24e4735d5310"
+  - plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/check_backlog.py
+sources_hash: "4a99a576f9ba00b5de604c61858087364b43d11f04dafbdaaa16a4b5b5a6e458"
 ---
 
 # Formatting Jira Issues
@@ -27,9 +28,9 @@ Applies one consistent template to every task, preserves source traceability, va
 | **Sizing** | A Small, Medium or Large suggestion marked as guidance for refinement, not an estimate |
 | **Jira Key and Status** | Every epic and story carries a `Jira Key`, the real key or `—` when never pushed. A task that already has a key is updated, never recreated. Each returned key is written back into `jira-tasks.md` immediately after the issue is created |
 | **Protected tasks** | Done, Cancelled and PO APPROVE tasks are preserved exactly as imported, marked `🔒` in their `###` heading, and skipped by every formatting, validation and update step. The Jira write guard parses that heading marker |
-| **Gate 2** | Approval is recorded in `.gates.md` before the first Jira write call, naming the target project key. A `PreToolUse` hook enforces it |
+| **Gate 2** | Approval is recorded in `.gates.md` before the first Jira write call, naming the target project key. A `PreToolUse` hook enforces it. Before it, the orchestrator's backlog check runs on `jira-tasks.md`, and nothing about the push is asked while it reports a blocking finding |
 | **Sync summary** | Created, updated and skipped tasks, with counts, are presented and approved before pushing |
-| **Import Mode** | Fetches a project key, specific epic keys or a JQL query with the Atlassian read tools and writes `jira-tasks.md` with keys populated. Import is read-only and Gate 2 does not apply until local changes are pushed back |
+| **Import Mode** | Fetches a project key, specific epic keys or a JQL query with the Atlassian read tools and writes `jira-tasks.md` with keys populated. Import is read-only and Gate 2 does not apply until local changes are pushed back. It also writes `.jira-snapshot.json`: every imported issue as Jira returned it — status, last update, summary, description, criteria — and its block as first written locally, so the backlog check can refuse a changed protected task |
 | **Canonical terms** | Issue titles and descriptions use the project's canonical terms when a domain dictionary exists. The `UI label` column never replaces the identifier in a title |
 | **Execution context** | Jira mutation and file writing belong to the orchestrator. As the `jira-formatter` subagent the skill has no write or Atlassian tools and returns formatted content, the completeness table, the sync summary or the verification diff |
 

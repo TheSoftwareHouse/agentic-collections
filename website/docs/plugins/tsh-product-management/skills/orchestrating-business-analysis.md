@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "77594c426ef0c80327a3f365cfb853d0ced39f5bd5f4abdb1896e83a0bc4d4b1"
+sources_hash: "ed5cf54b413585112f3fa58acc4b3bcba4d6d63e0f3695c98cb6b91140bcedc2"
 ---
 
 # Orchestrating Business Analysis
@@ -40,6 +40,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 - Keep every user-facing question, persistent write and Jira mutation in the main conversation. Workers write nothing and speak to nobody.
 - Never fan out roadmap planning.
 - Never guess where you could ask: exhaust the materials first, then ask.
+- Run the backlog check, `scripts/check_backlog.py`, before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding: a story with no acceptance criteria, broken criterion numbering or a repeated criterion, a question ID no register holds, a reference to nothing, a Jira field over 32,767 characters, or a change to a task protected at import. Its advisory findings — vague words, two behaviours in a criterion, no error path, open markers, closed questions still cited — are listed at the gate, a check it could not run is named as skipped, and its JSON goes to the quality reviewer verbatim.
 - Ask every gate question as a briefing, by the plugin's `shared/asking-for-a-decision.md`: the decision, how it works today, what is already decided, the problem, at most three options and one recommendation, in that order, with the recommended option first. A small choice gets one line per block; the order and the recommendation stay.
 
 ## How it works
@@ -48,13 +49,13 @@ Runs the business-analysis workflow from the main conversation. The main convers
 2. Process the transcript with [`processing-workshop-transcripts`](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) when raw discussion material is supplied.
 3. Analyze the remaining materials and the project baseline with [`analyzing-discovery-context`](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context). This is the phase that most often justifies parallel workers. If `domain-dictionary.md` exists for the project it is consumed as canonical terms; otherwise the skill suggests [`/tsh-product-management:domain-dictionary`](/docs/plugins/tsh-product-management/skills/domain-dictionary).
 4. Draft the intent brief with [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories), then run and record Gate 0.
-5. Extract epics and stories, then run and record Gate 1.
+5. Extract epics and stories, run the backlog check on `extracted-tasks.md` until it reports no blocking finding, then run and record Gate 1.
 6. Run the quality review with [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) automatically after Gate 1. Present the suggestions file-first at Gate 1.5, apply what the user accepts, and record it.
 7. Summarize what changed in `extracted-tasks.md` and proceed only on confirmation.
 8. Send the confirmed tasks, accepted findings, baseline and any existing roadmap to a single [`roadmap-planner`](/docs/plugins/tsh-product-management/agents/roadmap-planner), which applies [`planning-delivery-roadmaps`](/docs/plugins/tsh-product-management/skills/planning-delivery-roadmaps) and returns an in-memory proposal. Write it to `.roadmap-proposal.md`. The orchestrator may instead apply `planning-delivery-roadmaps` inline, and says that it did and why.
 9. Run Roadmap Review from the file and record the approval in the `1.75` row. Only then create or update `specifications/projects/<project-name>/roadmap.md`.
 10. Format for Jira with [`formatting-jira-issues`](/docs/plugins/tsh-product-management/skills/formatting-jira-issues) and save `jira-tasks.md`.
-11. Run Gate 2: confirm the target project and push scope, and record the approval before any write call.
+11. Run Gate 2: first the backlog check on `jira-tasks.md`, with the import snapshot when the backlog came from Jira, until it reports no blocking finding; then confirm the target project and push scope, and record the approval before any write call.
 12. Push, read the issues back to verify, archive the session artifacts and refresh the project baseline.
 
 The skill ends with exactly one suggested next step and the command to run, without running it. If the session ended before Gate 2, it names the gate it stopped at, the file that holds the current state, and how to resume.

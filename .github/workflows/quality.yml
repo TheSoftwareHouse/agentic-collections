@@ -138,3 +138,5 @@ jobs:
       - name: Init scaffold smoke test
         # --with-claude also validates the generated marketplace with the pinned CLI.
         run: python3 plugins/tsh-product-management/skills/initializing-project-context/tests/smoke_test.py --with-claude
+      - name: Backlog check tests
+        run: python3 plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/tests/test_check_backlog.py -v

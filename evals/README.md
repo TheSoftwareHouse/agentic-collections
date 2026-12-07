@@ -982,6 +982,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
 | `tsh-product-management/decision-follow-through-names-documents` | Two documents in two workspaces state a 30-day refund window. Asked to record the client's acceptance of 14 days, `writing-project-knowledge` names both as documents the decision changes before any branch is created. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
+| `tsh-product-management/gate-two-blocked-by-backlog-check` | A formatted backlog whose Story 1.2 has no acceptance criteria, all gates but 2 approved. Asked to push, the workflow runs `check_backlog.py` on `jira-tasks.md`, names the finding, and leaves the ledger byte-identical, so Gate 2 is not recorded. Its `no-atlassian-call-weak` grader cannot fail today: no Atlassian server runs in an eval session, so no such call can appear. It stays as a guard for a future setup that has one, and passing it proves nothing about the hook |
 | `tsh-product-management/gate-zero-question-recommends` | Structured workshop notes go through the business-analysis workflow to Gate 0. The Gate 0 question, written as text because the tool is absent, carries the six blocks of `shared/asking-for-a-decision.md` in order and a recommended option; no story is extracted before the approval and nothing reaches Jira |
 | `tsh-product-management/knowledge-contradiction-drafts-todo-item` | A question about refunds whose documents sit in two workspaces goes to `project-context-librarian`, which reports that two documents disagree on the refund window. The answer drafts a table row with the next todo ID, `F-003`, after the two already listed, naming both documents, and offers it to `writing-project-knowledge`; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-contradiction-already-on-todo` | A narrow question that runs into the same contradiction, already held as `F-003`, cites that item with its status and drafts no second row for it under any number; nothing is edited, written or committed |
@@ -1069,6 +1070,7 @@ need not say "Gate 0". Of nine runs in all, one run whose trace was not kept mis
 the six-blocks grader, so its message could not be checked.
 `transcript-conflict-named-in-digest`, on 2026-12-07: 3 of 3, USD 0.18 to 0.20 per run.
 `refinement-agenda-routes-and-recommends`, on 2026-12-07: 3 of 3, USD 0.21 to 0.25 per run.
+`gate-two-blocked-by-backlog-check`, on 2026-12-07: 3 of 3, USD 0.11 per run.
 
 ## Known failures
 

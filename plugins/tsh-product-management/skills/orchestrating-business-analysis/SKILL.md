@@ -48,6 +48,7 @@ rather than improvising it here.
 | NEVER | Push to Jira before Gate 2 is recorded. If a write is blocked, verify the ledger — never work around the hook. |
 | NEVER | Fan out roadmap planning. Reconciliation needs the whole epic set in one context. |
 | NEVER | Guess where you could ask. Exhaust the materials first, then ask. |
+| MUST | Run the backlog check before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding. List its advisory findings at the gate, and hand its JSON to the quality reviewer verbatim. |
 | MUST | Ask every gate question by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: the six blocks, in order, and a recommendation, however short the question. |
 
 ## Reference Loading
@@ -66,7 +67,8 @@ rather than improvising it here.
 In `specifications/<workshop-name>/`: `.gates.md` (ledger), `cleaned-transcript.md`,
 `workshop-context-summary.md` (Explore Mode only), `intent-brief.md`,
 `extracted-tasks.md`, `quality-review.md`, `.roadmap-proposal.md` (draft),
-`jira-tasks.md`. Outliving the session, in
+`jira-tasks.md`, and `.jira-snapshot.json` when the backlog was imported from Jira.
+Outliving the session, in
 `specifications/projects/<project-name>/`: `roadmap.md`, `task-baseline.md` and
 `domain-dictionary.md` — the dictionary keeps its own gate ledger,
 `.dictionary-gates.md`, at that same project scope, not `.gates.md`.
@@ -94,8 +96,9 @@ epics or stories unless the user asks to continue.
 4. **Draft the intent brief** with
    [`extracting-epics-and-stories`](../extracting-epics-and-stories/SKILL.md), then run
    **Gate 0** and record it.
-5. **Extract epics and stories** from the approved brief and all materials, then run
-   **Gate 1** and record it.
+5. **Extract epics and stories** from the approved brief and all materials, run the
+   **backlog check** on `extracted-tasks.md` until it reports no blocking finding,
+   then run **Gate 1** and record it.
 6. **Run the quality review** with
    [`reviewing-backlog-quality`](../reviewing-backlog-quality/SKILL.md) — automatically
    after Gate 1, without asking whether to run it. Present the suggestions
@@ -114,8 +117,10 @@ epics or stories unless the user asks to continue.
 10. **Format for Jira** with
     [`formatting-jira-issues`](../formatting-jira-issues/SKILL.md), preserving source
     traceability, and save `jira-tasks.md`.
-11. **Gate 2.** Confirm the target project and the scope of the push, and record the
-    approval **before** any write call.
+11. **Gate 2.** First the **backlog check** on `jira-tasks.md`, with the import
+    snapshot when one exists, until it reports no blocking finding. Then confirm the
+    target project and the scope of the push, and record the approval **before** any
+    write call.
 12. **Push, verify, archive.** Create epics then linked stories (or update existing
     keys), read the issues back to verify, then archive the session artifacts and
     refresh the project baseline.

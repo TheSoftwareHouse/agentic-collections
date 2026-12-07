@@ -152,6 +152,21 @@ alone reaches nobody.
   the process rather than by story number. It writes
   `specifications/<workshop>/refinement-prep.md` and changes no story, document or
   decision.
+- **A script checks the backlog before Gate 1 and Gate 2.**
+  `orchestrating-business-analysis/scripts/check_backlog.py` reads `extracted-tasks.md`
+  or `jira-tasks.md` and prints a JSON report. Blocking findings stop the gate until
+  they are fixed: a story with no acceptance criteria, numbering gaps or a criterion
+  written twice, a question ID no register holds, a reference to nothing, a Jira field
+  over 32,767 characters, a change to a task that was protected at import. Advisory
+  findings are listed at the gate: vague words where a number belongs, a criterion
+  with two behaviours, no error path, open markers with no question ID, closed
+  questions still cited. A check that cannot run is reported as skipped, never as
+  passed; the wording heuristics are English only. The quality reviewer gets the JSON
+  verbatim.
+- **An import from Jira keeps a snapshot.** Import mode now writes
+  `.jira-snapshot.json` beside `jira-tasks.md`: each issue as Jira returned it —
+  status, last update, summary, description, criteria — and its block as first
+  written locally. The backlog check uses it to refuse a changed protected task.
 
 ### Changed
 

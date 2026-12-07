@@ -6,7 +6,7 @@ description: Reviews an approved epic and story list for gaps, missing edge case
 sources:
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "79df5aca5a551c0b40e0b34bfd767c7e315700cab1cce5c36bd7d3e3257ef37d"
+sources_hash: "d47e77a28e6f6577fc2f1fe765ce26dd6436d688a92ace38c15bee69b914a13f"
 ---
 
 # Reviewing Backlog Quality
@@ -32,7 +32,7 @@ Runs a structured gap analysis over a Gate 1-approved task list and turns each f
 
 ## How it works
 
-1. Load the inputs and select the mode. `extracted-tasks.md` is mandatory. The chosen mode is recorded before anything runs.
+1. Load the inputs and select the mode. `extracted-tasks.md` is mandatory. The chosen mode is recorded before anything runs. When the orchestrator ran the backlog check, its JSON comes in verbatim: advisory findings are leads for the passes, and a blocking one stops the review.
 2. Gather Jira board context, optionally: only when Atlassian tools are available and the user has named a project. The review works identically without it.
 3. Build the domain model from the task list alone: actors, entities and the relationships between them. It is a business map, not a technical data model.
 4. Run the active passes, after the protected-status filter.

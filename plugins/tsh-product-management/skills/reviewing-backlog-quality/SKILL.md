@@ -69,6 +69,9 @@ and record the skip in the review output.
    `workshop-context-summary.md`, designs and any other source material for detail
    lost during extraction. Record the chosen mode in the review output before
    running anything.
+   When the orchestrator ran the backlog check, its JSON comes in verbatim: take
+   each advisory finding as a lead for the passes, and stop if it still shows a
+   blocking one — the check has to pass before the review.
 2. **Gather Jira board context (optional).** Only if Atlassian tools are available
    and the user has named a project: list the accessible resources, ask which one if
    several exist, fetch the existing epics and stories, and note naming conventions,
