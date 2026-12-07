@@ -23,6 +23,42 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-business-analysis/scripts/che
 Ask nothing about the push while it reports a blocking finding; fix and run it again.
 Name every advisory finding and every skipped check in the gate question.
 
+**Then compare with Jira**, so the push never overwrites an edit made there since the
+import or the last push. With the Atlassian read tools, read every issue whose key is
+in `jira-tasks.md`, and, when the snapshot names a scope, the issues of that scope.
+Write what Jira returns to `specifications/<workshop-name>/.jira-current.json`, in the
+snapshot's issue fields (key, type, status, updated, summary, parent, priority, labels,
+description, acceptance criteria), with `missing` listing the keys Jira no longer
+returns. Then:
+
+```shell
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/formatting-jira-issues/scripts/compare_with_jira.py compare \
+  specifications/<workshop-name>/jira-tasks.md specifications/<workshop-name>/.jira-current.json \
+  --snapshot specifications/<workshop-name>/.jira-snapshot.json
+```
+
+Write its groups to `specifications/<workshop-name>/jira-drift.md`, one table per
+group, and settle each before Gate 2. Every question follows
+`${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`.
+
+| Group | What happens |
+| --- | --- |
+| `changed_locally` | Pushed as usual. |
+| `changed_in_jira` | Recommended: take Jira's version — that issue is imported again into `jira-tasks.md` by the import mapping, and the push leaves it alone. Then refresh its snapshot entry, so the next comparison does not see a conflict: write its record from `.jira-current.json` alone to a read-back file and run the script's `refresh` with it. The other options: keep local and overwrite Jira, or edit the file by hand first. |
+| `conflicts` | Each one asked on its own, at most four per question, with what changed on each side. No option is a default overwrite. |
+| `only_in_jira` | Import it into `jira-tasks.md`, or leave it out of this push untouched. |
+| `only_local`, gone from Jira | Create it again, drop it from the file, or leave it out of this push. A task not created yet is a normal create. |
+| `skipped_protected` | Never pushed. Each one with a local change is named in the report and at the gate in the script's words — "Skipped: in Jira it is now <status>; your local change will not be sent." — never left out silently. |
+
+**No snapshot** — a backlog from an older session — and the script cannot tell who
+changed what: everything is under `differs`. List the differences, then ask **one**
+decision for all of them — take Jira's for all, take the local version for all, or go
+through them one by one — with your recommendation. Ask one difference at a time only
+when the user chooses that.
+
+**After taking Jira's version of anything, run the backlog check again**: the text of
+the story changed, and Gate 2 is not asked while it reports a blocking finding.
+
 Then confirm with the user, **one question per `AskUserQuestion` call** — these are gate
 decisions, not field-level clarifications:
 
@@ -84,6 +120,17 @@ linkage for stories, acceptance criteria present, the relevant description
 sections, and the current status. Surface any mismatch plainly — the push is not
 "verified" until differences are resolved or the user explicitly accepts them.
 
+Once verified, write what the read-back returned to `read-back.json`, in the same
+fields, and refresh the snapshot, so the next comparison starts from the last state
+both sides shared:
+
+```shell
+python3 ${CLAUDE_PLUGIN_ROOT}/skills/formatting-jira-issues/scripts/compare_with_jira.py refresh \
+  specifications/<workshop-name>/jira-tasks.md specifications/<workshop-name>/.jira-snapshot.json read-back.json
+```
+
+It creates the snapshot when the backlog was never imported.
+
 ## Step 11 — Archive and refresh the baseline
 
 Once verification succeeds:
@@ -115,7 +162,10 @@ to Story 2.3", "change the priority of Epic 1"):
    first, then re-import."* Do not apply the change locally either. Stop.
 1. **Update `jira-tasks.md` first.**
 2. **Ask once** (`header: "Push now?"`), options `Push now` / `Keep local`.
-3. **On "push now"** — update that issue by its key. A single-task push still
+3. **On "push now"** — first read that issue from Jira and compare it, as Step 8
+   does, with only its key in `.jira-current.json`. A change made in Jira since the
+   import or the last push, or a status that is now protected, is settled before the
+   push, never overwritten. Then update that issue by its key. A single-task push still
    requires Gate 2 in `.gates.md`, naming the task's project key; if it is not
    there, record the user's explicit approval for this task (with the project key)
    before the call. If the task has no key yet (`—`), say so and offer to create

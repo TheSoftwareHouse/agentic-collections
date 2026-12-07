@@ -67,7 +67,8 @@ rather than improvising it here.
 In `specifications/<workshop-name>/`: `.gates.md` (ledger), `cleaned-transcript.md`,
 `workshop-context-summary.md` (Explore Mode only), `intent-brief.md`,
 `extracted-tasks.md`, `quality-review.md`, `.roadmap-proposal.md` (draft),
-`jira-tasks.md`, and `.jira-snapshot.json` when the backlog was imported from Jira.
+`jira-tasks.md`, `.jira-snapshot.json` (written at import, refreshed after each verified
+push), and `.jira-current.json` with `jira-drift.md` from the last comparison with Jira.
 Outliving the session, in
 `specifications/projects/<project-name>/`: `roadmap.md`, `task-baseline.md` and
 `domain-dictionary.md` — the dictionary keeps its own gate ledger,
@@ -118,7 +119,9 @@ epics or stories unless the user asks to continue.
     [`formatting-jira-issues`](../formatting-jira-issues/SKILL.md), preserving source
     traceability, and save `jira-tasks.md`.
 11. **Gate 2.** First the **backlog check** on `jira-tasks.md`, with the import
-    snapshot when one exists, until it reports no blocking finding. Then confirm the
+    snapshot when one exists, until it reports no blocking finding; then the
+    **comparison with Jira**, which `formatting-jira-issues` runs, so nothing edited in
+    Jira since the import or the last push is overwritten without a yes. Then confirm the
     target project and the scope of the push, and record the approval **before** any
     write call.
 12. **Push, verify, archive.** Create epics then linked stories (or update existing

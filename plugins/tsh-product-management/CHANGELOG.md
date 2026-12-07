@@ -167,6 +167,16 @@ alone reaches nobody.
   `.jira-snapshot.json` beside `jira-tasks.md`: each issue as Jira returned it —
   status, last update, summary, description, criteria — and its block as first
   written locally. The backlog check uses it to refuse a changed protected task.
+- **A push never overwrites what someone changed in Jira.** Before Gate 2, and before
+  pushing a single task, `formatting-jira-issues` reads the issues again and
+  `scripts/compare_with_jira.py` compares them with the snapshot: changed locally,
+  changed in Jira, changed on both sides, present on one side only. A Jira change is
+  settled before the push — take Jira's version (recommended), keep the local one, or
+  edit by hand — and each conflict is asked on its own; a task whose Jira status is now
+  protected is named with its local change, never dropped silently. After taking
+  Jira's version the backlog check runs again. Without a snapshot, the differences are
+  listed with one decision for all of them. The snapshot is refreshed after every
+  verified push, and created then when the backlog was never imported.
 - **The quality review judges how each criterion is written.** New Pass L, in Lite and
   Full mode, asks of every criterion whether QA can test it, whether two developers
   would build the same thing, whether it has numbers instead of adjectives, one
