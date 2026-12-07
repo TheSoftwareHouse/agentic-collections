@@ -35,6 +35,9 @@ alone reaches nobody.
 - **An agent edits a knowledge base only in a write worktree.** A hook denies an Edit or
   Write in the main checkout of a knowledge base that has a remote and a
   `.tsh-worktree-only` file.
+- **A change after a push goes onto a new branch.** `commit` refuses a branch that was
+  pushed, unless the person names it and confirms its pull request is still open
+  (`--append`); `push` never brings back a branch deleted from origin.
 - **`managing-open-questions` keeps one register of questions** for the client or the
   tech team, `questions/README.md`. Closing a question rewrites every place in `docs/`
   that cites it.

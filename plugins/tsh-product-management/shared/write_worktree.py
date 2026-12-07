@@ -6,8 +6,10 @@ the person said yes to that step; nothing here substitutes one yes for another.
 
     write_worktree.py start <KB> <branch>                    propose: check, change nothing
     write_worktree.py start <KB> <branch> --yes --at <sha>   create the confirmed worktree
-    write_worktree.py commit <W> --message <text> --yes      commit everything in W
+    write_worktree.py commit <W> --message <text> --yes [--append]
+                                                             commit everything in W
     write_worktree.py push <W> --yes                         push W's branch, nothing else
+    write_worktree.py status <W>                             was W's branch pushed?
 
 `start` without --yes asks the remote for its default branch (never guessed from
 local state), fetches only that branch, refuses a branch name that already exists
@@ -31,6 +33,16 @@ and refuses when there is nothing to commit. `push` works only in a write worktr
 it refuses the default branch, a detached HEAD and uncommitted changes, and never
 forces. It prints the remote's own output, which on Bitbucket and GitHub carries the
 pull-request link.
+
+Once a write branch was pushed, a further change goes on a new branch from `start`:
+nothing here tries to tell whether its pull request was merged. `commit` refuses a
+pushed branch, unless --append says the person named this branch to add to and
+confirmed its pull request is still open; even then it commits only while the branch is
+still on origin, and `push` refuses a pushed branch that origin no longer has. `status`
+prints BRANCH, PUSHED=yes|no and ON_ORIGIN=yes|no|unknown|not-asked; it asks the remote
+only for a pushed branch, with `ls-remote` for that exact ref, and fetches nothing.
+ON_ORIGIN=no means a pushed branch was deleted from origin: the worktree may hold the
+only copy of commits that are not on origin. A branch never pushed is not-asked.
 
 Exit 0 on success; 2 when refused or on bad input; 4 when `start --yes` finds the
 confirmed proposal no longer holds (propose again and ask again); 3 when the KB has
@@ -151,9 +163,10 @@ def start(kb, branch, confirmed, at):
                        f"+refs/heads/{base}:refs/remotes/origin/{base}", timeout=TIMEOUT, env=env)
     if code != 0:
         return fail(1, f"Could not fetch origin/{base}: {err[-200:]} Nothing created.")
-    if git(kb, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")[0] == 0:
+    if any(git(kb, "rev-parse", "--verify", "--quiet", r)[0] == 0
+           for r in (f"refs/heads/{branch}", f"refs/remotes/origin/{branch}")):
         return fail(refused, f"Branch '{branch}' already exists in this clone; propose another name.")
-    code, _, _ = git(kb, "ls-remote", "--exit-code", "--heads", "origin", branch, timeout=TIMEOUT, env=env)
+    code, _, _ = git(kb, "ls-remote", "--exit-code", "origin", f"refs/heads/{branch}", timeout=TIMEOUT, env=env)
     if code != 2:
         return fail(refused, f"Branch '{branch}' already exists on origin, or origin could not be asked; "
                              "propose another name.")
@@ -185,7 +198,35 @@ def start(kb, branch, confirmed, at):
     return 0
 
 
-def commit(target, message, confirmed):
+def pushed(wt, branch):
+    """Sent to origin at least once: `push` sets branch.<b>.merge, and any push — one by
+    hand too, or one that timed out after origin took it — leaves refs/remotes/origin/<b>.
+    Local state only, no network."""
+    return bool(git(wt, "config", "--get", f"branch.{branch}.merge")[1]
+                or git(wt, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{branch}")[0] == 0)
+
+
+def on_origin(wt, branch):
+    """True or False for the exact ref refs/heads/<branch> on origin; None when origin
+    cannot be asked. Fetches nothing."""
+    code, _, _ = git(wt, "ls-remote", "--exit-code", "origin", f"refs/heads/{branch}",
+                     timeout=TIMEOUT, env=net_env(wt))
+    return True if code == 0 else False if code == 2 else None
+
+
+def status(worktree):
+    wt = Path(worktree).resolve()
+    if not is_write_worktree(wt):
+        return fail(2, "Not a write worktree made by `start`.")
+    branch = git(wt, "symbolic-ref", "--quiet", "--short", "HEAD")[1]
+    sent = pushed(wt, branch)
+    there = on_origin(wt, branch) if sent else "not-asked"
+    print(f"BRANCH={branch}\nPUSHED={'yes' if sent else 'no'}\n"
+          f"ON_ORIGIN={'unknown' if there is None else there if there == 'not-asked' else 'yes' if there else 'no'}")
+    return 0
+
+
+def commit(target, message, confirmed, append=False):
     w = Path(target).resolve()
     if not confirmed:
         return fail(2, "Refusing to commit without --yes: show the change and ask the person first.")
@@ -199,6 +240,20 @@ def commit(target, message, confirmed):
         return fail(2, "Detached HEAD: nothing was committed.")
     if branch in PROTECTED and not is_unpublished_kb(w):
         return fail(2, f"Refusing to commit on '{branch}': a change goes on its own branch.")
+    if is_write_worktree(w) and pushed(w, branch):
+        if not append:
+            return fail(2, f"Branch '{branch}' was already pushed: a further change goes on a new branch "
+                           "from `start`. Add to this one only when the person named it and confirmed its "
+                           f"pull request is still open (--append). Nothing was committed; the changes stay in {w}.")
+        there = on_origin(w, branch)
+        if there is None:
+            return fail(1, f"origin could not be asked whether '{branch}' is still there. Nothing was "
+                           f"committed; the changes stay in {w}.")
+        if not there:
+            return fail(2, f"Branch '{branch}' is no longer on origin: its pull request was merged or closed. "
+                           "A further change needs a new branch from `start`. Nothing was committed; the "
+                           f"changes stay in {w}, which may hold the only copy of commits that are not on "
+                           "origin — check the pull request before deleting it.")
     code, _, err = git(w, "add", "-A")
     if code != 0:
         return fail(1, f"git add failed: {err[-200:]}")
@@ -228,6 +283,15 @@ def push(worktree, confirmed):
     env = net_env(wt)
     if branch == default_branch(wt, env):
         return fail(2, f"Refusing to push '{branch}': the default branch changes only through a pull request.")
+    if pushed(wt, branch):
+        there = on_origin(wt, branch)
+        if there is None:
+            return fail(1, f"origin could not be asked whether '{branch}' is still there. Nothing was pushed.")
+        if not there:
+            return fail(2, f"Branch '{branch}' is no longer on origin: its pull request was merged or closed, "
+                           "and pushing would bring the branch back. Nothing was pushed; the commits stay in "
+                           f"{wt}, which may hold the only copy of them — make the change on a new branch "
+                           "from `start`, and check the pull request before deleting this worktree.")
     code, out, err = git(wt, "push", "--set-upstream", "origin", f"refs/heads/{branch}:refs/heads/{branch}",
                          timeout=max(30, TIMEOUT), env=env)
     print((out + "\n" + err).strip())
@@ -239,7 +303,7 @@ def push(worktree, confirmed):
     return 0
 
 
-def parse(args, valued):
+def parse(args, valued, flags_ok=("--yes",)):
     """Flags and `--name value` pairs. A value is never another option, so a missing
     value cannot swallow the `--yes` that follows it and count it twice."""
     flags, values, i = set(), {}, 0
@@ -249,8 +313,8 @@ def parse(args, valued):
                 return None
             values[args[i]] = args[i + 1]
             i += 2
-        elif args[i] == "--yes":
-            flags.add("--yes")
+        elif args[i] in flags_ok:
+            flags.add(args[i])
             i += 1
         else:
             return None
@@ -261,10 +325,12 @@ def main():
     a = sys.argv[1:]
     if len(a) >= 3 and a[0] == "start" and (p := parse(a[3:], {"--at"})):
         return start(a[1], a[2], "--yes" in p[0], p[1].get("--at", ""))
-    if len(a) >= 2 and a[0] == "commit" and (p := parse(a[2:], {"--message"})):
-        return commit(a[1], p[1].get("--message", ""), "--yes" in p[0])
+    if len(a) >= 2 and a[0] == "commit" and (p := parse(a[2:], {"--message"}, ("--yes", "--append"))):
+        return commit(a[1], p[1].get("--message", ""), "--yes" in p[0], "--append" in p[0])
     if len(a) >= 2 and a[0] == "push" and (p := parse(a[2:], set())):
         return push(a[1], "--yes" in p[0])
+    if len(a) == 2 and a[0] == "status":
+        return status(a[1])
     return fail(2, __doc__)
 
 

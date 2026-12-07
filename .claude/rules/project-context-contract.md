@@ -38,7 +38,9 @@ knowledge base is set up and found. They need only `git`, a current `python3` an
 URL that must be reachable is a local `--bare` folder, the git config has a fake
 identity and no credential helper, and the SSH agent is removed. Keep it that way — no
 test clones, fetches, pulls or pushes, and none touches `~/.tsh`, `~/.claude` or a real
-repository.
+repository. The one exception is the tests of a pushed write branch, since
+`write_worktree.py` must ask a remote whether a named branch is still there: they push
+to, fetch from and ask a local `--bare` folder, never a server.
 
 A red test is a broken contract until proven otherwise: fix the code, or — when the
 behaviour is meant to change — change the test in the same change and say what moved.
@@ -48,7 +50,7 @@ behaviour is meant to change — change the test in the same change and say what
 | Never | Only |
 | --- | --- |
 | merge, rebase, stash, reset or switch branch in a person's clone | `pull --ff-only` of a clean default branch, through `sync_project_context.py` |
-| create a branch or worktree, commit, or push without that step's own yes | `write_worktree.py start --yes --at <sha>`, `commit --yes`, `push --yes`, each after its own answer; the first push of a new knowledge base after `--yes`, to an empty remote |
+| create a branch or worktree, commit, or push without that step's own yes | `write_worktree.py start --yes --at <sha>`, `commit --yes`, `push --yes`, each after its own answer; `commit --append` on a pushed branch only after the person named it and said its pull request is still open; the first push of a new knowledge base after `--yes`, to an empty remote |
 | push the default branch, force-push, delete a branch or a worktree | — |
 | commit in a person's clone | only a write worktree; the knowledge base itself only while it has no remote |
 | let an agent edit the main checkout of a knowledge base that has a remote | a write worktree. `guard-project-context-write.mjs` denies an Edit or Write there, only in a repository with `.tsh-worktree-only` at its root; a repository without it is never touched |
@@ -56,11 +58,13 @@ behaviour is meant to change — change the test in the same change and say what
 | read the agreed scope from the live documents, or by checking out its tag in a person's clone | `frozen_scope.py export`: `rev-parse`, `ls-tree` and `cat-file` at the tag, copied into a new folder outside the knowledge base; no ref, index or working-tree change, no network |
 | act on a repository that encloses the knowledge base | the knowledge base's own repository |
 | remove or edit the `tsh:project-context` block through an agent | `wire_repos.py` writes and replaces it |
-| change a person's git config | `context_repo_git.py init` sets `core.hooksPath .githooks` in the knowledge base it has just created; in any other clone the skills show the command and never run it |
+| change a person's git config | `context_repo_git.py init` sets `core.hooksPath .githooks` in the knowledge base it has just created; in any other clone the skills show the command and never run it. `write_worktree.py` writes `branch.<b>.*` keys only for a branch it created: `tshContextWrite` at `start --yes`, and `remote` and `merge` through `push --set-upstream` |
 
 The rows that move data over the network — the sync's pull, the write worktree's push,
-the first push — are deliberately not tested automatically; their refusals are, because
-each is decided before any network call. A change to
+the first push — are deliberately not tested against a real host; their refusals are
+tested, each decided before any network call except the refusals of a pushed branch no
+longer on origin, by `commit --append` and by `push`, which ask the remote first. Those,
+and the write worktree's push itself, are tested against a local `--bare` folder only. A change to
 `sync_project_context.py`, `write_worktree.py` or `context_repo_git.py` needs a reviewer
 who checks it against this table, line by line, and a manual run on a scratch repository.
 

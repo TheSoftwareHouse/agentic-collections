@@ -103,7 +103,7 @@ When knowledge and code disagree, or two documents do, it reports both and names
 4. **`Commit`** — the change is shown first; on a yes it is committed, and stays on this machine.
 5. **`Push`** — on a yes the branch is sent to the remote. The person opens the pull request from the printed link; the change reaches everyone once the owner's review is merged.
 
-Each git step runs only after its own yes; one yes never covers another step. A knowledge base with no remote yet is the one exception: with a `Write here` yes, the change is written and committed directly in it.
+Each git step runs only after its own yes; one yes never covers another step. A knowledge base with no remote yet is the one exception: with a `Write here` yes, the change is written and committed directly in it. A change after a push goes onto a new branch; only a branch the person names, and whose pull request they confirm is still open, takes it. A named branch already gone from the remote gets a new branch instead, and its old worktree may keep the only copy of commits not on the remote, so its pull request is checked before the worktree is deleted. Before saying anything about the server — that a branch is merged, how far the clone is behind — or writing it into a file, the skills sync again instead of relying on an earlier read.
 
 What each writer adds to the shared path:
 

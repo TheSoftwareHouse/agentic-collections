@@ -102,6 +102,28 @@ machine or is sent to the git host; the person answers with the full picture.
    `python3 PLUGIN/shared/write_worktree.py push "<W>" --yes`. The person opens the pull
    request from the link it prints.
 
+**Adding to a change made earlier.** Once a branch was pushed, a further change goes on
+a new branch from step 1: nothing tells reliably whether its pull request was merged, so
+never guess. Before writing under a W from earlier, run
+`python3 PLUGIN/shared/write_worktree.py status "<W>"`. `PUSHED=no`: write under W, then
+steps 4 and 5 as usual. `PUSHED=yes`: start a new branch from step 1, and say that the
+old W stays until the person deletes it once its pull request is merged or closed.
+
+**A branch the person names to add to** — a fix a reviewer asked for, say — is the
+exception. Find its W (`<KB parent>/<KB name>-worktrees/<branch>`, each `/` as `-`); with no W
+on this machine, say so and start a new branch. Run `status`. `PUSHED=no`: it was never
+sent, so there is no pull request yet — write under W as above. Otherwise,
+`ON_ORIGIN=no`: the branch was deleted from the remote — its pull request was merged or
+closed — so say that, and propose a new branch; W may hold the only copy of commits that are not on the remote, so
+the person checks the pull request before deleting W. `ON_ORIGIN=unknown`: the remote
+could not be asked; say so and stop. `ON_ORIGIN=yes`: ask with AskUserQuestion, header
+`Still open`: "Is the pull request of `<BRANCH>` still open? Only then does this change
+go onto it." Options `Still open` / `New branch`. On `Still open`, write under W and
+commit at step 4 with `--append` added; on `New branch`, start from step 1. Never pass
+`--append` without that answer. When someone else pushed to the branch meanwhile, such as
+a reviewer's suggestion, `push` fails as not a fast-forward: say so, and offer the
+change on a new branch; never pull, merge or rebase into W.
+
 On `Cancel` or `Keep local`, stop and say where the work is: W and its branch stay on
 this machine, untouched, for the person to finish or delete. Never delete them yourself.
 
@@ -111,6 +133,7 @@ this machine, untouched, for the person to finish or delete. Never delete them y
 | `start` (proposal), 2 | The name is taken or unusable: propose `docs/<topic>-2` and ask `Create` again. |
 | `start --yes`, 4 | The proposal no longer holds (the remote moved, the name was taken meanwhile): propose again and ask `Create` again. |
 | `start`, 3 | No remote yet: the exception below. |
+| `commit` or `push`, 2, "already pushed" or "no longer on origin" | Start a new branch from step 1 and make the change there. The old W keeps the uncommitted edit, and possibly the only copy of commits that are not on the remote, until the person has checked the pull request and deletes it. |
 | `commit` or `push`, 1 or 2 | Show the message and stop. Never retry differently, never force, never commit or push by hand. |
 
 **The one exception: no remote yet.** The knowledge base exists only on this machine (a
@@ -133,7 +156,7 @@ change.
 
 | Operation | Allowed |
 | --- | --- |
-| `fetch`, `pull --ff-only` on a clean default branch | Only through `sync_project_context.py` |
+| `fetch`, `pull --ff-only` on a clean default branch | Only through `sync_project_context.py`; `write_worktree.py` fetches the default branch, to branch from it |
 | `clone` | Only through `--clone`, after the person chose the folder |
 | Creating a branch and worktree, committing, pushing | Only through `write_worktree.py`, each after its own yes (§3) |
 | Opening the pull request | The person does it; give them the link or the command |
