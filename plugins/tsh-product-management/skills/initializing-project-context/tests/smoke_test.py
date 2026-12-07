@@ -119,6 +119,13 @@ def main():
               "**0 open** · 0 business · 0 tech" in questions
               and "| ID | Question | Answer | Where it went | Closed |\n| --- | --- | --- | --- | --- |\n\n" in questions
               and "#### Q-" not in questions.split("## A card")[0], questions[:200])
+        claude_md = (ctx / "CLAUDE.md").read_text(encoding="utf-8")
+        check("a new knowledge base has the deprecation and citation conventions, linked from CLAUDE.md",
+              all((ctx / "conventions" / f).is_file() for f in ("deprecation.md", "citations.md"))
+              and "](conventions/deprecation.md)" in claude_md and "](conventions/citations.md)" in claude_md)
+        check("the conventions delete by default and cite a question by its register file, never a card heading",
+              "## Default: delete" in (ctx / "conventions" / "deprecation.md").read_text(encoding="utf-8")
+              and "questions/README.md#" not in (ctx / "conventions" / "citations.md").read_text(encoding="utf-8"))
         baseline = (ctx / "docs" / "baseline" / "README.md").read_text(encoding="utf-8")
         check("a new knowledge base has no frozen scope and no contract rule in force",
               "**Not frozen.**" in baseline and "**Rules in force:** none beyond the defaults." in baseline

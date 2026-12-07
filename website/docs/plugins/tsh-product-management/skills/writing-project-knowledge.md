@@ -5,12 +5,13 @@ sidebar_position: 22
 description: Adds or updates a document in a project's knowledge base on its own branch, in the owning workspace, with the index updated and the reviewing owner named.
 sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/
+  - plugins/tsh-product-management/skills/initializing-project-context/templates/catalog/__SLUG__-context/conventions/
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
-sources_hash: "dd9e6c088585dc228ef6e6e10b839da8fd0dac1dfee5dd7299ab53480d73ba1c"
+sources_hash: "4b9647f9508d67b5e983a3b1bf2de141651d7db30fcde1b02ffa6be210992d92"
 ---
 
 # Writing Project Knowledge
@@ -35,7 +36,7 @@ Writes into the project's knowledge base under the rules of the workspace that o
 | **Isolated write**    | Every change is made in a separate worktree on a new branch `docs/<topic>`, beside the person's clone. The person's clone is never edited, whatever branch it is on, except for a knowledge base with no remote yet (see The branch flow). In a knowledge base with `.tsh-worktree-only` at its root, every new one, a plugin hook denies an agent's edit in the clone, and the skill moves the edit into the worktree                                                   |
 | **Owning workspace**  | Reads `docs/README.md`, picks the one workspace whose scope covers the topic, then reads that workspace's `CLAUDE.md` for its owner and rules. When two fit, it chooses the one that owns the outcome and says which it rejected                                                            |
 | **Update, don't add** | Reads the workspace `README.md` and the documents it names first. Updating a document in place beats adding another; a file is created only when nothing covers the topic                                                                                                                   |
-| **State of today**    | Present tense, current state, no history; history lives in version control. A document the change makes wrong is fixed in the same change, deleted, or given a `DEPRECATED` banner with a pointer to the successor                                                                          |
+| **State of today**    | Present tense, current state, no history; history lives in version control. A document the change makes wrong is fixed in the same change, or retired by the knowledge base's `conventions/deprecation.md`: deleted by default, kept only for a reason that file lists, under a `DEPRECATED` banner naming the successor and the reason. Sources are cited by `conventions/citations.md`. A knowledge base without those files gets the same rules as the skill's built-in default                                                                          |
 | **Disagreements**     | Another document is fixed only when what the person said settles which one is right. Two live documents that disagree with nothing in the change to settle it stay as they are: the change adds a `todo/` item for the owner who decides instead |
 | **Todo items**        | A row drafted by Navigating Project Context, one the person describes, or one from a disagreement goes to `todo/README.md` (or the file it lists for that area), on a branch `docs/todo-<topic>`. The owning workspace's `CLAUDE.md` is read only for the owner who decides, and no index entry is needed, because the list is its own index. The row is checked against the list first, so a finding already there is cited rather than added twice, then appended with the next ID and status `open`. A knowledge base created before `todo/` existed gets it from the scaffold's template; its `scripts/check_links.py` is left as it is. An item becomes `taken` or `rejected` only when the person reports the owner's decision |
 | **Index**             | The entry in the workspace `README.md` is added or adjusted in the same change; a document nothing links to will not be found                                                                                                                                                               |
@@ -43,11 +44,11 @@ Writes into the project's knowledge base under the rules of the workspace that o
 | **Review**            | The report names the workspace, the files, the branch, and the owner from that workspace's `CLAUDE.md` who reviews it. The change reaches everyone only after the pull request is merged                                                                                                    |
 | **Decisions**         | Never recorded here. A choice with alternatives goes to [Managing Decision Records](/docs/plugins/tsh-core/skills/managing-decision-records) with the worktree's `docs/decisions/` as the archive, never a code repository's own folder. This skill never sets or changes a record's status |
 
-The deprecation banner, placed under the document's title:
+The default deprecation banner, placed under the document's title, for a knowledge base without its own convention:
 
 ```markdown
 > **DEPRECATED (YYYY-MM-DD).** <Why this no longer describes the current state.>
-> Current state: [<successor>](path).
+> Current state: [<successor>](path). Retained because: <the reason>.
 ```
 
 ## How it works

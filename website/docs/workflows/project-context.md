@@ -23,7 +23,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "01fd0234e59a65db17f8626c2349e4ae7f46573e9f7c1456a336be97b51e35d4"
+sources_hash: "f11e85ec1fc8c0dbce0edb619c4c0a7320688ee0db0000c568fae7f161ce83cb"
 ---
 
 # Project context
@@ -75,7 +75,7 @@ None of the five names a subagent: the session that runs them asks the questions
 
 `initializing-project-context` has three modes:
 
-- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, a `questions/` register of open questions, two conventions, four checker scripts with `check_repo.py` to run them all, a pre-push hook, a Bitbucket pipeline, a `.tsh-worktree-only` marker that keeps agents' edits in a write worktree, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. `check_repo.py` and `claude plugin validate` must pass before the local first commit, and the pre-push hook is turned on in that clone; teammates turn it on once with `git config core.hooksPath .githooks`. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
+- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, a `questions/` register of open questions, four conventions (decisions, ownership, retiring a document, citations), four checker scripts with `check_repo.py` to run them all, a pre-push hook, a Bitbucket pipeline, a `.tsh-worktree-only` marker that keeps agents' edits in a write worktree, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. `check_repo.py` and `claude plugin validate` must pass before the local first commit, and the pre-push hook is turned on in that clone; teammates turn it on once with `git config core.hooksPath .githooks`. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
 - **Attach repository.** It connects a code repository to an existing project. For every repository it asks whether the team may commit there: **commit mode** writes `.claude/settings.json` and a `tsh:project-context` block in `CLAUDE.md`, for the person to commit in a pull request; **local mode**, for a client's repository, writes `.claude/settings.local.json` and the block in `CLAUDE.local.md`, kept out of git through `.git/info/exclude`. The settings enable the project's plugin and `tsh-product-management`, so every role in a connected repository gets the knowledge-base skills.
 - **Add URL.** It gives a knowledge base started without a remote its URL and publishes it after asking; each connected repository is then re-attached so its settings point at the URL.
 

@@ -1,0 +1,41 @@
+# Citations
+
+How a document here cites a source, so every citation reads the same and still
+resolves after files move. `scripts/check_links.py` checks every link, including a link
+to a heading; this file sets the form of the rest.
+
+## The rule
+
+- A document links to files of this repository, never into `todo/`: a finding is not a
+  source.
+- Everything outside this repository — client material, e-mails, meeting notes, code
+  in another repository, a drive — is cited as text, never linked. A link out breaks
+  when the target moves, and a reader without access sees nothing.
+- A link to a heading (`file.md#heading`) is for a heading that stays. When the heading
+  changes, the checker fails the link, and with it the pre-push hook and the pipeline.
+
+## Forms
+
+| What is cited | Form | Example |
+| --- | --- | --- |
+| A document | A link to the file; with a heading when the document is long | "Refunds", linking `docs/product/refunds.md#refund-window` |
+| A decision record | A link whose text is its number, with its status where the reader relies on it | "0004", linking `docs/decisions/0004-payments.md`, then "(Accepted)" |
+| An open question | Its ID, linking the register file `questions/README.md`, never a card's heading: a card moves to *Closed* when it closes, and its heading changes when the question is edited | "Q-007", linking `questions/README.md` |
+| A tracker issue | Its key, as text | PAY-12 |
+| Code | The path in backticks, with the repository's name | acme-backend, `src/refunds/policy.ts` |
+| Material outside this repository | Its title and date, as text | the client's pricing e-mail of 3 October 2026 |
+
+## Retired identifiers
+
+Live text cites what carries a topic now:
+
+- **A closed question**: what carries the answer, such as a story, a document or a
+  decision record, not the question. `/tsh-product-management:managing-open-questions`
+  rewrites the citations under `docs/` when it closes a card; the row under *Closed*
+  keeps the ID meaningful anywhere else.
+- **A superseded decision record**: its successor.
+- **A deleted document**: its successor, in the same change that deletes it.
+
+The history of a decision record is the one exception: its status and date lines, its
+context and its references keep the identifiers and document names of their time, as
+plain text without a link, because they record what happened then.

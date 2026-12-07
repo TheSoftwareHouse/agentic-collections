@@ -102,9 +102,22 @@ alone reaches nobody.
   request" only as an example: **no such rule is on until the repository owner lists
   it**, so a default never hides a change the client should be asked to pay for. An
   existing knowledge base copies that section from a freshly scaffolded one.
+- **A knowledge base says how a document is retired and how a source is cited.** A new
+  knowledge base gets `conventions/deprecation.md` — an outdated document is deleted in
+  the same change, kept only for a listed reason, and then carries a banner naming its
+  successor and the reason — and `conventions/citations.md`: links stay inside the
+  repository and never point into `todo/`, anything outside is cited as text, and a
+  question is cited by its ID with a link to `questions/README.md`, never to a card's
+  heading, which moves when the card closes. `CLAUDE.md` links both.
+  `writing-project-knowledge` follows them; in a knowledge base without them it uses the
+  same rules as its built-in default. An existing knowledge base copies the two files
+  from a freshly scaffolded one.
 
 ### Changed
 
+- **The `DEPRECATED` banner names why the document is kept**: it gains
+  `Retained because: <reason>`, since keeping an outdated document is now the
+  exception.
 - **The pipeline of a new knowledge base runs `check_repo.py`** instead of each check in
   turn, so the pipeline, the hook and a person run exactly the same checks. An existing
   knowledge base keeps its scripts, pipeline and hook settings; to get these, copy

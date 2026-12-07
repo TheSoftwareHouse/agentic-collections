@@ -31,14 +31,19 @@ every time. Only create a file when nothing there covers the topic.
 
 **Step 4 — Write it.** Present tense, current state, no history — history lives in
 version control. If the change makes an existing document wrong, fix that document in
-the same change, or delete it; if it must be kept, add the banner:
+the same change, or retire it by `W/conventions/deprecation.md`: deleted by default,
+kept only for a reason that file lists, with its banner. A knowledge base without that
+file takes the default — delete, and keep only material the client supplied or a
+document cited outside the repository, under this banner:
 
 ```markdown
 > **DEPRECATED (YYYY-MM-DD).** <Why this no longer describes the current state.>
-> Current state: [<successor>](path).
+> Current state: [<successor>](path). Retained because: <the reason>.
 ```
 
-Filenames are kebab-case. Link only to files that exist in the repository.
+Cite sources by `W/conventions/citations.md`; without it, link only files of the
+repository, never into `todo/`, and cite anything outside it as text. Filenames are
+kebab-case. Link only to files that exist in the repository.
 
 **A disagreement this change does not settle goes to `todo/`.** Fix another document
 only when what the person told you settles which one is right. When two live documents
@@ -81,7 +86,7 @@ after that review is merged.
 | Severity | Rule |
 | --- | --- |
 | MUST | Read the target workspace's `CLAUDE.md` before writing a document there. Its rules outrank this skill. For a todo item, read it for the owner who decides. |
-| NEVER | Add a document that contradicts a live one. Update the live one, or banner it. |
+| NEVER | Add a document that contradicts a live one. Update the live one, or retire it by the knowledge base's deprecation convention — deleted by default. |
 | NEVER | Record a decision here. A choice with alternatives is a decision record: invoke `/tsh-core:managing-decision-records` with **`W/docs/decisions/`** as the archive — never a code repository's own folder, and never this skill. |
 | NEVER | Set or change a decision record's status. |
 | MUST | Update the workspace `README.md` index in the same change as a document. A todo item needs no index entry. |

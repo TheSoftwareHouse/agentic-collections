@@ -12,7 +12,7 @@ Three modes:
 
 - **New project** — scaffolds `<slug>-context/`: the knowledge base (five project
   workspaces, three layer workspaces, one decisions folder, a glossary, a todo list of
-  findings, a register of open questions, two conventions, four checker scripts and `check_repo.py`, which runs them all,
+  findings, a register of open questions, four conventions (decisions, ownership, retiring a document, citations), four checker scripts and `check_repo.py`, which runs them all,
   a pre-push hook, a Bitbucket pipeline, and `.tsh-worktree-only`, which keeps agents'
   edits in a write worktree) and the project's Claude Code
   marketplace with the plugin `<slug>-shared`, created **empty**. Commits it locally,
