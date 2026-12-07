@@ -19,9 +19,9 @@ alone reaches nobody.
 - **A knowledge base can declare how it is read** in its `CLAUDE.md`: a context map,
   which decision statuses bind (a project may add one, such as `Assumed`), and which
   source wins. Without that section only `Accepted` binds, as before.
-- **The `project-context-librarian` agent** answers a lookup that spans two or more
-  workspaces: what binds, what is open, what contradicts, each with its file and status.
-  It is read-only.
+- **The read-only `project-context-librarian` agent** answers a lookup whose files sit in
+  two or more workspaces, counted before any is read, so a one-line question goes to it
+  too: what binds, what is open, what contradicts, each with its file and status.
 - **A knowledge base keeps a todo list of findings**, `todo/README.md`: what nobody has
   decided yet, with its evidence and the owner who decides. A contradiction found while
   reading is cited from it, or drafted into it.

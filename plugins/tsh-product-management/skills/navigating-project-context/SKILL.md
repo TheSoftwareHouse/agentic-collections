@@ -18,8 +18,25 @@ Input: **$ARGUMENTS** — a question, optionally with the context repository's U
 (with `--url` when `$ARGUMENTS` carries a git URL), then sync. Stop if nothing
 resolves. Keep the sync's `warnings` for Step 4.
 
-**Step 2 — Read only what the task needs**, in this order. The corpus is large by
-design and the area map exists so you do not read all of it.
+**Step 2 — Decide who reads, before you open a document.** Take the binding rules and
+the context map from `KB/CLAUDE.md` (item 1 below). A question one named source answers
+— what a term means (the glossary), who owns an area (the area map), what one decision
+record says — you read yourself, and no count follows. For any other question, list the
+files that mention the topic, by name only, never their lines:
+
+```shell
+grep -rliE '<terms>' "<KB>/docs" "<KB>/todo" "<KB>/questions" <each other folder the context map names>
+```
+
+with the topic's terms in English and in the question's language. Count the
+workspaces they sit in: each folder under `docs/` is one, except `docs/decisions/`, and
+so is each other folder the context map names. **Two or more, and the librarian reads
+them** — see below — without your opening them first, whatever the question's length or
+wording: "how many days does a customer have
+for a refund?" spans two workspaces as surely as "everything we know about refunds"
+does. One workspace or none: read it yourself, only what the task needs, in this
+order. The corpus is large by design and the area map exists so you do not read all
+of it.
 
 1. `KB/CLAUDE.md` — the binding rules of the corpus. Find its section **How this
    knowledge base is read** and take three things from it: the **context map** (topic
@@ -39,17 +56,15 @@ design and the area map exists so you do not read all of it.
 4. The owning workspace's `README.md` and `CLAUDE.md`, then what they point at.
 5. `KB/docs/glossary.md` when a term is in question.
 
-**Send a wide lookup to the librarian.** As soon as the area map, the decisions index
-or a search shows the topic in two or more workspaces, delegate the reading to the
-`project-context-librarian` agent — however few or short the documents are, and
-instead of reading them here in one batch. So does a question that would mean reading
+**Send a wide lookup to the librarian.** When the count shows the topic in two or more
+workspaces — or the area map or the decisions index shows it there — delegate the
+reading to the `project-context-librarian` agent, however few or short the documents
+are, and instead of reading them here in one batch. So does a question that would mean reading
 more than a few documents: "everything we know about X", "is anything still open on
 X", "do the documents agree on X". Give it KB's absolute path and the question; it
 applies the same reading rules and returns what binds, what is open, what contradicts
 and what is missing, each with its path and status. Answer from its report, and read a
-file yourself only to check a line you are about to rely on. A question that one
-workspace or one or two files answer — a term, an owner, one record — you read
-yourself.
+file yourself only to check a line you are about to rely on.
 
 **Step 3 — Date every source you will cite.** The librarian has no git, so this step is
 always yours. One command per file:
