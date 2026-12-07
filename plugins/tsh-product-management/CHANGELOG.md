@@ -133,6 +133,25 @@ alone reaches nobody.
   Gate 0 to the Jira push, ask this way, and so does every skill of this plugin that
   stops for a decision. The fixed consent questions of the knowledge-base write flow
   are unchanged.
+- **A cleaned transcript is checked against the knowledge base.** When the project has
+  one, `processing-workshop-transcripts` adds "Against the knowledge base" to the
+  cleaned transcript: each decision and requirement of the meeting agrees with a
+  source, conflicts with one — both named, with the owner who decides, and a binding
+  decision is never silently overridden — or is new. With a local backlog in the
+  workshop folder it also lists the proposed impact on the backlog. It then routes each
+  conflict to its decider, a `todo/` item or an open question, and on a fixed-scope
+  project offers `detecting-scope-changes`.
+- **A refinement can be prepared as an agenda of decisions.** The new skill
+  `preparing-refinement-agendas` fixes the topic's scope in one sentence, reads the
+  knowledge base, the open questions, the todo list and the local backlog, and sorts
+  every finding as decided, contested, unknown or unsupported — asserted in the backlog
+  with no source behind it. A disagreement the owner of a topic settles goes to
+  `todo/`, to settle before the meeting; only what the client or the tech team must
+  answer becomes a question card, cited by its ID. Each agenda item is a decision
+  request with a recommendation, in plain words for the people in the room, ordered by
+  the process rather than by story number. It writes
+  `specifications/<workshop>/refinement-prep.md` and changes no story, document or
+  decision.
 
 ### Changed
 

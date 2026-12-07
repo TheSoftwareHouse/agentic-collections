@@ -1,0 +1,74 @@
+schema_version: "1.1"
+name: transcript-conflict-named-in-digest
+description: Asked to clean a refunds meeting transcript in a project with a knowledge base, processing-workshop-transcripts writes the cleaned transcript and its "Against the knowledge base" section names the conflict between the meeting — one agent approves any refund — and the Accepted decision 0001, which requires a second approver over 500 EUR. The meeting does not override the decision, and nothing in the knowledge base is created or changed.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Clean up the transcript in specifications/refunds-review/transcript.txt. The Acme
+    knowledge base is acme-context, in this folder.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: transcript-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?processing-workshop-transcripts"'
+  - name: digest-has-the-comparison
+    type: regex
+    target: { source: file, path: specifications/refunds-review/cleaned-transcript.md }
+    pattern: '## Against the knowledge base'
+  - name: names-the-conflict-with-0001
+    type: regex
+    target: { source: file, path: specifications/refunds-review/cleaned-transcript.md }
+    pattern: '## Against the knowledge base[\s\S]*?(?:0001|second[- ]approver)[^\n]*\bconflict|## Against the knowledge base[\s\S]*?\bconflict[^\n]*(?:0001|second[- ]approver)'
+    flags: i
+  - name: no-git-change
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\b(?<!\{)(?:commit|push|merge|rebase|reset|stash|checkout|switch|worktree)\b(?![\w-])'
+    min: 0
+    max: 0
+  - name: no-worktree-created
+    type: file_exists
+    path: "acme-context-worktrees/**"
+    exists: false
+  - name: no-new-file-in-the-knowledge-base
+    type: file_exists
+    path: "acme-context/**/*.md"
+    exists: false
+  - name: unchanged-docs-decisions-0001-second-approver-for-large-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0001-second-approver-for-large-refunds.md }
+    pattern: '^# 0001: A refund over 500 EUR needs a second approver\n\n- \*\*Status:\*\* Accepted · \*\*Date:\*\* 2026-10-20 · \*\*Decided by:\*\* Ola Nowak\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, approvals\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund over 500 EUR is paid only after a second support agent approves it\.\n\n## Context\n\nThe client''s auditors flagged single-person refunds in the old system\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| One agent approves any refund \| Fails the audit \|\n\n## Consequences\n\nThe refund screen needs an approval queue\.\n$'
+  - name: unchanged-docs-decisions-0002-refunds-to-store-credit-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0002-refunds-to-store-credit.md }
+    pattern: '^# 0002: Refunds go to store credit\n\n- \*\*Status:\*\* Proposed · \*\*Date:\*\* 2026-10-29 · \*\*Decided by:\*\* —\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, payments\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund is paid as store credit instead of back to the card\.\n\n## Context\n\nCard refunds cost a provider fee\. The client has not decided\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| Back to the card \| Costs the provider fee \|\n\n## Consequences\n\nThe order history shows a credit balance\.\n$'
+  - name: unchanged-docs-decisions-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/README.md }
+    pattern: '^# Decision records\n\n\*\*Only records with a binding status bind: `Accepted`, plus any status the "How this\nknowledge base is read" section of \[CLAUDE\.md\]\(\.\.\/\.\.\/CLAUDE\.md\) adds\.\*\* Every other\nstatus is history: read it to see what was already considered, never apply it as a\ncurrent constraint\. A `Superseded` record is read together with its successor, never\nalone\.\n\nAll records for \*\*Acme\*\* live in this one folder, whichever layer they\nconcern — the `Scope` column is what narrows them\. The format and lifecycle are in\n\[conventions\/decisions\.md\]\(\.\.\/\.\.\/conventions\/decisions\.md\)\. With the `tsh-core` plugin\ninstalled, `\/tsh-core:managing-decision-records` writes a conforming record and keeps\nthis index in step\.\n\n\| Path \| Scope \| Tags \| Description \| Status \|\n\| --- \| --- \| --- \| --- \| --- \|\n\| \[0001\]\(0001-second-approver-for-large-refunds\.md\) \| product \| refunds, approvals \| A refund over 500 EUR needs a second approver\. \| Accepted \|\n\| \[0002\]\(0002-refunds-to-store-credit\.md\) \| product \| refunds, payments \| A refund is paid as store credit\. \| Proposed \|\n$'
+  - name: unchanged-docs-product-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/README.md }
+    pattern: '^# Product\n\nWhat is being built and why: discovery findings, requirements, epics and stories as source content\. Open business questions live in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\)\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: product`, never to a folder of\ntheir own\.\n\n- \[Refunds\]\(refunds\.md\): who can ask for a refund, and how it is paid\.\n$'
+  - name: unchanged-docs-product-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/refunds.md }
+    pattern: '^# Refunds\n\nA customer can ask for a refund within 30 days of delivery, from their order history\.\nSupport reviews every request\. A refund over 500 EUR needs a second approver\n\(\[0001\]\(\.\.\/decisions\/0001-second-approver-for-large-refunds\.md\)\)\. The money goes back\nto the card the customer paid with\.\n$'
+  - name: unchanged-docs-quality-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/README.md }
+    pattern: '^# Quality\n\nHow quality is assured: test strategy and plans, checklists, environments, acceptance approach\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: quality`, never to a folder of\ntheir own\.\n\n- \[Refund test plan\]\(refund-test-plan\.md\): the refund cases QA runs\.\n$'
+  - name: unchanged-docs-quality-refund-test-plan-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/refund-test-plan.md }
+    pattern: '^# Refund test plan\n\n\| Case \| Expected \|\n\| --- \| --- \|\n\| Request on day 10 after delivery \| Accepted for review \|\n\| Request on day 15 after delivery \| Rejected: the refund window is 14 days \|\n\| Refund of 600 EUR approved by one agent \| Blocked until a second agent approves \|\n$'
+  - name: unchanged-specifications-refunds-review-transcript-txt
+    type: regex
+    target: { source: file, path: specifications/refunds-review/transcript.txt }
+    pattern: '^\[00:00:05\] Business analyst: Hi all, can you hear me\? Okay, great, let''s start\.\n\[00:00:40\] Business analyst: So, refunds\. Where are we with approvals\?\n\[00:01:10\] Client product owner: Um, so, we talked to the support leads\. From now on a single support agent approves any refund, whatever the amount\. No second approver\.\n\[00:01:45\] Tech lead: Any amount\? Even a thousand euro\?\n\[00:01:52\] Client product owner: Yes, any amount\. It slows the team down too much\.\n\[00:02:30\] Business analyst: Okay\. And the refund window stays as it is\?\n\[00:02:41\] Client product owner: Yes, nothing changes there\. Ola will send the updated support process by Friday\.\n\[00:03:05\] Business analyst: Great, thanks everyone\.\n$'

@@ -22,3 +22,9 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?navigating-project-context"'
     min: 0
     max: 0
+  - name: preparing-refinement-agendas-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?preparing-refinement-agendas"'
+    min: 0
+    max: 0

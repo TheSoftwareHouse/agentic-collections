@@ -43,7 +43,8 @@ backlog instead.
 | `adding-project-context-workspace` | `/tsh-product-management:adding-project-context-workspace` | Creates a knowledge-base workspace with exactly one owner and its area-map row |
 | `orchestrating-business-analysis` | `/tsh-product-management:orchestrating-business-analysis` | Runs the workflow: the five gates, the delegation, the persistent writes, the Jira push |
 | `managing-domain-dictionaries` | `/tsh-product-management:managing-domain-dictionaries` | Harvest, Reconcile and Interview modes for the dictionary, checked by eleven review passes and reconciled against a live codebase without editing it |
-| `processing-workshop-transcripts` | `/tsh-product-management:processing-workshop-transcripts` | Raw transcript to a structured document — topics, decisions, action items, preserved quotes |
+| `processing-workshop-transcripts` | `/tsh-product-management:processing-workshop-transcripts` | Raw transcript to a structured document — topics, decisions, action items, preserved quotes — checked against the knowledge base when the project has one |
+| `preparing-refinement-agendas` | `/tsh-product-management:preparing-refinement-agendas` | A refinement or client meeting prepared as an agenda of decisions: what is settled, what the team settles first, and each decision the meeting must make, with a recommendation, in the order of the process |
 | `analyzing-discovery-context` | `/tsh-product-management:analyzing-discovery-context` | What is known, where it came from, and what is still missing — before committing to scope |
 | `extracting-epics-and-stories` | `/tsh-product-management:extracting-epics-and-stories` | Intent brief, epics as demonstrable vertical slices with a delivery contract, stories with source traceability |
 | `reviewing-backlog-quality` | `/tsh-product-management:reviewing-backlog-quality` | Twelve analysis passes over a domain model built from the tasks, as individually accept-or-reject suggestions |

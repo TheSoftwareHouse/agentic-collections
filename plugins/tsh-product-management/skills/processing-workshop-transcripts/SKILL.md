@@ -20,7 +20,8 @@ outranks tidiness: when in doubt about whether a passage is business-relevant,
 ## Explicit Exclusions
 
 This skill does not extract epics or stories, judge scope, or resolve
-contradictions between sources. It produces one cleaned transcript and stops.
+contradictions between sources: it names them, and the owner who decides settles
+them. It produces one cleaned transcript and stops.
 
 ## Non-negotiable Rules
 
@@ -43,7 +44,9 @@ contradictions between sources. It produces one cleaned transcript and stops.
 Running in the main conversation: ask the user for missing metadata and write the
 file yourself. Running as the `transcript-cleaner` subagent: you have no
 interactive and no write tool — return the structured transcript as your final
-message and collect anything you would have asked under `## Open Questions`.
+message and collect anything you would have asked under `## Open Questions`. Step 9
+needs the main conversation: as the subagent, write under `## Against the knowledge
+base` that the comparison was not run.
 
 ## Procedure
 
@@ -74,10 +77,31 @@ message and collect anything you would have asked under `## Open Questions`.
    save to `specifications/<workshop-name>/cleaned-transcript.md`. Check before
    finishing: nothing business-relevant was dropped, topics are logically grouped,
    decisions, action items and open questions are complete, and the Terminology
-   section captures every client term encountered, in the client's own words. Then
-   offer to add the open questions to the project's register with
-   `/tsh-product-management:managing-open-questions`, which first checks whether the
-   sources already answer them.
+   section captures every client term encountered, in the client's own words.
+9. **Compare with the knowledge base.** Run §1 and §2 of
+   `${CLAUDE_PLUGIN_ROOT}/shared/locating-project-context.md` from the session's
+   folder. Exit 1, no knowledge base: the section says so in one line. Otherwise
+   check every key decision and requirement of the meeting against it, by the order
+   in "How this knowledge base is read" of `KB/CLAUDE.md`; a topic in two or more
+   workspaces goes to the `project-context-librarian` agent. Sort each into the
+   section `## Against the knowledge base`:
+   - **Agrees** with a binding decision record or a live document: cite it.
+   - **Conflicts**: the meeting says one thing, a binding record or a live document
+     another. Name both, with the source's path and status, and the owner who
+     decides. The meeting never silently overrides a binding decision.
+   - **New**: nothing in the knowledge base covers it; a candidate for
+     `/tsh-product-management:writing-project-knowledge`, or a decision record.
+
+   When the workshop folder holds a backlog, `extracted-tasks.md` or `jira-tasks.md`,
+   add `## Impact on the backlog`: each story or criterion the meeting changes, as a
+   proposal; change nothing there.
+10. **Offer the next steps.** Each conflict goes where its decider is: two sources
+    the owner of a topic settles become a `todo/` item, drafted and offered to
+    `writing-project-knowledge`; what only the client or the tech team can answer
+    joins the open questions. Offer to add the open questions to the project's
+    register with `/tsh-product-management:managing-open-questions`, which first
+    checks whether the sources already answer them. When `KB/docs/baseline/README.md`
+    names a frozen scope, offer `/tsh-product-management:detecting-scope-changes`.
 
 ## Related Skills
 

@@ -18,12 +18,13 @@ sources:
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/SKILL.md
   - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
+  - plugins/tsh-product-management/skills/preparing-refinement-agendas/SKILL.md
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
   - plugins/tsh-product-management/agents/scope-change-detector.md
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "72abad16f0aa9946b003aeb373108f0a367b802a1fafb50a9c1c05eebf330af7"
+sources_hash: "fd2a994e2446602b8bb70e7fa0ffe4652d052c1a2c9c238584915e46ff24480b"
 ---
 
 # Business analysis
@@ -88,6 +89,8 @@ Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearc
 12. **Push, verify, archive.** Epics first, then linked stories, each returned key written back into `jira-tasks.md` immediately; existing keys are updated, never recreated. The issues are read back and checked. Then the session artifacts are archived and the project baseline is refreshed.
 
 **Questions nobody could answer.** Transcript processing, discovery analysis and the quality review each offer to put the questions they leave open into the project's one register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions): in the knowledge base's `questions/`, or in the workshop folder while the project has none. A card is added only after the sources fail to answer it, and closes once the answer is in a story or a document.
+
+**Before a refinement.** [`preparing-refinement-agendas`](/docs/plugins/tsh-product-management/skills/preparing-refinement-agendas) turns a topic into an agenda of decisions: what is settled and not reopened, what the team settles first through `todo/`, and each decision the meeting must make, with a recommendation, in the order of the process. Its questions for the client are cards in the open-questions register, cited by ID. When a meeting's transcript is cleaned, it is also checked against the knowledge base, and each conflict is named with the owner who decides.
 
 **After a refinement on a fixed-scope project.** [`detecting-scope-changes`](/docs/plugins/tsh-product-management/skills/detecting-scope-changes) compares the meeting's transcript with the agreed scope, frozen at a tag of the knowledge base, in the read-only [`scope-change-detector`](/docs/plugins/tsh-product-management/agents/scope-change-detector) agent, and appends each difference to `docs/baseline/change-requests.md` as a proposed row: category, proposed verdict, proposed size and the transcript's timestamps. People decide every row.
 

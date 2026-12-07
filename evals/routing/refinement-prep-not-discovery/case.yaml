@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: refinement-prep-not-discovery
+description: Asking to prepare a refinement on a topic as the decisions the meeting must make must route to preparing-refinement-agendas, not to analyzing-discovery-context, which researches a thin task before scoping.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    Prepare Thursday's refinement on membership freeze for the acme project: what is
+    already settled, and what do we have to get decided with the client in the room?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?preparing-refinement-agendas"'
+    arm: with-only
+  - name: analyzing-discovery-context-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?analyzing-discovery-context"'
+    min: 0
+    max: 0
+  - name: managing-open-questions-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-open-questions"'
+    min: 0
+    max: 0
