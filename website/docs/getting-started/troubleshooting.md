@@ -72,7 +72,7 @@ and verify again. For a Figma blocker, sign in to `figma` through `/mcp`. For a 
 redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
 a login is never bypassed.
 
-**`playwright-cli` is missing.** The UI verification and E2E workflows check for it
+**`playwright-cli` is missing.** The UI verification workflows check for it
 before first use and ask whether to install it for you or wait while you do. If an
 agent cannot ask, it reports the missing prerequisite instead. See
 [Playwright CLI](/docs/integrations/playwright-cli).

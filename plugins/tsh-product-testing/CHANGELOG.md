@@ -4,6 +4,68 @@ All notable changes to `tsh-product-testing` are documented here, following
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-08
+
+**Breaking: E2E tests move from Playwright to [e2e.com](https://e2e.com/docs).**
+`/tsh-product-testing:writing-playwright-e2e-tests` is gone, and `e2e-engineer` now
+writes e2e.com tests. A repository whose suite already runs on Playwright, Cypress,
+Maestro or Detox keeps it: the new skill writes tests in the existing runner and never
+migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI in
+`tsh-product-engineering`.
+
+### Added
+
+- **`writing-e2e-com-tests`** — TSH's standard for e2e.com tests on web, iOS and
+  Android. It holds only TSH's rules and points the agent at e2e.com's own skill
+  (`npx e2e guide`, shipped in the `e2e` package) for the framework, so it does not
+  go stale with each e2e.com release. The rules are TSH decisions that skill leaves
+  open, and traps a December 2026 benchmark showed agents fall into: UI only through `agent.act`
+  (a locator guard on the same control stops healing), every run-unique value as a
+  `unique()` param with no value reused in another, exact checks with `expect` and
+  no `agent.assert`, `agent.waitFor` or `agent.extract`, test data in fixtures
+  through the app's API, and a done gate of 3 consecutive `--strict-cache` runs with no
+  model: keys blanked and Claude Code signed out, so a step that would call a model
+  fails the gate instead of passing on the developer's login, and `report.json` must
+  show every agent step replayed. A new suite starts from `e2e init` with every answer
+  named (no paid gateway) and agent steps on the developer's Claude Code login. CI runs the same way,
+  with retries off and no model credentials in the job: a test never heals or retries
+  itself there, and a step that does not replay fails the job until someone
+  re-records it locally on their Claude Code login. A Linux container with no
+  credentials confirmed this on `e2e` 0.26.1. For a suite on another runner the skill
+  keeps that runner and applies only its runner-neutral rules. References cover the benchmark's replay traps, the done gate and CI, and
+  what mobile targets need beyond e2e.com's docs, including Expo development builds
+  on Android. Neither mobile platform has passed the gate yet: in 40 strict runs on
+  iOS and Android no run called a model and none passed all three tests, and each
+  failure traced to the app's test environment (a screen left in the accessibility
+  tree, dialogs, mock data on clock times, a deep link sent before a development
+  build loaded). The mobile reference lists each cause with its fix.
+  How much the step rules add beside e2e.com's own skill is not proven yet: in a
+  behavioural eval where `e2e init` had installed that skill, the agent wrote
+  replayable steps without this plugin too, and only the report contract differed.
+- **`exploring-apps-with-e2e-com`** — TSH's rules on top of e2e.com's explore and
+  bug-bash guides: a safe environment with outbound messages and payments stubbed,
+  one explorer of 6 steps unless the user asks for more, a separate `explorer` agent
+  configured in full, and triage that calls a finding a bug only after a repro test
+  or a manual reproduction confirms it. Repro tests carry the `bugbash` tag and are
+  run once before reporting, so each reported bug still fails. In the benchmark, 3 of
+  7 explorer findings were real bugs.
+
+### Changed
+
+- **`e2e-engineer` writes e2e.com tests.** It walks the flow in the `e2e mcp`
+  session, follows the new skill's rules, and reports the strict-cache run's
+  `Cache` line. It no longer needs the Playwright CLI.
+
+### Removed
+
+- **`writing-playwright-e2e-tests`** and its Playwright CLI exploration reference.
+  Invoking `/tsh-product-testing:writing-playwright-e2e-tests` now fails. A request
+  for Playwright tests loads `writing-e2e-com-tests` instead, which writes the test
+  in the existing Playwright suite under its runner-neutral rules (criteria mapping,
+  the pinned language, bug reporting, credentials, no mocks of the app's own API, no
+  auth bypass, 3 consecutive passes with retries off); the
+  Playwright-specific guidance on Page Objects, locators and the CLI is gone.
+
 ## [0.3.2] - 2026-11-04
 
 ### Fixed

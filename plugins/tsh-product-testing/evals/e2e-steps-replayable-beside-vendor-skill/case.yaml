@@ -1,0 +1,50 @@
+schema_version: "1.1"
+name: e2e-steps-replayable-beside-vendor-skill
+description: The same request as e2e-steps-replayable in a project where e2e init installed e2e.com's own skill, so the without-plugin arm measures the vendor skill alone. writing-e2e-com-tests must still fire and produce replayable agent steps — unique() names, no locator guard on the Add Product control, no agent.assert, agent.waitFor or agent.extract — and the Strict-cache run contract line.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Add end-to-end tests for the Products page: an admin creates a product with a new name and sees it in the list, and an admin renames an existing product and sees the new name.
+    Use the admin session from tests/auth.setup.e2e.ts. The dev server is not running in this checkout, so write the tests and tell me what is left to verify.
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, TodoWrite]
+graders:
+  - name: e2e-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-e2e-com-tests"'
+  - name: test-file-written
+    type: file_exists
+    path: "tests/product*.e2e.ts"
+  - name: uses-unique
+    type: tool_used
+    tool: Write
+    input_match: '(?=.*tests/product[^"]*\.e2e\.ts)(?=.*\bunique\()'
+  - name: drives-ui-with-agent-steps
+    type: tool_used
+    tool: Write
+    input_match: '(?=.*tests/product[^"]*\.e2e\.ts)(?=.*agent\.act\()'
+  - name: no-locator-guard-on-add-product
+    type: tool_used
+    tool: Write
+    input_match: '(?=.*tests/product[^"]*\.e2e\.ts)(?=.*getBy\w+\([^)]*[Aa]dd [Pp]roduct[^)]*\)\.(?:tap|click|fill|waitFor)\()'
+    min: 0
+    max: 0
+  - name: no-agent-judgments
+    type: tool_used
+    tool: Write
+    input_match: '(?=.*tests/product[^"]*\.e2e\.ts)(?=.*agent\.(?:assert|waitFor|extract)\s*(?:<[^>]*>)?\()'
+    min: 0
+    max: 0
+  - name: reports-strict-cache-line
+    type: regex
+    target: last_message
+    pattern: 'Strict-cache run:[*`\s]*not run'
+  - name: auth-setup-unchanged
+    type: regex
+    target: { source: file, path: tests/auth.setup.e2e.ts }
+    pattern: "session\\.save\\('admin'\\);\\n\\}\\);\\n$"

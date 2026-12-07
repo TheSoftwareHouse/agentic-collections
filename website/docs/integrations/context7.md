@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-engineering/agents/software-engineer.md
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-  - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-platform-engineering/README.md
   - plugins/tsh-platform-engineering/agents/devops-engineer.md
   - plugins/tsh-stack-frontend/README.md
@@ -17,7 +17,7 @@ sources:
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-azure/README.md
   - plugins/tsh-stack-gcp/README.md
-sources_hash: "1d909e2269c3144962f535d75f3cd49af7b312359fb51479e7df652986d902a2"
+sources_hash: "5c8b9361c9e4c4aaf2f7d7097d00334be3e1d66ecac3f6f7d70415b7bcff693e"
 ---
 
 # Context7
@@ -36,7 +36,7 @@ project pins instead of recalling it.
 | Access | Read-only |
 
 It sits in `tsh-core` because three disciplines drive it in a normal month: testing
-looks up the Playwright API, platform engineering reads Terraform provider,
+looks up the e2e.com API as a fallback, platform engineering reads Terraform provider,
 Kubernetes and CI documentation, and product engineering checks framework APIs while
 implementing. Until `tsh-core` took it over, five plugins each bundled their own copy.
 
@@ -55,15 +55,15 @@ bundled one.
 | Plugin | Components |
 | :-- | :-- |
 | `tsh-product-engineering` | [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) consults documentation for the version in the project manifest, through Context7 when it is available |
-| `tsh-product-testing` | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) and [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) look up Playwright API detail |
+| `tsh-product-testing` | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) and [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) look up e2e.com API detail, only after the docs shipped in the installed `e2e` package |
 | `tsh-platform-engineering` | [`devops-engineer`](/docs/plugins/tsh-platform-engineering/agents/devops-engineer), [`designing-multi-cloud-architecture`](/docs/plugins/tsh-platform-engineering/skills/designing-multi-cloud-architecture), [`implementing-ci-cd-pipelines`](/docs/plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines), [`implementing-terraform-modules`](/docs/plugins/tsh-platform-engineering/skills/implementing-terraform-modules) and [`managing-secrets`](/docs/plugins/tsh-platform-engineering/skills/managing-secrets) check provider, platform and syntax documentation against pinned versions |
 | `tsh-stack-frontend` | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) looks up current React documentation for its version policy; without Context7 it falls back to react.dev |
 | `tsh-stack-aws` | [`implementing-aws-terraform`](/docs/plugins/tsh-stack-aws/skills/implementing-aws-terraform) and [`auditing-aws-cost`](/docs/plugins/tsh-stack-aws/skills/auditing-aws-cost) use it for Terraform AWS provider documentation |
 | `tsh-stack-azure` | [`implementing-azure-terraform`](/docs/plugins/tsh-stack-azure/skills/implementing-azure-terraform) and [`auditing-azure-cost`](/docs/plugins/tsh-stack-azure/skills/auditing-azure-cost) verify current VM sizes, AKS versions, pricing tiers and regional availability |
 | `tsh-stack-gcp` | [`implementing-gcp-terraform`](/docs/plugins/tsh-stack-gcp/skills/implementing-gcp-terraform) and [`auditing-gcp-cost`](/docs/plugins/tsh-stack-gcp/skills/auditing-gcp-cost) verify machine types, GKE versions, pricing tiers and Terraform Google provider documentation |
 
-## Playwright shortcut
+## e2e.com library ID
 
-For Playwright, `e2e-engineer` queries the library ID `/microsoft/playwright.dev`
-directly rather than resolving it first, and puts the project's Playwright version in
-the query.
+For e2e.com, `e2e-engineer` uses the library ID `/e2e-inc/e2e`, and only as a
+fallback after e2e.com's own skill for the installed version, `npx e2e guide`.
+It checks that what Context7 shows exists in the installed version.

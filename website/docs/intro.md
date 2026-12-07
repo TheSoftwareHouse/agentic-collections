@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "13a15f5fced4d78cbdcdb3782c1d70202617b14f65bf8635d30727b662aa1b54"
+sources_hash: "d35c8f6c5e3147cd1dcfdd7ec8ffec7bf6798162575222918573faf9153cde3a"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';
@@ -44,7 +44,7 @@ The discipline plugins and the context tooling cover five verticals. Each one li
 | :-- | :-- | :-- |
 | [Product Management](/docs/use-cases#product-management) | Discovery workshop material — transcripts, Figma, PDFs, codebase context — turned into Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap, behind five human review gates | [`tsh-product-management`](/docs/plugins/tsh-product-management/) |
 | [Product Engineering](/docs/use-cases#product-engineering) | Committed plan files, delegated implementer subagents, a Figma-backed UI verification gate driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and structured pre-merge code review | [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) |
-| [Product Testing](/docs/use-cases#product-testing) | Playwright end-to-end tests proven stable by repeated headless runs, and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding | [`tsh-product-testing`](/docs/plugins/tsh-product-testing/) |
+| [Product Testing](/docs/use-cases#product-testing) | e2e.com end-to-end tests for web, iOS and Android that replay with no model in CI, proven by 3 consecutive strict-cache runs; exploratory testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding | [`tsh-product-testing`](/docs/plugins/tsh-product-testing/) |
 | [Platform Engineering](/docs/use-cases#platform-engineering) | Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, secrets management and cloud cost audits — validated, not applied: `devops-engineer` runs a mutating command only on an explicit instruction naming that command | [`tsh-platform-engineering`](/docs/plugins/tsh-platform-engineering/) |
 | [Context management](/docs/use-cases#context-management) | The context files Claude Code loads in each repository — `CLAUDE.md`, path-scoped rules, decision records — and a project's shared knowledge base | [`tsh-core`](/docs/plugins/tsh-core/) and the project-context skills in [`tsh-product-management`](/docs/plugins/tsh-product-management/) |
 
@@ -82,7 +82,7 @@ Stack plugins carry what would change if the repo switched language, framework, 
 | Fix a bug whose cause is not yet known | [`/tsh-product-engineering:debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) |
 | Judge whether a change is ready to merge | [`/tsh-product-engineering:reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) |
 | Check whether a page matches its Figma design | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) |
-| Write or de-flake Playwright end-to-end tests | [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) |
+| Write or stabilise e2e.com end-to-end tests | [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) |
 | Audit a service's code and dependencies for security | [`/tsh-product-engineering:auditing-application-security`](/docs/plugins/tsh-product-engineering/skills/auditing-application-security) |
 | Audit infrastructure for security, cost and practice gaps | [`@tsh-platform-engineering:infrastructure-auditor`](/docs/plugins/tsh-platform-engineering/agents/infrastructure-auditor) |
 | Set up Claude Code's context in a repository | [`/tsh-core:init`](/docs/plugins/tsh-core/skills/init) |

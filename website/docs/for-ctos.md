@@ -25,7 +25,7 @@ sources:
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-decision-records/SKILL.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "f559dfc8cb1f33805c4e212133b6a5f026d84f0bbfcb68acafad7942aa440330"
+sources_hash: "fa00ee2fe8b3a5aa2a884f2eacb055ad804751e85df2785e1aeb90de42cc6c05"
 ---
 
 # For CTOs
@@ -62,7 +62,7 @@ Agentic Collections is not an application. It is plugins — skills, agents, hoo
 
 **Product Engineering**: implementation runs from a committed plan file. Implementer subagents execute its tasks, in parallel where the plan allows, and the work closes with code review and functional verification running in parallel. Before a change is written, its conventions are established in a fixed order: the plan's technical context, the project's own instructions and decision records, existing codebase patterns, and only then external documentation. Every Figma-backed UI task passes a design verification gate, and a bug is fixed at its root cause with a regression test that failed before the fix.
 
-**Product Testing**: Playwright end-to-end tests written from acceptance criteria and proven with three or more consecutive headless passes, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework.
+**Product Testing**: e2e.com end-to-end tests for web, iOS and Android written from acceptance criteria, which replay with no model in CI and are proven by 3 consecutive strict-cache runs, exploratory testing whose findings are reproduced before they are called bugs, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework.
 
 **Platform Engineering**: Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, and secrets management. Infrastructure changes are validated, not applied: every change is checked with `plan`, `validate`, `--dry-run=server` or `template`, the `devops-engineer` agent runs a mutating command only on an explicit instruction naming that command, and every proposal carries a cost estimate.
 

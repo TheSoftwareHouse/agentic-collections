@@ -6,14 +6,14 @@ description: Audits UI against WCAG 2.1 AA and reports each violation with its s
 sources:
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/references/
-sources_hash: "20027c8e56c9486743f477cb464ea2f3863d6f51e345f30ae1c938551e63e569"
+sources_hash: "b15d414a83cb1bfe861f8a1662cac8069478d136ab03bbbc034a535eda6a6a4c"
 ---
 
 # Auditing Accessibility
 
 **Plugin:** [`tsh-product-testing`](/docs/plugins/tsh-product-testing/)  
 **Invoke:** `/tsh-product-testing:auditing-accessibility` (Claude also loads it when the work matches its description)  
-**Used by:** no agent preloads it and no skill delegates to it. [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) and [`ensuring-accessibility`](/docs/plugins/tsh-stack-frontend/skills/ensuring-accessibility) point to it as a related skill.
+**Used by:** no agent preloads it and no skill delegates to it. [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) and [`ensuring-accessibility`](/docs/plugins/tsh-stack-frontend/skills/ensuring-accessibility) point to it as a related skill.
 
 Audits a page, component or flow against WCAG 2.1 AA and reports findings a developer can fix without further research: the success criterion, the exact element, how to reproduce it, and the concrete correction. WCAG 2.1 AA is the assumed baseline; if the project commits to AAA or a specific regulation, that one applies and the report says which.
 
@@ -74,7 +74,7 @@ The skill loads these on demand:
 ## Related skills
 
 - [`ensuring-accessibility`](/docs/plugins/tsh-stack-frontend/skills/ensuring-accessibility): the implementation-side counterpart in `tsh-stack-frontend`.
-- [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests): `getByRole` resolves against the same accessibility tree an audit examines, so a locator that cannot find an element is itself a signal.
+- [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests): agent steps and `getByRole` read the same accessibility tree an audit examines, so a control they cannot find is itself a signal.
 
 ## Source
 

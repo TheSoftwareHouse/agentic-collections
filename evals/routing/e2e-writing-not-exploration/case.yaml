@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: e2e-writing-not-exploration
+description: Regression tests from acceptance criteria must route to writing-e2e-com-tests, not exploring-apps-with-e2e-com, whose description also names finding bugs in a flow.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-testing"]
+runs: 1
+execution:
+  prompt: |
+    The password-reset story is done. Acceptance criteria: a user requests a reset link from the login screen, sets a new password from the link, and can sign in with it; an expired link shows "This link has expired".
+    Cover these with end-to-end tests so they run on every pull request, on web and on our iOS and Android app.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  # The skill, or the e2e-engineer agent that preloads it: delegation is a right answer.
+  - name: writing-fired
+    type: regex
+    target: trace
+    pattern: '(?:\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?writing-e2e-com-tests\\?")|(?:\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?e2e-engineer\\?")'
+    arm: with-only
+  - name: explore-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?exploring-apps-with-e2e-com"'
+    min: 0
+    max: 0

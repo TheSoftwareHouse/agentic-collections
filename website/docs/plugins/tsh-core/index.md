@@ -60,7 +60,7 @@ Each server is here because several disciplines use it and none of that changes 
 
 - **Atlassian:** engineering, product management and testing all read from Jira.
 - **Figma:** product engineering judges implemented UI against it, and product management reads flows and annotations out of it during discovery.
-- **Context7:** testing looks up the Playwright API, platform engineering reads Terraform provider, Kubernetes and CI documentation, and product engineering checks framework APIs while implementing.
+- **Context7:** testing looks up the e2e.com API as a fallback to the docs shipped in the `e2e` package, platform engineering reads Terraform provider, Kubernetes and CI documentation, and product engineering checks framework APIs while implementing.
 
 ## What belongs in tsh-core
 

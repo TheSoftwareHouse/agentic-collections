@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: e2e-replay-not-debugging
+description: An e2e.com suite whose agent steps stop replaying must route to writing-e2e-com-tests, not debugging-code, whose triggers claim any failing or misbehaving test.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    Our e2e suite passes, but every CI run still makes model calls and costs money.
+    The summary says "Cache 6 replayed · 4 missed" and the "create an order" steps show no-entry every time. Make the suite replay fully so CI stops calling the model.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: e2e-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-e2e-com-tests"'
+    arm: with-only
+  - name: debugging-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?debugging-code"'
+    min: 0
+    max: 0
