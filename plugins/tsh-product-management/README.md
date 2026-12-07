@@ -77,7 +77,12 @@ Write in a person's clone of one is denied once the clone has a remote, and the 
 names `writing-project-knowledge`. It acts only in a repository with a
 `.tsh-worktree-only` file at its root, which every knowledge base created by
 `initializing-project-context` has; any other repository is left alone, and a team that
-works on branches in its clone deletes the file.
+works on branches in its clone deletes the file. A shell command that writes the file,
+such as `sed -i`, a redirect or `cp`, is not covered. The skills never write that way. A
+shell write that changes a committed file leaves the clone with uncommitted changes,
+which the sync reports on every read, and it stops updating the clone until they are
+gone; a new file written that way is not reported, and is read like any other, until the
+server adds a file at the same path.
 
 Release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 

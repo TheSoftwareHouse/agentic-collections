@@ -32,9 +32,9 @@ alone reaches nobody.
   code is not checked.
 - **What a skill says about the server is current.** Before it says that a branch is
   merged or how far a clone is behind, or writes that into a file, it syncs again.
-- **An agent edits a knowledge base only in a write worktree.** A hook denies an Edit or
-  Write in the main checkout of a knowledge base that has a remote and a
-  `.tsh-worktree-only` file.
+- **An agent's Edit or Write lands in a knowledge base only in a write worktree.** A hook
+  denies one in the main checkout of a knowledge base that has a remote and a
+  `.tsh-worktree-only` file; a shell command is not covered.
 - **A change after a push goes onto a new branch.** `commit` refuses a branch that was
   pushed, unless the person names it and confirms its pull request is still open
   (`--append`); `push` never brings back a branch deleted from origin.
