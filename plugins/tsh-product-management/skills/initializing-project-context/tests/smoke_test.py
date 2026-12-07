@@ -119,6 +119,17 @@ def main():
               "**0 open** · 0 business · 0 tech" in questions
               and "| ID | Question | Answer | Where it went | Closed |\n| --- | --- | --- | --- | --- |\n\n" in questions
               and "#### Q-" not in questions.split("## A card")[0], questions[:200])
+        baseline = (ctx / "docs" / "baseline" / "README.md").read_text(encoding="utf-8")
+        check("a new knowledge base has no frozen scope and no contract rule in force",
+              "**Not frozen.**" in baseline and "**Rules in force:** none beyond the defaults." in baseline
+              and "> `XS is never a change request`" in baseline, baseline[-400:])
+        register = SKILL.parent / "detecting-scope-changes" / "templates" / "change-requests.md.tmpl"
+        copied = ctx / "docs" / "baseline" / "change-requests.md"
+        shutil.copy(register, copied)
+        links, tables = gates(ctx)
+        check("the change-request register, copied into a knowledge base, passes the link and table checks",
+              links[0] == 0 and tables[0] == 0, (links[1] + tables[1])[-300:])
+        copied.unlink()
         for extra in ("check_decisions.py", "check_plugin.py"):
             r = py(ctx / "scripts" / extra, cwd=ctx)
             check(f"{extra} passes", r[0] == 0, r[1][-300:])

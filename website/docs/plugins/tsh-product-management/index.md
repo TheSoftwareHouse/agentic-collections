@@ -10,9 +10,10 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
+  - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/initializing-project-context/scripts/wire_repos.py
-sources_hash: "7e6b73c6ae9f73e1bd2be8888c9bcd17a2d0024d0258a56a4028658b7787b1bb"
+sources_hash: "13273a5169feda5421e074387dea3c90c029859b2398c7b7a22a26b711b889a9"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -21,7 +22,9 @@ import PluginComponents from '@site/src/components/PluginComponents';
 
 `tsh-product-management` carries TSH's business-analysis workflow: discovery material goes in, and a reviewed backlog and a client-facing roadmap come out, with every irreversible step behind an approval the workflow records in a file. Materials can be transcripts, Figma, PDFs and codebase context. The output is Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap. It can also import an existing Jira backlog for local iteration and controlled push-back.
 
-Read-only worker subagents keep the heavy reading out of the main conversation: transcript cleaning, discovery analysis, epic extraction, quality review, roadmap planning, Jira formatting, terminology extraction and knowledge-base lookups each have one.
+Read-only worker subagents keep the heavy reading out of the main conversation: transcript cleaning, discovery analysis, epic extraction, quality review, roadmap planning, Jira formatting, terminology extraction, knowledge-base lookups and the change-request comparison each have one.
+
+On a fixed-scope project, [`detecting-scope-changes`](/docs/plugins/tsh-product-management/skills/detecting-scope-changes) compares each refinement with the scope the client agreed, frozen at a tag of the knowledge base, and proposes every difference as a change-request row for the business analyst, developers and project manager to decide. A project that has not frozen a scope gets no comparison.
 
 The plugin has a second job. It sets up and reads a project's knowledge base: a `<project>-context` repository that every code repository and every role reads with cited sources, and that changes only through a branch and a pull request (a knowledge base with no remote yet is the one exception). That part is the project-context skills: [`initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context), [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context), [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), [`adding-project-context-workspace`](/docs/plugins/tsh-product-management/skills/adding-project-context-workspace) and [`repairing-project-context-links`](/docs/plugins/tsh-product-management/skills/repairing-project-context-links), with the [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) agent doing the reading behind wide lookups. A contradiction they find goes to the knowledge base's `todo/` list for the owner who decides, never fixed silently on one side. A question only the client or the tech team can answer goes to its `questions/` register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions), which the business-analysis skills offer for the questions they leave open; a project without a knowledge base keeps that register in its workshop folder. They are the one part of this plugin that people outside product management use, so `initializing-project-context` enables the plugin in every repository it connects, and an engineer or tester gets them without installing anything, together with the rest of this plugin, including all three of its hooks. Two of them guard the knowledge base: one keeps the `tsh:project-context` block in `CLAUDE.md`, and one keeps an agent's edits in a write worktree, denying an `Edit` or `Write` in a person's clone that has a remote, in a repository with `.tsh-worktree-only` at its root.
 

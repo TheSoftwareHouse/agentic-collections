@@ -10,6 +10,7 @@ paths:
   - "plugins/tsh-product-management/skills/adding-project-context-workspace/**"
   - "plugins/tsh-product-management/skills/repairing-project-context-links/**"
   - "plugins/tsh-product-management/skills/managing-open-questions/**"
+  - "plugins/tsh-product-management/skills/detecting-scope-changes/**"
   - "tests/project-context/**"
   - "tests/project-context-write-guard/**"
 ---
@@ -52,6 +53,7 @@ behaviour is meant to change — change the test in the same change and say what
 | commit in a person's clone | only a write worktree; the knowledge base itself only while it has no remote |
 | let an agent edit the main checkout of a knowledge base that has a remote | a write worktree. `guard-project-context-write.mjs` denies an Edit or Write there, only in a repository with `.tsh-worktree-only` at its root; a repository without it is never touched |
 | commit, stage, or touch `.gitignore` in a code repository | files written for the person to commit (commit mode), or kept out of git through `.git/info/exclude` (local mode) |
+| read the agreed scope from the live documents, or by checking out its tag in a person's clone | `frozen_scope.py export`: `rev-parse`, `ls-tree` and `cat-file` at the tag, copied into a new folder outside the knowledge base; no ref, index or working-tree change, no network |
 | act on a repository that encloses the knowledge base | the knowledge base's own repository |
 | remove or edit the `tsh:project-context` block through an agent | `wire_repos.py` writes and replaces it |
 | change a person's git config | `context_repo_git.py init` sets `core.hooksPath .githooks` in the knowledge base it has just created; in any other clone the skills show the command and never run it |

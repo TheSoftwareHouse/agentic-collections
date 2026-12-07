@@ -5,3 +5,50 @@ What the project is held to: scope boundaries, the assumptions register, risks a
 Nothing here yet beyond this index. Add documents flat in this folder. Decisions go to
 [docs/decisions/](../decisions/README.md) with `Scope: baseline`, never to a folder of
 their own.
+
+## Agreed scope
+
+**Not frozen.** This project has no agreed scope to compare changes against.
+
+A fixed-scope project freezes the scope it signed: it tags this repository at the
+commit that holds it, and adds a row below naming the tag and the files and folders
+the scope is made of. The last row is the scope in force; a later row replaces it,
+for example after a batch of change requests is signed. Replace the line above with
+the table:
+
+```markdown
+| Tag | Files and folders | Agreed on | Agreed by |
+| --- | --- | --- | --- |
+| `scope-2026-09` | `docs/product/backlog/`, `docs/baseline/scope.md` | 2026-09-21 | the client's sign-off of the contract |
+```
+
+`/tsh-product-management:detecting-scope-changes` then compares each refinement with
+that version and with the decisions marked `Scope: baseline`, and proposes rows for
+`change-requests.md` in this folder, which it creates on its first run. People
+decide every row.
+
+## Change requests
+
+**Sizes**, the total effort of all roles together, as the default for every project:
+
+| Size | Effort |
+| --- | --- |
+| XS | up to half a day |
+| S | half a day to 2 days |
+| M | 3 to 10 days |
+| L | 11 to 20 days |
+| XL | over 20 days: split it before anyone estimates it |
+
+A project may change these limits here.
+
+**Rules in force:** none beyond the defaults.
+
+Some contracts add a rule of their own. Each one is off until this repository's owner
+lists it under **Rules in force**, through a pull request. An example a contract may
+use:
+
+> `XS is never a change request` — a change of size XS is absorbed by the team and is
+> never proposed as a change-request candidate.
+
+Turn such a rule on only when the contract says so: it decides which changes the
+client is not asked to pay for.

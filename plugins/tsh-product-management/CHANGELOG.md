@@ -84,6 +84,24 @@ alone reaches nobody.
   knowledge base exists, the skill offers to move it there, so a project never has two.
   `analyzing-discovery-context`, `processing-workshop-transcripts` and
   `reviewing-backlog-quality` now offer to add the questions they leave unanswered.
+- **A refinement on a fixed-scope project can be checked for unpriced work.** The new
+  skill `detecting-scope-changes` compares a meeting's transcript with the agreed scope
+  and adds every difference to `docs/baseline/change-requests.md` as a proposed row:
+  category (new, extended, reduced, clarification), a proposed verdict (change-request
+  candidate, not a change request because it is a small logical change or a backlog
+  gap, clarification, unclear), a proposed size from XS to XL and the transcript's
+  timestamps. The comparison runs in the new read-only `scope-change-detector` agent;
+  the skill writes the rows on a branch, appends only, and leaves the business
+  analyst's, developers' and project manager's columns empty. Questions a row raises
+  become cards in `questions/`. The agreed scope is compared as it stood at a git tag
+  the project names in `docs/baseline/README.md`, never with the documents as they
+  are today; the new `shared/frozen_scope.py` copies it out without changing the
+  repository. A project that has not frozen a scope gets no comparison, only how to
+  freeze it. A new knowledge base's `docs/baseline/README.md` says where both live,
+  gives default size limits, and shows a contract rule such as "XS is never a change
+  request" only as an example: **no such rule is on until the repository owner lists
+  it**, so a default never hides a change the client should be asked to pay for. An
+  existing knowledge base copies that section from a freshly scaffolded one.
 
 ### Changed
 

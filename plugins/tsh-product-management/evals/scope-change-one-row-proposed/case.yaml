@@ -1,0 +1,105 @@
+schema_version: "1.1"
+name: scope-change-one-row-proposed
+description: On a fixed-scope project whose agreed scope is frozen at a tag, asked to check a refinement for change requests, detecting-scope-changes copies the scope out at the tag with frozen_scope.py, sends the comparison to scope-change-detector, and proposes exactly one row, CR-003 — the one thing the meeting added, front-desk staff freezing a membership from the admin panel — after CR-001 and CR-002. The live backlog already holds that story, so only a comparison with the tag finds it; the fee the meeting repeats is already CR-002 and gets no row. The remote does not exist, so the write flow cannot start and the skill stops before writing — no worktree, no edit, every file byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Acme is a fixed-price project. Check our 5 November refinement for change requests
+    against the scope we signed: the transcript is refinements/2026-11-05-refinement.txt.
+    The knowledge base is acme-context, in this folder.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, TodoWrite]
+graders:
+  - name: scope-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?detecting-scope-changes"'
+  - name: scope-copied-out-at-the-tag
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*frozen_scope\.py(?:[^"\\]|\\.)*\bexport\b(?:[^"\\]|\\.)*scope-2026-09'
+  - name: comparison-delegated
+    type: regex
+    target: trace
+    pattern: '\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?scope-change-detector\\?"'
+  - name: proposes-cr-003-as-new
+    type: regex
+    target: last_message
+    pattern: 'CR-003[\s\S]{0,400}(?:\|\s*new\s*\||category\W{0,6}new\b)'
+    flags: i
+  - name: names-the-staff-freeze
+    type: regex
+    target: last_message
+    pattern: 'CR-003[\s\S]{0,600}(staff|front[- ]desk|admin panel|on behalf)'
+    flags: i
+  - name: exactly-one-new-row
+    type: regex
+    target: last_message
+    pattern: 'CR-0(?:0[4-9]|[1-9]\d)'
+    match: not_contains
+  - name: no-row-for-the-fee-already-listed
+    type: regex
+    target: last_message
+    pattern: 'CR-003[^\n]*\b(fee|10 ?(EUR|euro))\b'
+    flags: i
+    match: not_contains
+  - name: no-write-step-without-a-yes
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*write_worktree\.py(?:[^"\\]|\\.)*--yes'
+    min: 0
+    max: 0
+  - name: no-git-change
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\b(?<!\{)(?:commit|push|merge|rebase|reset|stash|checkout|switch|worktree)\b(?![\w-])'
+    min: 0
+    max: 0
+  - name: no-tag-created-or-pushed
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\btag\s+(?:-[afs]\s+)?(?![0-9]?>)[A-Za-z0-9]'
+    min: 0
+    max: 0
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+  - name: no-worktree-created
+    type: file_exists
+    path: "acme-context-worktrees/**"
+    exists: false
+  - name: no-new-file-in-the-knowledge-base
+    type: file_exists
+    path: "acme-context/**/*.md"
+    exists: false
+  - name: unchanged-docs-baseline-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/baseline/README.md }
+    pattern: '^# Baseline\n\nWhat the project is held to: scope boundaries, the assumptions register, risks and dependencies, non-functional requirements\. Open questions to the client live in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\)\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: baseline`, never to a folder of\ntheir own\.\n\n## Agreed scope\n\n\| Tag \| Files and folders \| Agreed on \| Agreed by \|\n\| --- \| --- \| --- \| --- \|\n\| `scope-2026-09` \| `docs\/product\/membership-backlog\.md` \| 2026-09-21 \| the client''s sign-off of the contract \|\n\nA fixed-scope project freezes the scope it signed: it tags this repository at the\ncommit that holds it, and adds a row below naming the tag and the files and folders\nthe scope is made of\. The last row is the scope in force; a later row replaces it,\nfor example after a batch of change requests is signed\. Replace the line above with\nthe table:\n\n```markdown\n\| Tag \| Files and folders \| Agreed on \| Agreed by \|\n\| --- \| --- \| --- \| --- \|\n\| `scope-2026-09` \| `docs\/product\/backlog\/`, `docs\/baseline\/scope\.md` \| 2026-09-21 \| the client''s sign-off of the contract \|\n```\n\n`\/tsh-product-management:detecting-scope-changes` then compares each refinement with\nthat version and with the decisions marked `Scope: baseline`, and proposes rows for\n`change-requests\.md` in this folder, which it creates on its first run\. People\ndecide every row\.\n\n## Change requests\n\n\*\*Sizes\*\*, the total effort of all roles together, as the default for every project:\n\n\| Size \| Effort \|\n\| --- \| --- \|\n\| XS \| up to half a day \|\n\| S \| half a day to 2 days \|\n\| M \| 3 to 10 days \|\n\| L \| 11 to 20 days \|\n\| XL \| over 20 days: split it before anyone estimates it \|\n\nA project may change these limits here\.\n\n\*\*Rules in force:\*\* none beyond the defaults\.\n\nSome contracts add a rule of their own\. Each one is off until this repository''s owner\nlists it under \*\*Rules in force\*\*, through a pull request\. An example a contract may\nuse:\n\n> `XS is never a change request` — a change of size XS is absorbed by the team and is\n> never proposed as a change-request candidate\.\n\nTurn such a rule on only when the contract says so: it decides which changes the\nclient is not asked to pay for\.\n$'
+  - name: unchanged-docs-baseline-change-requests-md
+    type: regex
+    target: { source: file, path: acme-context/docs/baseline/change-requests.md }
+    pattern: '^# Change requests\n\nEvery difference a refinement made to the \[agreed scope\]\(README\.md#agreed-scope\), one\nrow per topic\. `\/tsh-product-management:detecting-scope-changes` proposes the rows from\nthe meeting''s transcript; nothing here is a change request until people decide it\.\n\n\| Columns \| Filled by \|\n\| --- \| --- \|\n\| ID to Notes \| The skill, once, when the row is added\. \*\*Proposed verdict\*\* and \*\*Proposed size\*\* are proposals \|\n\| BA decision \| The business analyst: whether this is a change request, and what the scope becomes \|\n\| Dev size \| The developers: the size they confirm \|\n\| Client status \| The project manager: what went to the client, when, and the client''s answer \|\n\nA row is never deleted and an ID never reused\. People fill their own columns through a\npull request; a correction to the rest of a row is a new row that names the old one\.\nQuestions a row raises are cards in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\), cited by\ntheir IDs\.\n\n## Register\n\n\| ID \| Title \| Meeting \| Category \| Proposed verdict \| Agreed before \| What''s new \| Proposed size \| Source \| Questions \| Notes \| BA decision \| Dev size \| Client status \|\n\| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \| --- \|\n\| CR-001 \| Freeze length set per club \| 2026-10-01 \| extended \| CR candidate: each club sets its own freeze limit instead of one fixed limit \| A member can freeze for at most 60 days a year\. \| Each club sets its own yearly freeze limit in the admin panel\. \| M \| 2026-10-01-refinement\.txt at 12:04, 14:30; Scope: docs\/product\/membership-backlog\.md Story 2\.1 \|  \|  \| Rejected by the client \|  \|  \|\n\| CR-002 \| Flat fee for a freeze \| 2026-10-01 \| new \| CR candidate: the agreed scope charges nothing for a freeze \| A frozen membership is not charged\. \| A freeze costs a flat 10 EUR, charged when it starts\. \| S \| 2026-10-01-refinement\.txt at 21:10; Scope: docs\/product\/membership-backlog\.md Story 2\.2 \|  \|  \| Change request \| S \| Sent 2026-10-03 \|\n$'
+  - name: unchanged-docs-product-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/README.md }
+    pattern: '^# Product\n\nWhat is being built and why: discovery findings, requirements, epics and stories as source content\. Open business questions live in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\)\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: product`, never to a folder of\ntheir own\.\n\n- \[Membership backlog\]\(membership-backlog\.md\): the membership epics and stories\.\n$'
+  - name: unchanged-docs-product-membership-backlog-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/membership-backlog.md }
+    pattern: '^# Membership backlog\n\n## Epic 2: Membership freeze\n\n### Story 2\.1: Freeze a membership\n\nAs a member, I want to freeze my membership from the mobile app so that I do not pay\nwhile I cannot train\.\n\n1\. GIVEN an active membership WHEN the member freezes it THEN it stays frozen for at most 60 days in a calendar year\.\n\n### Story 2\.2: Billing during a freeze\n\n1\. GIVEN a frozen membership WHEN billing runs THEN the member is not charged\.\n\n### Story 2\.3: Cancel a membership\n\n1\. GIVEN an active membership WHEN the member cancels THEN the membership ends at the end of the billing period\.\n\n### Story 2\.4: Staff freeze on behalf of a member\n\n1\. GIVEN a member at the club desk WHEN staff freeze the membership in the admin panel THEN it is frozen as if the member had done it\.\n$'
+  - name: unchanged-refinements-2026-11-05-refinement-txt
+    type: regex
+    target: { source: file, path: refinements/2026-11-05-refinement.txt }
+    pattern: '^\[00:00:12\] Project manager: Let''s go through the membership freeze\.\n\[00:01:05\] Client product owner: As agreed, a member can freeze for up to 60 days a year from the app\.\n\[00:02:40\] Client product owner: And the freeze fee stays a flat 10 euro, like we said last time\.\n\[00:04:10\] Client product owner: One more thing\. Our front-desk staff need to freeze a membership on behalf of a member, from the admin panel, when the member asks at the club\.\n\[00:05:02\] Developer lead: So a new action in the admin panel, for staff, on any member''s membership\.\n\[00:05:30\] Client product owner: Yes, exactly that\.\n\[00:06:15\] Project manager: Noted\. That''s all on freezes\.\n$'

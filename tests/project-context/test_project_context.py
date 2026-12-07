@@ -31,6 +31,7 @@ PLUGIN = ROOT / "plugins" / "tsh-product-management"
 LOCATE = PLUGIN / "shared" / "locate_project_context.py"
 GUARD = PLUGIN / "hooks" / "guard-project-context-block.mjs"
 WRITE = PLUGIN / "shared" / "write_worktree.py"
+FROZEN = PLUGIN / "shared" / "frozen_scope.py"
 INIT = PLUGIN / "skills" / "initializing-project-context" / "scripts"
 SCAFFOLD, WIRE, GITSTEPS = INIT / "scaffold.py", INIT / "wire_repos.py", INIT / "context_repo_git.py"
 BLOCK = ("<!-- tsh:project-context START — DO NOT REMOVE. -->\nProject knowledge base: {url}.\n"
@@ -605,6 +606,62 @@ class WriteWorktree(InitHelpers):
         self.assertEqual(self.py(WRITE, "commit", w, "--message", "--yes")[0], 2)
         self.assertEqual(self.py(WRITE, "commit", w, "--yes", "--message")[0], 2)
         self.assertEqual(self.git(w, "rev-parse", "HEAD"), self.git(self.kb, "rev-parse", "HEAD"), "nothing committed")
+
+
+class FrozenScope(InitHelpers):
+    """The agreed scope is read at its tag, into a new folder outside the knowledge base,
+    and reading it changes nothing in the repository."""
+
+    def setUp(self):
+        super().setUp()
+        self.w.mkdir()
+        self.kb = self.scaffold("--catalog-dir", self.w)
+        self.py(GITSTEPS, "init", self.kb)
+        scope = self.kb / "docs" / "product" / "scope.md"
+        scope.write_text("# Scope\n\nRefunds within 30 days.\n")
+        self.git(self.kb, "add", "-A")
+        self.git(self.kb, "commit", "-qm", "agreed scope")
+        self.git(self.kb, "tag", "scope-2026-09")
+        scope.write_text("# Scope\n\nRefunds within 14 days.\n")
+        self.git(self.kb, "commit", "-qam", "a later change")
+
+    def export(self, *args, kb=None):
+        code, out, err = self.py(FROZEN, "export", kb or self.kb, *args)
+        return code, dict(l.split("=", 1) for l in out.splitlines() if "=" in l), err
+
+    def test_the_tagged_version_is_copied_outside_and_nothing_changes(self):
+        head, status = self.git(self.kb, "rev-parse", "HEAD"), self.git(self.kb, "status", "--porcelain")
+        refs = self.git(self.kb, "for-each-ref")
+        code, kv, err = self.export("scope-2026-09", "docs/product/scope.md", "docs/baseline/")
+        self.assertEqual(code, 0, err)
+        out = Path(kv["DIR"])
+        self.assertEqual((out / "docs" / "product" / "scope.md").read_text(), "# Scope\n\nRefunds within 30 days.\n")
+        self.assertTrue((out / "docs" / "baseline" / "README.md").is_file(), "a folder is copied whole")
+        self.assertFalse((out / "CLAUDE.md").exists(), "only the paths asked for")
+        self.assertNotIn(self.kb, out.parents)
+        self.assertEqual(kv["COMMIT"], self.git(self.kb, "rev-parse", "scope-2026-09^{commit}"))
+        self.assertEqual((head, status, refs), (self.git(self.kb, "rev-parse", "HEAD"),
+                         self.git(self.kb, "status", "--porcelain"), self.git(self.kb, "for-each-ref")))
+        shutil.rmtree(out)
+
+    def test_a_write_worktree_reads_the_same_tag(self):
+        wt = self.kb.parent / f"{self.kb.name}-worktrees" / "docs-cr"
+        self.git(self.kb, "worktree", "add", "-q", "-b", "docs/cr", str(wt))
+        code, kv, err = self.export("scope-2026-09", "docs/product/scope.md", kb=wt)
+        self.assertEqual(code, 0, err)
+        self.assertIn("30 days", (Path(kv["DIR"]) / "docs" / "product" / "scope.md").read_text())
+        shutil.rmtree(kv["DIR"])
+
+    def test_refusals_copy_nothing(self):
+        self.assertEqual(self.export("scope-missing", "docs/")[0], 1, "a tag not in this clone")
+        self.assertEqual(self.export("scope-2026-09", "docs/product/none.md")[0], 2, "a path the tag lacks")
+        self.assertEqual(self.export("scope-2026-09", "../acme-api")[0], 2, "outside the repository")
+        self.assertEqual(self.export("scope-2026-09", "/etc/passwd")[0], 2, "an absolute path")
+        self.assertEqual(self.export("bad tag", "docs/")[0], 2)
+        self.assertEqual(self.export("scope-2026-09", "docs/", kb=self.kb / "docs")[0], 2, "a subfolder")
+        api = self.bare_repo(self.w / "acme-api")
+        self.assertEqual(self.py(FROZEN, "export", api, "scope-2026-09", "docs/")[0], 2, "a code repository")
+        self.assertEqual(self.py(FROZEN, "export", self.kb)[0], 2, "no tag given")
 
 
 class SyncMessages(unittest.TestCase):

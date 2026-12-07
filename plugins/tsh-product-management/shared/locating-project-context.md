@@ -131,6 +131,8 @@ change.
 | `clone` | Only through `--clone`, after the person chose the folder |
 | Creating a branch and worktree, committing, pushing | Only through `write_worktree.py`, each after its own yes (§3) |
 | Opening the pull request | The person does it; give them the link or the command |
+| Reading the agreed scope at its tag | Only through `frozen_scope.py export`, which copies it out and changes nothing |
+| Creating, moving or pushing a tag | **Never**: the repository owner does it |
 | Push to the default branch, merge, rebase, stash, reset, checkout in the person's clone, force-push, deleting a branch or a worktree | **Never** |
 
 ## Where a decision record goes

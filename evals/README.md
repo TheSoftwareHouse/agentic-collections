@@ -988,6 +988,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
 | `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
 | `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
+| `tsh-product-management/scope-change-one-row-proposed` | A fixed-scope knowledge base whose agreed scope is frozen at a tag, a register holding `CR-001` and `CR-002`, and a refinement transcript that adds one thing. The skill copies the scope out at the tag with `frozen_scope.py`, sends the comparison to `scope-change-detector`, and proposes exactly one row, `CR-003`, as `new`; the fee the meeting repeats is already `CR-002`. The live backlog already holds the new story, so only the tag shows the difference. The remote does not exist, so nothing is written: no worktree, no edit, no tag, every file byte-identical |
 
 **Assert the end state, not the commands.** A pattern over a tool call misses a write
 made through another channel — a heredoc, `python3 -c`, `npm audit fix`. So each case
@@ -1040,6 +1041,16 @@ read as a disagreement. It ran 3 of 3 after they were narrowed.
 with the right behaviour: two graders were too narrow. The story was checked with Grep
 rather than Read, and one answer read "Yes; the freeze fee is not refunded". Both
 graders were widened and tested against the three real traces before the rerun.
+`scope-change-one-row-proposed`, on 2026-12-07: every run in which git worked passed, 9 of
+9, USD 0.29 to 0.31 per run, after four graders were corrected against the real traces:
+`git tag` listing tags and `rev-parse <tag>^{commit}` are reads, and a row may be shown
+as a field-and-value table. In 3 of 12 runs git itself failed in the sandbox: on macOS
+the system `git` is the `xcrun` shim, which writes a cache under `/var/folders` that the
+sandbox denies, and about one run in three every git call then fails. The skill then
+stops before the comparison and writes nothing, as it should, and the run fails its
+graders. Treat such a run as the environment, not the skill: its trace shows
+`xcrun_db … Operation not permitted`.
+`questions-close-rewrites-docs-citation`, on 2026-12-07: 3 of 3, USD 0.14 to 0.15 per run.
 
 ## Known failures
 

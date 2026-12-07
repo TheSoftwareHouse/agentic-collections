@@ -47,6 +47,7 @@ backlog instead.
 | `analyzing-discovery-context` | `/tsh-product-management:analyzing-discovery-context` | What is known, where it came from, and what is still missing — before committing to scope |
 | `extracting-epics-and-stories` | `/tsh-product-management:extracting-epics-and-stories` | Intent brief, epics as demonstrable vertical slices with a delivery contract, stories with source traceability |
 | `reviewing-backlog-quality` | `/tsh-product-management:reviewing-backlog-quality` | Twelve analysis passes over a domain model built from the tasks, as individually accept-or-reject suggestions |
+| `detecting-scope-changes` | `/tsh-product-management:detecting-scope-changes` | On a fixed-scope project, compares a refinement with the agreed scope frozen at a tag of the knowledge base and appends every difference to `docs/baseline/change-requests.md` as a proposed row — category, proposed verdict, proposed size, source trail — for people to decide |
 | `planning-delivery-roadmaps` | `/tsh-product-management:planning-delivery-roadmaps` | Markdown-only roadmap: client-facing outcome waves and internal coordination, linked by stable epic IDs |
 | `formatting-jira-issues` | `/tsh-product-management:formatting-jira-issues` | The benchmark template, the Gate 2 push, post-push verification, and Jira-to-local import |
 | `transcript-cleaner` (agent) | `@tsh-product-management:transcript-cleaner` | Cleans a transcript and returns it — haiku |
@@ -57,6 +58,7 @@ backlog instead.
 | `jira-formatter` (agent) | `@tsh-product-management:jira-formatter` | Applies the benchmark template and prepares verification diffs — haiku |
 | `terminology-extractor` (agent) | `@tsh-product-management:terminology-extractor` | Extracts term candidates from material and sweeps codebase identifiers for Reconcile mode — sonnet |
 | `project-context-librarian` (agent) | `@tsh-product-management:project-context-librarian` | Finds what a knowledge base says on a topic — what binds, what is open, what contradicts, what is missing — for `navigating-project-context` — sonnet |
+| `scope-change-detector` (agent) | `@tsh-product-management:scope-change-detector` | Compares one refinement with the frozen agreed scope and returns proposed change-request rows, writing nothing — for `detecting-scope-changes` — opus |
 
 The four entry points — `analyze-materials`, `explore-materials`,
 `domain-dictionary` and `initializing-project-context` — are `disable-model-invocation: true` — commands, not routing

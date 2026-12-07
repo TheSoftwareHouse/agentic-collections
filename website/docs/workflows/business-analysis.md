@@ -17,10 +17,12 @@ sources:
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/SKILL.md
   - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
+  - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
+  - plugins/tsh-product-management/agents/scope-change-detector.md
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "83d530eea31913d1a5ce569cd89dd255c2b7cc9349e4623071810bd35cb94cf6"
+sources_hash: "ee39c583f63abf78f35da6b757511d87688f51c30f5547d8d6ba8ca02c5ff177"
 ---
 
 # Business analysis
@@ -85,6 +87,8 @@ Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearc
 12. **Push, verify, archive.** Epics first, then linked stories, each returned key written back into `jira-tasks.md` immediately; existing keys are updated, never recreated. The issues are read back and checked. Then the session artifacts are archived and the project baseline is refreshed.
 
 **Questions nobody could answer.** Transcript processing, discovery analysis and the quality review each offer to put the questions they leave open into the project's one register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions): in the knowledge base's `questions/`, or in the workshop folder while the project has none. A card is added only after the sources fail to answer it, and closes once the answer is in a story or a document.
+
+**After a refinement on a fixed-scope project.** [`detecting-scope-changes`](/docs/plugins/tsh-product-management/skills/detecting-scope-changes) compares the meeting's transcript with the agreed scope, frozen at a tag of the knowledge base, in the read-only [`scope-change-detector`](/docs/plugins/tsh-product-management/agents/scope-change-detector) agent, and appends each difference to `docs/baseline/change-requests.md` as a proposed row: category, proposed verdict, proposed size and the transcript's timestamps. People decide every row.
 
 The workflow ends with exactly one suggested next step — it does not run it. A session that stopped before Gate 2 says which gate it reached, which file holds the state, and how to resume.
 

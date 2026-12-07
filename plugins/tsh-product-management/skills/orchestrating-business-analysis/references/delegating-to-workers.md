@@ -1,9 +1,10 @@
 # Delegating to the BA workers
 
-Eight read-only workers ship with this plugin; the six below are this workflow's. The
-other two serve other skills: `terminology-extractor` works for
-`managing-domain-dictionaries` and `project-context-librarian` for
-`navigating-project-context`. The workers keep their file reads, document parsing and
+Nine read-only workers ship with this plugin; the six below are this workflow's. The
+other three serve other skills: `terminology-extractor` works for
+`managing-domain-dictionaries`, `project-context-librarian` for
+`navigating-project-context`, and `scope-change-detector` for
+`detecting-scope-changes`. The workers keep their file reads, document parsing and
 analysis traffic out of the main conversation and return structured content you merge,
 validate and write.
 

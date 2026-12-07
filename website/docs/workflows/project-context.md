@@ -16,12 +16,14 @@ sources:
   - plugins/tsh-product-management/skills/adding-project-context-workspace/SKILL.md
   - plugins/tsh-product-management/skills/repairing-project-context-links/SKILL.md
   - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
+  - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
+  - plugins/tsh-product-management/shared/frozen_scope.py
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "f7b3c865e5244cd2661d2ce7c8055c5c1cf631ab6a47545eae5d029dcdd068f0"
+sources_hash: "01fd0234e59a65db17f8626c2349e4ae7f46573e9f7c1456a336be97b51e35d4"
 ---
 
 # Project context
@@ -107,6 +109,7 @@ What each writer adds to the shared path:
 
 - **`writing-project-knowledge`** picks the one workspace whose scope covers the topic, updates an existing document rather than adding a second one, writes the current state in present tense, banners an outdated document `DEPRECATED`, and updates the workspace index in the same change. A disagreement the change does not settle is not fixed on one side: it becomes a `todo/` item for the owner who decides, which stays `open` until that owner takes it into its home or rejects it with a reason. A choice with alternatives is a decision record instead: it goes through `/tsh-core:managing-decision-records`, with the knowledge base's `docs/decisions/` as the archive.
 - **`managing-open-questions`** keeps `questions/`, the project's one register of questions for the client or the tech team, on a branch `docs/questions-<topic>`. It adds a card only after the knowledge base and the workshop material fail to answer the question, and closes it once the answer is in a story or a document: the card leaves the open part, and one row under *Closed* keeps the question, the answer, where it went and the date. A project without a knowledge base keeps the register in its workshop folder until it has one, and the skill then offers to move it.
+- **`detecting-scope-changes`** appends proposed change-request rows to `docs/baseline/change-requests.md` on a branch `docs/change-requests-<date>`, after the [`scope-change-detector`](/docs/plugins/tsh-product-management/agents/scope-change-detector) agent has compared a refinement with the scope frozen at the tag `docs/baseline/README.md` names. It only appends, and leaves the business analyst's, developers' and project manager's columns empty. A knowledge base whose scope is not frozen gets no comparison.
 - **`adding-project-context-workspace`** first checks that no existing workspace covers the topic, asks for exactly one owner — never inferred from git history — and creates the folder with its `README.md`, its `CLAUDE.md` and the area-map row in one change.
 - **`repairing-project-context-links`** runs `check_links.py` and `check_tables.py`, diagnoses each broken link as moved, deleted on purpose or never existed, re-points a link to a renamed heading, renames files to kebab-case with every referrer updated, and never creates a placeholder or deletes a document to make a link resolve.
 
@@ -118,7 +121,7 @@ Project decisions live in one place: the knowledge base's `docs/decisions/`, wit
 
 - **The `tsh:project-context` block is protected.** A `PreToolUse` hook denies any `Edit` or `Write` to `CLAUDE.md` or `CLAUDE.local.md` whose result no longer contains the block byte for byte. Only `initializing-project-context` rewrites it, through its own script. A shell command that rewrites the file is not covered; the locator reports a missing or drifted block on the next read and offers to restore it.
 - **An agent edits a knowledge base only in a write worktree.** A second `PreToolUse` hook denies an `Edit` or `Write` in a person's clone of a knowledge base once the clone has a remote, and points to `writing-project-knowledge`. It acts only in a repository with `.tsh-worktree-only` at its root, which every knowledge base created by `initializing-project-context` has: an existing knowledge base is not covered until it adds the file, and a team that works on branches in its clone deletes it, through a pull request. A clone with no remote yet is exempt, and every other repository is left alone. A shell command that writes the file is not covered.
-- **Git runs through the plugin's scripts.** No merge, rebase, stash, reset or branch switch in a person's clone; no commit, staging or `.gitignore` change in a code repository; no push to the default branch, no force-push, no branch or worktree deletion.
+- **Git runs through the plugin's scripts.** No merge, rebase, stash, reset or branch switch in a person's clone; no commit, staging or `.gitignore` change in a code repository; no push to the default branch, no force-push, no branch or worktree deletion, and no tag created or moved. The agreed scope of a fixed-scope project is read at its tag through `frozen_scope.py`, which copies it out without changing the repository.
 - **Nothing is invented.** No owners, decisions or terms are made up, and no client, employer or other project's details reach a generated file.
 
 ## Where people decide
