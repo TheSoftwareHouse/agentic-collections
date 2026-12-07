@@ -113,7 +113,9 @@ and record the skip in the review output.
 9. **Save the report** to `specifications/<workshop-name>/quality-review.md`
    following [`quality-review-example.md`](./references/quality-review-example.md):
    the domain model, every suggestion generated, each disposition, and a summary of
-   what was applied.
+   what was applied. A finding nobody could accept or reject because only the client
+   or the tech team can settle it is a question: offer to add it to the project's
+   register with `/tsh-product-management:managing-open-questions`.
 
 ## Related Skills
 

@@ -69,6 +69,21 @@ alone reaches nobody.
   base is not covered until it adds that file**, through a pull request; copy it from a
   freshly scaffolded one. A team that works on branches in its clone deletes it the same
   way.
+- **Open questions for the client or the tech team have one register.** The new skill
+  `managing-open-questions` adds a question, records its answer, closes it and lists
+  what is open. It adds a card only after the knowledge base and the workshop material
+  turned out not to answer it. A card names what the question blocks and who answers
+  it, and sits in a business or a tech section, each with its owner. A card closes once
+  the answer is in a story, a document or a decision record: it leaves the open part,
+  and one row under *Closed* keeps the question, the answer, where it went and the
+  date; every document under `docs/` that cites the question then cites what carries
+  the answer, in the same change. IDs (`Q-001` and on) are never reused. The register is `questions/README.md` in
+  the knowledge base, which a new knowledge base now gets and an existing one gets with
+  its first question. A project without a knowledge base keeps it in the workshop
+  folder, `specifications/<workshop>/open-questions.md`, on that machine only; once a
+  knowledge base exists, the skill offers to move it there, so a project never has two.
+  `analyzing-discovery-context`, `processing-workshop-transcripts` and
+  `reviewing-backlog-quality` now offer to add the questions they leave unanswered.
 
 ### Changed
 

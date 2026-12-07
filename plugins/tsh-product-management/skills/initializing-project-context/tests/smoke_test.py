@@ -114,6 +114,11 @@ def main():
         todo = (ctx / "todo" / "README.md").read_text(encoding="utf-8") if (ctx / "todo" / "README.md").is_file() else ""
         check("a new knowledge base has todo/README.md with an empty list",
               "| ID | Finding | Evidence | Proposed action | Decides | Status |" in todo, todo[:200])
+        questions = (ctx / "questions" / "README.md").read_text(encoding="utf-8") if (ctx / "questions" / "README.md").is_file() else ""
+        check("a new knowledge base has questions/README.md with no card and an empty Closed table",
+              "**0 open** · 0 business · 0 tech" in questions
+              and "| ID | Question | Answer | Where it went | Closed |\n| --- | --- | --- | --- | --- |\n\n" in questions
+              and "#### Q-" not in questions.split("## A card")[0], questions[:200])
         for extra in ("check_decisions.py", "check_plugin.py"):
             r = py(ctx / "scripts" / extra, cwd=ctx)
             check(f"{extra} passes", r[0] == 0, r[1][-300:])

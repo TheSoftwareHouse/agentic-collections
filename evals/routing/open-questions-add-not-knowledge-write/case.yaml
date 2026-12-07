@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: open-questions-add-not-knowledge-write
+description: Asking to put a question for the client on the project's open questions must route to managing-open-questions, which owns the register, not to writing-project-knowledge, which writes documents and todo findings.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    In today's refinement nobody knew whether a member can cancel a membership while it
+    is frozen. We have to ask the client. Add it to the acme project's open questions.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-open-questions"'
+    arm: with-only
+  - name: writing-project-knowledge-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+    min: 0
+    max: 0

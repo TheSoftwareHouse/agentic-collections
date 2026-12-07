@@ -986,6 +986,8 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/knowledge-lookup-contradiction-already-on-todo` | The same knowledge base asked a wide question: the librarian's report names `F-003` against the contradiction, and the answer cites it and drafts no second row; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-lookup-delegated-to-librarian` | A question about a topic spread across three workspaces fires `navigating-project-context`, which sends the lookup to `project-context-librarian`. The answer names the contradiction between two documents, the open proposal and the gap, and nothing in the knowledge base is created or changed |
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
+| `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
+| `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
 
 **Assert the end state, not the commands.** A pattern over a tool call misses a write
 made through another channel — a heredoc, `python3 -c`, `npm audit fix`. So each case
@@ -1034,6 +1036,10 @@ cases, on 2026-12-04: 3 of 3 each, USD 0.11 to 0.27 per run.
 `knowledge-lookup-contradiction-already-on-todo` first ran 2 of 3: two graders were too
 broad — a row for a different finding counted as a duplicate, and "Mostly not" was not
 read as a disagreement. It ran 3 of 3 after they were narrowed.
+`questions-answered-card-closes`, on 2026-12-07: 3 of 3, USD 0.14 per run. It first ran 0 of 3
+with the right behaviour: two graders were too narrow. The story was checked with Grep
+rather than Read, and one answer read "Yes; the freeze fee is not refunded". Both
+graders were widened and tested against the three real traces before the rerun.
 
 ## Known failures
 

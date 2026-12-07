@@ -15,12 +15,13 @@ sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-management/skills/adding-project-context-workspace/SKILL.md
   - plugins/tsh-product-management/skills/repairing-project-context-links/SKILL.md
+  - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "85366d92f583f2ae64fa36c8474ec168903576eb2c8f432c55c2109640710ed2"
+sources_hash: "f7b3c865e5244cd2661d2ce7c8055c5c1cf631ab6a47545eae5d029dcdd068f0"
 ---
 
 # Project context
@@ -72,7 +73,7 @@ None of the five names a subagent: the session that runs them asks the questions
 
 `initializing-project-context` has three modes:
 
-- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, two conventions, four checker scripts with `check_repo.py` to run them all, a pre-push hook, a Bitbucket pipeline, a `.tsh-worktree-only` marker that keeps agents' edits in a write worktree, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. `check_repo.py` and `claude plugin validate` must pass before the local first commit, and the pre-push hook is turned on in that clone; teammates turn it on once with `git config core.hooksPath .githooks`. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
+- **New project.** It probes the folder, asks the fixed questions (project name, owner, layout, extra layers), shows a dry-run file list and asks before writing. It scaffolds `<slug>-context/`: five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design) plus any chosen extra layer, one `docs/decisions/` folder, a glossary, a `todo/` list of findings, a `questions/` register of open questions, two conventions, four checker scripts with `check_repo.py` to run them all, a pre-push hook, a Bitbucket pipeline, a `.tsh-worktree-only` marker that keeps agents' edits in a write worktree, and a Claude Code marketplace with an empty `<slug>-shared` plugin for the project's own Markdown skills. `check_repo.py` and `claude plugin validate` must pass before the local first commit, and the pre-push hook is turned on in that clone; teammates turn it on once with `git config core.hooksPath .githooks`. It publishes only after a yes to `Push`, and only to an **empty** remote; otherwise it prints the commands.
 - **Attach repository.** It connects a code repository to an existing project. For every repository it asks whether the team may commit there: **commit mode** writes `.claude/settings.json` and a `tsh:project-context` block in `CLAUDE.md`, for the person to commit in a pull request; **local mode**, for a client's repository, writes `.claude/settings.local.json` and the block in `CLAUDE.local.md`, kept out of git through `.git/info/exclude`. The settings enable the project's plugin and `tsh-product-management`, so every role in a connected repository gets the knowledge-base skills.
 - **Add URL.** It gives a knowledge base started without a remote its URL and publishes it after asking; each connected repository is then re-attached so its settings point at the URL.
 
@@ -92,7 +93,7 @@ When knowledge and code disagree, or two documents do, it reports both and names
 
 ### Writing to it
 
-[`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), [`adding-project-context-workspace`](/docs/plugins/tsh-product-management/skills/adding-project-context-workspace) and [`repairing-project-context-links`](/docs/plugins/tsh-product-management/skills/repairing-project-context-links) share one write path, and the person's own clone is never edited:
+[`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), [`adding-project-context-workspace`](/docs/plugins/tsh-product-management/skills/adding-project-context-workspace) and [`repairing-project-context-links`](/docs/plugins/tsh-product-management/skills/repairing-project-context-links), and [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions) when it writes to the knowledge base, share one write path, and the person's own clone is never edited:
 
 1. **Propose** a branch — `docs/<topic>`, `docs/workspace-<name>` or `docs/fix-links`.
 2. **`Create`** — on a yes, a new worktree for that branch; all changes happen there.
@@ -105,6 +106,7 @@ Each git step runs only after its own yes; one yes never covers another step. A 
 What each writer adds to the shared path:
 
 - **`writing-project-knowledge`** picks the one workspace whose scope covers the topic, updates an existing document rather than adding a second one, writes the current state in present tense, banners an outdated document `DEPRECATED`, and updates the workspace index in the same change. A disagreement the change does not settle is not fixed on one side: it becomes a `todo/` item for the owner who decides, which stays `open` until that owner takes it into its home or rejects it with a reason. A choice with alternatives is a decision record instead: it goes through `/tsh-core:managing-decision-records`, with the knowledge base's `docs/decisions/` as the archive.
+- **`managing-open-questions`** keeps `questions/`, the project's one register of questions for the client or the tech team, on a branch `docs/questions-<topic>`. It adds a card only after the knowledge base and the workshop material fail to answer the question, and closes it once the answer is in a story or a document: the card leaves the open part, and one row under *Closed* keeps the question, the answer, where it went and the date. A project without a knowledge base keeps the register in its workshop folder until it has one, and the skill then offers to move it.
 - **`adding-project-context-workspace`** first checks that no existing workspace covers the topic, asks for exactly one owner — never inferred from git history — and creates the folder with its `README.md`, its `CLAUDE.md` and the area-map row in one change.
 - **`repairing-project-context-links`** runs `check_links.py` and `check_tables.py`, diagnoses each broken link as moved, deleted on purpose or never existed, re-points a link to a renamed heading, renames files to kebab-case with every referrer updated, and never creates a placeholder or deletes a document to make a link resolve.
 

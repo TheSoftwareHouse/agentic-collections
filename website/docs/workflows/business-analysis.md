@@ -16,10 +16,11 @@ sources:
   - plugins/tsh-product-management/skills/planning-delivery-roadmaps/SKILL.md
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/SKILL.md
+  - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "172580dd0c30b024094d70d1d848301bee2411a5cd8679471cb8fceb0e37df56"
+sources_hash: "83d530eea31913d1a5ce569cd89dd255c2b7cc9349e4623071810bd35cb94cf6"
 ---
 
 # Business analysis
@@ -82,6 +83,8 @@ Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearc
 10. **Format for Jira** against the benchmark template, preserving source traceability, and review the formatted `jira-tasks.md` from the file.
 11. **Gate 2.** Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
 12. **Push, verify, archive.** Epics first, then linked stories, each returned key written back into `jira-tasks.md` immediately; existing keys are updated, never recreated. The issues are read back and checked. Then the session artifacts are archived and the project baseline is refreshed.
+
+**Questions nobody could answer.** Transcript processing, discovery analysis and the quality review each offer to put the questions they leave open into the project's one register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions): in the knowledge base's `questions/`, or in the workshop folder while the project has none. A card is added only after the sources fail to answer it, and closes once the answer is in a story or a document.
 
 The workflow ends with exactly one suggested next step — it does not run it. A session that stopped before Gate 2 says which gate it reached, which file holds the state, and how to resume.
 

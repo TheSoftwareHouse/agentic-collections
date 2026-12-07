@@ -74,7 +74,10 @@ the next gate.
    keep every section, and add one further section, **Term Candidates**, listing the
    terms and source-language forms found in the material — they feed
    `/tsh-product-management:domain-dictionary` next. Record all findings, all
-   sources, and every question with the answer it received.
+   sources, and every question with the answer it received. A question still
+   without an answer, one only the client or the tech team can give, belongs in the
+   project's register: offer to add it with
+   `/tsh-product-management:managing-open-questions`.
 
 ## Related Skills
 

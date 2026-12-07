@@ -6,7 +6,7 @@ description: Reviews an approved epic and story list for gaps, missing edge case
 sources:
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "8f0f686f51dc6303500d848a2fe559f842fa5b1f3c7be7bcf3da715e2091f232"
+sources_hash: "4339ccd4cea659ac98bab45913c29f1c68715626df933a82258316033a2ac654"
 ---
 
 # Reviewing Backlog Quality
@@ -40,7 +40,7 @@ Runs a structured gap analysis over a Gate 1-approved task list and turns each f
 6. Classify each finding into a suggestion. Where Jira context exists, duplicates are noted ("already tracked as PROJ-123, consider linking").
 7. Run Gate 1.5 file-first: write all suggestions to `quality-review.md` as checkbox items with stable IDs, ordered by epic, then confidence, with new-epic proposals last. Ask one `AskUserQuestion` (`Accept all High`, `I'll tick the file`, `Walk me through them` or `Skip review`). When asked to walk through, suggestions go in batches of 4 per call. Free-text dispositions are honoured without re-asking per item, and every decision, including a rejection, is recorded in the file.
 8. Apply accepted suggestions to `extracted-tasks.md`, re-checking protected status first, and update the Workshop Summary counts.
-9. Save the report to `specifications/<workshop-name>/quality-review.md`: the domain model, every suggestion generated, each disposition and a summary of what was applied.
+9. Save the report to `specifications/<workshop-name>/quality-review.md`: the domain model, every suggestion generated, each disposition and a summary of what was applied. A finding nobody could accept or reject, because only the client or the tech team can settle it, is a question: the skill offers to add it to the project's register with [`/tsh-product-management:managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions).
 
 The skill never modifies the task list without an explicit accept from the user.
 
@@ -49,6 +49,7 @@ The skill never modifies the task list without an explicit accept from the user.
 - [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories) supplies the task list and defines the Epic Delivery Contract that Pass R checks.
 - [`planning-delivery-roadmaps`](/docs/plugins/tsh-product-management/skills/planning-delivery-roadmaps) consumes the accepted findings and owns every wave, track and allocation decision.
 - [`domain-dictionary`](/docs/plugins/tsh-product-management/skills/domain-dictionary) is offered the domain model built here as a starting point when no dictionary exists.
+- [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions) keeps the findings only the client or the tech team can settle.
 
 ## Source
 

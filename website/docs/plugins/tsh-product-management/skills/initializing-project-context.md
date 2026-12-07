@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
-sources_hash: "d218ac5f54150e5153df5d37d5d70ee3f6856c054a43c72dfe8619e9aaa4250a"
+sources_hash: "3083dfaf588b1f5de0653136ee6fa34c9d5b8817e3ec7360bb97d1343096cfdf"
 ---
 
 # Initializing Project Context
@@ -34,7 +34,7 @@ The skill opens with a `Mode` question unless the arguments already name the mod
 
 | Area                    | Coverage                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Knowledge base**      | Five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design), one decisions folder, a glossary, a `todo/` list of findings nobody has decided yet, two conventions (decisions and ownership), four checker scripts and `check_repo.py`, which runs them all, a pre-push hook in `.githooks/`, a Bitbucket pipeline, the `.tsh-worktree-only` marker, and the root `README.md`, `CLAUDE.md` and `GUIDE.md`                              |
+| **Knowledge base**      | Five project workspaces (baseline, architecture, product, delivery, quality), three layer workspaces (backend, frontend, design), one decisions folder, a glossary, a `todo/` list of findings nobody has decided yet, a `questions/` register of open questions for the client or the tech team, two conventions (decisions and ownership), four checker scripts and `check_repo.py`, which runs them all, a pre-push hook in `.githooks/`, a Bitbucket pipeline, the `.tsh-worktree-only` marker, and the root `README.md`, `CLAUDE.md` and `GUIDE.md`                              |
 | **Optional layers**     | `Mobile` and `Platform` from templates, or any other layer as one kebab-case name; each gets a row in the area map. Baseline, architecture, product, delivery, quality, backend, frontend and design are always created and are not offered                                                                                                  |
 | **Project marketplace** | `.claude-plugin/marketplace.json` and the plugin `<slug>-shared`, created **empty**: no skill, agent or hook, it is the slot for the project's own Markdown skills                                                                                                                                                                           |
 | **Fixed questions**     | Asks only through AskUserQuestion, only the fixed calls in the question contract (`Mode`, `Project`, `Owner`, `Layout`, `Layers`, `Scaffold`, `Repos`, `Client`, `Remote`, `Push`, `URL`), with their headers, options and order. A turn never ends on a prose question                                                                      |

@@ -74,7 +74,10 @@ message and collect anything you would have asked under `## Open Questions`.
    save to `specifications/<workshop-name>/cleaned-transcript.md`. Check before
    finishing: nothing business-relevant was dropped, topics are logically grouped,
    decisions, action items and open questions are complete, and the Terminology
-   section captures every client term encountered, in the client's own words.
+   section captures every client term encountered, in the client's own words. Then
+   offer to add the open questions to the project's register with
+   `/tsh-product-management:managing-open-questions`, which first checks whether the
+   sources already answer them.
 
 ## Related Skills
 

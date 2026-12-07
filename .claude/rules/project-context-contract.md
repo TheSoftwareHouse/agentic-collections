@@ -9,6 +9,7 @@ paths:
   - "plugins/tsh-product-management/skills/writing-project-knowledge/**"
   - "plugins/tsh-product-management/skills/adding-project-context-workspace/**"
   - "plugins/tsh-product-management/skills/repairing-project-context-links/**"
+  - "plugins/tsh-product-management/skills/managing-open-questions/**"
   - "tests/project-context/**"
   - "tests/project-context-write-guard/**"
 ---

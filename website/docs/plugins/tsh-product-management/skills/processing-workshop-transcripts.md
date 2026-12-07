@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "775b1c6b5179ea826ee2044c0174bfbac99573e8376d036b7abe969f91c98145"
+sources_hash: "34cf3b3b53db437cecaef051de6a0a14a78d74aa504bb252d974c1a51978b247"
 ---
 
 # Processing Workshop Transcripts
@@ -38,7 +38,7 @@ Turns noisy discussion material into a document that later phases can rely on. I
 5. Extract key decisions, both explicit and implicit, with who made or endorsed them and any conditions.
 6. Extract action items (what, who, deadline) and open questions.
 7. Preserve critical raw context as exact quotes where the original wording matters.
-8. Write `specifications/<workshop-name>/cleaned-transcript.md` and check that nothing business-relevant was dropped and that the Terminology section captures every client term encountered.
+8. Write `specifications/<workshop-name>/cleaned-transcript.md` and check that nothing business-relevant was dropped and that the Terminology section captures every client term encountered. Then offer to add the open questions to the project's register with [`/tsh-product-management:managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions), which first checks whether the sources already answer them.
 
 ## What it produces
 
@@ -48,6 +48,7 @@ Turns noisy discussion material into a document that later phases can rely on. I
 
 - [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories) consumes the cleaned transcript as its primary input.
 - [`analyzing-discovery-context`](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context) synthesizes it with the other workshop materials.
+- [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions) keeps the open questions nobody could answer from the material.
 
 ## Source
 

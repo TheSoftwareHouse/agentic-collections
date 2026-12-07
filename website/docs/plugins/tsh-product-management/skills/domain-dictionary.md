@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/skills/analyzing-discovery-context/SKILL.md
   - plugins/tsh-product-management/skills/extracting-epics-and-stories/SKILL.md
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/SKILL.md
-sources_hash: "746f692e2334ffda7ae72a93ae6d5aff271e7f4e158a5e4e793ef714796019f6"
+sources_hash: "65a894bd159270fd23f3e8555161a29063e21c0ae746a7a7de7b5837fecfdfee"
 ---
 
 # Domain Dictionary
