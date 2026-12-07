@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
-sources_hash: "4b9647f9508d67b5e983a3b1bf2de141651d7db30fcde1b02ffa6be210992d92"
+sources_hash: "deaabb7b9ea742d5859d3b068f3a537186b91f87f1546c54cd977fc395ee9bbf"
 ---
 
 # Writing Project Knowledge
@@ -79,13 +79,24 @@ The worktree is placed at `<KB parent>/<KB name>-worktrees/<branch>`, with each 
 - **No remote yet.** For a knowledge base that exists only on this machine (a lead starting alone) there is nothing to branch from. Only if KB has no uncommitted changes, the skill asks `Write` and, on yes, writes directly in KB and commits there. The change exists only on this machine until the project gets its URL.
 - **Refusals.** `start` exiting 1 means the remote could not be asked (offline, no access): the skill stops and never falls back to writing in KB. A name that is taken gets `docs/<topic>-2` proposed. `commit` or `push` failing shows the message and stops; it never retries differently, forces, or runs git by hand.
 
+## A decision and the documents it changes
+
+Asked to record a decision, change a record's status or replace a record, the skill makes one change that carries both the record and every document the decision makes wrong.
+
+1. **Find what it changes** before proposing the branch: a search of `docs/` for the topic and any record it replaces, through the [`project-context-librarian`](/docs/plugins/tsh-product-management/agents/project-context-librarian) when the topic spans workspaces. The documents are named in the `Create` question, and still named if the flow stops before it.
+2. **The record** goes through [Managing Decision Records](/docs/plugins/tsh-core/skills/managing-decision-records), which owns the format, numbering, statuses and index.
+3. **Does it bind?** By the binding statuses the knowledge base's `CLAUDE.md` declares, `Accepted` by default. A record that does not bind, such as `Proposed`, changes no document.
+4. **Bring each document in line** in the same change; a replaced record's documents follow the successor. Under a binding status the project added, such as `Assumed`, each changed passage cites the record with its status, and the options the decision chose between stay until the record is `Accepted`. Once it is, that material is retired by the knowledge base's deprecation convention. A document that cannot be brought in line yet gets a `todo/` item for its workspace's owner.
+5. **Report** the record, the documents changed, the todo items, and the owner of every workspace touched, each of whom reviews the pull request.
+
 ## Rules
 
 | Severity | Rule                                                                                                                                                                                                             |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MUST     | Read the target workspace's `CLAUDE.md` before writing                                                                                                                                                           |
 | NEVER    | Add a document that contradicts a live one                                                                                                                                                                       |
-| NEVER    | Record a decision, or set or change a record's status                                                                                                                                                            |
+| MUST     | Bring every document a binding record changes in line in the same change, or leave a `todo/` item for each one it cannot; a record that does not bind changes no document |
+| NEVER    | Write a decision record itself, rather than through Managing Decision Records, or set or change a record's status                                                                                                                                                            |
 | MUST     | Update the workspace `README.md` index in the same change; leave the checks passing; name the reviewing owner                                                                                                 |
 | NEVER    | Create the branch, commit or push without that step's own yes; write in the person's clone (except for a knowledge base with no remote yet); push to the default branch; open, merge or approve the pull request |
 | NEVER    | Invent a fact to fill a gap                                                                                                                                                                                      |

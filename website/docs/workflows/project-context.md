@@ -23,7 +23,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "f11e85ec1fc8c0dbce0edb619c4c0a7320688ee0db0000c568fae7f161ce83cb"
+sources_hash: "0accc651a98f47b3e2f4365e5da1563a42bee5a96fe652ab8cdc6ecf10b50aa8"
 ---
 
 # Project context
@@ -107,7 +107,7 @@ Each git step runs only after its own yes; one yes never covers another step. A 
 
 What each writer adds to the shared path:
 
-- **`writing-project-knowledge`** picks the one workspace whose scope covers the topic, updates an existing document rather than adding a second one, writes the current state in present tense, banners an outdated document `DEPRECATED`, and updates the workspace index in the same change. A disagreement the change does not settle is not fixed on one side: it becomes a `todo/` item for the owner who decides, which stays `open` until that owner takes it into its home or rejects it with a reason. A choice with alternatives is a decision record instead: it goes through `/tsh-core:managing-decision-records`, with the knowledge base's `docs/decisions/` as the archive.
+- **`writing-project-knowledge`** picks the one workspace whose scope covers the topic, updates an existing document rather than adding a second one, writes the current state in present tense, banners an outdated document `DEPRECATED`, and updates the workspace index in the same change. A disagreement the change does not settle is not fixed on one side: it becomes a `todo/` item for the owner who decides, which stays `open` until that owner takes it into its home or rejects it with a reason. A choice with alternatives is a decision record instead: it goes through `/tsh-core:managing-decision-records`, with the knowledge base's `docs/decisions/` as the archive, and a record that binds brings every document that says otherwise in line in the same change, or leaves a `todo/` item for each one it cannot. The documents are named before the branch is created.
 - **`managing-open-questions`** keeps `questions/`, the project's one register of questions for the client or the tech team, on a branch `docs/questions-<topic>`. It adds a card only after the knowledge base and the workshop material fail to answer the question, and closes it once the answer is in a story or a document: the card leaves the open part, and one row under *Closed* keeps the question, the answer, where it went and the date. A project without a knowledge base keeps the register in its workshop folder until it has one, and the skill then offers to move it.
 - **`detecting-scope-changes`** appends proposed change-request rows to `docs/baseline/change-requests.md` on a branch `docs/change-requests-<date>`, after the [`scope-change-detector`](/docs/plugins/tsh-product-management/agents/scope-change-detector) agent has compared a refinement with the scope frozen at the tag `docs/baseline/README.md` names. It only appends, and leaves the business analyst's, developers' and project manager's columns empty. A knowledge base whose scope is not frozen gets no comparison.
 - **`adding-project-context-workspace`** first checks that no existing workspace covers the topic, asks for exactly one owner — never inferred from git history — and creates the folder with its `README.md`, its `CLAUDE.md` and the area-map row in one change.

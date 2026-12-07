@@ -112,6 +112,18 @@ alone reaches nobody.
   `writing-project-knowledge` follows them; in a knowledge base without them it uses the
   same rules as its built-in default. An existing knowledge base copies the two files
   from a freshly scaffolded one.
+- **A decision that binds is carried into the documents it changes.** Asked to record a
+  decision, change a record's status or replace a record in a knowledge base,
+  `writing-project-knowledge` first finds the documents the decision makes wrong and
+  names them before the branch is created. The record still goes through
+  `/tsh-core:managing-decision-records`. When the record ends with a binding status, each
+  document is brought in line in the same change, or gets a `todo/` item when it cannot
+  be yet, and the report names the owner of every workspace touched. A record that does
+  not bind changes nothing. Under a binding status the project added, such as
+  `Assumed`, the changed passages cite the record with its status, and the options the
+  decision chose between stay until it is `Accepted`; then they are retired by the
+  deprecation convention. The knowledge base's `CLAUDE.md` and the shared guide say so
+  too, so the rule holds whichever skill writes the record.
 
 ### Changed
 

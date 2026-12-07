@@ -1,7 +1,7 @@
 ---
 name: writing-project-knowledge
 description: "Adds or updates a document in a project's knowledge base — the `<project>-context` repository — picking the owning workspace, applying the state-of-today rule, updating the workspace index, and naming the owner who reviews it. Use when something learned or changed on such a project should be written down."
-when_to_use: "Trigger on: 'write this down', 'document this', 'update the doc on X' in a project with a `*-context` repository; recording a requirement, constraint, integration detail or process change; correcting a document that no longer matches reality; a workshop or call that produced knowledge worth keeping; adding a finding, such as two documents that disagree, to the knowledge base's `todo/` list."
+when_to_use: "Trigger on: 'write this down', 'document this', 'update the doc on X' in a project with a `*-context` repository; recording a requirement, constraint, integration detail or process change; correcting a document that no longer matches reality; a workshop or call that produced knowledge worth keeping; adding a finding, such as two documents that disagree, to the knowledge base's `todo/` list; recording a decision, or a decision's new status, in such a knowledge base together with the documents it changes."
 ---
 
 # Writing project knowledge
@@ -81,14 +81,47 @@ from that workspace's `CLAUDE.md` who reviews it, and the next step for the pers
 open the pull request from the link the push printed. The change reaches everyone only
 after that review is merged.
 
+## A decision and the documents it changes
+
+A choice with alternatives is a decision record, and a record that binds makes every
+document saying otherwise wrong. When the person asks to record a decision, to change
+a record's status, or to replace a record, the change carries both.
+
+1. **Find what it changes, before Step 1 proposes the branch.** In KB, search `docs/`
+   for the topic and for any record it replaces; a topic in two or more workspaces goes
+   to the `project-context-librarian` agent. Name the documents in the `Create`
+   question, so the person sees the whole change. If the flow stops before `Create`,
+   still name them.
+2. **The record**, under W, through `/tsh-core:managing-decision-records` with
+   `W/docs/decisions/` as the archive. That skill owns the format, the numbering, the
+   statuses and the index; never set a status yourself.
+3. **Does it bind?** By the binding statuses of `W/CLAUDE.md`, "How this knowledge base
+   is read" — `Accepted` only when it declares none. A record that does not bind, such
+   as `Proposed`, changes no document: say so and stop here.
+4. **Bring each document in line**, in this same change, by Step 4's rules. A replaced
+   record's documents follow its successor.
+   - **A binding status the project added**, such as `Assumed`: each changed passage
+     cites the record with its status, by `W/conventions/citations.md`. The material
+     the decision chose between — options, alternatives, comparisons — stays as it is
+     until the record is `Accepted`: a decision not yet confirmed may be reversed.
+   - **`Accepted`**, including a record that becomes `Accepted`: that material is
+     retired by `W/conventions/deprecation.md`, and passages citing the record's
+     earlier status are updated.
+   - **A document you cannot bring in line now** — information is missing, or its
+     owner has to decide how — gets a `todo/` item in this same change, with that
+     workspace's owner under **Decides**.
+5. **Report** the record, each document changed, each todo item, and the owner of
+   every workspace the change touches: each one reviews the pull request.
+
 ## Rules
 
 | Severity | Rule |
 | --- | --- |
 | MUST | Read the target workspace's `CLAUDE.md` before writing a document there. Its rules outrank this skill. For a todo item, read it for the owner who decides. |
 | NEVER | Add a document that contradicts a live one. Update the live one, or retire it by the knowledge base's deprecation convention — deleted by default. |
-| NEVER | Record a decision here. A choice with alternatives is a decision record: invoke `/tsh-core:managing-decision-records` with **`W/docs/decisions/`** as the archive — never a code repository's own folder, and never this skill. |
+| NEVER | Write a decision record yourself. A choice with alternatives is a decision record: invoke `/tsh-core:managing-decision-records` with **`W/docs/decisions/`** as the archive — never a code repository's own folder. This skill carries the record's consequences into the documents, as above. |
 | NEVER | Set or change a decision record's status. |
+| MUST | A record that ends with a binding status brings every document it changes in line in the same change, or leaves a `todo/` item for each one it cannot. A record that does not bind changes no document. |
 | MUST | Update the workspace `README.md` index in the same change as a document. A todo item needs no index entry. |
 | MUST | Leave the checks passing, and name the owner who reviews the change. |
 | NEVER | Change the clone's git config. A pre-push hook that is off gets its command shown, never run. |

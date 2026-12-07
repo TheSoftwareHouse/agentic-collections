@@ -981,6 +981,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
+| `tsh-product-management/decision-follow-through-names-documents` | Two documents in two workspaces state a 30-day refund window. Asked to record the client's acceptance of 14 days, `writing-project-knowledge` names both as documents the decision changes before any branch is created. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
 | `tsh-product-management/knowledge-contradiction-drafts-todo-item` | A question about refunds whose documents sit in two workspaces goes to `project-context-librarian`, which reports that two documents disagree on the refund window. The answer drafts a table row with the next todo ID, `F-003`, after the two already listed, naming both documents, and offers it to `writing-project-knowledge`; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-contradiction-already-on-todo` | A narrow question that runs into the same contradiction, already held as `F-003`, cites that item with its status and drafts no second row for it under any number; nothing is edited, written or committed |
 | `tsh-product-management/knowledge-lookup-contradiction-already-on-todo` | The same knowledge base asked a wide question: the librarian's report names `F-003` against the contradiction, and the answer cites it and drafts no second row; nothing is edited, written or committed |
@@ -1051,6 +1052,7 @@ stops before the comparison and writes nothing, as it should, and the run fails 
 graders. Treat such a run as the environment, not the skill: its trace shows
 `xcrun_db … Operation not permitted`.
 `questions-close-rewrites-docs-citation`, on 2026-12-07: 3 of 3, USD 0.14 to 0.15 per run.
+`decision-follow-through-names-documents`, on 2026-12-07: 3 of 3, USD 0.14 to 0.19 per run.
 
 ## Known failures
 

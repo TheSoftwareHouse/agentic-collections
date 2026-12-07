@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: decision-record-in-code-repo-not-project-knowledge
+description: Writing an architecture decision record in a code repository's own folder must still route to tsh-core's managing-decision-records, not to writing-project-knowledge, even with tsh-product-management installed.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    Write an ADR in this service's docs/adr folder: we chose PostgreSQL over MongoDB for
+    the order service, because orders and payments must change in one transaction.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-decision-records"'
+    arm: with-only
+  - name: writing-project-knowledge-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+    min: 0
+    max: 0

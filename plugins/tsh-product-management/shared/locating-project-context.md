@@ -146,7 +146,8 @@ Write one with **`/tsh-core:managing-decision-records`**, giving it `W/docs/deci
 as the archive location. That skill owns the format, the statuses, numbering and the
 index sync; `KB/conventions/decisions.md` says where the records live and what the
 `Scope` column holds. Never write the record yourself when that skill is available,
-and never set a status.
+and never set a status. A record that ends with a binding status changes, in the same
+change, every document that says otherwise: `writing-project-knowledge` does both.
 
 A record about one code repository's own internal conventions may stay in that
 repository. Anything another repository or another role would need to know goes to KB.
