@@ -30,7 +30,8 @@ both. **The deliverable is an agenda of decisions, not a summary of the topic.**
 "Membership freeze — who can freeze, for how long, what happens to billing, and how it
 ends" is a scope; "freeze" is not. Name the stories in scope when the backlog has them.
 
-**Step 2 — Gather.** Read only what the scope needs.
+**Step 2 — Gather.** Read only what the scope needs. Note the commit you read the
+knowledge base at, `git -C "<KB>" log -1 --format=%h`, before the first file.
 
 | Source | Where | What it gives |
 | --- | --- | --- |
@@ -76,7 +77,12 @@ feature, or the business runs it — and put first what blocks the most stories.
 acceptance criteria, or one waiting on open question cards: it needs work before the
 session, not during it.
 
-**Step 7 — Write and report.** Write
+**Step 7 — Write and report.** Run the sync again with `--force` first (§2 of the
+shared guide): the knowledge base may have moved while you read, and what the file
+says about a branch or a pull request must be true when it is written. When it reports
+`"pulled": true`, list what moved — `git -C "<KB>" diff --name-only <the commit from
+Step 2>..HEAD` — re-read each file in scope that changed, and use the new commit;
+otherwise the file names the Step 2 commit. Then write
 `specifications/<workshop-name>/refinement-prep.md`, a local working file for one
 meeting:
 
@@ -85,7 +91,7 @@ meeting:
 
 **Scope:** <the one-sentence scope>
 **Stories in scope:** <stories, with tracker keys where they exist>
-**Prepared:** <date> · **Sources current to:** <date of the newest source read>
+**Prepared:** <date> · **Sources current to:** <date of the newest source read>, knowledge base at <commit>
 
 ## Decided — do not reopen
 ## Before the meeting — the team settles

@@ -33,7 +33,7 @@ A refinement fails in two ways: the room rediscovers something already decided, 
 4. **Route each open point to its decider.** Two sources the owner of a topic settles become a `todo/` finding, listed under _Before the meeting_ for the team to settle first. Only what the client or the tech team must answer becomes a question card in [Managing Open Questions](/docs/plugins/tsh-product-management/skills/managing-open-questions); the agenda cites its ID and keeps no second copy.
 5. **Write each decision request** with the six blocks of the plugin's question standard — the decision, today, already decided, the problem, at most three options, a recommendation — in plain words for the people in the room. Every item has a recommendation; a small choice gets one line per block. The items follow the process the topic goes through, not story numbers.
 6. **Check story readiness**: a story with no acceptance criteria, or waiting on open cards, is flagged.
-7. **Write** `specifications/<workshop-name>/refinement-prep.md` — scope, sources current to, Decided, Before the meeting, Agenda, Unsupported, Story readiness — and report. New cards and todo rows are written only through their own skills, after the person agrees.
+7. **Write**, after syncing the knowledge base again so the file is true when written, `specifications/<workshop-name>/refinement-prep.md` — scope, sources current to and the commit read, Decided, Before the meeting, Agenda, Unsupported, Story readiness — and report. New cards and todo rows are written only through their own skills, after the person agrees.
 
 ## Rules
 

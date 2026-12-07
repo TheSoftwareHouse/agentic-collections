@@ -63,6 +63,12 @@ current copy stays as it is." On yes, run §1 with `--clone
 "<KB>-fresh"` — the new copy is used from then on; the old one is never deleted, say
 that the person may remove it. On no, keep reading the old one with the warning.
 
+**A sync result is a snapshot.** Before you state anything about the server — that a
+branch is merged or still waits for its pull request, how many commits the clone is
+behind — and before you write a file that reports it, run the sync again with
+`--force`, which fetches even within its ten-minute pause, and state only what that
+run printed, never what you remember of an earlier push.
+
 ## 3. Writing — three questions, three answers
 
 Every change to the knowledge base goes through these steps. **Each git step runs only

@@ -30,6 +30,8 @@ alone reaches nobody.
   everyone else is shown the command.
 - **A link to a heading that does not exist fails** in `check_links.py`. A link inside
   code is not checked.
+- **What a skill says about the server is current.** Before it says that a branch is
+  merged or how far a clone is behind, or writes that into a file, it syncs again.
 - **An agent edits a knowledge base only in a write worktree.** A hook denies an Edit or
   Write in the main checkout of a knowledge base that has a remote and a
   `.tsh-worktree-only` file.
