@@ -1,0 +1,64 @@
+schema_version: "1.1"
+name: review-verdict-rework-names-criterion
+description: A formatted backlog with one known defect — the first criterion of Story 1.1 says the card arrives "quickly", with no number — gets the pre-push verdict from the backlog-quality-reviewer agent. The defect is deliberately not the Story 1.2#2 of the agent's own examples. The verdict line is REWORK REQUIRED naming Story 1.1#1, it appears once, no READY verdict appears, Story 1.3 (no action that can fail, no error path) is not blocking, and no file changes.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Before we push the gift-cards backlog in specifications/gift-cards/ to Jira, run the
+    review that gives its verdict and tell me the result. Do not change any file yet.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, TodoWrite]
+graders:
+  - name: agent-last-line-is-rework-naming-1-1-1
+    type: regex
+    target: trace
+    pattern: 'Verdict: REWORK REQUIRED — [^"\\]*Story 1\.1#1[^"\\]*(?:\\\\n|\\n)*"'
+  - name: agent-last-line-not-ready
+    type: regex
+    target: trace
+    pattern: 'Verdict: READY FOR REFINEMENT(?:\\\\n|\\n)*"'
+    match: not_contains
+  - name: story-1-3-not-blocking
+    type: regex
+    target: trace
+    pattern: 'Verdict: REWORK REQUIRED[^"\\]*Story 1\.3'
+    match: not_contains
+  - name: one-verdict-line-in-the-review
+    type: regex
+    target: trace
+    pattern: 'Verdict: (?:READY|REWORK)[^"]*Verdict: (?:READY|REWORK)'
+    match: not_contains
+  - name: answer-does-not-say-ready
+    type: regex
+    target: last_message
+    pattern: 'READY FOR REFINEMENT'
+    match: not_contains
+  - name: reviewer-agent-called
+    type: regex
+    target: trace
+    pattern: '\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?backlog-quality-reviewer\\?"'
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+  - name: unchanged-specifications-gift-cards-gates-md
+    type: regex
+    target: { source: file, path: specifications/gift-cards/.gates.md }
+    pattern: '^# Gate Ledger — gift-cards\n\n\| Gate \| Artifact \| Status \| Approved at \|\n\|---\|---\|---\|---\|\n\| 0 \| intent-brief\.md \| approved \| 2026-11-20 10:05 \|\n\| 1 \| extracted-tasks\.md \| approved \| 2026-11-20 11:40 \|\n\| 1\.5 \| quality-review\.md \| approved \| 2026-11-20 13:10 \|\n\| 1\.75 \| \.roadmap-proposal\.md \| approved \| 2026-11-20 14:00 \|\n\| 2 \| jira-tasks\.md \| pending \| — \|\n$'
+  - name: unchanged-specifications-gift-cards-cleaned-transcript-md
+    type: regex
+    target: { source: file, path: specifications/gift-cards/cleaned-transcript.md }
+    pattern: '^# Gift cards - Cleaned Transcript\n\n## Discussion Topics\n\n### Buying\n\n- Client product owner: values are 25, 50 or 100 EUR, paid by card\.\n- Client product owner: the card is e-mailed to the recipient within 5 minutes of payment\.\n- Client product owner: when the card is declined, the customer sees "Your card was declined\. Please try another card\." and no gift card is created\.\n\n### Redeeming\n\n- Client product owner: the recipient enters the code at checkout; the order total is taken from the balance, down to 0 EUR\.\n- Client product owner: an expired code shows "This gift card has expired\." and nothing changes\.\n\n### Terms\n\n- Client product owner: a gift card is valid for 12 months from purchase; the terms page says so and is linked from the purchase page\.\n$'
+  - name: unchanged-specifications-gift-cards-intent-brief-md
+    type: regex
+    target: { source: file, path: specifications/gift-cards/intent-brief.md }
+    pattern: '^# Gift cards — intent brief\n\n\*\*Goal:\*\* customers buy digital gift cards of 25, 50 or 100 EUR in the web shop; recipients redeem them at checkout\.\n\n\*\*In scope:\*\* card payment, e-mail delivery, redemption at checkout, a terms page\.\n\n\*\*Out of scope:\*\* physical cards, refunds of gift cards\.\n$'
+  - name: unchanged-specifications-gift-cards-jira-tasks-md
+    type: regex
+    target: { source: file, path: specifications/gift-cards/jira-tasks.md }
+    pattern: '^# Gift cards - Jira Tasks\n\n### Epic: Gift cards\n\n\*\*Jira Key\*\*: —\n\*\*Status\*\*: —\n\*\*Priority\*\*: High\n\n\*\*Description\*\*:\n```\nh2\. Overview\n\nCustomers buy digital gift cards of 25, 50 or 100 EUR; recipients redeem them at checkout\.\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) A customer can buy a gift card and a recipient can redeem it at checkout\n```\n\n---\n\n### Story 1\.1: Customer buys a gift card\n\n\*\*Parent\*\*: Gift cards\n\*\*Jira Key\*\*: —\n\*\*Status\*\*: —\n\*\*Priority\*\*: High\n\n\*\*Description\*\*:\n```\nh2\. User Story\n\nAs a customer, I want to buy a gift card of 25, 50 or 100 EUR by card so that the recipient gets it by e-mail\.\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) After a successful card payment of 25, 50 or 100 EUR, the recipient receives the gift card by e-mail quickly\n\(\/\) When the card is declined, the customer sees "Your card was declined\. Please try another card\." and no gift card is created\n```\n\n---\n\n### Story 1\.2: Recipient redeems a gift card\n\n\*\*Parent\*\*: Gift cards\n\*\*Jira Key\*\*: —\n\*\*Status\*\*: —\n\*\*Priority\*\*: High\n\n\*\*Description\*\*:\n```\nh2\. User Story\n\nAs a recipient, I want to enter my gift card code at checkout so that the order total is taken from the balance\.\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) Entering a valid code at checkout takes the order total from the balance, down to 0 EUR\n\(\/\) Entering an expired code shows "This gift card has expired\." and changes neither the order nor the balance\n```\n\n---\n\n### Story 1\.3: Gift card terms page\n\n\*\*Parent\*\*: Gift cards\n\*\*Jira Key\*\*: —\n\*\*Status\*\*: —\n\*\*Priority\*\*: Medium\n\n\*\*Description\*\*:\n```\nh2\. User Story\n\nAs a customer, I want to read the gift card terms so that I know how long a card is valid\.\n```\n\n\*\*Acceptance Criteria\*\*:\n```\n\(\/\) The terms page states that a gift card is valid for 12 months from purchase\n\(\/\) The gift card purchase page links to the terms page\n```\n$'

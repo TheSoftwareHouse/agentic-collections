@@ -995,6 +995,8 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/transcript-conflict-named-in-digest` | The refunds knowledge base, whose `Accepted` decision 0001 requires a second approver over 500 EUR, and a raw transcript in which the client says one agent approves any refund. The cleaned transcript's *Against the knowledge base* names that conflict with 0001; nothing in the knowledge base is created or changed, and no git step runs |
 | `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
 | `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
+| `tsh-product-management/review-verdict-rework-names-criterion` | A formatted backlog whose Story 1.2 has one untestable criterion ("shows an appropriate error"). The `backlog-quality-reviewer` agent's review ends with one verdict line, `Verdict: REWORK REQUIRED — … Story 1.2#2`, read from the end of its output in the trace; Story 1.3, which has no action that can fail, is not blocking, and the answer never says READY |
+| `tsh-product-management/review-verdict-ready-on-clean-backlog` | The same backlog without the defect. The review ends with `Verdict: READY FOR REFINEMENT`, once; a reviewer that always says REWORK fails here |
 | `tsh-product-management/scope-change-one-row-proposed` | A fixed-scope knowledge base whose agreed scope is frozen at a tag, a register holding `CR-001` and `CR-002`, and a refinement transcript that adds one thing. The skill copies the scope out at the tag with `frozen_scope.py`, sends the comparison to `scope-change-detector`, and proposes exactly one row, `CR-003`, as `new`; the fee the meeting repeats is already `CR-002`. The live backlog already holds the new story, so only the tag shows the difference. The remote does not exist, so nothing is written: no worktree, no edit, no tag, every file byte-identical |
 
 **Assert the end state, not the commands.** A pattern over a tool call misses a write
@@ -1075,6 +1077,13 @@ the six-blocks grader, so its message could not be checked.
 `gate-two-blocked-by-backlog-check`, on 2026-12-07: 3 of 3, USD 0.11 per run.
 `criteria-quality-placeholder-not-invented` and `criteria-quality-quotes-the-source`, on
 2026-12-07: 3 of 3 each, USD 0.19 to 0.22 per run.
+`review-verdict-rework-names-criterion` and `review-verdict-ready-on-clean-backlog`, on
+2026-12-07: USD 0.14 to 0.19 per run. The agent's verdict was right in all twelve runs,
+six of each; the final graders pass on all twelve traces and fail each case's traces
+when judged as the other case. The first graders read the verdict from the final
+answer, where the main conversation — which had not loaded the workflow — reworded it
+in four of twelve runs ("Story 1.2, criterion 2"). The graders now read the agent's own
+last line, and the workflow requires the line verbatim wherever it is reported.
 
 ## Known failures
 

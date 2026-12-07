@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/skills/planning-delivery-roadmaps/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "c25cddabac28a1f48cbf48df987f4c8cc52d07e413938b366f591051642afae7"
+sources_hash: "030e323972a29eaa9bd839114c2fef36c2d89f42aaf654721f06d718e265ed3f"
 ---
 
 # Planning Delivery Roadmaps

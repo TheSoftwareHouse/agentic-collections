@@ -26,7 +26,7 @@ sources:
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "6159843f9043cab4d07d2220e8b9668cdcea12e6e39f0e64abff92df90722415"
+sources_hash: "e1edd0660aa0896536ffd0f1370e9335691dbaf327f53347e53a1541bcd52dfd"
 ---
 
 # Business analysis
@@ -87,7 +87,7 @@ Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearc
 8. **Propose the roadmap.** A single `roadmap-planner` reconciles the confirmed tasks, accepted findings, baseline and any existing roadmap into client-facing outcome waves and an internal coordination view, linked by project-scoped stable epic IDs. The proposal is written to `.roadmap-proposal.md`.
 9. **Roadmap Review** — Gate 1.75. Only after the approval is recorded is `specifications/projects/<project-name>/roadmap.md` created or updated. The roadmap is Markdown-only: no Jira releases, custom fields, synchronisation or status changes.
 10. **Format for Jira** against the benchmark template, preserving source traceability, and review the formatted `jira-tasks.md` from the file.
-11. **Gate 2.** The backlog check runs first, on `jira-tasks.md` with the import snapshot when the backlog came from Jira, and the gate is not asked while it reports a blocking finding. The issues are then read again and compared with the import snapshot, so a change someone made in Jira is settled before the push instead of being overwritten. Then: Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
+11. **Gate 2.** The backlog check runs first, on `jira-tasks.md` with the import snapshot when the backlog came from Jira, and the gate is not asked while it reports a blocking finding. Then the `backlog-quality-reviewer` agent gives its one-line verdict — `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …` — and the workflow reworks at most twice per story before the user decides. The issues are then read again and compared with the import snapshot, so a change someone made in Jira is settled before the push instead of being overwritten. Then: Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
 12. **Push, verify, archive.** Epics first, then linked stories, each returned key written back into `jira-tasks.md` immediately; existing keys are updated, never recreated. The issues are read back and checked. Then the session artifacts are archived and the project baseline is refreshed.
 
 **Questions nobody could answer.** Transcript processing, discovery analysis and the quality review each offer to put the questions they leave open into the project's one register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions): in the knowledge base's `questions/`, or in the workshop folder while the project has none. A card is added only after the sources fail to answer it, and closes once the answer is in a story or a document.

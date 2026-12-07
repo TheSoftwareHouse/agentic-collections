@@ -177,6 +177,17 @@ alone reaches nobody.
   Jira's version the backlog check runs again. Without a snapshot, the differences are
   listed with one decision for all of them. The snapshot is refreshed after every
   verified push, and created then when the backlog was never imported.
+- **Gate 2 waits for a one-line verdict.** After the backlog check, the
+  `backlog-quality-reviewer` agent judges `jira-tasks.md` in a new verdict mode and ends
+  with exactly one line: `Verdict: READY FOR REFINEMENT`, or
+  `Verdict: REWORK REQUIRED — Story 1.2#2, …` naming each story and criterion. The
+  workflow routes on that line, never on its reading of the review, and never gives
+  the verdict itself. A missing error path blocks only a story with an action that can
+  fail — a save, a payment, a call to another system, a form, an import; elsewhere it
+  is a note, so nobody writes artificial failure criteria. Each story gets at most two
+  rework rounds, counted in a "Rework rounds" table of `.gates.md` keyed by story,
+  never by a number the Jira hook could read as Gate 2; then the user decides. A
+  change the user asks for is not a round. Gate 2 shows the verdict.
 - **The quality review judges how each criterion is written.** New Pass L, in Lite and
   Full mode, asks of every criterion whether QA can test it, whether two developers
   would build the same thing, whether it has numbers instead of adjectives, one

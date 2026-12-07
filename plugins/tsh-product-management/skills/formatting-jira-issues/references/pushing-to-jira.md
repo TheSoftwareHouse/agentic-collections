@@ -23,6 +23,9 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-business-analysis/scripts/che
 Ask nothing about the push while it reports a blocking finding; fix and run it again.
 Name every advisory finding and every skipped check in the gate question.
 
+When the orchestrator runs the workflow, the reviewer's verdict comes next, before
+the comparison: see its `review-gates-and-ledger.md`.
+
 **Then compare with Jira**, so the push never overwrites an edit made there since the
 import or the last push. With the Atlassian read tools, read every issue whose key is
 in `jira-tasks.md`, and, when the snapshot names a scope, the issues of that scope.

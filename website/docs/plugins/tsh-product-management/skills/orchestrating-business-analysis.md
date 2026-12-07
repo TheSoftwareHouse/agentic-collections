@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "588356f79b8481b341b552434fd7b65bec7d4b61450a54db8d544e81209c8262"
+sources_hash: "f0935b0143ebfa96bc2aa155e112333b1f8bff5853afdd9ec207e03d8d1bb11f"
 ---
 
 # Orchestrating Business Analysis
@@ -41,6 +41,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 - Never fan out roadmap planning.
 - Never guess where you could ask: exhaust the materials first, then ask.
 - Run the backlog check, `scripts/check_backlog.py`, before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding: a story with no acceptance criteria, broken criterion numbering or a repeated criterion, a question ID no register holds, a reference to nothing, a Jira field over 32,767 characters, or a change to a task protected at import. Its advisory findings — vague words, two behaviours in a criterion, no error path, open markers, closed questions still cited — are listed at the gate, a check it could not run is named as skipped, and its JSON goes to the quality reviewer verbatim.
+- Ask Gate 2 only after the `backlog-quality-reviewer` agent's `Verdict: READY FOR REFINEMENT`, routing on that last line and never giving the verdict itself. Each story gets at most two rework rounds, counted in a _Rework rounds_ table of `.gates.md` keyed by story, never by a number the Jira hook could read as Gate 2; then the user decides. A change the user asks for is not a round.
 - Ask every gate question as a briefing, by the plugin's `shared/asking-for-a-decision.md`: the decision, how it works today, what is already decided, the problem, at most three options and one recommendation, in that order, with the recommended option first. A small choice gets one line per block; the order and the recommendation stay.
 
 ## How it works
@@ -55,7 +56,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 8. Send the confirmed tasks, accepted findings, baseline and any existing roadmap to a single [`roadmap-planner`](/docs/plugins/tsh-product-management/agents/roadmap-planner), which applies [`planning-delivery-roadmaps`](/docs/plugins/tsh-product-management/skills/planning-delivery-roadmaps) and returns an in-memory proposal. Write it to `.roadmap-proposal.md`. The orchestrator may instead apply `planning-delivery-roadmaps` inline, and says that it did and why.
 9. Run Roadmap Review from the file and record the approval in the `1.75` row. Only then create or update `specifications/projects/<project-name>/roadmap.md`.
 10. Format for Jira with [`formatting-jira-issues`](/docs/plugins/tsh-product-management/skills/formatting-jira-issues) and save `jira-tasks.md`.
-11. Run Gate 2: first the backlog check on `jira-tasks.md`, with the import snapshot when the backlog came from Jira, until it reports no blocking finding, and the comparison with Jira, so nothing edited in Jira since the import or the last push is overwritten without a yes; then confirm the target project and push scope, and record the approval before any write call.
+11. Run Gate 2: first the backlog check on `jira-tasks.md`, with the import snapshot when the backlog came from Jira, until it reports no blocking finding; the reviewer's verdict, until its last line reads `Verdict: READY FOR REFINEMENT`, at most two rework rounds per story before the user decides; and the comparison with Jira, so nothing edited in Jira since the import or the last push is overwritten without a yes; then confirm the target project and push scope, and record the approval before any write call.
 12. Push, read the issues back to verify, archive the session artifacts and refresh the project baseline.
 
 The skill ends with exactly one suggested next step and the command to run, without running it. If the session ended before Gate 2, it names the gate it stopped at, the file that holds the current state, and how to resume.

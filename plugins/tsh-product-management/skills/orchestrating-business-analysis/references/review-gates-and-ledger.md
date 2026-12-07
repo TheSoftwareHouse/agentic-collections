@@ -122,6 +122,44 @@ question still cited, a field close to the limit.
 **The quality reviewer gets the JSON verbatim**, pasted into its prompt, never
 summarised.
 
+## The verdict before Gate 2
+
+After the backlog check passes, send `jira-tasks.md` to the `backlog-quality-reviewer`
+agent in **verdict mode**, with the check's JSON verbatim and the workshop sources
+(cleaned transcripts, `intent-brief.md`, the binding decisions when the project has a
+knowledge base). Route on its last line only:
+
+| Last line | Do |
+| --- | --- |
+| `Verdict: READY FOR REFINEMENT` | Go on to the comparison with Jira, then Gate 2. The Gate 2 question shows the verdict. |
+| `Verdict: REWORK REQUIRED — Story 1.2#2, …` | Fix each named story and criterion, add a round for each story in **Rework rounds**, run the backlog check again, then the verdict again. `#2` is the second criterion in that story's list. |
+| Anything else, or no verdict line | Send it back once, naming the missing line. Never read a verdict into prose. |
+
+**Show the verdict line verbatim**, on a line of its own, wherever you report it — to
+the user, and in the Gate 2 question. Never paraphrase it, shorten it or translate
+it: `Story 1.2#2` stays `Story 1.2#2`.
+
+**Two rework rounds per story.** A story whose third verdict would still be REWORK
+REQUIRED goes to the user instead, as a decision by
+`${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: fix it by hand, push it with
+the open findings named, or stop. A change the user asks for is not a round: record
+it as `user-directed` in the Note, then send the story to the verdict again — a
+verdict covers only the text it saw.
+
+Count the rounds in the ledger, in a table of their own **below** the gate table:
+
+```markdown
+## Rework rounds
+
+| Story | Rounds | Last verdict | Note |
+|---|---|---|---|
+| Story 1.2 | 1 | REWORK REQUIRED — Story 1.2#2 | — |
+```
+
+**The first column is always the story, never a number.** The Jira hook reads any
+row of `.gates.md` that opens with `| 2 |` as the Gate 2 row; a counter there would
+unlock Jira writes. For the same reason no new gate ever takes the number 2.
+
 ## Asking well
 
 **Every gate question is a decision question**, so it follows

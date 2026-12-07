@@ -49,6 +49,8 @@ rather than improvising it here.
 | NEVER | Fan out roadmap planning. Reconciliation needs the whole epic set in one context. |
 | NEVER | Guess where you could ask. Exhaust the materials first, then ask. |
 | MUST | Run the backlog check before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding. List its advisory findings at the gate, and hand its JSON to the quality reviewer verbatim. |
+| MUST | Ask Gate 2 only after the reviewer's `Verdict: READY FOR REFINEMENT` — or, once a story's two rework rounds are spent, after the user chose to push it with its open findings named — and show the verdict line verbatim, never paraphrased, there and wherever you report it. Route on that last line, never on your reading of the review. After two rework rounds on a story, the user decides; never a third round. |
+| NEVER | Give the verdict yourself: the conversation that wrote the backlog never reviews it. |
 | MUST | Ask every gate question by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: the six blocks, in order, and a recommendation, however short the question. |
 
 ## Reference Loading
@@ -120,7 +122,9 @@ epics or stories unless the user asks to continue.
     traceability, and save `jira-tasks.md`.
 11. **Gate 2.** First the **backlog check** on `jira-tasks.md`, with the import
     snapshot when one exists, until it reports no blocking finding; then the
-    **comparison with Jira**, which `formatting-jira-issues` runs, so nothing edited in
+    **verdict**: the `backlog-quality-reviewer` agent, in verdict mode, until its last
+    line reads `Verdict: READY FOR REFINEMENT`, at most two rework rounds per story;
+    then the **comparison with Jira**, which `formatting-jira-issues` runs, so nothing edited in
     Jira since the import or the last push is overwritten without a yes. Then confirm the
     target project and the scope of the push, and record the approval **before** any
     write call.
