@@ -58,7 +58,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "c61710746ae71201a8f3b16a68c3a702d3ad28d8c3c0ce3f1e207367b0406e19"
+sources_hash: "e4a1e1f0651f5b1c7f4141b439a655657fd9f0723c298866fa1bb081cda8c242"
 ---
 
 # Use cases
@@ -95,7 +95,7 @@ Sometimes the right first step is to understand the material, not to cut tickets
 
 ### Review an existing Jira backlog for gaps
 
-`analyze-materials` also accepts Jira issue keys or a project key. It imports the existing backlog into the same local format for iteration. [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) then builds a domain model of actors, entities and their relationships from the tasks and runs Lite or Full analysis passes over it, looking for gaps, missing edge cases and delivery-readiness problems.
+`analyze-materials` also accepts Jira issue keys or a project key. It imports the existing backlog into the same local format for iteration. [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) then builds a domain model of actors, entities and their relationships from the tasks and runs Lite or Full analysis passes over it, looking for gaps, missing edge cases and delivery-readiness problems, and judging whether each acceptance criterion can be tested as written.
 
 Every finding becomes a suggestion you accept or reject individually. All suggestions are written to `quality-review.md` before you are asked anything, and every disposition is recorded, rejected ones included. Tasks with a protected status (Done, Cancelled, PO APPROVE) are filtered out before the passes run.
 

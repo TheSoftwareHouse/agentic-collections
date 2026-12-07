@@ -5,7 +5,8 @@ potential gap or improvement that becomes a suggestion in step 6 of the skill.
 
 Lite mode runs **A, B, E, H, I**. Full mode runs **A through J**. Pass K runs in
 both modes when a project dictionary exists; with none, skip it and record the skip
-in the review output. Both modes then run the mandatory **Pass R**.
+in the review output. **Pass L runs in both modes.** Both modes then run the
+mandatory **Pass R**.
 
 Before running any pass, filter out every task whose status is Done, Cancelled or
 PO APPROVE. Those tasks may still be referenced as dependencies, but they generate
@@ -128,6 +129,50 @@ in the review output.
 "account holder"; a booking story sets status to "archived" when the entity's
 dictionary state set is Draft/Active/Closed.
 
+## Pass L — Criteria Quality
+
+Passes A to K look for what is missing; this pass asks whether the criteria that
+exist are any good. When the backlog check's JSON came with the task list, its
+advisory findings are leads here: judge each, never accept one unread.
+
+**For each criterion**, ask:
+
+1. Can QA test it without asking anyone what "correct" means?
+2. Could two developers read it and build different things?
+3. Is there a number where it uses an adjective — "fast", "a few", "large"?
+4. Does it carry exactly one behaviour? Two outcomes joined by "and" are two criteria.
+5. Does it keep "nothing found" apart from "the request failed"? An empty result must
+   never be shown when the request never arrived.
+6. Is its outcome observable by its actor? The actor may be a person or another
+   system: a response of an API, an error code, an event published, a file delivered
+   to a partner are observable outcomes, and valid criteria. Flag only internal
+   detail — a table, a column, a class, the order of calls — which belongs in the
+   technical notes.
+
+**Across sibling stories**, ask:
+
+- Does one story carry the retry, the time limit and the failure message for an API
+  while its sibling calling the same API has none of them?
+- Do several criteria put numbers on one screen that do not add up? Write that one
+  screen with concrete numbers and check that it closes.
+- Did removing an approval, suspension or waiting step expose a race it used to hide?
+  Ask what the step held that nothing holds now.
+- Does a new mandatory field skip the records loaded before launch?
+
+**Every finding comes with the rewrite**, not a comment: `MODIFY_STORY` with the
+criterion as it should read, or `ADD_ACCEPTANCE_CRITERION` for the criterion that is
+missing. **Never invent a value.** A number, a limit or the text of a message comes
+from a source — the task list, the transcript, the brief, the designs — and is quoted
+exactly. When no source gives it, the rewrite holds a visible placeholder, such as
+`<message text>` or `<limit in seconds>`, the suggestion is **Medium** confidence, and
+it proposes a question card for the person who can give the value.
+
+*Example patterns*: "inform the user" when an uploaded file is too large, with no
+text or limit in any source → THEN the user sees `<message text>` and the file is
+not stored, files over `<limit in MB>` refused, plus a question for the product owner; "the import is fast" →
+"the import of 10,000 rows completes within `<limit in seconds>`"; "THEN the user
+is saved in the users table" → THEN the new account can sign in.
+
 ## Pass R — Pre-Roadmap Delivery-Readiness (mandatory in both modes)
 
 Run on every non-protected epic, after the selected Lite or Full passes and before
@@ -174,4 +219,5 @@ ordinary finding per epic — not six findings per legacy epic.
 | I | Notification and Communication Gaps | High | NEW_STORY or ADD_ACCEPTANCE_CRITERION |
 | J | Domain-Specific Research | Low–Medium | Varies |
 | K | Terminology Consistency | High | MODIFY_STORY |
+| L | Criteria Quality | High; Medium when the rewrite holds a placeholder | MODIFY_STORY or ADD_ACCEPTANCE_CRITERION |
 | R | Pre-Roadmap Delivery-Readiness | High | MODIFY_EPIC |

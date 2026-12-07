@@ -6,7 +6,7 @@ description: Reviews an approved epic and story list for gaps, missing edge case
 sources:
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "d47e77a28e6f6577fc2f1fe765ce26dd6436d688a92ace38c15bee69b914a13f"
+sources_hash: "feee1cec73fbe0e6c2a21527a3d3ed91bd698daf8e0faaf88f531a91ec984a71"
 ---
 
 # Reviewing Backlog Quality
@@ -21,9 +21,10 @@ Runs a structured gap analysis over a Gate 1-approved task list and turns each f
 
 | Area | Coverage |
 | :-- | :-- |
-| **Review modes** | Lite is the default for small, low-risk workshops (roughly up to 3 epics and 12 stories) and runs passes A, B, E, H, I, K, then R. Full is for larger workshops, regulated domains, high-risk scope or on request, and runs A to J, K, then R |
-| **Analysis passes** | A entity lifecycle, B cross-feature state validation, C bulk operation idempotency, D actor dashboard completeness, E precondition guards, F third-party boundary clarity, G platform operations perspective, H error state and edge case coverage, I notification and communication gaps, J domain-specific research, K terminology consistency, R pre-roadmap delivery-readiness |
+| **Review modes** | Lite is the default for small, low-risk workshops (roughly up to 3 epics and 12 stories) and runs passes A, B, E, H, I, K, L, then R. Full is for larger workshops, regulated domains, high-risk scope or on request, and runs A to J, K, L, then R |
+| **Analysis passes** | A entity lifecycle, B cross-feature state validation, C bulk operation idempotency, D actor dashboard completeness, E precondition guards, F third-party boundary clarity, G platform operations perspective, H error state and edge case coverage, I notification and communication gaps, J domain-specific research, K terminology consistency, L criteria quality, R pre-roadmap delivery-readiness |
 | **Pass K** | Checks the task list against the project's domain dictionary. It runs in both modes only when a dictionary exists; otherwise the skip is recorded in the review output |
+| **Pass L** | Judges the criteria that exist, in both modes. Per criterion: can QA test it without asking what "correct" means, could two developers build different things, is there a number where it uses an adjective, does it carry one behaviour, does it keep "nothing found" apart from "the request failed", and is its outcome observable by its actor — a person or another system, so an API response, an error code, an event or a file delivered to a partner is valid, and only internal detail (tables, columns, classes, call order) is flagged. Across sibling stories: a retry or time limit in one story and not its sibling, numbers on one screen that do not add up, a race exposed by a removed waiting step, a mandatory field that skips records loaded at launch. Every finding carries the rewrite; a value no source gives is never invented — the rewrite holds a visible placeholder and the suggestion proposes a question |
 | **Pass R** | Mandatory on every non-protected epic in both modes. It checks the Epic Delivery Contract content from extraction and does not validate waves, tracks or allocation, which belong to roadmap planning |
 | **Pass J** | Uses `WebSearch` and `WebFetch` for domain research. Its findings are Medium or Low confidence, never High, and cite what was found. If neither tool is available the pass is skipped and the skip is stated |
 | **Suggestions** | Each has a confidence level (High, Medium or Low), an action type (`ADD_ACCEPTANCE_CRITERION`, `MODIFY_STORY`, `ADD_TECHNICAL_NOTE`, `NEW_STORY`, `NEW_EPIC` or `MODIFY_EPIC`) and the exact proposed text in the format `extracted-tasks.md` already uses. Overlapping findings merge into one suggestion naming all contributing passes |

@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/SKILL.md
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/SKILL.md
   - plugins/tsh-product-management/shared/locating-project-context.md
-sources_hash: "e55b4fecb8f53e7de39557d817d26cf6f995d0f27d9c0cdd2a902c24ba5a2777"
+sources_hash: "6463b0e8b20015bbea99d5c7ac1b504b97858349eefc76a8b08e9c6b9d9e19db"
 ---
 
 # Managing Open Questions

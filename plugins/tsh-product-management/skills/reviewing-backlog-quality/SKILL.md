@@ -35,13 +35,14 @@ access, for enrichment only.
 | MUST | Re-check the target's status immediately before applying an accepted suggestion, and log it as skipped if it became protected. |
 | NEVER | Modify the task list without an explicit accept from the user. |
 | NEVER | Mark a finding sourced from external research as High confidence. |
+| NEVER | Invent a value in a proposed rewrite — a number, a limit, a message text. Quote it from a source, or leave a visible placeholder and propose a question. |
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
-| [Analysis passes](./references/analysis-passes.md) | Before step 4 — always; it defines every pass, its findings and its defaults | Passes A–J and R, example patterns, confidence and action defaults |
+| [Analysis passes](./references/analysis-passes.md) | Before step 4 — always; it defines every pass, its findings and its defaults | Passes A–L and R, example patterns, confidence and action defaults |
 | [Quality review example](./references/quality-review-example.md) | Before writing `quality-review.md` in steps 7 and 9 | Report shape, suggestion format, disposition records |
 
 ## Execution Context
@@ -56,8 +57,8 @@ structured suggestions as your final message.
 
 | Mode | Use when | Active passes |
 | --- | --- | --- |
-| Lite | Default for small, low-risk workshops — roughly ≤3 epics and ≤12 stories, unless the user asks for Full | A, B, E, H, I, K, then R |
-| Full | Larger workshops, regulated domains, high-risk scope, or on request | A–J, K, then R |
+| Lite | Default for small, low-risk workshops — roughly ≤3 epics and ≤12 stories, unless the user asks for Full | A, B, E, H, I, K, L, then R |
+| Full | Larger workshops, regulated domains, high-risk scope, or on request | A–J, K, L, then R |
 
 Pass K runs in both modes only when a project dictionary exists; with none, skip it
 and record the skip in the review output.

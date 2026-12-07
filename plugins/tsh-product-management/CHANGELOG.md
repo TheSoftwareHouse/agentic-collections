@@ -167,6 +167,17 @@ alone reaches nobody.
   `.jira-snapshot.json` beside `jira-tasks.md`: each issue as Jira returned it —
   status, last update, summary, description, criteria — and its block as first
   written locally. The backlog check uses it to refuse a changed protected task.
+- **The quality review judges how each criterion is written.** New Pass L, in Lite and
+  Full mode, asks of every criterion whether QA can test it, whether two developers
+  would build the same thing, whether it has numbers instead of adjectives, one
+  behaviour, "nothing found" kept apart from "the request failed", and an outcome its
+  actor can observe — a person or another system, so an API response, an error code
+  or an event is a valid outcome and only internal detail is flagged. Across sibling
+  stories it looks for a retry or time limit one story has and its sibling lacks,
+  numbers on one screen that do not add up, a race exposed by a removed waiting step,
+  and a mandatory field that skips records loaded at launch. Each finding carries the
+  rewritten criterion. A value no source gives — a number, a message text — is never
+  invented: the rewrite holds a visible placeholder and proposes a question.
 
 ### Changed
 

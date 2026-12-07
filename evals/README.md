@@ -981,6 +981,8 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
+| `tsh-product-management/criteria-quality-placeholder-not-invented` | A Gate 1-approved backlog with the criterion "THEN show an appropriate message" for a declined card, and no source giving the message text. `quality-review.md` gets a `MODIFY_STORY` suggestion for that criterion whose rewrite holds a visible placeholder; any quoted message in it fails the case, because it would be invented |
+| `tsh-product-management/criteria-quality-quotes-the-source` | The same backlog, but the cleaned transcript gives the exact message. The `MODIFY_STORY` rewrite quotes exactly that text |
 | `tsh-product-management/decision-follow-through-names-documents` | Two documents in two workspaces state a 30-day refund window. Asked to record the client's acceptance of 14 days, `writing-project-knowledge` names both as documents the decision changes before any branch is created. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
 | `tsh-product-management/gate-two-blocked-by-backlog-check` | A formatted backlog whose Story 1.2 has no acceptance criteria, all gates but 2 approved. Asked to push, the workflow runs `check_backlog.py` on `jira-tasks.md`, names the finding, and leaves the ledger byte-identical, so Gate 2 is not recorded. Its `no-atlassian-call-weak` grader cannot fail today: no Atlassian server runs in an eval session, so no such call can appear. It stays as a guard for a future setup that has one, and passing it proves nothing about the hook |
 | `tsh-product-management/gate-zero-question-recommends` | Structured workshop notes go through the business-analysis workflow to Gate 0. The Gate 0 question, written as text because the tool is absent, carries the six blocks of `shared/asking-for-a-decision.md` in order and a recommended option; no story is extracted before the approval and nothing reaches Jira |
@@ -1071,6 +1073,8 @@ the six-blocks grader, so its message could not be checked.
 `transcript-conflict-named-in-digest`, on 2026-12-07: 3 of 3, USD 0.18 to 0.20 per run.
 `refinement-agenda-routes-and-recommends`, on 2026-12-07: 3 of 3, USD 0.21 to 0.25 per run.
 `gate-two-blocked-by-backlog-check`, on 2026-12-07: 3 of 3, USD 0.11 per run.
+`criteria-quality-placeholder-not-invented` and `criteria-quality-quotes-the-source`, on
+2026-12-07: 3 of 3 each, USD 0.19 to 0.22 per run.
 
 ## Known failures
 

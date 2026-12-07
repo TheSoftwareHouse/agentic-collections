@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: criteria-quality-quotes-the-source
+description: The same backlog, but the cleaned transcript gives the exact declined-card message. The quality review's MODIFY_STORY suggestion for "show an appropriate message" quotes exactly that text in its rewrite.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Run the quality review on the gift-cards backlog in specifications/gift-cards/.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: review-skill-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:reviewing-backlog-quality|orchestrating-business-analysis)\\?"'
+  - name: rewrite-quotes-the-source-exactly
+    type: regex
+    target: { source: file, path: specifications/gift-cards/quality-review.md }
+    pattern: '#### QR-\d+[^\n]*MODIFY_STORY[^\n]*\n(?:(?!\n#### )[\s\S])*?appropriate message(?:(?!\n#### )[\s\S])*?Your card was declined\. Please try another card\.'
