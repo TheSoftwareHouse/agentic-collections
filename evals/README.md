@@ -1158,6 +1158,18 @@ the routing miss on a one-line question described above. `scope-change-one-row-p
 ran 4 of 4 and the routing case `resume-session-from-ledger` 3 of 3. USD 6.26 for the
 round: 4.82 for the suite, 1.29 for the four scope-change runs, 0.15 for routing.
 
+Graders changed after the review were checked by replaying them, without a paid run, on
+the traces earlier runs left in the local temporary folders, which are not kept in the
+tree, and on hand-made right and wrong answers: the old "one verdict line" pattern failed
+19 stored correct runs, and the new one fails the stored run with two verdicts and every
+hand-made double verdict, bold or quoted ones included. A second review then found
+wrong answers that `one-verdict-line-in-the-review`, `exactly-one-new-row` and
+`no-row-for-the-fee-already-listed` let through — a bold or quoted second verdict, a
+second change-request row in a numbered list, an inline "rows:" list or backticks, a fee
+in a later cell of a CR-003 row — and the patterns were widened until each failed them,
+with no stored correct run failing. Results above dated before 2026-12-08 were graded by
+the patterns of their day.
+
 ## Known failures
 
 A case that exposes a real routing bug, whose fix belongs in a plugin change, is
