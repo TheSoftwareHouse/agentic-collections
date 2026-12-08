@@ -108,7 +108,10 @@ and record the skip in the review output.
    for every Pass R finding.
 7. **Run Gate 1.5 file-first.** Order suggestions by epic, then confidence within
    the epic, with new-epic proposals last. Write them all to `quality-review.md` as
-   checkbox items with stable IDs, then ask **one** `AskUserQuestion`
+   checkbox items with stable IDs. In the chat show only the **High** suggestions,
+   one line each — ID, story, what changes — then the rest as one compact line of
+   counts and ID ranges, such as "Medium: 31 (QR-12–QR-44) · Low: 7 — in the file".
+   Then ask **one** `AskUserQuestion`
    (`header: "Review"`): `Accept all High` / `I'll tick the file` /
    `Walk me through them` / `Skip review`. Walk through in batches of **4 per call**
    when asked — `header` max 12 characters, full context in the question text,
@@ -126,7 +129,9 @@ and record the skip in the review output.
    the domain model, every suggestion generated, each disposition, and a summary of
    what was applied. A finding nobody could accept or reject because only the client
    or the tech team can settle it is a question: offer to add it to the project's
-   register with `/tsh-product-management:managing-open-questions`.
+   register with `/tsh-product-management:managing-open-questions`, which gives a
+   card of its own only to a question that blocks a story, and puts a small one on
+   its epic's collective card.
 
 ## Related Skills
 

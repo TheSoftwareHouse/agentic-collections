@@ -45,7 +45,8 @@ alone reaches nobody.
   tech team, `questions/README.md`, or the workshop folder's until the project has a
   knowledge base, which it then moves to with the same IDs. A question lives only
   there: the backlog's open questions go to it at Gate 1, and the backlog keeps only
-  their IDs. Closing a question rewrites every document in
+  their IDs. A card of its own is only for a question that blocks a story; a small one
+  is a point on its epic's collective card. Closing a question rewrites every document in
   `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
@@ -84,6 +85,8 @@ alone reaches nobody.
   `docs/product/known-traps.md`. A finding cites the trap it comes from.
 - **Stories follow a few writing rules**: roles, never people; a source is a document and
   its place, never a person; long criteria grouped under headings.
+- **Gate 1.5 shows the High suggestions in the chat**, one line each, and the rest as
+  one line of counts and ID ranges; the file still holds every suggestion.
 - **Pass L, "Criteria Quality", judges how each criterion is written**, and gives the
   rewritten criterion. A value no source gives is never invented: the rewrite holds a
   placeholder and proposes a question.

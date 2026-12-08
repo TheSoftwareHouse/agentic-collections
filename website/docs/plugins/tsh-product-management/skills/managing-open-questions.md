@@ -54,9 +54,9 @@ Statuses are `open`, `asked` with the date and where, and `answered` while the w
 
 | Severity | Rule                                                                                                                         |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| MUST     | One register per project; a register in a workshop folder is offered to move into the knowledge base                         |
+| MUST | One register per project, and a question lives only there, never also as a list in a backlog; a register in a workshop folder moves into the knowledge base with its IDs unchanged |
 | MUST     | Search the knowledge base and the workshop material before adding a card                                                    |
-| MUST     | One question per card; a technical fact and the business choice it forces are two cards, the fact first                    |
+| MUST | One question per card, and a card of its own only for a question that blocks a story and the sources do not settle; a technical fact and the business choice it forces are two cards, the fact first. A small question that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`, which a story cites by its ID |
 | NEVER    | Delete a closed row, reuse an ID, or add a card for a question the register already holds                                    |
 | NEVER    | Close a card before the answer is where the work reads it                                                                    |
 | NEVER    | Invent an answer, an owner, or who said something                                                                            |

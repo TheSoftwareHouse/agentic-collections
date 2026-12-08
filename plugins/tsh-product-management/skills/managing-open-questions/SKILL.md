@@ -21,7 +21,7 @@ the sources are exhausted, and closed only once the work carries the answer.**
 | --- | --- |
 | MUST | One register per project, and a question lives only there: the knowledge base's `questions/` when the project has one, otherwise the workshop folder's local register. Never in both, and never as a list of a backlog's own — a backlog cites the ID. A local register moves into the knowledge base with its IDs unchanged. Never start a second one. |
 | MUST | Search the knowledge base and the workshop material before adding a card, and record what they settle under *Already checked*. A question the sources answer gets no card. |
-| MUST | One question per card. A technical fact and the business choice it forces are two cards, the fact first. |
+| MUST | One question per card, and a card of its own only for a question that blocks a story and that the sources do not settle. A technical fact and the business choice it forces are two cards, the fact first. A small question that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`. |
 | MUST | Read the register's own rules — its `README.md`, or the local file's header — before writing; they outrank this skill. |
 | NEVER | Delete a closed row, reuse an ID, or add a card for a question the register already holds, open or closed. |
 | NEVER | Close a card before the answer is where the work reads it: a story, a document, a decision record. Closing rewrites every citation of its ID under `docs/` in the same change. |
@@ -83,7 +83,9 @@ register is edited in place.
 3. **Fill the card** from the register's template: the section by who can answer; who
    answers, by name only when the person gives it; what it blocks; *Already checked*
    with what step 2 settled and where it stopped; for a choice, two or three options
-   that genuinely differ and a recommendation.
+   that genuinely differ and a recommendation. **A question that blocks no story**
+   becomes the next point on its epic's collective card instead, created by the
+   template the first time; it keeps the card's ID, and a story cites the card.
 4. **Name the section owner** when the register says `not named yet`: ask the person,
    and write the answer into **Owners** in the same change.
 5. **Write**: the next ID, one above the highest in every file of the register, open
@@ -91,14 +93,15 @@ register is edited in place.
    when it moves; the card under its section; its row in the table under **Open**,
    status `open`; and the recounted line above the table.
 
-**Several questions at once** — the drafts a gate hands over, such as the backlog's
-open questions at Gate 1 — go through steps 1 to 4 each, and are written in one
-change: one branch in a knowledge base, never one per question. Report which got a
-card, which were answered from the sources, and each ID, so the backlog can cite it.
+**Several questions at once**, such as the backlog's at Gate 1: steps 1 to 4 for each,
+then one change for all, never a branch per question. Report each ID, so the backlog
+can cite it, and what the sources answered.
 
 ### Answer
 
 1. **Find the card** by its ID; without one, match by content and show the match first.
+   On a collective card, find the point; it takes its answer in place and the card
+   stays open while any point has none.
 2. **Check that the answer answers the question.** A partial answer goes into
    *Answer* as it came, the status stays `asked`, and you say what is still missing.
 3. **Check it against what binds.** An answer that contradicts a decision record with a
@@ -112,7 +115,8 @@ card, which were answered from the sources, and each ID, so the backlog can cite
 
 ### Close
 
-1. **Confirm where the answer went.** The person names it: a story and criterion, a
+1. **Confirm where the answer went** — for a collective card, every point's. The
+   person names it: a story and criterion, a
    tracker key, a document, a decision record. When it is a file you can read — a
    local backlog file, a document in the knowledge base — read it, and check the
    answer is there and nothing still waits on this ID. Anything missing: stop and say

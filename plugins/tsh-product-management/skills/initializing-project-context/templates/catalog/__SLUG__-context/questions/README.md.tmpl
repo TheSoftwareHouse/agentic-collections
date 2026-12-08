@@ -63,12 +63,28 @@ table under [Open](#open).
 **Answer.** —
 ```
 
+A question that blocks no story gets no card of its own: it is a point on its epic's
+**collective card**, one per epic, in the section of whoever answers most of its points.
+
+```markdown
+#### Q-014 · Open points — Epic 2: <epic title>
+
+**Status:** open · **Raised:** <role>, YYYY-MM-DD · **Answers:** <person and role> · **Blocks:** no story; Epic 2
+
+1. <A small question, in one sentence.> **Answer.** —
+2. <...> **Answers:** <only when someone else answers this point> **Answer.** —
+```
+
+A story or a document cites the card, `Q-014`. The card closes when every point has
+its answer where the work reads it; a point answered earlier keeps its answer on the
+card until then.
+
 | Field | Rule |
 | --- | --- |
 | ID | `Q-` and a three-digit number, one above the highest in any file of this folder, open or closed. Never reused. A project may pick another prefix before the first question, never after it. |
 | Section | By who can answer, not by topic. A question that needs a technical fact and then a business choice is two cards, the fact first. |
 | Answers | Who is asked. On a tech card, the client when only the client knows. |
-| Blocks | The story and criterion, epic, or document that waits for the answer, with a tracker key where the project uses one. A question that blocks nothing does not belong here. |
+| Blocks | The story and criterion, epic, or document that waits for the answer, with a tracker key where the project uses one. A question that blocks no story is a point on its epic's collective card. |
 | Options, Recommendation | Only when the answer is a choice; a question about a fact leaves both out. A question with one possible answer is a requirement, not a question. |
 | Answer | What came back, who said it, when, and where: a meeting, an e-mail, a call. |
 
