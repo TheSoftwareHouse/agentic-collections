@@ -191,18 +191,45 @@ REOPENABLE = ("done", "po approve")
 
 
 def split_changelog(block):
-    """(the block without its Changelog section, the section) — the section runs from
-    its heading to the end of the code fence it sits in."""
+    """(the block without its Changelog section, the section). The section counts only
+    inside the Description field's code fence, from its heading to the fence's end, so it
+    is always the last part of the Description. An `h2. Changelog` line anywhere else — in
+    the Acceptance Criteria, after a fence — stays part of the body, and a change there
+    blocks like any other."""
     lines = block.splitlines()
-    start = next((i for i, l in enumerate(lines) if CHANGELOG_RE.match(l)), None)
+    desc = next((i for i, l in enumerate(lines) if re.match(r"^\*\*Description\*\*:", l)), None)
+    open_at = next((i for i in range(desc + 1, len(lines)) if lines[i].strip().startswith("```")), None) \
+        if desc is not None else None
+    close_at = next((i for i in range(open_at + 1, len(lines)) if lines[i].strip().startswith("```")), None) \
+        if open_at is not None else None
+    if close_at is None:
+        return normalise(block), ""
+    start = next((i for i in range(open_at + 1, close_at) if CHANGELOG_RE.match(lines[i])), None)
     if start is None:
         return normalise(block), ""
-    end = next((i for i in range(start + 1, len(lines)) if lines[i].strip().startswith("```")), len(lines))
+    end = close_at
     head = lines[:start]
     while head and not head[-1].strip():
         head.pop()
     body = head + lines[end:]
     return normalise("\n".join(body)), normalise("\n".join(lines[start:end]))
+
+
+def new_entries(log_then, log_now):
+    """True when log_now is log_then with one or more whole entries added after it, each
+    opening with an `h3.` line: an existing entry is never edited, and a bare heading with
+    no entry is no change."""
+    if log_then:
+        if not log_now.startswith(log_then + "\n"):
+            return False
+        added = log_now[len(log_then):]
+    else:
+        lines = log_now.splitlines()
+        if not lines or not CHANGELOG_RE.match(lines[0]):
+            return False
+        added = "\n".join(lines[1:])
+    first = next((l for l in added.splitlines() if l.strip()), None)
+    return first is not None and first.strip().startswith("h3.")
 
 
 def normalise(block):
@@ -387,8 +414,7 @@ def check(backlog, questions, snapshot):
                 status = str(issue.get("status", "")).strip().lower()
                 body_now, log_now = split_changelog(current[key])
                 body_then, log_then = split_changelog(before)
-                if status in REOPENABLE and body_now == body_then and log_now != log_then \
-                        and log_now.startswith(log_then):
+                if status in REOPENABLE and body_now == body_then and new_entries(log_then, log_now):
                     add("advisory", "reopen-by-changelog", key, None,
                         f"{key} ({issue['status']}) has a new Changelog entry: the push moves it to To Do "
                         f"with a comment, and the Gate 2 row must list `reopen {key}` as an item of its own.")

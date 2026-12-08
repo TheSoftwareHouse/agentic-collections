@@ -26,7 +26,7 @@ sources:
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "0366200223f173f12af8b9c5e2ef27c77198dca179bd9b4306396220365618ff"
+sources_hash: "56be1f68614bf31e0c18186131e8eee686e26b62b0e6a6bc8202f8e4c3197455"
 ---
 
 # Business analysis

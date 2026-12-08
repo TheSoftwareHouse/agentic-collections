@@ -32,9 +32,11 @@ alone reaches nobody.
   their names on the bundled Atlassian server — never a delete, an edit or removal of an
   existing comment, or a call through `executeDestructive` — and a key Cancelled in any
   live block stays closed.
-- **The backlog check allows a new Changelog entry on such a task** and blocks any other
-  change to it, and the comparison with Jira says a local change "will go as a Changelog
-  entry".
+- **The backlog check allows a new Changelog entry on such a task** — a new `h3.` entry
+  at the end of the Description — and blocks any other change to it, an edit of an
+  earlier entry included; the comparison with Jira says a local change "will go as a
+  Changelog entry". The Jira write guard checks that a reopen is approved, not what the
+  edit sends: the frozen body rests on the backlog check.
 
 ## [0.7.0] - 2026-12-07
 

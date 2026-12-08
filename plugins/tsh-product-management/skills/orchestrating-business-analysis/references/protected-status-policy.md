@@ -34,7 +34,8 @@ h3. 2026-12-01 — <what changed, in one line>
 
 A later change adds an `h3.` entry below the earlier ones; an entry is never edited
 or removed. The backlog check allows exactly this change on a Done or PO APPROVE
-task and blocks any other. For a task in progress the freeze is this policy's rule
+task and blocks any other. The Jira write guard checks only that a reopen is approved,
+not what the edit sends: the frozen body rests on the backlog check before Gate 2. For a task in progress the freeze is this policy's rule
 alone: neither the backlog check nor the comparison with Jira tells a body edit of
 an in-progress task from any other change, so the skills keep to it themselves.
 
