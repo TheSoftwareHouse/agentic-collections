@@ -35,8 +35,10 @@ no snapshot given or none at the path given, criteria not written in English (th
 wording heuristics are English only).
 
 A backlog the script cannot read is never passed and never blocked. When it finds no
-story heading (`### Story 1.2: <title>`), it runs no story or reference check at all —
-they would report every reference as broken — and says "format not recognised". When
+story heading (`### Story 1.2: <title>`), it runs no story, reference or question check
+— they would report every reference as broken — and says "format not recognised"; the
+Jira field and protected-task checks need no story heading and still run, so a changed
+protected task blocks first. When
 the backlog cites a question ID in another form than Q-NNN, such as OQ-3 or Q-12, the
 register cannot be checked for it: those IDs are named, "format not recognised", and
 are never treated as unknown. Either way the report carries `not_recognised` and the
@@ -61,8 +63,9 @@ PROTECTED = ("done", "cancelled", "canceled", "po approve")
 JIRA_TEXT_LIMIT = 32767
 JIRA_TEXT_MARGIN = 32000
 QUESTION_RE = re.compile(r"\bQ-\d{3,}\b")
-# A question ID in some other form: OQ-3, Q-12, BQ-7. A quarter ("Q1") has no hyphen.
-OTHER_QUESTION_RE = re.compile(r"\b[A-Z]{0,3}Q-\d+\b")
+# A question ID in some other form: OQ-3, Q-12. A quarter ("Q1") has no hyphen, and a Jira
+# key of a project whose key merely ends in Q (HQ-7, FAQ-1) is not a question.
+OTHER_QUESTION_RE = re.compile(r"\b(?:OQ|Q)-\d+\b")
 JIRA_KEY_FIELD_RE = re.compile(r"^\*\*Jira Key\*\*:\s*([A-Z][A-Z0-9]+-\d+)\s*$")
 NOT_RECOGNISED = "format not recognised"
 STORY_REF_RE = re.compile(r"\bStory (\d+\.\d+)\b")
@@ -214,10 +217,14 @@ def check(backlog, questions, snapshot):
 
     stories = [t for t in tasks if t.kind == "story"]
     if not stories:
+        # Story, reference and question checks would report every reference as broken,
+        # so they do not run. The Jira field and protected-task checks need no story
+        # heading and still run: a changed Done task blocks whatever the headings say.
         skipped.append({"check": "backlog-format",
                         "reason": f"{NOT_RECOGNISED}: no story heading of the form "
-                                  "`### Story 1.2: <title>` was found, so no story or reference check ran"})
-        return report(path, fmt, stories, blocking, advisory, skipped)
+                                  "`### Story 1.2: <title>` was found, so no story, reference or "
+                                  "question check ran"})
+    ref_lines = lines if stories else []
     story_ids = {t.ident for t in stories}
     for t in stories:
         where = f"Story {t.ident}"
@@ -257,7 +264,7 @@ def check(backlog, questions, snapshot):
 
     in_heading = re.compile(r"^#{2,4}\s")
     fence_open = False
-    for no, raw in enumerate(lines, 1):
+    for no, raw in enumerate(ref_lines, 1):
         if raw.strip().startswith("```"):
             fence_open = not fence_open
         line = strip_code(raw)
@@ -284,9 +291,9 @@ def check(backlog, questions, snapshot):
             add("advisory", "open-marker-without-question", f"line {no}", no,
                 "An open marker names no question; cite the card, or settle it.")
 
-    cited = {(m.group(0), no) for no, l in enumerate(lines, 1) for m in QUESTION_RE.finditer(l)}
+    cited = {(m.group(0), no) for no, l in enumerate(ref_lines, 1) for m in QUESTION_RE.finditer(l)}
     jira_keys = {m.group(1) for l in lines for m in [JIRA_KEY_FIELD_RE.match(l)] if m}
-    other = sorted({(m.group(0), no) for no, l in enumerate(lines, 1) for m in OTHER_QUESTION_RE.finditer(l)
+    other = sorted({(m.group(0), no) for no, l in enumerate(ref_lines, 1) for m in OTHER_QUESTION_RE.finditer(l)
                     if not QUESTION_RE.fullmatch(m.group(0)) and m.group(0) not in jira_keys},
                    key=lambda x: x[1])
     if other:

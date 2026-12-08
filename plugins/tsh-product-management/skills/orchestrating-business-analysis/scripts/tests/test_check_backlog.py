@@ -379,6 +379,21 @@ class CheckBacklog(unittest.TestCase):
         self.assertIn("Q-12", reason)
         self.assertNotIn("Q-002", reason, "a Q-NNN ID is still checked against the register")
 
+    def test_a_changed_protected_task_blocks_even_without_story_headings(self):
+        # Task headings instead of story headings: the format is not recognised, but a
+        # Done task changed since the import still blocks, as the snapshot shows.
+        tasks = JIRA.replace("### Story 1.1: Customer buys a gift card", "### Task: Customer buys a gift card").replace(
+            "### Story 1.2: Gift card terms 🔒", "### Task: Gift card terms 🔒")
+        snap = self.snapshot(tasks)
+        changed = tasks.replace("The terms page states the 12-month validity", "The terms page states the 24-month validity")
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+        self.assertEqual(report["summary"]["stories"], 0)
+
+    def test_a_jira_key_of_a_project_ending_in_q_is_not_a_question(self):
+        code, report, _ = self.check(EXTRACTED + "\nRelated: HQ-7, FAQ-1 and SQ-12 in the other projects.\n")
+        self.assertEqual((code, report["not_recognised"]), (0, []))
+
     def test_a_blocking_finding_still_blocks_beside_an_unrecognised_id(self):
         register = self.write("questions.md", REGISTER)
         text = EXTRACTED + "\nWaits on OQ-3 and on Q-009.\n"
