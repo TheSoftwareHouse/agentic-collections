@@ -77,7 +77,9 @@ Write in a person's clone of one is denied once the clone has a remote, and the 
 names `writing-project-knowledge`. It acts only in a repository with a
 `.tsh-worktree-only` file at its root, which every knowledge base created by
 `initializing-project-context` has; any other repository is left alone, and a team that
-works on branches in its clone deletes the file. A shell command that writes the file,
+works on branches in its clone deletes the file. A file the clone's `.gitignore`
+ignores, such as a business-analysis session's `specifications/`, goes through, and a
+new knowledge base's `.gitignore` lists that folder. A shell command that writes the file,
 such as `sed -i`, a redirect or `cp`, is not covered. The skills never write that way. A
 shell write that changes a committed file leaves the clone with uncommitted changes,
 which the sync reports on every read, and it stops updating the clone until they are

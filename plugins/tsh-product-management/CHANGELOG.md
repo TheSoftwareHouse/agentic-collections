@@ -34,7 +34,9 @@ alone reaches nobody.
   merged or how far a clone is behind, or writes that into a file, it syncs again.
 - **An agent's Edit or Write lands in a knowledge base only in a write worktree.** A hook
   denies one in the main checkout of a knowledge base that has a remote and a
-  `.tsh-worktree-only` file; a shell command is not covered.
+  `.tsh-worktree-only` file; a shell command is not covered. A file git ignores, such as
+  a business-analysis session's `specifications/`, may stay in the clone, and a new
+  knowledge base's `.gitignore` ignores that folder.
 - **A change after a push goes onto a new branch.** `commit` refuses a branch that was
   pushed, unless the person names it and confirms its pull request is still open
   (`--append`); `push` never brings back a branch deleted from origin.
@@ -83,8 +85,8 @@ alone reaches nobody.
 
 - **An existing knowledge base gets the new files only when its owner copies them** from
   a freshly scaffolded one: the "How this knowledge base is read" section,
-  `.tsh-worktree-only`, `scripts/`, `.githooks/`, `bitbucket-pipelines.yml` and the two
-  conventions.
+  `.tsh-worktree-only`, `.gitignore`, `scripts/`, `.githooks/`, `bitbucket-pipelines.yml`
+  and the two conventions.
 - **The `DEPRECATED` banner names why the document is kept**: `Retained because:
   <reason>`.
 - **The pipeline of a new knowledge base runs `check_repo.py`**, so the pipeline, the hook

@@ -155,6 +155,9 @@ def main():
                                 ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py")),
               r[1][-300:])
         check("Bitbucket pipeline shipped", (ctx / "bitbucket-pipelines.yml").is_file())
+        ignore = ctx / ".gitignore"
+        check(".gitignore keeps a session's specifications/ out of git",
+              ignore.is_file() and "specifications/" in ignore.read_text().splitlines())
         code, out = scaffold("--slug", "acme", "--parent", tmp / "empty", cwd=tmp)
         check("second run creates nothing", code == 0 and "Created (0)" in out, out[-200:])
         if with_claude:

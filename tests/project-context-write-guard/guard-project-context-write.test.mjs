@@ -6,7 +6,7 @@
 // Each test spawns the real hook with a PreToolUse payload on stdin. The repositories are
 // local `git init` folders in a throwaway directory; a "remote" is a path that is never
 // contacted, and git runs with a fake identity and no global or system config. No test
-// fetches or pushes. Claude Code's matcher in hooks.json is checked by hand (see
+// fetches or pushes. The hook itself runs `git check-ignore`, which reads only the clone. Claude Code's matcher in hooks.json is checked by hand (see
 // .claude/rules/project-context-contract.md).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -44,13 +44,14 @@ function repo(name, files, { remote = true } = {}) {
 
 const KB_FILES = {
   ".tsh-worktree-only": "marker\n",
+  ".gitignore": "specifications/\n",
   "CLAUDE.md": "# acme-context\n",
   "docs/README.md": "# Areas\n",
   "docs/decisions/README.md": "# Decisions\n",
 };
 
-function run(payload) {
-  const r = spawnSync(process.execPath, [HOOK], { input: JSON.stringify(payload), encoding: "utf8" });
+function run(payload, hookEnv = env) {
+  const r = spawnSync(process.execPath, [HOOK], { input: JSON.stringify(payload), encoding: "utf8", env: hookEnv });
   assert.equal(r.status, 0, r.stderr);
   if (r.stdout.trim() === "") return "allow";
   return JSON.parse(r.stdout).hookSpecificOutput.permissionDecision;
@@ -137,4 +138,40 @@ test("a payload without a file path, or one that is not JSON, is allowed", () =>
   const r = spawnSync(process.execPath, [HOOK], { input: "not json", encoding: "utf8" });
   assert.equal(r.status, 0);
   assert.equal(r.stdout, "");
+});
+
+test("a file the knowledge base's .gitignore ignores is allowed in the main checkout", () => {
+  // A business-analysis session run in the clone keeps its working files there.
+  assert.equal(write(path.join(kb, "specifications", "refunds", ".gates.md")), "allow");
+  assert.equal(edit(path.join(kb, "specifications", "refunds", "jira-tasks.md")), "allow");
+  assert.equal(write("specifications/refunds/.jira-snapshot.json", kb), "allow");
+});
+
+test("a tracked file under an ignored folder is still denied", () => {
+  const dir = repo("forced-context", KB_FILES);
+  mkdirSync(path.join(dir, "specifications"), { recursive: true });
+  writeFileSync(path.join(dir, "specifications", "kept.md"), "tracked\n");
+  git(dir, "add", "--force", "specifications/kept.md");
+  git(dir, "commit", "--quiet", "-m", "track one");
+  assert.equal(edit(path.join(dir, "specifications", "kept.md")), "deny");
+});
+
+test("when git cannot say whether a file is ignored, the edit is denied", () => {
+  // No git on PATH: check-ignore cannot run, so an ignored path is not taken as ignored.
+  const payload = {
+    tool_name: "Write",
+    cwd: root,
+    tool_input: { file_path: path.join(kb, "specifications", "refunds", ".gates.md"), content: "x\n" },
+  };
+  assert.equal(run(payload, { PATH: path.join(root, "no-git-here") }), "deny");
+});
+
+test("the denial says where a session's own working files may stay", () => {
+  const r = spawnSync(process.execPath, [HOOK], {
+    input: JSON.stringify({ tool_name: "Edit", cwd: root, tool_input: { file_path: path.join(kb, "CLAUDE.md") } }),
+    encoding: "utf8",
+  });
+  const reason = JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason;
+  assert.match(reason, /specifications\//);
+  assert.match(reason, /\.gitignore/);
 });
