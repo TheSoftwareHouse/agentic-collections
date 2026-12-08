@@ -132,7 +132,8 @@ jobs:
           curl -fsSL https://claude.ai/install.sh | bash -s 2.1.280
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Offline by construction: temporary HOME, a fake git identity, no credential helper,
-      # no SSH agent, and no clone, fetch, pull or push. See .claude/rules/project-context-contract.md.
+      # no SSH agent, and no clone, fetch or pull from a server; the only pushes go to a local
+      # --bare folder. See .claude/rules/project-context-contract.md.
       - name: Project-context contract tests
         run: python3 tests/project-context/test_project_context.py -v
       - name: Init scaffold smoke test

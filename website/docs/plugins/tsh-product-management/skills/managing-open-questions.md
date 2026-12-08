@@ -9,6 +9,9 @@ sources:
   - plugins/tsh-product-management/skills/analyzing-discovery-context/SKILL.md
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/SKILL.md
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/SKILL.md
+  - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
+  - plugins/tsh-product-management/skills/preparing-refinement-agendas/SKILL.md
+  - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/shared/locating-project-context.md
 sources_hash: "0863f8333c00433066e05ab431290c52982c78ec68b7433fffea9ede0d4e1876"
 ---
@@ -17,7 +20,7 @@ sources_hash: "0863f8333c00433066e05ab431290c52982c78ec68b7433fffea9ede0d4e1876"
 
 **Plugin:** [TSH Product Management](/docs/plugins/tsh-product-management/)  
 **Invoke:** `/tsh-product-management:managing-open-questions` (also model-invocable: it routes on "add this to the open questions", "the client answered Q-007", "close Q-004", "what is still open with the client")  
-**Used by:** [Analyzing Discovery Context](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context), [Processing Workshop Transcripts](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) and [Reviewing Backlog Quality](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) offer it for the questions they leave unanswered. No agent loads it.
+**Used by:** [Analyzing Discovery Context](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context), [Processing Workshop Transcripts](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) and [Reviewing Backlog Quality](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) offer it for the questions they leave unanswered. [Detecting Scope Changes](/docs/plugins/tsh-product-management/skills/detecting-scope-changes) adds a card by its rules for each question a change request raises, and [Preparing Refinement Agendas](/docs/plugins/tsh-product-management/skills/preparing-refinement-agendas) cites the cards on its agenda and offers it for a new one. [Orchestrating Business Analysis](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) points its backlog check at the register it keeps. No agent loads it.
 
 Keeps one register per project of the questions only the client or the tech team can answer. It prevents two failures: a register full of questions someone could have answered by reading, and an answer that arrives and never reaches the story it blocked. A card is written only after the sources are exhausted, and closed only once the work carries the answer.
 

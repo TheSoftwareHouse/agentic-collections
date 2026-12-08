@@ -6,6 +6,10 @@ description: Read-only worker agent that reads a located project knowledge base 
 sources:
   - plugins/tsh-product-management/agents/project-context-librarian.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
+  - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
+  - plugins/tsh-product-management/skills/processing-workshop-transcripts/SKILL.md
+  - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
+  - plugins/tsh-product-management/skills/preparing-refinement-agendas/SKILL.md
 sources_hash: "07ef0abf80f1728cf805c416aaf4c71dfd529778a9fc0bd0aceac46ada74cb47"
 ---
 
@@ -41,6 +45,8 @@ Its final message is the return value, in four parts, each with "none" when empt
 ## Used by
 
 [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) sends it every lookup whose topic sits in two or more workspaces, however short the documents, and any that would read more than a few documents. A question that one workspace or one or two files answer, the skill reads itself.
+
+Four more skills send it a lookup whose topic sits in two or more workspaces, by the same rule: [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), to find the documents a change touches; [`processing-workshop-transcripts`](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts), to check a cleaned transcript's decisions against the knowledge base; [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions), to check whether the sources already answer a question; and [`preparing-refinement-agendas`](/docs/plugins/tsh-product-management/skills/preparing-refinement-agendas), to sort a topic into what binds, what is open and what contradicts.
 
 ## Source
 

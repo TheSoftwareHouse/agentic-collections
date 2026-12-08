@@ -42,8 +42,8 @@ alone reaches nobody.
   pushed, unless the person names it and confirms its pull request is still open
   (`--append`); `push` never brings back a branch deleted from origin.
 - **`managing-open-questions` keeps one register of questions** for the client or the
-  tech team, `questions/README.md`. Closing a question rewrites every place in `docs/`
-  that cites it.
+  tech team, `questions/README.md`. Closing a question rewrites every document in
+  `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
   difference. No contract rule, such as "XS is never a change request", is on by default.

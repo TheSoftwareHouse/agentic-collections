@@ -6,6 +6,7 @@ description: On a fixed-scope project, compares a refinement with the agreed sco
 sources:
   - plugins/tsh-product-management/skills/detecting-scope-changes/
   - plugins/tsh-product-management/agents/scope-change-detector.md
+  - plugins/tsh-product-management/skills/processing-workshop-transcripts/SKILL.md
   - plugins/tsh-product-management/shared/frozen_scope.py
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/initializing-project-context/templates/catalog/__SLUG__-context/docs/baseline/README.md.tmpl
@@ -16,7 +17,7 @@ sources_hash: "cb615c0700c5c63b609301b2bc864ea1840029023b1cc58ff59ef895a241f747"
 
 **Plugin:** [TSH Product Management](/docs/plugins/tsh-product-management/)  
 **Invoke:** `/tsh-product-management:detecting-scope-changes` (also model-invocable: it routes on "check the last refinement for change requests", "did this meeting add anything beyond the agreed scope")  
-**Used by:** no other skill or agent loads it.
+**Used by:** [Processing Workshop Transcripts](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) offers it when the knowledge base names a frozen scope. No agent loads it.
 
 On a fixed-scope project each refinement can add work nobody priced. This skill compares the meeting with what was agreed and records every difference as a proposed row in the project's change-request register. It decides nothing: the business analyst decides what is a change request, developers confirm the size, and the project manager talks to the client.
 
