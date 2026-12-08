@@ -92,7 +92,8 @@ epics or stories unless the user asks to continue.
    **Gate 0** and record it.
 5. **Extract epics and stories** from the approved brief and all materials, run the
    **backlog check** on `extracted-tasks.md` until it reports no blocking finding,
-   then run **Gate 1** and record it.
+   then run **Gate 1** and record it. Then hand the backlog's open questions to the
+   register, in one change: *After Gate 1* in the gates reference.
 6. **Run the quality review** with
    [`reviewing-backlog-quality`](../reviewing-backlog-quality/SKILL.md) — automatically
    after Gate 1, without asking whether to run it. Present the suggestions

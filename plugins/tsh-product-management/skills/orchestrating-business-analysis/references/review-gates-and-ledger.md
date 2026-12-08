@@ -131,6 +131,24 @@ project share gate state, because a tool call carries no signal of which worksho
 it serves. The mitigation is the workflow's own final step — archive the session
 right after post-push verification, which takes its ledger out of play.
 
+## After Gate 1: the open questions go to the register
+
+A project keeps its questions in one place: the knowledge base's `questions/` when it
+has one, otherwise the workshop folder's `open-questions.md`, the local register of
+`/tsh-product-management:managing-open-questions`. Never both, and never a list of the
+backlog's own. Right after recording Gate 1, hand that skill every draft under
+`## Open Questions for Stakeholders` in `extracted-tasks.md`, at once:
+
+1. Each goes through its search of the sources first. One the sources answer gets no
+   card; its answer goes into the story it blocks.
+2. The rest are written by its rules for what earns a card, **in one change**: in a
+   knowledge base one branch, each git step asked once for the whole batch, never a
+   branch per question; a local register is edited in place.
+3. In `extracted-tasks.md`, replace the draft table with the line of IDs, and cite
+   each ID in the story it blocks.
+4. Run the backlog check again with `--questions` naming the register: every ID
+   resolves, and the backlog holds no question text of its own.
+
 ## After Gate 1.5: confirm the tasks, then propose the roadmap
 
 Once accepted suggestions are applied, summarize what changed in

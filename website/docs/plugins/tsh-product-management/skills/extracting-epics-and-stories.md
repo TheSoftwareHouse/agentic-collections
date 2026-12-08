@@ -48,7 +48,7 @@ Identifies discrete pieces of work from discovery material and structures them f
 
 `intent-brief.md`, with sections Workshop Summary, Goal, In Scope, Out of Scope, Key Stakeholders / Actors, Candidate Epics, Baseline Overlap / Existing Backlog Notes, Open Questions and Gate 0 Approval.
 
-`extracted-tasks.md`, with sections Workshop Summary, Epics Overview, one section per epic (its Epic Delivery Contract, business description, success criteria and stories), Dependencies, Assumptions, Out of Scope and Open Questions for Stakeholders.
+`extracted-tasks.md`, with sections Workshop Summary, Epics Overview, one section per epic (its Epic Delivery Contract, business description, success criteria and stories), Dependencies, Assumptions, Out of Scope and Open Questions for Stakeholders. Until Gate 1 the open questions are drafts with no ID of their own; at Gate 1 they go to the project's register through `managing-open-questions`, and the section keeps only their `Q-NNN` IDs.
 
 ## Related skills
 

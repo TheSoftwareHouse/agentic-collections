@@ -42,7 +42,10 @@ alone reaches nobody.
   pushed, unless the person names it and confirms its pull request is still open
   (`--append`); `push` never brings back a branch deleted from origin.
 - **`managing-open-questions` keeps one register of questions** for the client or the
-  tech team, `questions/README.md`. Closing a question rewrites every document in
+  tech team, `questions/README.md`, or the workshop folder's until the project has a
+  knowledge base, which it then moves to with the same IDs. A question lives only
+  there: the backlog's open questions go to it at Gate 1, and the backlog keeps only
+  their IDs. Closing a question rewrites every document in
   `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each

@@ -36,6 +36,7 @@ invent one.
 | MUST | Present a 15-story breakdown as a file plus one disposition question — never one popup per story. |
 | NEVER | Use implementation jargon. A stakeholder must understand what will be delivered without technical knowledge. |
 | NEVER | Treat a story as the primary delivery unit. Stories are implementation detail beneath a contracted epic. |
+| NEVER | Give a question an ID of your own (`OQ-1`, `Q1`, `#3`). A question gets its `Q-NNN` only in the project's register, at Gate 1; until then it is a draft that names what it blocks. |
 | NEVER | Mint a canonical term here. A term the project's domain dictionary does not contain goes to its unresolved-terms inbox, not into the backlog as a new canonical form. |
 
 ## Reference Loading
@@ -113,7 +114,10 @@ would have asked under `## Open Questions`.
    `Rework — I'll explain`. Walk through flagged stories in batches of up to 4 per
    call — keep / split / merge / modify / remove — and close with "did I miss
    anything?". Iterate until the user approves; the orchestrator records the
-   approval in `.gates.md`.
+   approval in `.gates.md`. Then the open questions go to the register:
+   `/tsh-product-management:managing-open-questions` adds them, all in one change, and
+   `## Open Questions for Stakeholders` keeps only their IDs, as the stories that wait
+   on them do. Questions are kept in one place, never as a list of the backlog's own.
 
    When you ask anything here: `header` is a chip of **max 12 characters**
    (`Story 1.2`, `Epic 2`, `Scope`); the `question` text opens with the parent epic

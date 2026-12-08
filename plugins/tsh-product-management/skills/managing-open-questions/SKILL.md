@@ -19,7 +19,7 @@ the sources are exhausted, and closed only once the work carries the answer.**
 
 | Severity | Rule |
 | --- | --- |
-| MUST | One register per project. When the project has a knowledge base, the register is its `questions/`; a register in a workshop folder is offered to move there. Never start a second one. |
+| MUST | One register per project, and a question lives only there: the knowledge base's `questions/` when the project has one, otherwise the workshop folder's local register. Never in both, and never as a list of a backlog's own — a backlog cites the ID. A local register moves into the knowledge base with its IDs unchanged. Never start a second one. |
 | MUST | Search the knowledge base and the workshop material before adding a card, and record what they settle under *Already checked*. A question the sources answer gets no card. |
 | MUST | One question per card. A technical fact and the business choice it forces are two cards, the fact first. |
 | MUST | Read the register's own rules — its `README.md`, or the local file's header — before writing; they outrank this skill. |
@@ -34,7 +34,7 @@ the sources are exhausted, and closed only once the work carries the answer.**
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
-| [Moving a local register](./references/moving-a-local-register.md) | A knowledge base exists and a register also sits in a workshop folder | The offer, renumbering, and what happens to the local file |
+| [Moving a local register](./references/moving-a-local-register.md) | A knowledge base exists and a register also sits in a workshop folder | The offer, why the IDs stay, and what happens to the local file |
 
 ## Step 1 — Find the register
 
@@ -87,8 +87,14 @@ register is edited in place.
 4. **Name the section owner** when the register says `not named yet`: ask the person,
    and write the answer into **Owners** in the same change.
 5. **Write**: the next ID, one above the highest in every file of the register, open
-   or closed; the card under its section; its row in the table under **Open**,
+   or closed, and in a local register not moved yet, so that its IDs never collide
+   when it moves; the card under its section; its row in the table under **Open**,
    status `open`; and the recounted line above the table.
+
+**Several questions at once** — the drafts a gate hands over, such as the backlog's
+open questions at Gate 1 — go through steps 1 to 4 each, and are written in one
+change: one branch in a knowledge base, never one per question. Report which got a
+card, which were answered from the sources, and each ID, so the backlog can cite it.
 
 ### Answer
 
