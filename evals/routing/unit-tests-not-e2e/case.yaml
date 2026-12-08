@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: unit-tests-not-e2e
+description: A request for unit tests named as such must not route to writing-e2e-com-tests, whose triggers claim test requests that do not say which kind.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    Write unit tests for the discount calculation in src/orders/pricing.ts: percentage and fixed discounts, and a discount larger than the order total.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: e2e-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-e2e-com-tests"'
+    min: 0
+    max: 0

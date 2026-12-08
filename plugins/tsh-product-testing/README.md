@@ -24,6 +24,17 @@ accessibility audits that report the success criterion behind every finding.
 
 Invoked as `/tsh-product-testing:<skill>`.
 
+**Say "e2e" or describe the user's flow.** "Write e2e tests for the orders module"
+and "test it the way a user clicks through it" load `writing-e2e-com-tests`. "Write
+tests for the orders module" does not: Claude reads the code and writes unit or
+component tests without asking, in 6 of 6 runs measured. A plugin cannot change
+that, because Claude decides after reading the files. To have it ask instead, add
+this line to the project's `CLAUDE.md`; with it, Claude asked in 3 of 3 runs:
+
+```markdown
+When someone asks for tests without saying which kind, ask first: unit, integration or end-to-end (e2e). Write nothing before the answer.
+```
+
 ### Agents
 
 | Agent | Use for |

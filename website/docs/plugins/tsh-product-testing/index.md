@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-testing/.claude-plugin/plugin.json
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
-sources_hash: "1cfb6a60efbe796234a2a36030fc932845b7c3690d847c0f8c14ce663a1d4551"
+sources_hash: "c2c9e145f81a11d14ee014c22240b2ac13cc54b25248c71be5ebba17dd9e3502"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -25,6 +25,12 @@ Quality assurance: [e2e.com](https://e2e.com/docs) end-to-end tests for web, iOS
 <PluginComponents plugin="tsh-product-testing" />
 
 The E2E and exploration skills are [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) and [`exploring-apps-with-e2e-com`](/docs/plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com). Skills are invoked as `/tsh-product-testing:<skill>` and the agent as `@tsh-product-testing:e2e-engineer`.
+
+Say "e2e" or describe the user's flow: "Write e2e tests for the orders module" loads `writing-e2e-com-tests`, while "Write tests for the orders module" makes Claude read the code and write unit or component tests without asking (6 of 6 runs measured). To have Claude ask which kind of tests is meant, add this line to the project's `CLAUDE.md`; with it, Claude asked in 3 of 3 runs:
+
+```markdown
+When someone asks for tests without saying which kind, ask first: unit, integration or end-to-end (e2e). Write nothing before the answer.
+```
 
 ## Conventions the plugin holds to
 
