@@ -105,8 +105,27 @@ h3. 2026-12-01 — try to revive it
 
 **Jira Key**: ACME-453
 **Status**: Done
+
+---
+
+### Story 3.4: Another finished story 🔒
+
+**Jira Key**: ACME-460
+**Status**: Done
+
+**Description**:
+\`\`\`
+h2. Changelog
+
+h3. 2026-12-01 — a change nobody approved
+\`\`\`
 `;
-const GATES_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, batch push, reopen ACME-451, ACME-452, ACME-453 |");
+const GATES_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, batch push, reopen ACME-451, reopen ACME-452, reopen ACME-453 |");
+// The review's two rows, and the other ways a cell can mention a key without approving it.
+const GATES_REOPEN_ONE_KEEP_OTHER = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-451; ACME-460 stays Done, do not touch |");
+const GATES_DO_NOT_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, client said do not reopen ACME-460 |");
+const GATES_REOPEN_LIST = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-451, ACME-460 |");
+const GATES_DONT_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, don't reopen ACME-460, never reopen ACME-451 |");
 
 // One protection trigger per block, so each is proven on its own.
 const JIRA_TASKS_POLICY = `# Jira Tasks — w1
@@ -175,6 +194,10 @@ before(() => {
   make("R", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_PENDING_WITH_ROUNDS });
   make("Q", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN });
   make("V", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_APPROVED });
+  make("W", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_ONE_KEEP_OTHER });
+  make("X", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_DO_NOT_REOPEN });
+  make("Y", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_LIST });
+  make("Z", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_DONT_REOPEN });
 });
 
 after(() => {
@@ -395,3 +418,14 @@ row(86, "V", "executeWrite → editJiraIssue Done + changelog, reopen not named"
 row(87, "Q", "executeWrite → editJiraIssue Cancelled + changelog + reopen named", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-452" }), deny(PROTECTED("ACME-452")));
 row(88, "Q", "executeWrite → editJiraIssue Done without changelog + reopen named", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-453" }), deny(PROTECTED("ACME-453")));
 row(89, "Q", "executeWrite → editJiraIssue reopen for another project", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "OTHER-451" }), deny(OTHER));
+
+// Each key needs its own `reopen`, and a negation right before it voids it. Before this,
+// any key anywhere after the word "reopen" in the cell counted, and a full body overwrite
+// of a Done story went through.
+row(90, "W", "executeWrite → editJiraIssue key mentioned after another key's reopen", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460"), "reopen ACME-460"));
+row(91, "W", "executeWrite → editJiraIssue the key that row does reopen", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
+row(92, "X", "executeWrite → editJiraIssue \"do not reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
+row(93, "Y", "executeWrite → editJiraIssue second key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
+row(94, "Y", "executeWrite → editJiraIssue first key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
+row(95, "Z", "executeWrite → editJiraIssue \"don't reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
+row(96, "Z", "executeWrite → editJiraIssue \"never reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));

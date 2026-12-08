@@ -15,8 +15,9 @@
  *      🔒 in its heading, or a Status of Done, Cancelled, or PO APPROVE, is
  *      immutable. One exception: a Done or PO APPROVE task whose block carries a
  *      Changelog section (`h2. Changelog`) may be written once the approved Gate 2
- *      row names it as `reopen <KEY>` — the push appends the entry, moves the
- *      issue to To Do and comments why. A Cancelled task is never written.
+ *      row names it on its own as `reopen <KEY>`, one per key, with no "not", "no",
+ *      "don't" or "never" before it — the push appends the entry, moves the issue to
+ *      To Do and comments why. A Cancelled task is never written.
  *
  * Archived artifacts do not exist for this guard: any path under a `sessions`
  * directory is skipped. Otherwise workshop one's approved ledger would hold the
@@ -514,9 +515,18 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
   return { hits: [...hits], reopenable: [...reopenable] };
 }
 
-/** An approved Gate 2 row that names `reopen <KEY>` for this key. */
+/**
+ * An approved Gate 2 row that names `reopen <KEY>` for this key, on its own. Each key
+ * needs its own `reopen`: in "reopen ACME-451, ACME-460" only ACME-451 is named, and a
+ * key merely mentioned later in the cell ("ACME-460 stays Done") is not. A "not", "no",
+ * "don't" or "never" right before `reopen` voids it ("do not reopen ACME-460"). A key
+ * is only ever A-Z, 0-9 and one hyphen, so it is safe inside the pattern.
+ */
 function reopenApproved(approvedRows, key) {
-  const named = new RegExp(`\\breopen\\b[^|]*\\b${key}\\b`, "i");
+  const named = new RegExp(
+    `(?<!\\b(?:not|no|don['’]t|never)\\s+)(?<![\\w-])reopen\\s+${key}(?![\\w-])`,
+    "i"
+  );
   return approvedRows.some((row) => named.test(row));
 }
 

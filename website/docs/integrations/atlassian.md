@@ -66,7 +66,7 @@ The worker agents of `tsh-product-management` deliberately have no Atlassian acc
 Any Jira context they need reaches them inline in the delegation. `tsh-product-management`
 also ships a `PreToolUse` hook that denies Atlassian write calls until the Gate 2
 approval is recorded, and refuses to update an issue whose status is Done, Cancelled
-or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row names as `reopen <KEY>`. It leaves Confluence and Bitbucket operations to the normal permission
+or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row names on its own as `reopen <KEY>`. It leaves Confluence and Bitbucket operations to the normal permission
 prompt.
 
 Tool names vary by Atlassian server version, so the workflow discovers what is

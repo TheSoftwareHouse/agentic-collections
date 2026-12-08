@@ -99,7 +99,8 @@ Present a **sync summary** first and get explicit approval:
 - **(b) UPDATE** — tasks with a key in To Do or Backlog: titles, keys, count.
 - **(c) REOPEN** — Done or PO APPROVE tasks with a new Changelog entry: the entry is
   appended, the issue moves to To Do, a comment says what changed and why. Titles,
-  keys, count. The Gate 2 row must name each as `reopen <KEY>`.
+  keys, count. The Gate 2 row must name each on its own as `reopen <KEY>`:
+  `reopen ACME-451, reopen ACME-452`.
 - **(d) CHANGELOG, IN PROGRESS** — tasks being built or tested with a new Changelog
   entry: the entry and the comment, the status unchanged. Titles, keys, statuses —
   tell the user these teams are mid-work.
