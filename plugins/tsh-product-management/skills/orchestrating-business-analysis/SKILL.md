@@ -44,7 +44,7 @@ rather than improvising it here.
 | MUST | Treat Done, Cancelled and PO APPROVE as immutable, everywhere in the workflow. |
 | MUST | Keep every user-facing question, persistent write and Jira mutation in this conversation. Workers write nothing and speak to nobody. |
 | MUST | Issue parallel `Agent` calls in a single message, or they run sequentially and the parallelism is lost. |
-| MUST | Ask for confirmation before spawning workers — evaluate the volume and suggest parallelization rather than auto-parallelizing. |
+| MUST | Run workers in parallel by default when the volume calls for it, without asking: say in one line how many and why. How many helpers to run is a technical choice, never a question for the user. |
 | NEVER | Push to Jira before Gate 2 is recorded. If a write is blocked, verify the ledger — never work around the hook. |
 | NEVER | Fan out roadmap planning. Reconciliation needs the whole epic set in one context. |
 | NEVER | Guess where you could ask. Exhaust the materials first, then ask. |
@@ -83,8 +83,8 @@ epics or stories unless the user asks to continue.
    [`analyzing-discovery-context`](../analyzing-discovery-context/SKILL.md) over
    designs, PDFs and other documents, plus
    `specifications/projects/<project-name>/task-baseline.md` if it exists. This is
-   the phase that most often justifies parallel workers; suggest it and get
-   confirmation. Check `specifications/projects/<project-name>/domain-dictionary.md`
+   the phase that most often justifies parallel workers; run them without asking.
+   Check `specifications/projects/<project-name>/domain-dictionary.md`
    the same way: consume it as canonical terms if present, otherwise suggest
    `/tsh-product-management:domain-dictionary`.
 4. **Draft the intent brief** with

@@ -59,7 +59,9 @@ alone reaches nobody.
 - **A question that asks someone to decide is a briefing**, in six blocks ending with a
   recommendation: `shared/asking-for-a-decision.md`. Every gate and every skill that
   stops for a decision asks this way. A record that does not bind, such as a `Proposed`
-  one, is never shown as already decided.
+  one, is never shown as already decided. A technical choice about how the session
+  runs, such as how many helper agents to start, is not asked: workers run in parallel
+  by default when the volume calls for it, and the skill says so in one line.
 - **A cleaned transcript is checked against the knowledge base and the local backlog**:
   each decision agrees with a source, conflicts with one, or is new, and each conflict
   goes to its decider.

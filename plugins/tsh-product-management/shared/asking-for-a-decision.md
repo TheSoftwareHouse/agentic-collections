@@ -11,6 +11,9 @@ the work. The same six blocks shape a decision request written for a meeting, su
 an item of a refinement agenda. It does not apply to the fixed consent questions of
 the knowledge-base write flow (`Create`, `Commit`, `Push`), whose wording
 `locating-project-context.md` sets, nor to a plain lookup such as "which file?".
+**Nor to a technical choice about how the session runs** — how many helper agents,
+the order of steps, a working file's name: take the sensible default, say it in one
+line, and go on. Six blocks are for decisions about the project.
 
 ## The six blocks: all of them, in this order, every time
 
