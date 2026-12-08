@@ -123,7 +123,7 @@ try {
       `/tsh-product-management:writing-project-knowledge: it creates a branch in a worktree ` +
       `beside the clone after your yes, and edits there. Do not retry this edit in the clone. ` +
       `A session's own working files, such as a business-analysis session's specifications/, ` +
-      `may stay in the clone when its .gitignore ignores them: a knowledge base made without ` +
+      `may stay in the clone when git ignores them, as its .gitignore can say: a knowledge base made without ` +
       `that line adds it through writing-project-knowledge, or runs the session in a code ` +
       `repository. A team that deliberately works on branches in its clone deletes ${MARKER} ` +
       `through a pull request.`

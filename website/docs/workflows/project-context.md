@@ -23,7 +23,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "1950d35108e990de3a5c14f5141bfdd13871aebfe735d8f9a49436e6aa5360bc"
+sources_hash: "8816f47bc16f0d800c412d585f72714ecbe6c77679f45e2a8f084091dab83f39"
 ---
 
 # Project context
@@ -120,7 +120,7 @@ Project decisions live in one place: the knowledge base's `docs/decisions/`, wit
 ## Guard rails
 
 - **The `tsh:project-context` block is protected.** A `PreToolUse` hook denies any `Edit` or `Write` to `CLAUDE.md` or `CLAUDE.local.md` whose result no longer contains the block byte for byte. Only `initializing-project-context` rewrites it, through its own script. A shell command that rewrites the file is not covered; the locator reports a missing or drifted block on the next read and offers to restore it.
-- **An agent edits a knowledge base only in a write worktree.** A second `PreToolUse` hook denies an `Edit` or `Write` in a person's clone of a knowledge base once the clone has a remote, and points to `writing-project-knowledge`. It acts only in a repository with `.tsh-worktree-only` at its root, which every knowledge base created by `initializing-project-context` has: an existing knowledge base is not covered until it adds the file, and a team that works on branches in its clone deletes it, through a pull request. A clone with no remote yet is exempt, and so is a file the clone's `.gitignore` ignores, such as a business-analysis session's `specifications/`, which a new knowledge base's `.gitignore` lists. Every other repository is left alone. A shell command that writes the file is not covered.
+- **An agent edits a knowledge base only in a write worktree.** A second `PreToolUse` hook denies an `Edit` or `Write` in a person's clone of a knowledge base once the clone has a remote, and points to `writing-project-knowledge`. It acts only in a repository with `.tsh-worktree-only` at its root, which every knowledge base created by `initializing-project-context` has: an existing knowledge base is not covered until it adds the file, and a team that works on branches in its clone deletes it, through a pull request. A clone with no remote yet is exempt, and so is a file git ignores in the clone — its `.gitignore` or the person's own excludes — such as a business-analysis session's `specifications/`, which a new knowledge base's `.gitignore` lists. Every other repository is left alone. A shell command that writes the file is not covered.
 - **Git runs through the plugin's scripts.** No merge, rebase, stash, reset or branch switch in a person's clone; no commit, staging or `.gitignore` change in a code repository; no push to the default branch, no force-push, no branch or worktree deletion, and no tag created or moved. The agreed scope of a fixed-scope project is read at its tag through `frozen_scope.py`, which copies it out without changing the repository.
 - **Nothing is invented.** No owners, decisions or terms are made up, and no client, employer or other project's details reach a generated file.
 

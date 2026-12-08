@@ -13,9 +13,8 @@ Three modes:
 - **New project** — scaffolds `<slug>-context/`: the knowledge base (five project
   workspaces, three layer workspaces, one decisions folder, a glossary, a todo list of
   findings, a register of open questions, four conventions (decisions, ownership, retiring a document, citations), four checker scripts and `check_repo.py`, which runs them all,
-  a pre-push hook, a Bitbucket pipeline, a `.gitignore` that keeps a business-analysis
-  session's `specifications/` out of git, and `.tsh-worktree-only`, which keeps agents'
-  edits in a write worktree) and the project's Claude Code
+  a pre-push hook, a Bitbucket pipeline, a `.gitignore` for `specifications/`, and
+  `.tsh-worktree-only`, which keeps agents' edits in a write worktree) and the project's Claude Code
   marketplace with the plugin `<slug>-shared`, created **empty**. Commits it locally,
   then — only if the person says yes — publishes it to an **empty** repository on the
   git host. Code repositories are optional: a lead may start alone.

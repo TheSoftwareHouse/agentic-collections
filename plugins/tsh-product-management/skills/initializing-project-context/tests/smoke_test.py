@@ -318,14 +318,16 @@ def main():
         # A remote whose default branch is master, and a clone that never learnt origin/HEAD:
         # the hook asks the remote, so a direct push to master is refused too.
         legacy = tmp / "legacy.git"
-        subprocess.run(["git", "init", "--quiet", "--bare", "--initial-branch=master", str(legacy)], check=True)
+        subprocess.run(["git", "init", "--quiet", "--bare", "--initial-branch=master", str(legacy)], check=True,
+                       env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"))
         seed = tmp / "legacy-seed"
         seed.mkdir()
-        for cmd in (["init", "--quiet"],
-                    ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-                     "commit", "--quiet", "--allow-empty", "-m", "seed"],
+        seed_env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                        GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+                        GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid")
+        for cmd in (["init", "--quiet"], ["commit", "--quiet", "--allow-empty", "-m", "seed"],
                     ["push", "--quiet", "--no-verify", str(legacy), "HEAD:refs/heads/master"]):
-            subprocess.run(["git", *cmd], cwd=seed, check=True, capture_output=True)
+            subprocess.run(["git", *cmd], cwd=seed, env=seed_env, check=True, capture_output=True)
         r = subprocess.run(["sh", ".githooks/pre-push", str(legacy), str(legacy)], cwd=fresh,
                            input=f"refs/heads/master {sha} refs/heads/master {'2' * 40}\n",
                            capture_output=True, text=True)

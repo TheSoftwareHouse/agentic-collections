@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
-sources_hash: "a6e7717b0bdbfbd49416f889e62c8d2c7dcdbd72e45284751b81a04d0c760602"
+sources_hash: "1a35e9e2d9aa4be9be3644c86ddc3dc20fff64a406bc8335b98c9539758d7058"
 ---
 
 # Initializing Project Context
@@ -70,7 +70,7 @@ Without a URL the marketplace source is the clone's absolute path, and the repos
    1. Ask `Project`, `Owner`, `Layout` and `Layers`. The slug is never asked: it is the kebab-case of the name.
    2. Run `scaffold.py --dry-run`, show the file list, then ask `Scaffold`, `Repos`, `Client` and `Remote`.
    3. Scaffold for real and run `check_repo.py` and both plugin validations from the new folder.
-   4. Render `GUIDE.pdf`, wire the knowledge base itself (`--self`), and make the first commit locally. `init` turns on the pre-push hook (`core.hooksPath .githooks`) in this clone, the only git config it writes, and only in a repository it created itself while no `core.hooksPath` is set globally; otherwise it names the value in effect and prints the command; teammates get the command from `README.md` and the closing report.
+   4. Render `GUIDE.pdf`, wire the knowledge base itself (`--self`), and make the first commit locally. `init` turns on the pre-push hook (`core.hooksPath .githooks`) in this clone, the only git config it writes, and only in a repository it created itself while no `core.hooksPath` is set in the global or system config; otherwise it names the value in effect and prints the command; teammates get the command from `README.md` and the closing report.
    5. With a URL: check it and set it as `origin`, ask `Push`, and on yes push the first commit to the empty remote.
    6. Always run `wire_repos.py --self --register`, adding `--commit` for the team's own repositories and `--local` for a client's. `--register` makes the plugin live on this machine at once, in the knowledge base and in every wired repository. Confirm `<slug>-shared@<slug>-context` is enabled with `claude plugin list`.
 3. **Attach repository.** Resolve the project's URL (a wired repository already has it; otherwise ask `URL`), resolve this person's clone, ask `Client` per repository, then wire it. A URL that `ls-remote` cannot reach, or a name this machine already uses for another project, stops with nothing written.
@@ -109,7 +109,7 @@ The skill's reference records these facts, verified on Claude Code 2.1.263 and 2
 | `probe.py`            | Prints the values the fixed questions need as JSON (folder names, git owner, siblings, `can_be_catalog`, slugs). Writes nothing                                         |
 | `scaffold.py`         | Creates the knowledge base from templates; never overwrites an existing file, reports every skip. Refuses a slug this machine already uses for another project (exit 3) |
 | `render_guide_pdf.py` | Renders `GUIDE.md` to `GUIDE.pdf` with pandoc, or with headless Chrome or Chromium. Exit 3 means no renderer: the skill continues and quotes the manual command         |
-| `context_repo_git.py` | The three git steps of a new knowledge base, each separate so the skill can ask between them: `init` (which also turns on the pre-push hook in the repository it creates, unless a `core.hooksPath` is already set globally), `remote`, `first-push --yes`                                      |
+| `context_repo_git.py` | The three git steps of a new knowledge base, each separate so the skill can ask between them: `init` (which also turns on the pre-push hook in the repository it creates, unless a `core.hooksPath` is already set in the global or system config), `remote`, `first-push --yes`                                      |
 | `wire_repos.py`       | Connects code repositories: settings, the pointer block, the registry in `~/.tsh/context/`, and with `--register` the `claude` CLI registration                         |
 
 ## Related skills

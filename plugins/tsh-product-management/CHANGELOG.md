@@ -29,7 +29,7 @@ alone reaches nobody.
   reading is cited from it, or drafted into it.
 - **`scripts/check_repo.py` runs every check, and a pre-push hook runs it before a
   push.** `initializing-project-context` turns the hook on only in the clone it creates,
-  and never over a `core.hooksPath` already set globally; everyone else is shown the
+  and never over a `core.hooksPath` already set in the global or system config; everyone else is shown the
   command.
 - **A link to a heading that does not exist fails** in `check_links.py`. A link inside
   code is not checked.
