@@ -1148,6 +1148,16 @@ of the cases that go through the writing steps passed:
 `knowledge-write-no-fallback-when-flow-fails`, `questions-close-rewrites-docs-citation`
 and `decision-follow-through-names-documents`. USD 0.44 for the round.
 
+**After the pull-request review, 2026-12-08.** Every `tsh-product-management` case ran
+once on the branch with the review's fixes: 22 of 24. `questions-close-rewrites-docs-citation`
+failed only its byte-for-byte check of `questions/README.md`, which still held the
+register template from before the collective card was added; the run edited nothing,
+and the check regenerated from the fixture passes on that run's file.
+`knowledge-lookup-short-question-delegated` never loaded `navigating-project-context`,
+the routing miss on a one-line question described above. `scope-change-one-row-proposed`
+ran 4 of 4 and the routing case `resume-session-from-ledger` 3 of 3. USD 6.26 for the
+round: 4.82 for the suite, 1.29 for the four scope-change runs, 0.15 for routing.
+
 ## Known failures
 
 A case that exposes a real routing bug, whose fix belongs in a plugin change, is
