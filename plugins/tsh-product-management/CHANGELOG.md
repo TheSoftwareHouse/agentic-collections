@@ -23,7 +23,9 @@ alone reaches nobody.
   two or more workspaces, counted before any is read, so a one-line question goes to it
   too: what binds, what is open, what contradicts, each with its file and status.
 - **A knowledge base keeps a todo list of findings**, `todo/README.md`: what nobody has
-  decided yet, with its evidence and the owner who decides. A contradiction found while
+  decided yet, with its evidence and the owner who decides. Before creating it, or a
+  register of questions, a skill searches for one the project already keeps under
+  another name and asks; it never creates a second one silently. A contradiction found while
   reading is cited from it, or drafted into it.
 - **`scripts/check_repo.py` runs every check, and a pre-push hook runs it before a
   push.** `initializing-project-context` turns the hook on only in the clone it creates,

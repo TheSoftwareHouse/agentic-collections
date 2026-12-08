@@ -58,7 +58,8 @@ not apply, because the list is its own index. Read the list's rules first.
 An item whose evidence names the same sources on the same point is the same finding:
 cite it, add nothing. Otherwise append the row with the next ID, one above the highest
 in any file under `W/todo/`, and status `open`. Evidence links point into `docs/`,
-never the other way round. A knowledge base without `todo/` gets it from
+never the other way round. A knowledge base without `todo/` gets it, after the check in
+`${CLAUDE_PLUGIN_ROOT}/shared/before-creating-a-list.md`, from
 `${CLAUDE_PLUGIN_ROOT}/skills/initializing-project-context/templates/catalog/__SLUG__-context/todo/README.md.tmpl`,
 copied as `todo/README.md`; its `scripts/check_links.py` stays as it is. Set an item `taken` or `rejected` only when the person
 reports the owner's decision, with the date and where it went or why.

@@ -42,7 +42,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/shared/locating-project-context.md` and run its §1 
 
 - **Exit 0 — a knowledge base.** The register is `KB/questions/README.md` and any file
   it lists. A knowledge base without `questions/` gets it in the first change that
-  writes, copied from
+  writes, after the check in `${CLAUDE_PLUGIN_ROOT}/shared/before-creating-a-list.md`,
+  copied from
   `${CLAUDE_PLUGIN_ROOT}/skills/initializing-project-context/templates/catalog/__SLUG__-context/questions/README.md.tmpl`
   as `questions/README.md`. Then look for a local register,
   `specifications/*/open-questions.md`, from the session's folder: when one holds a
@@ -50,10 +51,10 @@ Read `${CLAUDE_PLUGIN_ROOT}/shared/locating-project-context.md` and run its §1 
 - **Exit 1 — no knowledge base.** Here this is not a stop. The register is
   `specifications/<workshop-name>/open-questions.md`. Look for an existing
   `specifications/*/open-questions.md` first and use it, whatever workshop it sits
-  in; with several, ask which one is the register. With none, copy the template above
-  into the current workshop's folder and put one line under its title:
+  in; with several, ask which one is the register. With none, run the same check,
+  then copy the template above into the current workshop's folder, with one line under
+  its title, said once in the answer:
   `> Local register: on this machine only, until the project has a knowledge base.`
-  Say that once in the answer.
 - **Any other exit** — follow the shared guide's table; it says when to ask and when
   to stop.
 
@@ -94,8 +95,7 @@ register is edited in place.
    status `open`; and the recounted line above the table.
 
 **Several questions at once**, such as the backlog's at Gate 1: steps 1 to 4 for each,
-then one change for all, never a branch per question. Report each ID, so the backlog
-can cite it, and what the sources answered.
+then one change for all, never a branch per question; report each ID.
 
 ### Answer
 

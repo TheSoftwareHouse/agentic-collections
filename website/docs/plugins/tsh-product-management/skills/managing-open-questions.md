@@ -13,6 +13,7 @@ sources:
   - plugins/tsh-product-management/skills/preparing-refinement-agendas/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/shared/locating-project-context.md
+  - plugins/tsh-product-management/shared/before-creating-a-list.md
 sources_hash: "0863f8333c00433066e05ab431290c52982c78ec68b7433fffea9ede0d4e1876"
 ---
 
@@ -29,7 +30,7 @@ Keeps one register per project of the questions only the client or the tech team
 | Project                  | Register                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | With a knowledge base    | `questions/README.md` in the `<project>-context` repository, and any file it lists. A new knowledge base gets it from the scaffold; an existing one gets it with its first question. Every change goes through the shared write flow: a branch `docs/questions-<topic>` in a worktree, and its own yes for each git step |
-| Without a knowledge base | `specifications/<workshop-name>/open-questions.md`, copied from the same template, with a line saying it is on this machine only. An existing `open-questions.md` in any workshop folder is used first, so a project keeps one                                                                    |
+| Without a knowledge base | `specifications/<workshop-name>/open-questions.md`, copied from the same template, with a line saying it is on this machine only. An existing `open-questions.md` in any workshop folder is used first, so a project keeps one. Before either register is created, the skill searches for one the project already keeps under another name or shape, such as a `faq.md` or a "Questions for the client" heading, shows what it found and asks; it never creates a second one silently                                                                    |
 | Both                     | When a knowledge base exists and a workshop folder still holds a register, the skill offers to move it into `questions/`. The IDs stay as they are: a card added to the knowledge base's register meanwhile takes an ID above both, and only a register edited by hand can hold one twice, which the skill shows and asks about. Until the move, nothing is written to either register. The local file then keeps only a note saying where the questions went; it is never deleted |
 
 ## The register
