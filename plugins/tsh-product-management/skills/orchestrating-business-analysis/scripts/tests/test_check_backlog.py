@@ -284,6 +284,13 @@ class CheckBacklog(unittest.TestCase):
         code, report, _ = self.check(removed, "jira-tasks.md", "--snapshot", snap)
         self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
 
+    def test_a_snapshot_path_that_does_not_exist_is_no_snapshot(self):
+        # A first push of a backlog never imported: the Gate 2 command still passes --snapshot.
+        code, report, _ = self.check(JIRA, "jira-tasks.md", "--snapshot", self.dir / ".jira-snapshot.json")
+        self.assertEqual(code, 0, report)
+        skipped = {s["check"]: s["reason"] for s in report["skipped"]}
+        self.assertIn("never imported", skipped["protected-task-changed"])
+
     def test_an_unprotected_task_may_change(self):
         snap = self.snapshot(JIRA)
         changed = JIRA.replace("within 5 minutes", "within 2 minutes")

@@ -30,8 +30,8 @@ and prints one JSON report. Findings come in two kinds:
             - a field over 32,000 characters, close to Jira's limit.
 
 A check that cannot run says so under "skipped", never as passing: no register given,
-no snapshot given, criteria not written in English (the wording heuristics are English
-only).
+no snapshot given or none at the path given, criteria not written in English (the
+wording heuristics are English only).
 
 `snapshot` completes the import snapshot: for every issue in the snapshot it records
 the task's block as `jira-tasks.md` holds it right after the import, so a later check
@@ -303,6 +303,11 @@ def check(backlog, questions, snapshot):
         skipped.append({"check": "protected-task-changed", "reason": "no import snapshot given"})
     elif fmt != "jira":
         skipped.append({"check": "protected-task-changed", "reason": "only jira-tasks.md has Jira tasks"})
+    elif not Path(snapshot).is_file():
+        # The documented Gate 2 command always passes --snapshot; a backlog never imported
+        # from Jira has none, which is no snapshot, not a broken run.
+        skipped.append({"check": "protected-task-changed",
+                        "reason": f"no import snapshot at {snapshot}: the backlog was never imported"})
     else:
         snap = json.loads(Path(snapshot).read_text(encoding="utf-8"))
         current = blocks_by_key(lines)
