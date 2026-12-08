@@ -175,6 +175,7 @@ workshop folder's `open-questions.md`. It prints a JSON report.
 | 0 | No blocking finding | Ask the gate. Put every advisory finding in the question's *problem* block, and name each check under `skipped`: a skipped check never counts as passed. |
 | 1 | Blocking findings | Do not ask the gate. Fix each finding in the file — a fix that needs the user's decision is asked by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` — and run the check again. A change to a protected task is never fixed by editing it further: restore it from the snapshot. |
 | 2 | The script failed | Stop and show the error. Never ask the gate as if the check had passed. |
+| 3 | No blocking finding, but part of the backlog is in a format not recognised: no story heading it can read, or question IDs in another form than Q-NNN | The check neither passed nor failed. Show each entry under `not_recognised`, then ask the person by `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`: bring the backlog to the recognised form and run the check again (recommended), or go on with that check not run. Record the answer in the ledger's **Checks not run** table before asking the gate, and name it in the gate question. |
 
 Blocking: a story with no acceptance criteria; numbered criteria with a gap or a
 repeat, or one criterion written twice; a question ID no register holds; a reference
@@ -186,6 +187,22 @@ limit. Whether a criterion carries one behaviour is the quality reviewer's call.
 
 **The quality reviewer gets the JSON verbatim**, pasted into its prompt, never
 summarised.
+
+**Checks not run.** A person's answer to "format not recognised" lives in the ledger,
+in a table of its own **below** the gate table, so a resumed session does not ask again
+and nobody later reads the gate as fully checked:
+
+```markdown
+## Checks not run
+
+| Check | File | Why | Decision | Date |
+|---|---|---|---|---|
+| unknown-question | extracted-tasks.md | OQ-3, OQ-4 are not Q-NNN IDs | go on: the questions move to the register at Gate 1 | 2026-12-08 |
+```
+
+The first column is always the check's name, never a number, for the reason the Rework
+rounds table gives. A new run of the check that recognises the format again needs no
+row; one that still does not asks again only when the entries changed.
 
 ## The verdict before Gate 2
 

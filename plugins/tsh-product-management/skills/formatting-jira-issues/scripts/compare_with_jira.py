@@ -32,7 +32,13 @@ difference with its side unknown. It prints JSON with these groups:
 fields and the task's current block into the snapshot, creating it when there is none,
 so the next comparison starts from the last state both sides shared.
 
-Exit 0 = nothing needs a decision, 1 = something does, 2 = the script itself failed.
+A jira-tasks.md with no epic or story heading it can read is never compared: every
+issue would look "only in Jira" and nothing local would show. The report says "format
+not recognised" under `not_recognised`, carries no groups, and exits 3, so the gate asks
+the person instead.
+
+Exit 0 = nothing needs a decision, 1 = something does, 2 = the script itself failed,
+3 = the backlog's format was not recognised, so nothing was compared.
 Standard library only.
 """
 
@@ -80,6 +86,11 @@ def compare(backlog, current_path, snapshot_path):
     fmt, tasks, _, lines = parse(Path(backlog))
     if fmt != "jira":
         raise ValueError(f"{backlog} is not a jira-tasks.md file")
+    if not any(t.kind in ("story", "epic") for t in tasks):
+        return {"backlog": str(backlog), "groups": None, "needs_decision": None,
+                "not_recognised": [{"check": "compare", "reason": "format not recognised: no "
+                                    "`### Epic: <title>` or `### Story 1.2: <title>` heading was found, "
+                                    "so nothing was compared"}]}
     blocks = blocks_by_key(lines)
     by_key = {t.fields.get("jira key"): t for t in tasks if re.match(r"^[A-Z][A-Z0-9]+-\d+$", t.fields.get("jira key", ""))}
     current = json.loads(Path(current_path).read_text(encoding="utf-8"))
@@ -182,6 +193,8 @@ def main(argv):
                 snapshot = argv[4]
             report = compare(argv[1], argv[2], snapshot)
             print(json.dumps(report, indent=2, ensure_ascii=False))
+            if report.get("not_recognised"):
+                return 3
             return 1 if report["needs_decision"] else 0
         if len(argv) == 4 and argv[0] == "refresh":
             out = refresh(argv[1], argv[2], argv[3])

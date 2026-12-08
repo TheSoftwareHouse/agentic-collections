@@ -48,7 +48,7 @@ rather than improvising it here.
 | NEVER | Push to Jira before Gate 2 is recorded. If a write is blocked, verify the ledger — never work around the hook. |
 | NEVER | Fan out roadmap planning. Reconciliation needs the whole epic set in one context. |
 | NEVER | Guess where you could ask. Exhaust the materials first, then ask. |
-| MUST | Run the backlog check before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding. List its advisory findings at the gate, and hand its JSON to the quality reviewer verbatim. |
+| MUST | Run the backlog check before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding. List its advisory findings at the gate, and hand its JSON to the quality reviewer verbatim. A "format not recognised" (exit 3) is never a pass: ask the person, and record the answer under **Checks not run** in the ledger. |
 | MUST | Ask Gate 2 only after the reviewer's `Verdict: READY FOR REFINEMENT` — or, once a story's two rework rounds are spent, after the user chose to push it with its open findings named — and show the verdict line verbatim, never paraphrased, there and wherever you report it. Route on that last line, never on your reading of the review. After two rework rounds on a story, the user decides; never a third round. |
 | NEVER | Give the verdict yourself: the conversation that wrote the backlog never reviews it. |
 | MUST | Record in the ledger's **Sources** table every source a gate relied on, with its last change and the date it was read. On a resume, report every decision, transcript or source newer than those dates before writing anything, and ask before continuing when it changes the scope. |

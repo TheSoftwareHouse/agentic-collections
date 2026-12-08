@@ -354,6 +354,43 @@ class CheckBacklog(unittest.TestCase):
         self.assertIn("wording-heuristics", [s["check"] for s in report["skipped"]])
         self.assertEqual(report["advisory"], [])
 
+    # --- format not recognised: never passing, never blocking --------------------------
+
+    def test_a_backlog_in_an_unknown_format_is_not_recognised(self):
+        # Stories under other headings: nothing is parsed, so every reference would look
+        # broken. No check runs, nothing blocks, and the exit asks the person.
+        text = ("# Gift cards backlog\n\n## US-01 Buy a gift card\n\nDepends on Story 1.2 and Epic 3.\n\n"
+                "- GIVEN the shop WHEN the customer pays THEN the card is e-mailed\n\n"
+                "## US-02 Redeem a gift card\n\nSee [the notes](missing-notes.md).\n")
+        code, report, _ = self.check(text)
+        self.assertEqual(code, 3, report)
+        self.assertEqual((report["blocking"], report["advisory"]), ([], []))
+        self.assertEqual([s["check"] for s in report["not_recognised"]], ["backlog-format"])
+        self.assertIn("format not recognised", report["not_recognised"][0]["reason"])
+
+    def test_question_ids_in_another_form_are_not_recognised_never_unknown(self):
+        register = self.write("questions.md", REGISTER)
+        text = EXTRACTED + "\nGuest purchase waits on OQ-3; the fee on Q-12; the card on Q-002.\n"
+        code, report, _ = self.check(text, "extracted-tasks.md", "--questions", register)
+        self.assertEqual(code, 3, report)
+        self.assertEqual(report["blocking"], [])
+        reason = report["not_recognised"][0]["reason"]
+        self.assertIn("OQ-3", reason)
+        self.assertIn("Q-12", reason)
+        self.assertNotIn("Q-002", reason, "a Q-NNN ID is still checked against the register")
+
+    def test_a_blocking_finding_still_blocks_beside_an_unrecognised_id(self):
+        register = self.write("questions.md", REGISTER)
+        text = EXTRACTED + "\nWaits on OQ-3 and on Q-009.\n"
+        code, report, _ = self.check(text, "extracted-tasks.md", "--questions", register)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["unknown-question"]))
+
+    def test_a_quarter_and_a_jira_key_are_not_question_ids(self):
+        code, report, _ = self.check(EXTRACTED + "\nRelease planned for Q1 2027.\n")
+        self.assertEqual((code, report["not_recognised"]), (0, []))
+        code, report, _ = self.check(JIRA, "jira-tasks.md")
+        self.assertEqual((code, report["not_recognised"]), (0, []))
+
     # --- the script itself failing ---------------------------------------------------
 
     def test_bad_input_exits_2(self):

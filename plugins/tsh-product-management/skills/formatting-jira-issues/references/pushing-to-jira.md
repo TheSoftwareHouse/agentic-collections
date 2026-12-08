@@ -21,7 +21,10 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-business-analysis/scripts/che
 ```
 
 Ask nothing about the push while it reports a blocking finding; fix and run it again.
-Name every advisory finding and every skipped check in the gate question.
+Name every advisory finding and every skipped check in the gate question. Exit 3 —
+part of the backlog in a format not recognised — is neither a pass nor a block: ask the
+person, as the orchestrator's `review-gates-and-ledger.md` says, and record the answer
+under **Checks not run** in the ledger.
 
 When the orchestrator runs the workflow, the reviewer's verdict comes next, before
 the comparison: see its `review-gates-and-ledger.md`.
@@ -41,7 +44,9 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/formatting-jira-issues/scripts/compare_with
 ```
 
 Write its groups to `specifications/<workshop-name>/jira-drift.md`, one table per
-group, and settle each before Gate 2. Every question follows
+group, and settle each before Gate 2. Exit 3 means it could not read `jira-tasks.md`
+and compared nothing: never take that as "nothing changed in Jira". Say so, and ask the
+person the same way as for the backlog check. Every question follows
 `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md`.
 
 | Group | What happens |

@@ -203,6 +203,15 @@ class Compare(unittest.TestCase):
         self.assertTrue(all(i["local_block"] for i in snap["issues"]))
         self.assertEqual(self.run_compare(copy.deepcopy(self.imported))[0], 0)
 
+    def test_a_backlog_in_an_unknown_format_is_not_compared(self):
+        # Without this, every issue would be "only in Jira" and nothing local would show.
+        self.backlog.write_text("# Gift cards\n\n## ACME-11 Buy a gift card\n\n**Jira Key**: ACME-11\n",
+                                encoding="utf-8")
+        code, report, _ = self.run_compare(copy.deepcopy(self.imported))
+        self.assertEqual(code, 3, report)
+        self.assertIsNone(report["groups"])
+        self.assertIn("format not recognised", report["not_recognised"][0]["reason"])
+
     def test_bad_input_exits_2(self):
         r = subprocess.run([sys.executable, str(COMPARE), "compare", self.backlog], capture_output=True, text=True)
         self.assertEqual(r.returncode, 2)

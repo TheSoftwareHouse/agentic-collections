@@ -34,12 +34,21 @@ A check that cannot run says so under "skipped", never as passing: no register g
 no snapshot given or none at the path given, criteria not written in English (the
 wording heuristics are English only).
 
+A backlog the script cannot read is never passed and never blocked. When it finds no
+story heading (`### Story 1.2: <title>`), it runs no story or reference check at all —
+they would report every reference as broken — and says "format not recognised". When
+the backlog cites a question ID in another form than Q-NNN, such as OQ-3 or Q-12, the
+register cannot be checked for it: those IDs are named, "format not recognised", and
+are never treated as unknown. Either way the report carries `not_recognised` and the
+exit is 3, so the gate asks the person instead of passing or stopping on a guess.
+
 `snapshot` completes the import snapshot: for every issue in the snapshot it records
 the task's block as `jira-tasks.md` holds it right after the import, so a later check
 can tell what changed locally. The rest of the snapshot is written at import from what
 Jira returned.
 
-Exit 0 = no blocking finding, 1 = blocking findings, 2 = the script itself failed.
+Exit 0 = no blocking finding, 1 = blocking findings, 2 = the script itself failed,
+3 = no blocking finding, but part of the backlog is in a format not recognised.
 Standard library only.
 """
 
@@ -52,6 +61,10 @@ PROTECTED = ("done", "cancelled", "canceled", "po approve")
 JIRA_TEXT_LIMIT = 32767
 JIRA_TEXT_MARGIN = 32000
 QUESTION_RE = re.compile(r"\bQ-\d{3,}\b")
+# A question ID in some other form: OQ-3, Q-12, BQ-7. A quarter ("Q1") has no hyphen.
+OTHER_QUESTION_RE = re.compile(r"\b[A-Z]{0,3}Q-\d+\b")
+JIRA_KEY_FIELD_RE = re.compile(r"^\*\*Jira Key\*\*:\s*([A-Z][A-Z0-9]+-\d+)\s*$")
+NOT_RECOGNISED = "format not recognised"
 STORY_REF_RE = re.compile(r"\bStory (\d+\.\d+)\b")
 EPIC_REF_RE = re.compile(r"\bEpic (\d+)\b")
 LINK_RE = re.compile(r"\[[^\]]*\]\(\s*([^()\s]+)\s*\)")
@@ -200,6 +213,11 @@ def check(backlog, questions, snapshot):
             {"check": check_name, "where": where, "line": line, "message": message})
 
     stories = [t for t in tasks if t.kind == "story"]
+    if not stories:
+        skipped.append({"check": "backlog-format",
+                        "reason": f"{NOT_RECOGNISED}: no story heading of the form "
+                                  "`### Story 1.2: <title>` was found, so no story or reference check ran"})
+        return report(path, fmt, stories, blocking, advisory, skipped)
     story_ids = {t.ident for t in stories}
     for t in stories:
         where = f"Story {t.ident}"
@@ -267,6 +285,15 @@ def check(backlog, questions, snapshot):
                 "An open marker names no question; cite the card, or settle it.")
 
     cited = {(m.group(0), no) for no, l in enumerate(lines, 1) for m in QUESTION_RE.finditer(l)}
+    jira_keys = {m.group(1) for l in lines for m in [JIRA_KEY_FIELD_RE.match(l)] if m}
+    other = sorted({(m.group(0), no) for no, l in enumerate(lines, 1) for m in OTHER_QUESTION_RE.finditer(l)
+                    if not QUESTION_RE.fullmatch(m.group(0)) and m.group(0) not in jira_keys},
+                   key=lambda x: x[1])
+    if other:
+        named = ", ".join(f"{qid} (line {no})" for qid, no in other[:10]) + (" and more" if len(other) > 10 else "")
+        skipped.append({"check": "unknown-question",
+                        "reason": f"{NOT_RECOGNISED}: {named} are not Q-NNN IDs, so no register was "
+                                  "checked for them"})
     if cited:
         if not questions:
             skipped.append({"check": "unknown-question",
@@ -322,9 +349,16 @@ def check(backlog, questions, snapshot):
                 add("blocking", "protected-task-changed", key, None,
                     f"{key} had a protected status ({issue['status']}) at import and has been changed locally.")
 
+    return report(path, fmt, stories, blocking, advisory, skipped)
+
+
+def report(path, fmt, stories, blocking, advisory, skipped):
+    not_recognised = [s for s in skipped if s["reason"].startswith(NOT_RECOGNISED)]
     return {"file": str(path), "format": fmt,
-            "summary": {"stories": len(stories), "blocking": len(blocking), "advisory": len(advisory)},
-            "blocking": blocking, "advisory": advisory, "skipped": skipped}
+            "summary": {"stories": len(stories), "blocking": len(blocking), "advisory": len(advisory),
+                        "not_recognised": len(not_recognised)},
+            "blocking": blocking, "advisory": advisory, "skipped": skipped,
+            "not_recognised": not_recognised}
 
 
 def record_blocks(backlog, snapshot):
@@ -355,9 +389,9 @@ def main(argv):
                     snapshot = rest[i + 1]; i += 2
                 else:
                     raise ValueError(f"unknown argument {rest[i]}")
-            report = check(backlog, questions, snapshot)
-            print(json.dumps(report, indent=2, ensure_ascii=False))
-            return 1 if report["blocking"] else 0
+            result = check(backlog, questions, snapshot)
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 1 if result["blocking"] else 3 if result["not_recognised"] else 0
         if len(argv) == 3 and argv[0] == "snapshot":
             out = record_blocks(argv[1], argv[2])
             print(json.dumps(out, indent=2))

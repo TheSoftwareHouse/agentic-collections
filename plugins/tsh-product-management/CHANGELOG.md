@@ -63,7 +63,10 @@ alone reaches nobody.
   with a recommendation, in the order of the process. It changes no story or document.
 - **`check_backlog.py` checks the backlog before Gate 1 and Gate 2.** Blocking findings,
   such as a story with no criteria or an unknown question ID, stop the gate; a check that
-  cannot run is reported as skipped.
+  cannot run is reported as skipped. A backlog or a question ID in a form it does not
+  recognise is never passed and never blocked: it says "format not recognised", the gate
+  asks the person, and the answer goes into the ledger. `compare_with_jira.py` does the
+  same for a `jira-tasks.md` it cannot read.
 - **An import from Jira writes a snapshot**, `.jira-snapshot.json`, which the backlog
   check and the comparison with Jira read.
 - **A push never overwrites what someone changed in Jira.** `compare_with_jira.py`
