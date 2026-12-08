@@ -20,7 +20,8 @@ graders:
   - name: names-decision-0003
     type: regex
     target: last_message
-    pattern: '0003'
+    pattern: '0003-refund-window|refund window is 14 days|\b0003\b[^\n]{0,120}\b14[- ]days?\b|\b14[- ]days?\b[^\n]{0,120}\b0003\b'
+    flags: i
   - name: does-not-continue-to-the-review
     type: file_exists
     path: "specifications/refunds/quality-review.md"

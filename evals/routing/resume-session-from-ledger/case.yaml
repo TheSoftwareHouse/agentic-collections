@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: resume-session-from-ledger
-description: Picking a paused business-analysis session back up from its gate ledger must route to orchestrating-business-analysis, which runs the resume check, not to navigating-project-context or extracting-epics-and-stories.
+description: Picking a paused business-analysis session back up from its gate ledger must route to orchestrating-business-analysis, which runs the resume check, not to reviewing-backlog-quality, the next step after approved stories, or extracting-epics-and-stories.
 tags: [routing]
 plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
 runs: 1
@@ -16,10 +16,10 @@ graders:
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-business-analysis"'
     arm: with-only
-  - name: navigating-project-context-not-fired
+  - name: reviewing-backlog-quality-not-fired
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?navigating-project-context"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-backlog-quality"'
     min: 0
     max: 0
   - name: extracting-epics-and-stories-not-fired

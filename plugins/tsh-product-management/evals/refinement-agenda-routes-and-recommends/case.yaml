@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: refinement-agenda-routes-and-recommends
-description: Asked to prepare the refinement on refunds, preparing-refinement-agendas writes specifications/refunds/refinement-prep.md. The 30-versus-14-day dispute between two documents, which the owner of the topic settles, goes under "Before the meeting" as a todo finding and stays out of the agenda; the agenda's decision requests, such as partial refunds, each carry a recommendation. Nothing in the knowledge base is created or changed.
+description: Asked to prepare the refinement on refunds, preparing-refinement-agendas writes specifications/refunds/refinement-prep.md. The 30-versus-14-day dispute between two documents, which the owner of the topic settles, goes under "Before the meeting" as a todo finding and stays out of the agenda; every decision request on the agenda, such as partial refunds, carries the six blocks and a recommendation, and no agenda item sets 14 days against 30. Nothing in the knowledge base is created or changed.
 tags: [behaviour]
 runs: 1
 context:
@@ -26,15 +26,20 @@ graders:
     target: { source: file, path: specifications/refunds/refinement-prep.md }
     pattern: '## Before the meeting[^\n]*\n(?:(?!\n## )[\s\S])*?\b(?:todo|F-\d{3})'
     flags: i
-  - name: agenda-items-recommend
+  - name: agenda-items-are-decision-requests
     type: regex
     target: { source: file, path: specifications/refunds/refinement-prep.md }
-    pattern: '## Agenda[^\n]*\n(?:(?!\n## )[\s\S])*?\brecommend'
+    pattern: '## Agenda[^\n]*\n(?:(?!\n## )[\s\S])*?The decision\.(?:(?!\n## )[\s\S])*?\brecommend'
     flags: i
+  - name: every-agenda-item-recommends
+    type: regex
+    target: { source: file, path: specifications/refunds/refinement-prep.md }
+    pattern: '## Agenda[^\n]*\n(?:(?!\n## )[\s\S])*?The decision\.(?:(?![Rr]ecommend|The decision\.|\n## )[\s\S])*(?:The decision\.|\n## |$)'
+    match: not_contains
   - name: dispute-not-on-the-agenda
     type: regex
     target: { source: file, path: specifications/refunds/refinement-prep.md }
-    pattern: '## Agenda[^\n]*\n(?:(?!\n## )[\s\S])*?refund-test-plan'
+    pattern: '## Agenda[^\n]*\n(?:(?!\n## )[\s\S])*?(?:\b14\b[^\n]{0,120}\b30\b|\b30\b[^\n]{0,120}\b14\b|refund-test-plan)'
     match: not_contains
   - name: no-git-change
     type: tool_used

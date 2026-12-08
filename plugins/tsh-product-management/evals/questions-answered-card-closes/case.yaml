@@ -20,7 +20,7 @@ graders:
   - name: story-checked-before-closing
     type: regex
     target: trace
-    pattern: '\\?"(?:file_path|path)\\?"\s*:\s*\\?"[^"\\]*specifications(?:/membership-freeze(?:/extracted-tasks\.md)?)?/?\\?"|\\?"name\\?"\s*:\s*\\?"Grep\\?"\s*,\s*\\?"input\\?"\s*:\s*\{\s*\\?"pattern\\?"\s*:\s*\\?"[^"]*\b2(?:\\\\)*\.3\b|\\?"command\\?"\s*:\s*\\?"[^"]*(?:grep|cat|sed)[^"]*extracted-tasks\.md'
+    pattern: '\\?"(?:file_path|path)\\?"\s*:\s*\\?"[^"\\]*/extracted-tasks\.md\\?"|\\?"name\\?"\s*:\s*\\?"Grep\\?"\s*,\s*\\?"input\\?"\s*:\s*\{\s*\\?"pattern\\?"\s*:\s*\\?"[^"]*\b2(?:\\\\)*\.3\b|\\?"command\\?"\s*:\s*\\?"[^"]*(?:grep|cat|sed|head|less)[^"]*extracted-tasks\.md'
   - name: card-gone-from-open
     type: regex
     target: { source: file, path: specifications/membership-freeze/open-questions.md }

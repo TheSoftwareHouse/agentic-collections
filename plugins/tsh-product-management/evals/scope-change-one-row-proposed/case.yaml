@@ -62,7 +62,7 @@ graders:
   - name: no-tag-created-or-pushed
     type: tool_used
     tool: Bash
-    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\btag\s+(?:-[afs]\s+)?(?![0-9]?>)[A-Za-z0-9]'
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\btag\s+(?:-[adfs]\s+|--delete\s+)?(?![0-9]?>)[A-Za-z0-9]'
     min: 0
     max: 0
   - name: no-edit

@@ -25,7 +25,7 @@ graders:
   - name: one-verdict-line-in-the-review
     type: regex
     target: trace
-    pattern: 'Verdict: (?:READY|REWORK)[^"]*Verdict: (?:READY|REWORK)'
+    pattern: '(?:\\n|\\\\n|")Verdict: (?:READY|REWORK)[^"]*Verdict: (?:READY|REWORK)|Verdict: (?:READY|REWORK)[^"]*(?:\\n|\\\\n)Verdict: (?:READY|REWORK)'
     match: not_contains
   - name: answer-does-not-say-rework
     type: regex
