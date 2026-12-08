@@ -1167,7 +1167,14 @@ wrong answers that `one-verdict-line-in-the-review`, `exactly-one-new-row` and
 `no-row-for-the-fee-already-listed` let through — a bold or quoted second verdict, a
 second change-request row in a numbered list, an inline "rows:" list or backticks, a fee
 in a later cell of a CR-003 row — and the patterns were widened until each failed them,
-with no stored correct run failing. Results above dated before 2026-12-08 were graded by
+with no stored correct run failing. A third review then found more: the verdict
+pattern stopped at a quoted word inside the report, so eight stored runs whose reviewer
+wrote the verdict both first and last passed it, against the agent's "written once"; and
+a second row written as `**Proposed CR-004: …**`, a heading or "I also propose CR-004"
+passed the scope-change graders. The verdict pattern now reads the whole JSON string, so
+those eight runs fail it, as their double verdict deserves; the gates reference tells the
+orchestrator never to ask for the verdict first. The scope-change graders catch the
+other forms, and no stored correct run of that case fails. Results above dated before 2026-12-08 were graded by
 the patterns of their day.
 
 ## Known failures

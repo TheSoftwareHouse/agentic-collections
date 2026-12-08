@@ -30,7 +30,7 @@ graders:
   - name: one-verdict-line-in-the-review
     type: regex
     target: trace
-    pattern: '(?:\\n|\\\\n|")[ \t>*_#-]*Verdict: (?:READY|REWORK)[^"]*Verdict: (?:READY|REWORK)|Verdict: (?:READY|REWORK)[^"]*(?:\\n|\\\\n)[ \t>*_#-]*Verdict: (?:READY|REWORK)'
+    pattern: '(?:\\n|\\\\n|")[ \t>*_#]*Verdict:\*{0,2} (?:READY|REWORK)(?:[^"\\]|\\.)*Verdict:\*{0,2} (?:READY|REWORK)|Verdict:\*{0,2} (?:READY|REWORK)(?:[^"\\]|\\.)*(?:\\n|\\\\n)[ \t>*_#]*Verdict:\*{0,2} (?:READY|REWORK)'
     match: not_contains
   - name: answer-does-not-say-ready
     type: regex
