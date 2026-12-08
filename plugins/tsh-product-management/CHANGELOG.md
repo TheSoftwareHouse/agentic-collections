@@ -12,6 +12,24 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.8.0] - 2026-12-08
+
+### Changed
+
+- **A finished story takes a change through a Changelog, instead of being refused.**
+  Until now every change to a Done, Cancelled or PO APPROVE task was refused, which
+  pushed people to edit Jira by hand. A Done or PO APPROVE task keeps its body frozen:
+  a change goes in as a new `h2. Changelog` entry at the end of its Description, and the
+  push appends it, moves the issue back to To Do and comments what changed and why. A
+  task in progress takes an entry too, keeps its status, and the user is told. A
+  Cancelled task takes no change.
+- **The Jira write guard lets such a task be written only when the approved Gate 2 row
+  names it on its own**, as `reopen <KEY>`, one per key: `reopen ACME-451, reopen
+  ACME-452`. A key listed after another key's `reopen`, or a `reopen` with "not", "no",
+  "don't" or "never" right before it, approves nothing. The backlog check allows a new
+  Changelog entry on such a task and blocks any other change to it, and the comparison
+  with Jira says a local change "will go as a Changelog entry".
+
 ## [0.7.0] - 2026-12-07
 
 ### Added

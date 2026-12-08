@@ -23,8 +23,10 @@ difference with its side unknown. It prints JSON with these groups:
   conflicts            both changed: needs a decision, never overwritten by default
   only_in_jira         in Jira's scope, not in the local backlog
   only_local           a key Jira no longer returns, or a task not created yet
-  skipped_protected    Jira's status is now Done, Cancelled or PO APPROVE: never
-                       pushed; a local change is named, never dropped silently
+  skipped_protected    Jira's status is now Done, Cancelled or PO APPROVE: the body is
+                       never pushed. A local change is named, never dropped silently:
+                       on Done or PO APPROVE it goes as a Changelog entry, on
+                       Cancelled it is not sent
   differs              no snapshot: Jira and the block disagree, side unknown
   in_sync              count of tasks equal on both sides
 
@@ -125,8 +127,11 @@ def compare(backlog, current_path, snapshot_path):
                 [f for f in LOCAL_FIELDS if norm(local_view(t).get(f)) != norm(now.get(f))])
             entry = {"key": key, "title": title, "status": status_now, "local_change": bool(changed)}
             if changed:
-                entry["message"] = (f"Skipped: in Jira it is now {status_now}; "
-                                    "your local change will not be sent.")
+                cancelled = status_now.lower() in ("cancelled", "canceled")
+                entry["route"] = "refused" if cancelled else "changelog"
+                entry["message"] = (f"Skipped: in Jira it is now {status_now}; your local change will not be sent."
+                                    if cancelled else
+                                    f"In Jira it is now {status_now}; your local change will go as a Changelog entry.")
             out["skipped_protected"].append(entry)
             continue
         if before is None:

@@ -291,6 +291,32 @@ class CheckBacklog(unittest.TestCase):
         skipped = {s["check"]: s["reason"] for s in report["skipped"]}
         self.assertIn("never imported", skipped["protected-task-changed"])
 
+    def test_a_changelog_entry_on_a_done_task_is_advisory(self):
+        snap = self.snapshot(JIRA)
+        entry = ("As the client, I want the terms published so that customers know the rules.\n\n"
+                 "h2. Changelog\n\nh3. 2026-12-01 — cards cannot be exchanged for cash\nAsked at the refinement.")
+        changed = JIRA.replace("As the client, I want the terms published so that customers know the rules.", entry)
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual(code, 0, report)
+        self.assertIn("reopen-by-changelog", self.checks(report, "advisory"))
+
+    def test_a_changelog_entry_with_a_body_edit_still_blocks(self):
+        snap = self.snapshot(JIRA)
+        entry = ("As the client, I want the terms published.\n\nh2. Changelog\n\nh3. 2026-12-01 — cash\nAsked.")
+        changed = JIRA.replace("As the client, I want the terms published so that customers know the rules.", entry)
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
+    def test_a_cancelled_task_takes_no_changelog(self):
+        cancelled = JIRA.replace("**Status**: Done", "**Status**: Cancelled")
+        snap = self.write(".jira-snapshot.json", json.dumps({"schema": 1, "issues": [{"key": "ACME-12", "status": "Cancelled"}]}))
+        self.write("jira-tasks.md", cancelled)
+        self.run_script("snapshot", self.dir / "jira-tasks.md", snap)
+        changed = cancelled.replace("As the client, I want the terms published so that customers know the rules.",
+                                    "As the client, I want the terms published so that customers know the rules.\n\nh2. Changelog\n\nh3. 2026-12-01 — revive\nAsked.")
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
     def test_an_unprotected_task_may_change(self):
         snap = self.snapshot(JIRA)
         changed = JIRA.replace("within 5 minutes", "within 2 minutes")

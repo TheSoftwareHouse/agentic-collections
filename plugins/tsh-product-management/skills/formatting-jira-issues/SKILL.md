@@ -1,7 +1,7 @@
 ---
 name: formatting-jira-issues
 description: "Transforms an approved epic and story list into Jira-ready issues against a benchmark template — field mapping, Jira markdown, completeness validation, the formatting review and the Gate 2 push approval — and imports an existing Jira backlog into the same local format for iteration. Use before creating or updating any Jira issue from a workshop backlog."
-when_to_use: "Trigger on: 'get these ready for Jira', pushing a backlog to Jira, importing an existing Jira project or epic keys for local iteration, verifying issues after a push, or refreshing the project baseline after a sync."
+when_to_use: "Trigger on: 'get these ready for Jira', pushing a backlog to Jira, importing an existing Jira project or epic keys for local iteration, verifying issues after a push, refreshing the project baseline after a sync, or changing one task of `jira-tasks.md` or one story already in Jira — adding a criterion, a rule or a priority — including a Done or in-progress one."
 ---
 
 # Formatting Jira Issues
@@ -26,7 +26,7 @@ No roadmap content reaches Jira.
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Preserve a protected task (Done, Cancelled, PO APPROVE) exactly as imported, mark it `🔒` in its `###` heading, and skip every formatting, validation and update step for it. |
+| MUST | Preserve a protected task (Done, Cancelled, PO APPROVE) exactly as imported, mark it `🔒` in its `###` heading, and skip every formatting and validation step for it. A change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry, which the push sends and — for Done or PO APPROVE — follows by moving the issue to To Do with a comment; a Cancelled task takes none. |
 | MUST | Give every epic and story a `Jira Key` field — the real key, or `—` when it has never been pushed. |
 | MUST | Record Gate 2 approval in `.gates.md` **before** the first Jira write call. A `PreToolUse` hook enforces this. |
 | MUST | Present the sync summary — create / update / skipped, with counts — and get approval before pushing. |
@@ -34,7 +34,7 @@ No roadmap content reaches Jira.
 | MUST | Write each returned Jira key back into `jira-tasks.md` immediately after that issue is created, not in a batch at the end. |
 | MUST | Review formatted output from the file with one disposition question, never a popup per task. |
 | MUST | Use the project's canonical terms in issue titles and descriptions when a domain dictionary exists — the `UI label` column is not the identifier and must never replace it in a title. |
-| NEVER | Reformat, reword or update a protected task, locally or in Jira. |
+| NEVER | Reformat, reword or edit the body of a protected or in-progress task, locally or in Jira. |
 | NEVER | Recreate a task that already has a Jira key — update it. |
 
 ## Reference Loading

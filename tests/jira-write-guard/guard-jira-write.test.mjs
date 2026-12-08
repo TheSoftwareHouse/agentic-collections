@@ -64,6 +64,50 @@ const GATES_PENDING_WITH_ROUNDS = GATES_PENDING + `
 | Story 1.2 | 2 | REWORK REQUIRED — Story 1.2#2 | user-directed change approved 2026-11-21 for project ACME, not counted |
 `;
 
+// A finished task changed through a Changelog: Done and PO APPROVE may be reopened when
+// their block carries the section and the approved Gate 2 row names them; Cancelled never.
+const JIRA_TASKS_CHANGELOG = `# Jira Tasks — w1
+
+### Story 3.1: Terms page 🔒
+
+**Jira Key**: ACME-451
+**Status**: Done
+
+**Description**:
+\`\`\`
+h2. User Story
+
+As the client, I want the terms published.
+
+h2. Changelog
+
+h3. 2026-12-01 — cards cannot be exchanged for cash
+The client asked for it at the refinement of 2026-12-01.
+\`\`\`
+
+---
+
+### Story 3.2: Old export 🔒
+
+**Jira Key**: ACME-452
+**Status**: Cancelled
+
+**Description**:
+\`\`\`
+h2. Changelog
+
+h3. 2026-12-01 — try to revive it
+\`\`\`
+
+---
+
+### Story 3.3: Done, no changelog 🔒
+
+**Jira Key**: ACME-453
+**Status**: Done
+`;
+const GATES_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, batch push, reopen ACME-451, ACME-452, ACME-453 |");
+
 // One protection trigger per block, so each is proven on its own.
 const JIRA_TASKS_POLICY = `# Jira Tasks — w1
 
@@ -129,6 +173,8 @@ before(() => {
   make("H", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_PENDING_SAYS_APPROVED });
   make("I", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_OTHER_NAMES_ACME_ISSUE });
   make("R", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_PENDING_WITH_ROUNDS });
+  make("Q", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN });
+  make("V", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_APPROVED });
 });
 
 after(() => {
@@ -340,3 +386,12 @@ row(83, "R", "executeWrite → createJiraIssue with a rework table", atlassian("
 row(105, "H", "executeWrite → createJiraIssue pending row that says approved", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny(GATE2));
 row(106, "I", "executeWrite → createJiraIssue ACME with an ACME issue in OTHER's row", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny("does not cover project ACME"));
 row(107, "I", "executeWrite → createJiraIssue OTHER with that row", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "OTHER" }), silent);
+
+// A Changelog reopens a Done task only when the approved Gate 2 row names it; Cancelled,
+// or Done with no Changelog, stays closed whatever the row says.
+row(84, "Q", "executeWrite → editJiraIssue Done + changelog + reopen named", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
+row(85, "Q", "executeWrite → transitionJiraIssue Done + changelog + reopen named", atlassian("executeWrite"), exec("transitionJiraIssue", { issueIdOrKey: "ACME-451", transition: { id: "11" } }), silent);
+row(86, "V", "executeWrite → editJiraIssue Done + changelog, reopen not named", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "reopen ACME-451"));
+row(87, "Q", "executeWrite → editJiraIssue Cancelled + changelog + reopen named", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-452" }), deny(PROTECTED("ACME-452")));
+row(88, "Q", "executeWrite → editJiraIssue Done without changelog + reopen named", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-453" }), deny(PROTECTED("ACME-453")));
+row(89, "Q", "executeWrite → editJiraIssue reopen for another project", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "OTHER-451" }), deny(OTHER));

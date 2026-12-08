@@ -13,7 +13,10 @@
  *
  *   2. Protected Status Policy — a task whose block in `jira-tasks.md` carries a
  *      🔒 in its heading, or a Status of Done, Cancelled, or PO APPROVE, is
- *      immutable and must never be updated.
+ *      immutable. One exception: a Done or PO APPROVE task whose block carries a
+ *      Changelog section (`h2. Changelog`) may be written once the approved Gate 2
+ *      row names it as `reopen <KEY>` — the push appends the entry, moves the
+ *      issue to To Do and comments why. A Cancelled task is never written.
  *
  * Archived artifacts do not exist for this guard: any path under a `sessions`
  * directory is skipped. Otherwise workshop one's approved ledger would hold the
@@ -442,6 +445,8 @@ const PROTECTED_MARK = "\u{1F512}"; // 🔒
 const JIRA_KEY_LINE_PATTERN = /^\s*\*{0,2}jira\s*key\*{0,2}\s*:/i;
 const STATUS_LINE_PATTERN = /^\s*\*{0,2}status\*{0,2}\s*:/i;
 const PROTECTED_STATUS_PATTERN = /\b(done|cancelled|canceled|po\s+approve)\b/i;
+const REOPENABLE_STATUS_PATTERN = /\b(done|po\s+approve)\b/i;
+const CHANGELOG_LINE_PATTERN = /^\s*h2\.\s*Changelog\s*$/i;
 
 /**
  * Which of `candidateKeys` are protected in the live `jira-tasks.md` files.
@@ -457,19 +462,29 @@ const PROTECTED_STATUS_PATTERN = /\b(done|cancelled|canceled|po\s+approve)\b/i;
  * inline notations ("ACME-441 — status: Done 🔒") stay recognized.
  */
 function protectedKeys(jiraTaskFiles, candidateKeys) {
-  if (candidateKeys.length === 0) return [];
+  if (candidateKeys.length === 0) return { hits: [], reopenable: [] };
   const wanted = new Set(candidateKeys);
   const hits = new Set();
+  const reopenable = new Set();
   for (const path of jiraTaskFiles) {
     const lines = readText(path).split("\n");
     let blockKeys = [];
     let blockProtected = false;
+    let blockReopenStatus = false;
+    let blockCancelled = false;
+    let blockChangelog = false;
     const closeBlock = () => {
       if (blockProtected) {
         for (const key of blockKeys) if (wanted.has(key)) hits.add(key);
+        if (blockReopenStatus && blockChangelog && !blockCancelled) {
+          for (const key of blockKeys) if (wanted.has(key)) reopenable.add(key);
+        }
       }
       blockKeys = [];
       blockProtected = false;
+      blockReopenStatus = false;
+      blockCancelled = false;
+      blockChangelog = false;
     };
     for (const line of lines) {
       if (BLOCK_HEADING_PATTERN.test(line)) {
@@ -483,6 +498,10 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
         for (const match of line.matchAll(ISSUE_KEY_PATTERN)) blockKeys.push(match[1]);
       } else if (STATUS_LINE_PATTERN.test(line) && PROTECTED_STATUS_PATTERN.test(line)) {
         blockProtected = true;
+        if (REOPENABLE_STATUS_PATTERN.test(line)) blockReopenStatus = true;
+        if (/\b(cancelled|canceled)\b/i.test(line)) blockCancelled = true;
+      } else if (CHANGELOG_LINE_PATTERN.test(line)) {
+        blockChangelog = true;
       }
       if (line.includes(PROTECTED_MARK)) {
         for (const match of line.matchAll(ISSUE_KEY_PATTERN)) {
@@ -492,7 +511,13 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
     }
     closeBlock();
   }
-  return [...hits];
+  return { hits: [...hits], reopenable: [...reopenable] };
+}
+
+/** An approved Gate 2 row that names `reopen <KEY>` for this key. */
+function reopenApproved(approvedRows, key) {
+  const named = new RegExp(`\\breopen\\b[^|]*\\b${key}\\b`, "i");
+  return approvedRows.some((row) => named.test(row));
 }
 
 function main() {
@@ -547,10 +572,27 @@ function main() {
   // Policy 2 first: a protected issue is never writable, gate or no gate.
   // Only live jira-tasks.md files count — an archived copy marking a key 🔒
   // must not block an issue whose status was legitimately reopened since.
-  const blocked = protectedKeys(
+  const { hits, reopenable } = protectedKeys(
     artifacts.get("jira-tasks.md"),
     unionOf(policyInputs, targetIssueKeys)
   );
+  // The one exception: a Done or PO APPROVE task with a Changelog section, named as
+  // `reopen <KEY>` by an approved Gate 2 row. The row is still checked for its project
+  // below, like any write.
+  const reopenRows = artifacts.get(".gates.md").flatMap((path) => approvedGate2Rows(readText(path)));
+  const blocked = hits.filter((key) => !(reopenable.includes(key) && reopenApproved(reopenRows, key)));
+  const awaitingReopen = blocked.filter((key) => reopenable.includes(key));
+  if (awaitingReopen.length > 0 && awaitingReopen.length === blocked.length) {
+    decide(
+      verdict,
+      unclassified +
+        `Protected Status Policy: ${awaitingReopen.join(", ")} ${
+          awaitingReopen.length === 1 ? "is" : "are"
+        } Done or PO APPROVE with a Changelog entry, but no approved Gate 2 row names ` +
+        `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")}. Ask the user to approve the reopen at Gate 2 ` +
+        "and record it in the Gate 2 row, then retry."
+    );
+  }
   if (blocked.length > 0) {
     decide(
       verdict,
