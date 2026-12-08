@@ -278,6 +278,20 @@ class CheckBacklog(unittest.TestCase):
         self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
         self.assertEqual(report["blocking"][0]["where"], "ACME-12")
 
+    def test_a_list_or_a_rule_inside_a_field_does_not_hide_a_change(self):
+        # In Jira markup "#" and "##" are a numbered list and "---" a rule. Such a line in
+        # a protected task's Description must not end the block, or a change after it is
+        # never compared.
+        for extra in ("# Rule\n## sub-rule\n# Rule two", "---"):
+            with self.subTest(extra=extra):
+                text = JIRA.replace("As the client, I want the terms published so that customers know the rules.",
+                                    "As the client, I want the terms published so that customers know the rules.\n" + extra)
+                snap = self.snapshot(text)
+                changed = text.replace("The terms page states the 12-month validity",
+                                       "The terms page states the 24-month validity")
+                code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+                self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
     def test_a_protected_task_removed_after_import(self):
         snap = self.snapshot(JIRA)
         removed = JIRA.split("---\n\n### Story 1.2")[0]

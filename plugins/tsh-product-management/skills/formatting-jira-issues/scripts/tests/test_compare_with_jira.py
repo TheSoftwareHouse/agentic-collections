@@ -140,6 +140,18 @@ class Compare(unittest.TestCase):
         code, report, _ = self.run_compare(copy.deepcopy(self.imported))
         self.assertEqual((code, self.keys(report, "changed_locally")), (0, ["ACME-11"]))
 
+    def test_a_list_inside_a_field_does_not_hide_a_local_change(self):
+        # "## " is a nested numbered list in Jira markup, not a heading.
+        text = self.backlog.read_text(encoding="utf-8")
+        first = text.index("**Description**:\n```\n", text.index("ACME-11"))
+        text = text[:first] + "**Description**:\n```\n# Rule\n## sub-rule\n" + text[first + len("**Description**:\n```\n"):]
+        self.backlog.write_text(text, encoding="utf-8")
+        r = subprocess.run([sys.executable, str(CHECK), "snapshot", self.backlog, self.snapshot], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.backlog.write_text(text.replace("within 5 minutes", "within 2 minutes"), encoding="utf-8")
+        code, report, _ = self.run_compare(copy.deepcopy(self.imported))
+        self.assertIn("ACME-11", self.keys(report, "changed_locally"))
+
     def test_now_protected_without_a_local_change_is_still_listed(self):
         now = copy.deepcopy(self.imported)
         now[4]["status"] = "PO APPROVE"
