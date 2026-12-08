@@ -210,19 +210,27 @@ def normalise(block):
 
 
 def blocks_by_key(lines):
-    """{Jira key: block text} for jira-tasks.md, a block running from one heading to the next."""
-    out, cur, key = {}, [], None
+    """{Jira key: block text} for jira-tasks.md, a block running from one heading to the next.
+
+    Only a heading or a `---` outside a code fence starts a new block. Inside a Jira field
+    `#` and `##` are a numbered list and `----` a rule, so a line such as "## sub-rule" in
+    a Description is part of the task, and whatever follows it is still compared."""
+    out, cur, key, fence = {}, [], None, False
     def close():
         if key:
             out[key] = normalise("\n".join(cur))
     for line in lines:
-        if re.match(r"^#{2,4}\s", line) or line.strip() == "---":
+        if line.strip().startswith("```"):
+            fence = not fence
+            cur.append(line)
+            continue
+        if not fence and (re.match(r"^#{2,4}\s", line) or line.strip() == "---"):
             close()
             cur, key = [], None
             if line.strip() == "---":
                 continue
         cur.append(line)
-        m = re.match(r"^\*\*Jira Key\*\*:\s*([A-Z][A-Z0-9]+-\d+)\s*$", line)
+        m = None if fence else re.match(r"^\*\*Jira Key\*\*:\s*([A-Z][A-Z0-9]+-\d+)\s*$", line)
         if m:
             key = m.group(1)
     close()
