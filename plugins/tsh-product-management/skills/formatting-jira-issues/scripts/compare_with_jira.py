@@ -45,6 +45,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "orchestrating-busi
 from check_backlog import PROTECTED, blocks_by_key, normalise, parse  # noqa: E402
 
 FIELDS = ("summary", "description", "acceptance_criteria", "priority", "labels", "parent", "type", "status")
+# The fields local_view() builds from a jira-tasks.md block, and so the only ones a block
+# can be compared on without a snapshot: parent and type are never in the block's view.
+LOCAL_FIELDS = ("summary", "description", "acceptance_criteria", "priority", "labels")
 TITLE_PREFIX = re.compile(r"^(?:Story \d+\.\d+:|Epic:)\s*")
 
 
@@ -108,7 +111,7 @@ def compare(backlog, current_path, snapshot_path):
         status_now = str(now.get("status", "")).strip()
         if status_now.lower() in PROTECTED:
             changed = local_changed if local_changed is not None else bool(
-                [f for f in FIELDS[:-1] if norm(local_view(t).get(f)) != norm(now.get(f))])
+                [f for f in LOCAL_FIELDS if norm(local_view(t).get(f)) != norm(now.get(f))])
             entry = {"key": key, "title": title, "status": status_now, "local_change": bool(changed)}
             if changed:
                 entry["message"] = (f"Skipped: in Jira it is now {status_now}; "
@@ -117,8 +120,7 @@ def compare(backlog, current_path, snapshot_path):
             continue
         if before is None:
             view = local_view(t)
-            diff = [f for f in ("summary", "description", "acceptance_criteria", "priority", "labels")
-                    if norm(view.get(f)) != norm(now.get(f))]
+            diff = [f for f in LOCAL_FIELDS if norm(view.get(f)) != norm(now.get(f))]
             if diff:
                 out["differs"].append({"key": key, "title": title, "fields": diff,
                                        "reason": "no snapshot: who changed it is unknown"})

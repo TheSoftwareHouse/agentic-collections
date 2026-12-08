@@ -147,6 +147,26 @@ class Compare(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(report["groups"]["skipped_protected"][0]["local_change"], False)
 
+    def test_now_protected_and_unchanged_without_a_snapshot_has_no_local_change(self):
+        # parent and type are not in a block's local view, so they must not count as a change.
+        now = copy.deepcopy(self.imported)
+        now[0]["status"] = "Done"
+        code, report, _ = self.run_compare(now, snapshot=False)
+        self.assertEqual(code, 0, report)
+        entry = report["groups"]["skipped_protected"][0]
+        self.assertEqual((entry["key"], entry["local_change"]), ("ACME-11", False))
+        self.assertNotIn("message", entry)
+
+    def test_a_key_missing_from_the_snapshot_is_compared_on_the_block_alone(self):
+        now = copy.deepcopy(self.imported)
+        now[0]["status"] = "Done"
+        snap = json.loads(self.snapshot.read_text(encoding="utf-8"))
+        snap["issues"] = [i for i in snap["issues"] if i["key"] != "ACME-11"]
+        self.snapshot.write_text(json.dumps(snap), encoding="utf-8")
+        code, report, _ = self.run_compare(now)
+        self.assertEqual(code, 0, report)
+        self.assertFalse(report["groups"]["skipped_protected"][0]["local_change"])
+
     def test_without_a_snapshot_every_difference_has_an_unknown_side(self):
         now = copy.deepcopy(self.imported)
         now[0]["description"] = "As a customer, I want to buy a gift card for a friend."
