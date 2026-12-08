@@ -315,6 +315,22 @@ def main():
         check("pre-push refuses deleting the default branch", code == 1, out[-300:])
         code, out = pre_push(f"refs/heads/main {sha} refs/heads/main {zero}")
         check("pre-push allows creating the default branch on an empty remote", code == 0, out[-300:])
+        # A remote whose default branch is master, and a clone that never learnt origin/HEAD:
+        # the hook asks the remote, so a direct push to master is refused too.
+        legacy = tmp / "legacy.git"
+        subprocess.run(["git", "init", "--quiet", "--bare", "--initial-branch=master", str(legacy)], check=True)
+        seed = tmp / "legacy-seed"
+        seed.mkdir()
+        for cmd in (["init", "--quiet"],
+                    ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                     "commit", "--quiet", "--allow-empty", "-m", "seed"],
+                    ["push", "--quiet", "--no-verify", str(legacy), "HEAD:refs/heads/master"]):
+            subprocess.run(["git", *cmd], cwd=seed, check=True, capture_output=True)
+        r = subprocess.run(["sh", ".githooks/pre-push", str(legacy), str(legacy)], cwd=fresh,
+                           input=f"refs/heads/master {sha} refs/heads/master {'2' * 40}\n",
+                           capture_output=True, text=True)
+        check("pre-push asks the remote for its default branch when origin/HEAD is unknown",
+              r.returncode == 1 and "'master'" in r.stdout, (r.stdout + r.stderr)[-300:])
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

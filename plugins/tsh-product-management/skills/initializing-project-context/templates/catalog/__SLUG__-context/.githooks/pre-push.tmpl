@@ -21,8 +21,15 @@
 REMOTE="${1:-origin}"
 ZERO="0000000000000000000000000000000000000000"
 
+# The default branch: origin/HEAD when this clone knows it, otherwise the remote's own
+# HEAD, asked once (the push talks to the remote anyway). Only a remote with no branch yet,
+# which nothing can be pushed over, or one that cannot be asked falls back to main.
 DEFAULT=$(git symbolic-ref --quiet --short "refs/remotes/$REMOTE/HEAD" 2>/dev/null)
 DEFAULT="${DEFAULT#"$REMOTE"/}"
+if [ -z "$DEFAULT" ]; then
+    DEFAULT=$(GIT_TERMINAL_PROMPT=0 git ls-remote --symref "$REMOTE" HEAD 2>/dev/null |
+        sed -n 's|^ref: refs/heads/\([^[:space:]]*\)[[:space:]]*HEAD$|\1|p' | head -n 1)
+fi
 [ -n "$DEFAULT" ] || DEFAULT=main
 
 BRANCH_PUSHED=""

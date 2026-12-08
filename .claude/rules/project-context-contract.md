@@ -38,9 +38,10 @@ knowledge base is set up and found. They need only `git`, a current `python3` an
 URL that must be reachable is a local `--bare` folder, the git config has a fake
 identity and no credential helper, and the SSH agent is removed. Keep it that way — no
 test clones, fetches, pulls or pushes, and none touches `~/.tsh`, `~/.claude` or a real
-repository. The one exception is the tests of a pushed write branch, since
-`write_worktree.py` must ask a remote whether a named branch is still there: they push
-to, fetch from and ask a local `--bare` folder, never a server.
+repository. Two exceptions push to, fetch from or ask a local `--bare` folder, never a
+server: the tests of a pushed write branch, since `write_worktree.py` must ask a remote
+whether a named branch is still there, and the smoke test of the pre-push hook, which
+asks a remote for its default branch when the clone does not know it.
 
 A red test is a broken contract until proven otherwise: fix the code, or — when the
 behaviour is meant to change — change the test in the same change and say what moved.
