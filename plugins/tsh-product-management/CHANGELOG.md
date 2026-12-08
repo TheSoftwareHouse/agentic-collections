@@ -28,9 +28,10 @@ alone reaches nobody.
   `project ACME, reopen ACME-451, reopen ACME-452`. Any other wording approves nothing —
   "do not reopen ACME-460", "won't reopen ACME-460", "reopen ACME-460 — rejected", or the
   second key of `reopen ACME-451, ACME-460`. The item counts only in a row approved for
-  the key's own project. A reopen allows only an edit, a transition or a comment, by
-  their names on the bundled Atlassian server — never a delete, a comment's removal or a
-  call through `executeDestructive` — and a key Cancelled in any live block stays closed.
+  the key's own project. A reopen allows only an edit, a transition or a new comment, by
+  their names on the bundled Atlassian server — never a delete, an edit or removal of an
+  existing comment, or a call through `executeDestructive` — and a key Cancelled in any
+  live block stays closed.
 - **The backlog check allows a new Changelog entry on such a task** and blocks any other
   change to it, and the comparison with Jira says a local change "will go as a Changelog
   entry".

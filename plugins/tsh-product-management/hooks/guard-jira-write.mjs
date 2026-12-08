@@ -16,7 +16,7 @@
  *      immutable. One exception: a Done or PO APPROVE task whose block carries a
  *      Changelog section (`h2. Changelog`) may be written once the approved Gate 2
  *      row lists it as an item of its own, `reopen <KEY>`, and then only for an edit,
- *      a transition or a comment — the push appends the entry, moves the issue to To
+ *      a transition or a new comment — the push appends the entry, moves the issue to To
  *      Do and comments why. A Cancelled task is never written, nor is a key Cancelled
  *      in any live block. A Gate 2 row approves only when its Status cell reads
  *      `approved`.
@@ -523,8 +523,8 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
 
 /**
  * An approved Gate 2 row, for the key's own project, that lists this key as an item of
- * its own: lower-case `reopen <KEY>`, after the cell's start, a comma, a semicolon or a
- * dash, and before a comma, a semicolon or the cell's end — as in
+ * its own: lower-case `reopen <KEY>`, after the cell's start, a comma, a semicolon or an
+ * em or en dash (not a hyphen), and before a comma, a semicolon or the cell's end — as in
  * "project ACME, batch push, reopen ACME-451, reopen ACME-452". The row is read as a
  * list of approvals: a refusal inside the item voids it ("do not reopen ACME-460",
  * "won't reopen ACME-460", "reopen ACME-460 — rejected"), and so does a key that only
@@ -542,10 +542,11 @@ function reopenApproved(approvedRows, key) {
 
 // The writes a reopen may make, by their exact names on the bundled Atlassian server
 // (v1 and v2): the edit that appends the Changelog entry, the transition back to To Do,
-// and the comment. Anything else — a delete, a comment's removal, a link, a move — stays
-// denied on a protected issue, reopened or not, and so does a call through the
-// `executeDestructive` runner. Another server's names (such as `jira_update_issue`) are
-// not recognised, so a reopen through it is denied: it fails closed.
+// and a new comment. Anything else — a delete, an edit or removal of an existing comment,
+// a link, a move — stays denied on a protected issue, reopened or not, and so does a call
+// through the `executeDestructive` runner. The guard matches operation names, not
+// servers: other names (such as `jira_update_issue`) are not recognised, so a reopen
+// through them is denied — it fails closed.
 const REOPEN_OPERATIONS =
   /^(?:editJiraIssue|updateJiraIssue|transitionJiraIssue|addCommentToJiraIssue|addOrEditJiraIssueComment)$/;
 
@@ -611,8 +612,15 @@ function main() {
   const reopenRows = artifacts.get(".gates.md").flatMap((path) => approvedGate2Rows(readText(path)));
   // The label is "executeWrite → editJiraIssue" for a runner, the bare tool name otherwise.
   const operation = String(label).split(/→|__|\s/).filter(Boolean).pop() ?? "";
+  // A comment may be added, never edited: `addOrEditJiraIssueComment` with a `commentId`
+  // replaces an existing comment, someone else's too, and may blank it.
+  const editsAComment = policyInputs.some(
+    (input) => input && typeof input === "object" && input.commentId != null && input.commentId !== ""
+  );
   const reopenOperation =
-    REOPEN_OPERATIONS.test(operation) && !String(label).startsWith("executeDestructive");
+    REOPEN_OPERATIONS.test(operation) &&
+    !editsAComment &&
+    !String(label).toLowerCase().startsWith("executedestructive");
   const blocked = hits.filter(
     (key) => !(reopenOperation && reopenable.includes(key) && reopenApproved(reopenRows, key))
   );
@@ -641,7 +649,8 @@ function main() {
         } recorded in jira-tasks.md with a protected status (Done, Cancelled, or PO APPROVE) or a 🔒 marker, ` +
         "and cannot be modified this way. A Done or PO APPROVE task takes a change only as a new " +
         "h2. Changelog entry at the end of its Description, with `reopen <KEY>` as an item of its own " +
-        "in the approved Gate 2 row, and then only an edit, a transition or a comment; a Cancelled task " +
+        "in the approved Gate 2 row, and then only an edit, a transition or a new comment, through " +
+        "`executeWrite` or the direct tool, by the bundled Atlassian server's operation names; a Cancelled task " +
         "takes none. If the status in jira-tasks.md is stale, re-import the backlog — that refreshes it " +
         "and clears a stale marker."
     );

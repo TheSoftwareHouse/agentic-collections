@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/reading-workshop-materials.md
-sources_hash: "12bacf46e01fb46adae7492b660b8262a1c946564c8c233419dd5d580f29a327"
+sources_hash: "b5bebd60e236160af12d09df540188abb1134da4f09079a73d53af7d7069564f"
 ---
 
 # Figma
