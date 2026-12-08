@@ -58,7 +58,7 @@ behaviour is meant to change — change the test in the same change and say what
 | read the agreed scope from the live documents, or by checking out its tag in a person's clone | `frozen_scope.py export`: `rev-parse`, `ls-tree` and `cat-file` at the tag, copied into a new folder outside the knowledge base; no ref, index or working-tree change, no network |
 | act on a repository that encloses the knowledge base | the knowledge base's own repository |
 | remove or edit the `tsh:project-context` block through an agent | `wire_repos.py` writes and replaces it |
-| change a person's git config | `context_repo_git.py init` sets `core.hooksPath .githooks` in the knowledge base it has just created; in any other clone the skills show the command and never run it. `write_worktree.py` writes `branch.<b>.*` keys only for a branch it created: `tshContextWrite` at `start --yes`, and `remote` and `merge` through `push --set-upstream` |
+| change a person's git config | `context_repo_git.py init` sets `core.hooksPath .githooks` in a repository it has just created itself, and only while no `core.hooksPath` is in effect from the person's global or system config; in any other case, and in any other clone, the skills show the command and never run it. `write_worktree.py` writes `branch.<b>.*` keys only for a branch it created: `tshContextWrite` at `start --yes`, and `remote` and `merge` through `push --set-upstream` |
 
 The rows that move data over the network — the sync's pull, the write worktree's push,
 the first push — are deliberately not tested against a real host; their refusals are

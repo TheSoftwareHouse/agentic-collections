@@ -443,6 +443,37 @@ class Init(InitHelpers):
                            capture_output=True, text=True)
         self.assertEqual(r.stdout.strip(), "", "an existing repository's config is left alone")
 
+    def test_init_never_overrides_a_hooks_path_already_in_effect(self):
+        """A global core.hooksPath (a person's or the company's hooks) stays in effect: init
+        names it and prints the command instead of writing over it."""
+        self.w.mkdir()
+        kb = self.scaffold("--catalog-dir", self.w)
+        subprocess.run(["git", "config", "--global", "core.hooksPath", "/opt/company-hooks"],
+                       env=self.env, check=True)
+        try:
+            code, out, _ = self.py(GITSTEPS, "init", kb)
+        finally:
+            subprocess.run(["git", "config", "--global", "--unset", "core.hooksPath"], env=self.env)
+        self.assertEqual(code, 0)
+        r = subprocess.run(["git", "config", "--local", "--get", "core.hooksPath"], cwd=kb, env=self.env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "", "nothing written over the global value")
+        self.assertIn("/opt/company-hooks", out)
+        self.assertIn("git config core.hooksPath .githooks", out)
+
+    def test_init_turns_on_no_hook_in_a_repository_it_did_not_create(self):
+        """A repository that existed with no commits gets its first commit, but no config."""
+        self.w.mkdir()
+        kb = self.scaffold("--catalog-dir", self.w)
+        self.git(kb, "init", "-q", "-b", "main")
+        code, out, _ = self.py(GITSTEPS, "init", kb)
+        self.assertEqual(code, 0)
+        self.assertNotEqual(self.git(kb, "rev-parse", "HEAD"), "", "the scaffold is committed")
+        r = subprocess.run(["git", "config", "--get", "core.hooksPath"], cwd=kb, env=self.env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "")
+        self.assertIn("git config core.hooksPath .githooks", out)
+
 
 class OneNameOneProject(InitHelpers):
     """Two clients, each with a project called `portal`, on one machine."""
