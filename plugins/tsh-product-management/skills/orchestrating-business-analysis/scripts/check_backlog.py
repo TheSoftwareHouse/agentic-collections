@@ -34,12 +34,13 @@ A check that cannot run says so under "skipped", never as passing: no register g
 no snapshot given or none at the path given, criteria not written in English (the
 wording heuristics are English only).
 
-A backlog the script cannot read is never passed and never blocked. When it finds no
-story heading (`### Story 1.2: <title>`), it runs no story, reference or question check
-— they would report every reference as broken — and says "format not recognised"; the
-Jira field and protected-task checks need no story heading and still run, so a changed
-protected task blocks first. When
-the backlog cites a question ID in another form than Q-NNN, such as OQ-3 or Q-12, the
+A backlog the script cannot read is never passed, and blocked only by what it can
+still check. When it finds no story heading (`### Story 1.2: <title>`), it runs no
+story, reference or question check — they would report every reference as broken —
+and says "format not recognised"; the protected-task check reads the snapshot's keys,
+needs no story heading and still runs, so a changed protected task blocks first. The
+Jira field check runs only on the epic and story blocks it can read. When the backlog
+cites a question ID in another form than Q-NNN, such as OQ-3 or Q-12, the
 register cannot be checked for it: those IDs are named, "format not recognised", and
 are never treated as unknown. Either way the report carries `not_recognised` and the
 exit is 3, so the gate asks the person instead of passing or stopping on a guess.

@@ -82,8 +82,9 @@ in `specifications/<workshop-name>/.gates.md`:
 | 2 | jira-tasks.md | approved | 2026-08-19 14:32 — project ACME, batch push |
 ```
 
-**The row must name the project key** (`project ACME`) — the approval is scoped to
-it. A `PreToolUse` hook reads that row and denies Atlassian write calls while it
+**The Status cell reads exactly `approved`**, with nothing else in it — no bold, no
+emoji, no note; the date, the project and the scope go in the last cell. **The row
+must name the project key** (`project ACME`) — the approval is scoped to it. A `PreToolUse` hook reads that row and denies Atlassian write calls while it
 is unapproved **or while the write targets a project the row does not name**.
 Ledgers archived under `sessions/` are invisible to the hook, so a previous
 workshop's approval never carries over. If a write is blocked, do not work around
@@ -175,7 +176,7 @@ to Story 2.3", "change the priority of Epic 1"):
    import or the last push, or a status that is now protected, is settled before the
    push, never overwritten. Then update that issue by its key. A single-task push still
    requires Gate 2 in `.gates.md`, naming the task's project key; if it is not
-   there, record the user's explicit approval for this task (with the project key)
-   before the call. If the task has no key yet (`—`), say so and offer to create
+   there, record the user's explicit approval for this task before the call, in the
+   same row shape: `| 2 | jira-tasks.md | approved | <date> — project ACME, single task ACME-12 |`. If the task has no key yet (`—`), say so and offer to create
    it.
 4. **On "keep local"** — the change waits in `jira-tasks.md` for the next batch push.

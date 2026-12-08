@@ -73,7 +73,8 @@ alone reaches nobody.
 - **`check_backlog.py` checks the backlog before Gate 1 and Gate 2.** Blocking findings,
   such as a story with no criteria or an unknown question ID, stop the gate; a check that
   cannot run is reported as skipped. A backlog or a question ID in a form it does not
-  recognise is never passed and never blocked: it says "format not recognised", the gate
+  recognise is never passed, and blocked only by what it can still check, such as a
+  changed protected task: it says "format not recognised", the gate
   asks the person, and the answer goes into the ledger. `compare_with_jira.py` does the
   same for a `jira-tasks.md` it cannot read.
 - **An import from Jira writes a snapshot**, `.jira-snapshot.json`, which the backlog

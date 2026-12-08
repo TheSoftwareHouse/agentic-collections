@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/check_backlog.py
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "469b352c6a92f494d4f639c9cf33463533324d01186817950478e1aa8c0808d4"
+sources_hash: "beaab12bd158c431a76ce20fe0bc3a82f16dd32c433d62dc1e8dc3ff8bc791e7"
 ---
 
 # Formatting Jira Issues

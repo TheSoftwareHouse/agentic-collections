@@ -227,7 +227,8 @@ row; one that still does not asks again only when the entries changed.
 ## The verdict before Gate 2
 
 After the backlog check passes, send `jira-tasks.md` to the `backlog-quality-reviewer`
-agent in **verdict mode**, with the check's JSON verbatim and the workshop sources
+agent in **verdict mode** — ask for the verdict as its last line only, never first as
+well — with the check's JSON verbatim and the workshop sources
 (cleaned transcripts, `intent-brief.md`, the binding decisions when the project has a
 knowledge base). Route on its last line only:
 

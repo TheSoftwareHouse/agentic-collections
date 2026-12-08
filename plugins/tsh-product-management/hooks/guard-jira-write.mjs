@@ -581,7 +581,8 @@ function main() {
     decide(
       verdict,
       unclassified +
-        `Gate 2 not approved: found ${ledgers.length} live gate ledger(s) but none records Gate 2 as approved. ` +
+        `Gate 2 not approved: found ${ledgers.length} live gate ledger(s) but none records Gate 2 as approved ` +
+        "(the Status cell of the row numbered 2 must read exactly `approved`; anything else goes in the last cell). " +
         "Present the formatted tasks, get explicit user approval for the target Jira project, " +
         "record it in the ledger's Gate 2 row (naming the project key), then retry."
     );
