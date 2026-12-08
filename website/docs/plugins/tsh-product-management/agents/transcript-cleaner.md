@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/agents/transcript-cleaner.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/SKILL.md
-sources_hash: "745c011bc66e2547258e93f62d7b00a1d31e590a830571a57b9a43d200865a7e"
+sources_hash: "c102d76866bdddecf51eb46aebd17fd7ab7d6b9479f165d2697fe3e7cbf99865"
 ---
 
 # Transcript Cleaner

@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/shared/frozen_scope.py
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/initializing-project-context/templates/catalog/__SLUG__-context/docs/baseline/README.md.tmpl
-sources_hash: "cb615c0700c5c63b609301b2bc864ea1840029023b1cc58ff59ef895a241f747"
+sources_hash: "4849af8b5ef72d2345d7054096ae15cc9ea09c3c687b062c45446a8c0e849c46"
 ---
 
 # Detecting Scope Changes

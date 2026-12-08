@@ -6,7 +6,7 @@ description: Read-only worker agent that applies the Jira benchmark template, pr
 sources:
   - plugins/tsh-product-management/agents/jira-formatter.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "245baf8bb30b96ac81cedc82b1f6db18ef9cc13c3d22e8c22cd8bcdb4dd8dd7e"
+sources_hash: "9f3773331c796ce966f1b83e63d037d77bb87cc7fb3249d7201e371ddc99288b"
 ---
 
 # Jira Formatter

@@ -6,7 +6,7 @@ description: Prepares a refinement or client meeting on one topic as an agenda o
 sources:
   - plugins/tsh-product-management/skills/preparing-refinement-agendas/
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "7508f204aeab8dd246cc5863d97279fdeb38aa29185f7320e7a9d010ff9b2b7c"
+sources_hash: "d4aab563ce6fc8a9af7bc04a24b0effdbb0c7c5b43a70a328a8a79c259703d93"
 ---
 
 # Preparing Refinement Agendas

@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
-sources_hash: "6eb174fcca53be2c3421d988a737be1da586c768d6bf827cc3ae8560480997b4"
+sources_hash: "a6e7717b0bdbfbd49416f889e62c8d2c7dcdbd72e45284751b81a04d0c760602"
 ---
 
 # Initializing Project Context
@@ -109,7 +109,7 @@ The skill's reference records these facts, verified on Claude Code 2.1.263 and 2
 | `probe.py`            | Prints the values the fixed questions need as JSON (folder names, git owner, siblings, `can_be_catalog`, slugs). Writes nothing                                         |
 | `scaffold.py`         | Creates the knowledge base from templates; never overwrites an existing file, reports every skip. Refuses a slug this machine already uses for another project (exit 3) |
 | `render_guide_pdf.py` | Renders `GUIDE.md` to `GUIDE.pdf` with pandoc, or with headless Chrome or Chromium. Exit 3 means no renderer: the skill continues and quotes the manual command         |
-| `context_repo_git.py` | The three git steps of a new knowledge base, each separate so the skill can ask between them: `init` (which also turns on the pre-push hook in the repository it creates), `remote`, `first-push --yes`                                      |
+| `context_repo_git.py` | The three git steps of a new knowledge base, each separate so the skill can ask between them: `init` (which also turns on the pre-push hook in the repository it creates, unless a `core.hooksPath` is already set globally), `remote`, `first-push --yes`                                      |
 | `wire_repos.py`       | Connects code repositories: settings, the pointer block, the registry in `~/.tsh/context/`, and with `--register` the `claude` CLI registration                         |
 
 ## Related skills

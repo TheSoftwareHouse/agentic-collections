@@ -6,7 +6,7 @@ description: Read-only worker agent that drafts intent briefs and extracts epics
 sources:
   - plugins/tsh-product-management/agents/backlog-extractor.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "84b071aa50a3f62c9620b8d77491e254f75e7fb35c7fea700005c490bdf529e4"
+sources_hash: "f9f45ec12cbd2e07de16c9682419af2f3a88fe5618c92bb5548c3b1c2560c60c"
 ---
 
 # Backlog Extractor

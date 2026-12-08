@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/agents/discovery-analyst.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "47eb86d081178bc6dd9d259abed29c9ee8c446b1ccbeb825ea45940d2d509072"
+sources_hash: "2bbb08c39eacd7bb0e428574ac06c8dcca6be4852734ea6b3b6b4109bdc8e42f"
 ---
 
 # Discovery Analyst
