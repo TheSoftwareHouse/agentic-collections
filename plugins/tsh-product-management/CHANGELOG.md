@@ -85,8 +85,6 @@ alone reaches nobody.
   a freshly scaffolded one: the "How this knowledge base is read" section,
   `.tsh-worktree-only`, `scripts/`, `.githooks/`, `bitbucket-pipelines.yml` and the two
   conventions.
-- **A Done, PO APPROVE or in-progress task takes a change as a Changelog entry**, instead
-  of being refused; Done and PO APPROVE go back to To Do. Cancelled is still refused.
 - **The `DEPRECATED` banner names why the document is kept**: `Retained because:
   <reason>`.
 - **The pipeline of a new knowledge base runs `check_repo.py`**, so the pipeline, the hook

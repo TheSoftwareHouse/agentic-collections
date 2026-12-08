@@ -97,10 +97,6 @@ sources the delegation names, and decide what blocks it from going to refinement
 Every other remark — a wording preference, an advisory finding of the backlog check
 you agree with but that does not block — is a **note**.
 
-**A frozen task** — Done, PO APPROVE, or in progress — is judged only by its new
-Changelog entry, never by the body it carries since delivery. A blocking finding
-there is fixed in the Changelog entry; never ask for its body to be edited.
-
 Name a criterion by its place in its story's list, counting from 1: `Story 1.2#2` is
 the second criterion of Story 1.2. A finding about the whole story is `Story 1.2`.
 

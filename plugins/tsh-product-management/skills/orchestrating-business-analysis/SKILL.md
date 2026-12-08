@@ -41,7 +41,7 @@ rather than improvising it here.
 | --- | --- |
 | MUST | Record every gate approval in `specifications/<workshop-name>/.gates.md` **before** taking the action it unlocks. The ledger is the source of truth, not the conversation. |
 | MUST | Keep the Jira gate's ledger row numbered `2` — the `PreToolUse` hook matches it by number. Roadmap Review is `1.75` for that reason. |
-| MUST | Apply the Protected Status Policy everywhere in the workflow: the body of a Done, PO APPROVE or in-progress task is frozen and changes only through a Changelog entry — Done and PO APPROVE then reopen to To Do at the push — and a Cancelled task takes no change. |
+| MUST | Treat Done, Cancelled and PO APPROVE as immutable, everywhere in the workflow. |
 | MUST | Keep every user-facing question, persistent write and Jira mutation in this conversation. Workers write nothing and speak to nobody. |
 | MUST | Issue parallel `Agent` calls in a single message, or they run sequentially and the parallelism is lost. |
 | MUST | Ask for confirmation before spawning workers — evaluate the volume and suggest parallelization rather than auto-parallelizing. |
@@ -60,7 +60,7 @@ rather than improvising it here.
 | --- | --- | --- |
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Review gates and the ledger](./references/review-gates-and-ledger.md) | Before the first gate, and before recording any approval | The five gates, the `.gates.md` format, the session artifacts, the hook interlock, how to ask well |
-| [Protected Status Policy](./references/protected-status-policy.md) | Any time existing tasks are in play, and before every delegation that touches them | The statuses, the Changelog entry, the eight rules, the paste-ready block |
+| [Protected Status Policy](./references/protected-status-policy.md) | Any time existing tasks are in play, and before every delegation that touches them | The protected statuses, the seven rules, the paste-ready block |
 | [Delegating to workers](./references/delegating-to-workers.md) | Before spawning any worker | Worker routing, when to parallelize, the prompt contract, merge rules |
 | [Working with Jira](./references/working-with-jira.md) | Any Jira read, push, or iteration-mode session | Tool discovery, the safe push sequence, import entry point |
 | [Reading workshop materials](./references/reading-workshop-materials.md) | Processing PDFs, designs, or mixed material bundles | `Read` on PDFs, Figma scope and blockers, unsupported formats |

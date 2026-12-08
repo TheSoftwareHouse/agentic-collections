@@ -29,7 +29,6 @@ access, for enrichment only.
 | Severity | Rule |
 | --- | --- |
 | MUST | Filter out every task with a protected status (Done, Cancelled, PO APPROVE) before running passes, and drop any suggestion that targets one before presenting. |
-| NEVER | Propose rewriting the body of a task in progress. A finding there is offered as a Changelog entry, which the user asks for. |
 | MUST | Run Pass R on every non-protected epic in both modes. |
 | MUST | Write every suggestion to `quality-review.md` before asking anything, then ask one disposition question — a 40-suggestion review is never 40 popups. |
 | MUST | Record a disposition for every suggestion, including rejected ones. The file is the audit trail. |
