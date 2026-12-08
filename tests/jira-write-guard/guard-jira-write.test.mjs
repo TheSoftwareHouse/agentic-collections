@@ -125,6 +125,31 @@ const GATES_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:
 const GATES_REOPEN_ONE_KEEP_OTHER = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-451; ACME-460 stays Done, do not touch |");
 const GATES_DO_NOT_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, client said do not reopen ACME-460 |");
 const GATES_REOPEN_LIST = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-451, ACME-460 |");
+// Every other way a cell can mention a reopen without being one; none approves ACME-460.
+const GATES_REFUSALS = gateLedger([
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, client asked not to reopen ACME-460 |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, no need to reopen ACME-460 |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, won't reopen ACME-460 |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-460 — rejected by the client |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, rather than reopen ACME-460, file a new story |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, do not `reopen ACME-460` |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-460? no |",
+].join("\n"));
+// The Status cell decides, not the word "approved" somewhere in the row.
+const GATES_PENDING_MENTIONS_APPROVED = gateLedger("| 2 | jira-tasks.md | pending | project ACME, reopen ACME-451 once approved |");
+// An issue key in a row for another project approves nothing in ACME.
+const GATES_OTHER_PROJECT_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project OTHER, reopen ACME-451 |");
+const GATES_REOPEN_BACKTICKS = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen `ACME-451` |");
+const GATES_REOPEN_460 = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-460 |");
+// One key, two blocks: Done with a Changelog, and Cancelled. Cancelled wins.
+const JIRA_TASKS_SAME_KEY_CANCELLED = JIRA_TASKS_CHANGELOG + `
+---
+
+### Story 3.5: The same issue, cancelled since 🔒
+
+**Jira Key**: ACME-460
+**Status**: Cancelled
+`;
 const GATES_DONT_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, don't reopen ACME-460, never reopen ACME-451 |");
 
 // One protection trigger per block, so each is proven on its own.
@@ -198,6 +223,11 @@ before(() => {
   make("X", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_DO_NOT_REOPEN });
   make("Y", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_LIST });
   make("Z", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_DONT_REOPEN });
+  make("N", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REFUSALS });
+  make("G", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_PENDING_MENTIONS_APPROVED });
+  make("O", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_OTHER_PROJECT_REOPEN });
+  make("K", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_BACKTICKS });
+  make("M", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_SAME_KEY_CANCELLED, [`${w1}/.gates.md`]: GATES_REOPEN_460 });
 });
 
 after(() => {
@@ -428,4 +458,12 @@ row(92, "X", "executeWrite → editJiraIssue \"do not reopen\" the key", atlassi
 row(93, "Y", "executeWrite → editJiraIssue second key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
 row(94, "Y", "executeWrite → editJiraIssue first key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
 row(95, "Z", "executeWrite → editJiraIssue \"don't reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
+row(97, "N", "executeWrite → editJiraIssue seven refusals that mention reopen ACME-460", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
+row(98, "K", "executeWrite → editJiraIssue reopen with the key in backticks", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
+row(99, "G", "executeWrite → editJiraIssue pending row that mentions approved", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(100, "G", "executeWrite → createJiraIssue pending row that mentions approved", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny(GATE2));
+row(101, "O", "executeWrite → createJiraIssue ACME with a reopen in OTHER's row", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny("does not cover project ACME"));
+row(102, "O", "executeWrite → editJiraIssue ACME-451 reopened in OTHER's row", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny("does not cover project ACME"));
+row(103, "Q", "executeWrite → deleteJiraIssue a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(104, "M", "executeWrite → editJiraIssue a key also Cancelled in another block", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
 row(96, "Z", "executeWrite → editJiraIssue \"never reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));

@@ -44,10 +44,10 @@ an in-progress task from any other change, so the skills keep to it themselves.
    edited in `jira-tasks.md` or `extracted-tasks.md` outside its Changelog section.
 2. **Done and PO APPROVE reopen through the Changelog.** The push appends the entry to
    the issue's description, moves the issue to To Do and adds a comment: what changed
-   and why, in plain words. The Gate 2 row must name each one on its own as
-   `reopen <KEY>` — `reopen ACME-451, reopen ACME-452`, never `reopen ACME-451,
-   ACME-452` — with no "not", "no", "don't" or "never" before it. The Jira write guard
-   refuses the write otherwise.
+   and why, in plain words. The Gate 2 row must list each one as an item of its own,
+   `reopen <KEY>`, between commas: `project ACME, reopen ACME-451, reopen ACME-452`.
+   Any other wording approves nothing, and a reopen allows only an edit, a transition
+   or a comment. The Jira write guard refuses the write otherwise.
 3. **In progress takes an entry, not a reopen.** The push appends the entry and adds
    the comment; the status stays. Tell the user before the push which issues are being
    built or tested, so the team hears about the change.

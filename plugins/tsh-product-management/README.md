@@ -105,8 +105,9 @@ approval does not survive that.
 **Gate 2 is enforced, not merely stated.** The plugin ships a `PreToolUse` hook
 (`hooks/hooks.json`) that denies Atlassian write calls while the Gate 2 row is
 unapproved, and refuses to update an issue whose status is Done, Cancelled or PO
-APPROVE. The one exception is a Done or PO APPROVE issue whose block carries a new
-Changelog entry and that the approved Gate 2 row names on its own as `reopen <KEY>`; a
+APPROVE. The one exception is a Done or PO APPROVE issue whose block carries an
+`h2. Changelog` section and that the approved Gate 2 row lists as an item of its own,
+`reopen <KEY>`, and then only for an edit, a transition or a comment; a
 Cancelled issue is never written. It is active for anyone who installs the plugin, whichever way the
 workflow is entered — including a direct
 `/tsh-product-management:formatting-jira-issues` that never touches the

@@ -24,11 +24,14 @@ alone reaches nobody.
   task in progress takes an entry too, keeps its status, and the user is told. A
   Cancelled task takes no change.
 - **The Jira write guard lets such a task be written only when the approved Gate 2 row
-  names it on its own**, as `reopen <KEY>`, one per key: `reopen ACME-451, reopen
-  ACME-452`. A key listed after another key's `reopen`, or a `reopen` with "not", "no",
-  "don't" or "never" right before it, approves nothing. The backlog check allows a new
-  Changelog entry on such a task and blocks any other change to it, and the comparison
-  with Jira says a local change "will go as a Changelog entry".
+  lists it as an item of its own**, `reopen <KEY>`, between commas or semicolons:
+  `project ACME, reopen ACME-451, reopen ACME-452`. Any other wording approves nothing —
+  "do not reopen ACME-460", "won't reopen ACME-460", "reopen ACME-460 — rejected", or the
+  second key of `reopen ACME-451, ACME-460`. A reopen allows only an edit, a transition
+  or a comment, never a delete, and a key Cancelled in any live block stays closed.
+- **The backlog check allows a new Changelog entry on such a task** and blocks any other
+  change to it, and the comparison with Jira says a local change "will go as a Changelog
+  entry".
 
 ## [0.7.0] - 2026-12-07
 
