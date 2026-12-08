@@ -361,7 +361,9 @@ function approvedGate2Rows(ledgerText) {
   return ledgerText
     .split("\n")
     .filter((line) => /^\s*\|\s*2(\.0)?\s*\|/.test(line))
-    .filter((line) => /\bapproved\b/i.test(line) && !/\bnot\s+approved\b/i.test(line));
+    // The Status cell, the third, decides: a row whose other cells merely mention the
+    // word ("pending | push once approved") approves nothing.
+    .filter((line) => (line.split("|")[3] ?? "").trim().toLowerCase() === "approved");
 }
 
 /**
@@ -370,7 +372,8 @@ function approvedGate2Rows(ledgerText) {
  * like "batch push". Keys are [A-Z0-9_]+ — no regex metacharacters to escape.
  */
 function approvedForProject(approvedRows, projectKey) {
-  const asWord = new RegExp(`\\b${projectKey}\\b`);
+  // Not inside an issue key: "ACME-5" in a row approved for OTHER does not approve ACME.
+  const asWord = new RegExp(`\\b${projectKey}\\b(?!-\\d)`);
   return approvedRows.some((row) => asWord.test(row));
 }
 

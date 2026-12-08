@@ -50,6 +50,10 @@ ${gate2}
 
 const GATES_APPROVED = gateLedger("| 2 | jira-tasks.md | approved | 2026-11-13 10:00 — project ACME, batch push |");
 const GATES_PENDING = gateLedger("| 2 | jira-tasks.md | pending | — |");
+// The Status cell decides: a pending row that mentions the word approves nothing.
+const GATES_PENDING_SAYS_APPROVED = gateLedger("| 2 | jira-tasks.md | pending | project ACME, push once approved |");
+// A project key inside an issue key does not name the project.
+const GATES_OTHER_NAMES_ACME_ISSUE = gateLedger("| 2 | jira-tasks.md | approved | 2026-11-13 10:00 — project OTHER, links to ACME-5 |");
 // Rework rounds live in their own table, keyed by story, never by a number: the hook reads
 // any row that opens with "| 2 |" as the Gate 2 row, so a counter there would unlock writes.
 const GATES_PENDING_WITH_ROUNDS = GATES_PENDING + `
@@ -122,6 +126,8 @@ before(() => {
   make("S", { [`${archived}/jira-tasks.md`]: JIRA_TASKS, [`${archived}/.gates.md`]: GATES_APPROVED });
   make("P", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_POLICY, [`${w1}/.gates.md`]: GATES_APPROVED });
   make("U", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_PENDING });
+  make("H", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_PENDING_SAYS_APPROVED });
+  make("I", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_OTHER_NAMES_ACME_ISSUE });
   make("R", { [`${w1}/jira-tasks.md`]: JIRA_TASKS, [`${w1}/.gates.md`]: GATES_PENDING_WITH_ROUNDS });
 });
 
@@ -327,3 +333,10 @@ row(82, "B", "executeWrite → createBitbucketRepoIssue", atlassian("executeWrit
 
 // The rework-rounds table never opens Gate 2, however its notes are worded.
 row(83, "R", "executeWrite → createJiraIssue with a rework table", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny(GATE2));
+
+// Gate 2 counts only a row whose Status cell reads "approved", for a project the row
+// names as a key of its own. Both were looser before: any row with the word, and any
+// key inside an issue key.
+row(105, "H", "executeWrite → createJiraIssue pending row that says approved", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny(GATE2));
+row(106, "I", "executeWrite → createJiraIssue ACME with an ACME issue in OTHER's row", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny("does not cover project ACME"));
+row(107, "I", "executeWrite → createJiraIssue OTHER with that row", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "OTHER" }), silent);

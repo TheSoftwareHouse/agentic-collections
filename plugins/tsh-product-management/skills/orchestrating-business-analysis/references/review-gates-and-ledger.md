@@ -38,6 +38,8 @@ Rules:
   whether the approval covered a batch push or a single task. The key is
   machine-read: the hook matches every write's target project against the
   approved row, so a row without the key does not unlock that project's writes.
+  The hook reads the Status cell: it must say `approved` and nothing else, and a
+  pending row is not unlocked by the word anywhere else in it.
 - Record Roadmap Review in the `1.75` row **before** writing
   `specifications/projects/<project-name>/roadmap.md`. The draft at
   `.roadmap-proposal.md` may be written and revised freely; the project roadmap may

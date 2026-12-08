@@ -98,6 +98,10 @@ alone reaches nobody.
 
 ### Changed
 
+- **A Gate 2 row approves only when its Status cell reads `approved`.** The Jira write
+  guard used to take any row numbered 2 with the word anywhere in it, so a pending row
+  saying "push once approved" opened Jira writes. A project key inside an issue key,
+  such as `ACME` in `ACME-460`, no longer approves that project either.
 - **An existing knowledge base gets the new files only when its owner copies them** from
   a freshly scaffolded one: the "How this knowledge base is read" section,
   `.tsh-worktree-only`, `.gitignore`, `scripts/`, `.githooks/`, `bitbucket-pipelines.yml`
