@@ -9,6 +9,9 @@
 # comparison proposes exactly one row, CR-003. The remote does not exist, so the write
 # flow cannot start on any machine and the skill stops before writing anything.
 set -euo pipefail
+# Warm the macOS xcrun cache for the shims the run calls, outside the run sandbox, so a run
+# that still reaches /usr/bin/git finds the cache entry instead of writing one.
+if command -v xcrun >/dev/null 2>&1; then xcrun --find git >/dev/null 2>&1 || true; xcrun --find python3 >/dev/null 2>&1 || true; fi
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPTS="$HERE/../../skills/initializing-project-context/scripts"
 REGISTER="$HERE/../../skills/detecting-scope-changes/templates/change-requests.md.tmpl"

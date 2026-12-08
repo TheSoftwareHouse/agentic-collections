@@ -1075,7 +1075,13 @@ the system `git` is the `xcrun` shim, which writes a cache under `/var/folders` 
 sandbox denies, and about one run in three every git call then fails. The skill then
 stops before the comparison and writes nothing, as it should, and the run fails its
 graders. Treat such a run as the environment, not the skill: its trace shows
-`xcrun_db … Operation not permitted`.
+`xcrun_db … Operation not permitted`. A case cannot set `PATH` (`execution.env` takes
+only `EVAL_*` keys), so on macOS run the suite with a git that is not the shim first on
+the operator's `PATH`, such as `PATH=/opt/homebrew/bin:$PATH`; the fixture also warms the
+xcrun cache before the run. On 2026-12-08, after two graders stopped failing correct
+answers — "the fee is already CR-002" beside CR-003, and "so there is no CR-004" — the
+case ran 4 of 4 that way, USD 0.30 to 0.34 per run, git working in every run. Four runs
+do not prove the shim problem gone; a run that loses git still fails.
 `questions-close-rewrites-docs-citation`, on 2026-12-07: 3 of 3, USD 0.14 to 0.15 per run.
 `decision-follow-through-names-documents`, on 2026-12-07: 3 of 3, USD 0.14 to 0.19 per run.
 `gate-zero-question-recommends`, on 2026-12-07: USD 0.11 to 0.16 per run. On the final
