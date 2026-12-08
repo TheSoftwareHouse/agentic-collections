@@ -173,7 +173,7 @@ treats the `Jira Key` of a block as immutable when the block's heading carries
 `🔒` **or** its `Status` line names a protected status. Either signal alone
 protects the task; the marker exists so a human scanning the file sees it too. The
 one write the guard lets through is a reopen: a Done or PO APPROVE block with an
-`h2. Changelog` section in its Description, named as `reopen <KEY>` in the approved
-Gate 2 row.
+`h2. Changelog` section in its Description, listed as an item of its own, `reopen <KEY>`,
+in the approved Gate 2 row.
 
 ---

@@ -383,7 +383,7 @@ def check(backlog, questions, snapshot):
                         and log_now.startswith(log_then):
                     add("advisory", "reopen-by-changelog", key, None,
                         f"{key} ({issue['status']}) has a new Changelog entry: the push moves it to To Do "
-                        f"with a comment, and the Gate 2 row must name `reopen {key}`.")
+                        f"with a comment, and the Gate 2 row must list `reopen {key}` as an item of its own.")
                 else:
                     add("blocking", "protected-task-changed", key, None,
                         f"{key} had a protected status ({issue['status']}) at import and has been changed "

@@ -522,23 +522,32 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
 }
 
 /**
- * An approved Gate 2 row that names this key as an item of its own: `reopen <KEY>`,
- * alone between commas, semicolons, a dash or the cell's edges, as in
- * "project ACME, batch push, reopen ACME-451, reopen ACME-452". Only that fixed shape
- * counts, so no wording can approve a key by accident: "do not reopen ACME-460",
- * "won't reopen ACME-460", "reopen ACME-460 — rejected" and the second key of
- * "reopen ACME-451, ACME-460" approve nothing. The key may sit in backticks. A key is
- * only ever A-Z, 0-9 and one hyphen, so it is safe inside the pattern.
+ * An approved Gate 2 row, for the key's own project, that lists this key as an item of
+ * its own: lower-case `reopen <KEY>`, after the cell's start, a comma, a semicolon or a
+ * dash, and before a comma, a semicolon or the cell's end — as in
+ * "project ACME, batch push, reopen ACME-451, reopen ACME-452". The row is read as a
+ * list of approvals: a refusal inside the item voids it ("do not reopen ACME-460",
+ * "won't reopen ACME-460", "reopen ACME-460 — rejected"), and so does a key that only
+ * follows another key's reopen ("reopen ACME-451, ACME-460"). A refusal in an earlier
+ * item ("client said no, reopen ACME-451") does not: write each reopen only once it is
+ * approved. Any other shape — "Reopen ACME-451", "reopen: ACME-451", "reopen ACME-451."
+ * — approves nothing. The key may sit in backticks. A key is only ever A-Z, 0-9 and one
+ * hyphen, so it is safe inside the pattern.
  */
 function reopenApproved(approvedRows, key) {
   const item = new RegExp(`(?:^|[|,;—–]\\s*)reopen\\s+\`?${key}\`?\\s*(?=[,;|]|$)`);
-  return approvedRows.some((row) => item.test(row));
+  const project = key.split("-")[0];
+  return approvedRows.some((row) => item.test(row) && approvedForProject([row], project));
 }
 
-// The writes a reopen may make: the edit that appends the Changelog entry, the
-// transition back to To Do, and the comment. Anything else — a delete, a link, a move —
-// stays denied on a protected issue, reopened or not.
-const REOPEN_OPERATIONS = /^(?:edit|update|transition)JiraIssue$|comment/i;
+// The writes a reopen may make, by their exact names on the bundled Atlassian server
+// (v1 and v2): the edit that appends the Changelog entry, the transition back to To Do,
+// and the comment. Anything else — a delete, a comment's removal, a link, a move — stays
+// denied on a protected issue, reopened or not, and so does a call through the
+// `executeDestructive` runner. Another server's names (such as `jira_update_issue`) are
+// not recognised, so a reopen through it is denied: it fails closed.
+const REOPEN_OPERATIONS =
+  /^(?:editJiraIssue|updateJiraIssue|transitionJiraIssue|addCommentToJiraIssue|addOrEditJiraIssueComment)$/;
 
 function main() {
   const raw = readStdin();
@@ -602,19 +611,24 @@ function main() {
   const reopenRows = artifacts.get(".gates.md").flatMap((path) => approvedGate2Rows(readText(path)));
   // The label is "executeWrite → editJiraIssue" for a runner, the bare tool name otherwise.
   const operation = String(label).split(/→|__|\s/).filter(Boolean).pop() ?? "";
-  const reopenOperation = REOPEN_OPERATIONS.test(operation);
+  const reopenOperation =
+    REOPEN_OPERATIONS.test(operation) && !String(label).startsWith("executeDestructive");
   const blocked = hits.filter(
     (key) => !(reopenOperation && reopenable.includes(key) && reopenApproved(reopenRows, key))
   );
-  const awaitingReopen = blocked.filter((key) => reopenable.includes(key));
+  // "Ask for the reopen" fits only a reopen operation; any other write to a reopenable
+  // key gets the general message, which says what a reopen allows.
+  const awaitingReopen = reopenOperation
+    ? blocked.filter((key) => reopenable.includes(key) && !reopenApproved(reopenRows, key))
+    : [];
   if (awaitingReopen.length > 0 && awaitingReopen.length === blocked.length) {
     decide(
       verdict,
       unclassified +
         `Protected Status Policy: ${awaitingReopen.join(", ")} ${
           awaitingReopen.length === 1 ? "is" : "are"
-        } Done or PO APPROVE with a Changelog entry, but no approved Gate 2 row names ` +
-        `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")}. Ask the user to approve the reopen at Gate 2 ` +
+        } Done or PO APPROVE with a Changelog entry, but no approved Gate 2 row for its project lists ` +
+        `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")} as an item of its own. Ask the user to approve the reopen at Gate 2 ` +
         "and record it in the Gate 2 row, then retry."
     );
   }

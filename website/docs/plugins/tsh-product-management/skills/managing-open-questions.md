@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/before-creating-a-list.md
-sources_hash: "077d7e418d80c60df1d5b54f3008619c18e9ae95af401cfb1efb362c71fd268e"
+sources_hash: "4aa41e7bc0d6384a24b12d61c99592f6a74d8c8dd65ba8292b70f27d3068d07d"
 ---
 
 # Managing Open Questions

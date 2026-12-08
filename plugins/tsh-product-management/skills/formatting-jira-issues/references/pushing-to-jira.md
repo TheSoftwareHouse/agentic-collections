@@ -80,6 +80,7 @@ in `specifications/<workshop-name>/.gates.md`:
 
 ```markdown
 | 2 | jira-tasks.md | approved | 2026-08-19 14:32 — project ACME, batch push |
+| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, batch push, reopen ACME-12 |
 ```
 
 **The Status cell reads exactly `approved`**, with nothing else in it — no bold, no
@@ -182,7 +183,8 @@ to Story 2.3", "change the priority of Epic 1"):
    - **Done or PO APPROVE** → do not touch the body. Write the change as a new
      Changelog entry at the end of the task's Description fence — what changes, for
      which criterion, and why — and tell the user that the push will move the issue
-     back to To Do with a comment, and that Gate 2 must name `reopen <KEY>`.
+     back to To Do with a comment, and that the Gate 2 row must list `reopen <KEY>` as an
+     item of its own.
    - **In progress** → the same entry; tell the user the issue is being built or
      tested now and keeps its status.
 1. **Update `jira-tasks.md` first** — the body for a To Do task, the Changelog for a

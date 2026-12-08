@@ -150,6 +150,12 @@ const JIRA_TASKS_SAME_KEY_CANCELLED = JIRA_TASKS_CHANGELOG + `
 **Jira Key**: ACME-460
 **Status**: Cancelled
 `;
+// A reopen counts only in a row for the key's own project, even when another row
+// approves that project.
+const GATES_REOPEN_IN_OTHER_ROW = gateLedger([
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project OTHER, reopen ACME-451 |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, batch push |",
+].join("\n"));
 const GATES_DONT_REOPEN = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, don't reopen ACME-460, never reopen ACME-451 |");
 
 // One protection trigger per block, so each is proven on its own.
@@ -227,6 +233,7 @@ before(() => {
   make("G", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_PENDING_MENTIONS_APPROVED });
   make("O", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_OTHER_PROJECT_REOPEN });
   make("K", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_BACKTICKS });
+  make("L", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_IN_OTHER_ROW });
   make("M", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_SAME_KEY_CANCELLED, [`${w1}/.gates.md`]: GATES_REOPEN_460 });
 });
 
@@ -458,12 +465,17 @@ row(92, "X", "executeWrite → editJiraIssue \"do not reopen\" the key", atlassi
 row(93, "Y", "executeWrite → editJiraIssue second key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
 row(94, "Y", "executeWrite → editJiraIssue first key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
 row(95, "Z", "executeWrite → editJiraIssue \"don't reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
+row(96, "Z", "executeWrite → editJiraIssue \"never reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
 row(97, "N", "executeWrite → editJiraIssue seven refusals that mention reopen ACME-460", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
 row(98, "K", "executeWrite → editJiraIssue reopen with the key in backticks", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
 row(99, "G", "executeWrite → editJiraIssue pending row that mentions approved", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
 row(100, "G", "executeWrite → createJiraIssue pending row that mentions approved", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny(GATE2));
 row(101, "O", "executeWrite → createJiraIssue ACME with a reopen in OTHER's row", atlassian("executeWrite"), exec("createJiraIssue", { projectKey: "ACME" }), deny("does not cover project ACME"));
-row(102, "O", "executeWrite → editJiraIssue ACME-451 reopened in OTHER's row", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny("does not cover project ACME"));
-row(103, "Q", "executeWrite → deleteJiraIssue a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(102, "O", "executeWrite → editJiraIssue ACME-451 reopened in OTHER's row", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "reopen ACME-451"));
+row(103, "Q", "executeWrite → deleteJiraIssue a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "only an edit, a transition or a comment"));
 row(104, "M", "executeWrite → editJiraIssue a key also Cancelled in another block", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
-row(96, "Z", "executeWrite → editJiraIssue \"never reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(108, "Q", "executeDestructive → deleteJiraIssueComment on a reopened task", atlassian("executeDestructive"), exec("deleteJiraIssueComment", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "only an edit, a transition or a comment"));
+row(109, "Q", "executeWrite → removeJiraIssueComment on a reopened task", atlassian("executeWrite"), exec("removeJiraIssueComment", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(110, "Q", "executeDestructive → editJiraIssue on a reopened task", atlassian("executeDestructive"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(111, "Q", "executeWrite → addOrEditJiraIssueComment on a reopened task", atlassian("executeWrite"), exec("addOrEditJiraIssueComment", { issueIdOrKey: "ACME-451" }), silent);
+row(112, "L", "executeWrite → editJiraIssue reopen named in another project's row", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "reopen ACME-451"));

@@ -47,7 +47,9 @@ an in-progress task from any other change, so the skills keep to it themselves.
    and why, in plain words. The Gate 2 row must list each one as an item of its own,
    `reopen <KEY>`, between commas: `project ACME, reopen ACME-451, reopen ACME-452`.
    Any other wording approves nothing, and a reopen allows only an edit, a transition
-   or a comment. The Jira write guard refuses the write otherwise.
+   or a comment, in a row approved for the task's own project. The Jira write guard
+   refuses the write otherwise, and a reopen through another Atlassian server than the
+   bundled one.
 3. **In progress takes an entry, not a reopen.** The push appends the entry and adds
    the comment; the status stays. Tell the user before the push which issues are being
    built or tested, so the team hears about the change.
