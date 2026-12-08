@@ -21,7 +21,7 @@ the sources are exhausted, and closed only once the work carries the answer.**
 | --- | --- |
 | MUST | One register per project, and a question lives only there: the knowledge base's `questions/` when the project has one, otherwise the workshop folder's local register. Never in both, and never as a list of a backlog's own — a backlog cites the ID. A local register moves into the knowledge base with its IDs unchanged. Never start a second one. |
 | MUST | Search the knowledge base and the workshop material before adding a card, and record what they settle under *Already checked*. A question the sources answer gets no card. |
-| MUST | One question per card, and a card of its own only for a question that blocks a story and that the sources do not settle. A technical fact and the business choice it forces are two cards, the fact first. A small question that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`. |
+| MUST | One question per card, and a card of its own only for a question that blocks a story and that the sources do not settle. A technical fact and the business choice it forces are two cards, the fact first. A small backlog question from a workshop that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`; a question that blocks a change-request row, a document or an agenda decision keeps a card of its own. |
 | MUST | Read the register's own rules — its `README.md`, or the local file's header — before writing; they outrank this skill. |
 | NEVER | Delete a closed row, reuse an ID, or add a card for a question the register already holds, open or closed. |
 | NEVER | Close a card before the answer is where the work reads it: a story, a document, a decision record. Closing rewrites every citation of its ID under `docs/` in the same change. |
@@ -84,9 +84,9 @@ register is edited in place.
 3. **Fill the card** from the register's template: the section by who can answer; who
    answers, by name only when the person gives it; what it blocks; *Already checked*
    with what step 2 settled and where it stopped; for a choice, two or three options
-   that genuinely differ and a recommendation. **A question that blocks no story**
-   becomes the next point on its epic's collective card instead, created by the
-   template the first time; it keeps the card's ID, and a story cites the card.
+   that genuinely differ and a recommendation. **A backlog question that blocks no
+   story** is the next point on its epic's collective card instead, created by the
+   template the first time; a story cites the card's ID.
 4. **Name the section owner** when the register says `not named yet`: ask the person,
    and write the answer into **Owners** in the same change.
 5. **Write**: the next ID, one above the highest in every file of the register, open

@@ -18,7 +18,9 @@ too; never the code repositories.
 | A todo list of findings | `*todo*`, `*to-do*`, `*finding*`, `*open-issue*`, `*inconsisten*` | `^#{1,3} .*(todo\|to do\|to-do\|findings\|open issues\|inconsistencies)` |
 
 Skip what cannot be such a list: `.git/`, `node_modules/`, a file of `scripts/`, and the
-skill's own templates.
+skill's own templates. When creating the knowledge base's `questions/`, skip
+`specifications/*/open-questions.md` as well: that is a local register, and
+`managing-open-questions` offers to move it instead.
 
 ## Found something
 
