@@ -1174,7 +1174,10 @@ a second row written as `**Proposed CR-004: …**`, a heading or "I also propose
 passed the scope-change graders. The verdict pattern now reads the whole JSON string, so
 those eight runs fail it, as their double verdict deserves; the gates reference tells the
 orchestrator never to ask for the verdict first. The scope-change graders catch the
-other forms, and no stored correct run of that case fails. Results above dated before 2026-12-08 were graded by
+other forms, and no stored correct run of that case fails. One run each after those fixes:
+`review-verdict-ready-on-clean-backlog`, `review-verdict-rework-names-criterion`,
+`questions-close-rewrites-docs-citation` and `scope-change-one-row-proposed` all passed,
+USD 0.85. Results above dated before 2026-12-08 were graded by
 the patterns of their day.
 
 ## Known failures
