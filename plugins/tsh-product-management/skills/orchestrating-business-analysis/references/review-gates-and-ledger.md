@@ -180,9 +180,9 @@ Blocking: a story with no acceptance criteria; numbered criteria with a gap or a
 repeat, or one criterion written twice; a question ID no register holds; a reference
 to nothing (a missing file, a story or epic not in the backlog, a parent naming no
 epic); a Jira field over 32,767 characters; a change to a task that was protected at
-import. Advisory: a vague word where a number belongs, a criterion that may carry two
-behaviours, a story with no error path, an open marker with no question ID, a closed
-question still cited, a field close to the limit.
+import. Advisory: a vague word where a number belongs, a story with no error path, an
+open marker with no question ID, a closed question still cited, a field close to the
+limit. Whether a criterion carries one behaviour is the quality reviewer's call.
 
 **The quality reviewer gets the JSON verbatim**, pasted into its prompt, never
 summarised.

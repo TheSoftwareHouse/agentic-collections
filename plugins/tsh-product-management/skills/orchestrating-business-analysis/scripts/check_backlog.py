@@ -21,9 +21,10 @@ and prints one JSON report. Findings come in two kinds:
               characters, Jira's limit for a text field;
             - with a snapshot, a change to a task whose status was protected at import
               (Done, Cancelled, PO APPROVE), or its removal.
-  advisory  heuristics over wording; listed at the gate, never failing it:
+  advisory  heuristics over wording; listed at the gate, never failing it. Whether a
+            criterion carries one behaviour is the quality reviewer's call (Pass L), not
+            a pattern's: a pattern over "and" raised dozens of false alarms per backlog.
             - a vague word where a number belongs ("fast", "user-friendly");
-            - one criterion that may carry two behaviours;
             - a story with no error or boundary path;
             - an open marker ("TBD", "to be confirmed") with no question ID;
             - a question ID whose card is already closed;
@@ -291,10 +292,6 @@ def check(backlog, questions, snapshot):
                 if VAGUE_RE.search(c) and not re.search(r"\d", c):
                     add("advisory", "vague-word", f"Story {t.ident}", no,
                         f"\"{VAGUE_RE.search(c).group(0)}\" where a number may belong.")
-                then = re.split(r"\bTHEN\b", c)
-                if len(then) > 2 or (len(then) == 2 and re.search(r"\b(and|AND)\b", then[1])):
-                    add("advisory", "two-behaviours", f"Story {t.ident}", no,
-                        "This criterion may carry two behaviours; one per criterion is easier to test.")
             if t.criteria and not any(ERROR_RE.search(c) for c in t.criteria):
                 add("advisory", "no-error-path", f"Story {t.ident}", t.line,
                     "No criterion covers an error, a refusal or a boundary.")

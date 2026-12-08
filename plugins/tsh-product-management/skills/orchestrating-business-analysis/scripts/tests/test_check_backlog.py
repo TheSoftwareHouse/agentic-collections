@@ -306,8 +306,9 @@ class CheckBacklog(unittest.TestCase):
         code, report, _ = self.check(text)
         self.assertEqual(code, 0, report)
         found = self.checks(report, "advisory")
-        for name in ("vague-word", "two-behaviours", "no-error-path"):
+        for name in ("vague-word", "no-error-path"):
             self.assertIn(name, found)
+        self.assertNotIn("two-behaviours", found, "one behaviour per criterion is the reviewer's call")
 
     def test_a_declined_payment_is_an_error_path(self):
         text = EXTRACTED.replace("GIVEN a failed payment WHEN the customer pays THEN no card is sent and the error is shown",
