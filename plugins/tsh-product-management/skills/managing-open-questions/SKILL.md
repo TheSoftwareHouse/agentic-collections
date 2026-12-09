@@ -65,6 +65,15 @@ citation you will rewrite — and show it. Then propose the branch
 worktree **W**. Several cards added or changed in one run are one change. A local
 register is edited in place.
 
+**A register branch not merged yet comes first.** Every change touches
+`questions/README.md`, so a second branch cut from the default branch conflicts with the
+first, and numbers its IDs without the first one's. Before proposing a branch, look for
+a `docs-questions-*` worktree under `<KB parent>/<KB name>-worktrees/` and run `status`
+on it. `PUSHED=no`: write under that W. Otherwise propose adding to it by the shared
+guide's *A branch the person names to add to* — Gate 1.5's questions go onto Gate 1's
+branch. Only on `New branch` or `ON_ORIGIN=no` start a new one; while the old pull
+request is open, say that the two will conflict in `questions/README.md`.
+
 ## Step 2 — Do what the mode asks
 
 ### Add
@@ -91,8 +100,8 @@ register is edited in place.
 4. **Name the section owner** when the register says `not named yet`: ask the person,
    and write the answer into **Owners** in the same change.
 5. **Write**: the next ID, one above the highest in every file of the register, open
-   or closed, and in a local register not moved yet, so that its IDs never collide
-   when it moves; the card under its section; its row in the table under **Open**,
+   or closed, in a local register not moved yet and on a register branch not merged
+   yet, so that its IDs never collide; the card under its section; its row in the table under **Open**,
    status `open`; and the recounted line above the table.
 
 **Several questions at once**, such as the backlog's at Gate 1: steps 1 to 4 for each,

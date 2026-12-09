@@ -145,7 +145,8 @@ backlog's own. Right after recording Gate 1, hand that skill every draft under
    card; its answer goes into the story it blocks.
 2. The rest are written by its rules for what earns a card, **in one change**: in a
    knowledge base one branch, each git step asked once for the whole batch, never a
-   branch per question; a local register is edited in place.
+   branch per question, and Gate 1.5's questions later go onto the same branch while it
+   is not merged; a local register is edited in place.
 3. In `extracted-tasks.md`, replace the draft table with the line of IDs, and cite
    each ID in the story it blocks.
 4. Run the backlog check again with `--questions` naming the register: every ID

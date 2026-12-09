@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "d78d8f9b9edf0fa1a42afdfa440708767e6a420ccea3ec29cd2cbc21ec4050dc"
+sources_hash: "cac1be0d18be364dd698534151522886b43cb69901028931131694cf04873fdc"
 ---
 
 # Repairing Project-Context Links

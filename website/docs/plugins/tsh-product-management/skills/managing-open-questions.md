@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/before-creating-a-list.md
-sources_hash: "3b37e8adbbf06ceae34470ff0c9f30ad37e287f6ce74413278a61754239a6bbb"
+sources_hash: "9b470509869e0082a0996ab156f442dbe27fb86889007da5085e5aa8c98c46bd"
 ---
 
 # Managing Open Questions
@@ -29,7 +29,7 @@ Keeps one register per project of the questions only the client or the tech team
 
 | Project                  | Register                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| With a knowledge base    | `questions/README.md` in the `<project>-context` repository, and any file it lists. A new knowledge base gets it from the scaffold; an existing one gets it with its first question. Every change goes through the shared write flow: a branch `docs/questions-<topic>` in a worktree, and its own yes for each git step |
+| With a knowledge base    | `questions/README.md` in the `<project>-context` repository, and any file it lists. A new knowledge base gets it from the scaffold; an existing one gets it with its first question. Every change goes through the shared write flow: a branch `docs/questions-<topic>` in a worktree, and its own yes for each git step. While a register branch on this machine is not merged, new questions — Gate 1.5's after Gate 1's — go onto it once the person confirms its pull request is still open, and take IDs above both, because a second branch would conflict in `questions/README.md` |
 | Without a knowledge base | `specifications/<workshop-name>/open-questions.md`, copied from the same template, with a line saying it is on this machine only. An existing `open-questions.md` in any workshop folder is used first, so a project keeps one. Before either register is created, the skill searches for one the project already keeps under another name or shape, such as a `faq.md` or a "Questions for the client" heading, shows what it found and asks; it never creates a second one silently                                                                    |
 | Both                     | When a knowledge base exists and a workshop folder still holds a register, the skill offers to move it into `questions/`. The IDs stay as they are: a card added to the knowledge base's register meanwhile takes an ID above both on that machine; when the same ID is in both anyway — a teammate's card, or a register edited by hand — the skill shows both and asks. Until the move, nothing is written to either register. The local file then keeps only a note saying where the questions went; it is never deleted |
 

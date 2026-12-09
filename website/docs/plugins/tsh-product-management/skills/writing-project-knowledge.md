@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
-sources_hash: "c504cf8c0f6d165ebfb3878de91c0876eae5d90b485dc950196d51f2de98c66f"
+sources_hash: "95361db6c0a9e2f14f1480edf387405bcb35c86d75db344ecc8289579ce5ad42"
 ---
 
 # Writing Project Knowledge

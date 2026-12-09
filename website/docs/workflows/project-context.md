@@ -23,7 +23,7 @@ sources:
   - plugins/tsh-product-management/hooks/guard-project-context-block.mjs
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - .claude/rules/project-context-contract.md
-sources_hash: "c3ffc465bdf9c556cb45951433a0be394bee5999d2f3e5f7bc22c945722dcbc6"
+sources_hash: "665df5204d19b22d6ffc54c4c65fe0ed61610d27cdf3d9a1ad7ec97bc151223e"
 ---
 
 # Project context

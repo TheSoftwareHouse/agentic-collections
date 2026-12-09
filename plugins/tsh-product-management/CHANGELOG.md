@@ -49,8 +49,9 @@ alone reaches nobody.
   there: the backlog's open questions go to it at Gate 1, and the backlog keeps only
   their IDs. A backlog question that blocks one story of its epic, or none, is a point
   on that epic's collective card; one that blocks two or more stories, a change request,
-  a document or an agenda decision has a card of its own. Closing a question rewrites every document in
-  `docs/` that cites it; a decision record is left as it is.
+  a document or an agenda decision has a card of its own. While a register branch is not merged, new questions go onto it, so two
+  pull requests never conflict in `questions/README.md`. Closing a question rewrites
+  every document in `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
   difference. No contract rule, such as "XS is never a change request", is on by default.

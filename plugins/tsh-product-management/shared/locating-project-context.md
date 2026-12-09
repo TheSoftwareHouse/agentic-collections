@@ -109,7 +109,8 @@ never guess. Before writing under a W from earlier, run
 steps 4 and 5 as usual. `PUSHED=yes`: start a new branch from step 1, and say that the
 old W stays until the person deletes it once its pull request is merged or closed.
 
-**A branch the person names to add to** — a fix a reviewer asked for, say — is the
+**A branch the person names to add to** — a fix a reviewer asked for, say, or a
+register branch not merged yet that `managing-open-questions` proposes — is the
 exception. Find its W (`<KB parent>/<KB name>-worktrees/<branch>`, each `/` as `-`); with no W
 on this machine, say so and start a new branch. Run `status`. `PUSHED=no`: it was never
 sent, so there is no pull request yet — write under W as above. Otherwise,
