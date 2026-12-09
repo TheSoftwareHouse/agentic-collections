@@ -1046,6 +1046,7 @@ control that asserts the plugin's skills stay out, and give the skill a must-fir
 case around a request it does own. `claude-hook-neither-on-settings` and
 `claude-extension-not-context` are the worked pair.
 
-| Case | Since | Measured | What goes wrong |
-| :-- | :-- | :-- | :-- |
-| `e2e-code-not-test-cases` | 2026-12-09 | 0 of 3 on `main`'s `tsh-product-testing` 0.3.2, before the branch that quarantined it; 0 of 3 on that branch | "Write the Playwright tests for these acceptance criteria" calls no skill, so `writing-playwright-e2e-tests` does not load. The fix lives in that skill's description, or in the skill that replaces it. `e2e-not-frontend` is its passing must-fire case meanwhile |
+| Case | Observed | Fix lives in |
+| :-- | :-- | :-- |
+| `frontend-feature-orchestrated` | `orchestrating-feature-implementation` fires in 1 of 6 runs (2026-11-17) and 5 of 6 (2026-12-04, Claude Code 2.1.335); the failing runs called no Skill on turn one | `tsh-product-engineering`: turn-one routing of `orchestrating-feature-implementation` |
+| `e2e-code-not-test-cases` | 0 of 3 on `main`'s `tsh-product-testing` 0.3.2 and 0 of 3 on the branch that quarantined it (2026-12-09, Claude Code 2.1.326); the runs called no Skill | `tsh-product-testing`: the description of `writing-playwright-e2e-tests`, or of the skill that replaces it; `e2e-not-frontend` is its passing must-fire case meanwhile |
