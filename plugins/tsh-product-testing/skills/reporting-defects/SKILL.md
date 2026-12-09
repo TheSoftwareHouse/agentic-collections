@@ -59,7 +59,9 @@ Defect report:
    with which data, where (environment, build or commit, browser or device), when,
    and how often it happened. If nothing was described, ask what was seen before
    doing anything else. Ask for everything missing in one message, not one question
-   at a time.
+   at a time; meanwhile draft the report with each gap marked `[to confirm: …]`. A
+   cause the person suspects stays out of the report: tell them it is a lead for
+   whoever looks for the cause.
 2. **Find Expected.** When the failure comes from a test case, take its `Criterion`
    and the case's expected result, and quote the criterion's text from the story.
    Otherwise find the criterion or document that says what should happen.
@@ -86,14 +88,15 @@ Defect report:
    [filing-in-jira.md](./references/filing-in-jira.md) and run its duplicate search.
    Show any likely duplicate and ask whether to file anyway, add to it by hand, or
    stop.
-7. **File or hand over.** Show the whole report, then ask: "Create a Bug in
-   `<PROJECT>` with this report?" On a yes, follow
-   [filing-in-jira.md](./references/filing-in-jira.md): one create, then read the
-   issue back and give its key and link. On a no, with no Atlassian server, or when
-   the write is refused, hand the report over as text to paste.
+7. **File or hand over.** With no Atlassian server, or while a `[to confirm: …]`
+   remains, hand the report over as text without asking to file it. Otherwise show
+   the whole report, then ask: "Create a Bug in `<PROJECT>` with this report?" On a
+   yes, follow [filing-in-jira.md](./references/filing-in-jira.md): one create, then
+   read the issue back and give its key and link. On a no, or when the write is
+   refused, hand the report over as text to paste.
 
 ## Reporting
 
-End with one line per report: its title, the severity, and either the Jira key with
-its link or "not filed: <why>". List separately what step 3 sent elsewhere, so
+End with one line per report: its title, the severity, and the Jira key with its
+link, "not filed: <why>", or "draft: waiting on <what>". List separately what step 3 sent elsewhere, so
 nothing the person observed is lost.

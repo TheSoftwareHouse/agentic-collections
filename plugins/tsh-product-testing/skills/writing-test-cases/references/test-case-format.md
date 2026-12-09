@@ -28,7 +28,7 @@ Every case passes all three; a criterion that cannot is a question, not a case.
 
 | Threshold | The case passes when | Fails, for example |
 | --- | --- | --- |
-| **Reproducible** | Anyone with the preconditions and the data runs it the same way: the account, the record, the environment and the values are named | "Log in as a user" |
+| **Reproducible** | Anyone with the preconditions and the data runs it the same way: the account, the record and the values are named, and the environment when the project has more than one | "Log in as a user" |
 | **Observable** | The expected result is something seen: a text, a status code, a record, a screen state, a message received | "The system handles it correctly" |
 | **Decidable** | Two people reach the same verdict: exact values, limits and wording, no judgement words | "The page loads quickly" |
 

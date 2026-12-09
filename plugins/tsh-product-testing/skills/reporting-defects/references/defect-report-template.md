@@ -12,7 +12,7 @@ order. Every section answers one question a developer would otherwise have to as
 | Environment | <URL or environment, build or commit, browser or device> |
 | Found by | <test case and criterion, e.g. TC-005 · PROJ-123#4>, or <exploratory: area> |
 | Reproduces | always / <n> of <m> tries / once |
-| Observed on | <date> |
+| Observed on | <date; the time and time zone when the behaviour depends on them> |
 
 ## Preconditions
 <the state and the data before step 1>

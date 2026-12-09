@@ -6,7 +6,7 @@ description: Writes up an observed failure as a defect report that quotes the ac
 sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
-sources_hash: "fe27c4e66b3afb5ce3c97dc2fb021d123d704c39cc677122459531d261d52084"
+sources_hash: "b8c3161a0d1f757a0ed73a0344773fdfd9f12ce930723ccd2eb237f66ba4ce49"
 ---
 
 # Reporting Defects
@@ -48,15 +48,15 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 
 ## How it works
 
-1. Gather the observation: what was done, with which data, where, when and how often. Anything missing is asked for in one message.
+1. Gather the observation: what was done, with which data, where, when and how often. Anything missing is asked for in one message, while the draft marks each gap `[to confirm: …]`. A cause the person suspects stays out of the report, as a lead for whoever looks for the cause.
 2. Find Expected: the test case's criterion, quoted from the story, or the document that says what should happen.
 3. Triage the failure into one of the five outcomes. Only a product defect continues; when the evidence does not separate two outcomes, the skill asks.
 4. Set severity and impact from the matrix.
 5. Write the report from the template, including where a regression test belongs.
 6. When an Atlassian MCP server is in the session, search Jira for duplicates and show any likely one.
-7. Show the whole report and ask whether to create a Bug in the project. On a yes, create one issue, read it back and give its key and link. On a no, with no Atlassian server, or when a write is refused, hand the report over as text.
+7. With no Atlassian server, or while a gap is still to confirm, hand the report over as text. Otherwise show the whole report and ask whether to create a Bug in the project. On a yes, create one issue, read it back and give its key and link. On a no, or when a write is refused, hand the report over as text.
 
-The skill ends with one line per report, its title, severity and Jira key or why it was not filed, and lists separately what the triage sent elsewhere. While a business-analysis session is open in the repository, the Jira write guard in `tsh-product-management` may refuse the create; the skill then quotes the refusal and hands the report over as text.
+The skill ends with one line per report, its title, severity and Jira key, why it was not filed, or what the draft waits on, and lists separately what the triage sent elsewhere. While a business-analysis session is open in the repository, the Jira write guard in `tsh-product-management` may refuse the create; the skill then quotes the refusal and hands the report over as text.
 
 ## References
 

@@ -23,4 +23,5 @@ Two more to consider on every story with priority `critical` or `high`:
 - **Concurrency**: two people, or two tabs, changing the same thing.
 
 Write such a case only when a criterion or a project document says what should
-happen. When none does, that is a question for the story's owner, not a case.
+happen. When none does, do not raise a question per story: name the gap once in the
+handover, and let the person decide whether to ask.

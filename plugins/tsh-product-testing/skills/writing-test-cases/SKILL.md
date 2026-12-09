@@ -14,7 +14,9 @@ the release: it is the regression list.
 ## Applicability and Precedence
 
 A project's own test-case format, location and levels outrank this skill's defaults:
-look for them first (step 0). Write cases in the language the project's stories use.
+look for them first (step 0). Its layout and its case IDs stay; every case still
+carries its criterion and its level with the reason, added as fields or columns when
+the format has none. Write cases in the language the project's stories use.
 
 This skill writes the cases and decides their level. Writing the automated tests is
 `writing-playwright-e2e-tests` for `e2e`, and the project's own unit and integration
@@ -32,13 +34,13 @@ test conventions below that. A case that fails when run goes to `reporting-defec
 | NEVER | Fill a gap in a criterion with your own guess. An ambiguous or untestable criterion is a question for whoever owns the story. |
 | NEVER | Record results in the case file: no status, no "passed", no execution date. Results belong in the tracker or the release notes. |
 | NEVER | Reuse or renumber a `TC-<nnn>`. A deleted case leaves its number unused. |
-| NEVER | Write to Jira or any tracker. Stories are read; the case file is the only thing written. |
+| NEVER | Write to Jira or any tracker. Stories are only read. |
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Test-case format](./references/test-case-format.md) | Before writing or editing any case | The file's skeleton, every field and its values, the three thresholds, a worked example |
+| [Test-case format](./references/test-case-format.md) | Before checking criteria for testability (step 2), and before writing or editing any case | The file's skeleton, every field and its values, the three thresholds, a worked example |
 | [Choosing the test level](./references/choosing-test-level.md) | Before setting any case's `Level` | The decision tree, the levels table, where developer work ends and tester work begins |
 | [Case types](./references/case-types.md) | Before writing the cases of one criterion | The checklist of cases each kind of criterion needs |
 
@@ -58,20 +60,23 @@ Test cases:
 0. **Find where cases live.** Read the knowledge base's `CLAUDE.md`, the
    `docs/quality/README.md` line that records the location, and look for test cases
    elsewhere (a `tests/` folder of written cases, another docs folder, a test
-   management tool named in the docs). When cases already exist somewhere, stop, say
-   what was found and ask how to proceed: never start a second place beside the
+   management tool named in the docs); automated test code is not such a place. When
+   cases already exist somewhere, stop, say what was found and ask whether to add to
+   that place or move its cases to a new one: never start a second place beside the
    first. When nothing is recorded, ask where to keep them, proposing
-   `docs/quality/test-cases/`, one file per feature or epic, and record the answer as
-   one line in `docs/quality/README.md` so the question is asked once per project.
+   `docs/quality/test-cases/`, one file per feature or epic. Either way, record the
+   answer as one line in `docs/quality/README.md` so the question is asked once per
+   project.
 1. **Read the stories** from the knowledge base's backlog file, or from Jira through
    an Atlassian MCP server, read-only. Number each story's criteria top to bottom,
    as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key.
 2. **Check each criterion against the three thresholds** before writing a case for
    it. One that fails is a question: raise it in the project's register of open
    questions (`/tsh-product-management:managing-open-questions`, if installed,
-   following its rules for cards, with QA as who raised it), or add a `Not covered:`
-   note naming the question. Give the person the counts first (criteria read,
-   questions raised) and the full list when asked.
+   following its rules for cards, with QA as who raised it); with no register, write
+   the question in full in a `Not covered:` note. A criterion testable only in part
+   gets cases for that part and a `Not covered:` note for the rest. In the handover,
+   give the number of questions, and list them only when asked.
 3. **Write the cases**, criterion by criterion, with the checklist in
    [case-types.md](./references/case-types.md) and the level from
    [choosing-test-level.md](./references/choosing-test-level.md). A case may cite
@@ -94,7 +99,7 @@ let the person confirm before writing. Never conclude "nothing changed" silently
 
 ```text
 Test cases — <feature>: <file path>
-<n> stories, <n> criteria: <n> covered, <n> Not covered, <n> questions raised
+<n> stories, <n> criteria: <n> covered (<n> in part), <n> Not covered, <n> questions raised
 Pyramid: unit <n> · integration <n> · e2e <n> · manual <n>
 Automation gaps (no "Automated by"): TC-…, TC-… -> to agree with the developers
 Manual cases to run: TC-…, by priority
