@@ -45,9 +45,9 @@ await expect(screen.getByRole('button', 'Delete account')).toBeVisible();
 - **A run-unique value inside a recorded control name.** A row button labelled
   "Edit <name> <run id>" stopped replay on the next run (`target-not-found`). Pass the
   value as a `unique()` param and let the step find the row.
-- **A run-unique value on the screen where a later step ends.** A ticket's
+- **A run-unique value on the screen where a later step ends.** A record's
   description was a `unique()` param of the step that created it. The next step,
-  "open the ticket", recorded that description as its proof of being done. Every
+  "open the record", recorded that description as its proof of being done. Every
   later run had a new description, so replay stopped with `end-mismatch` on every
   later Android run; iOS passed only because its recording picked a different proof. Keep
   one run-unique value per record, the one the test checks, and make the rest fixed.
@@ -94,10 +94,10 @@ A recorded step replays one path. Anything that changes between runs breaks it.
   `request` fixture against the app's API; teardown after `await use()` runs even when
   the test fails. Never clean up at the end of a test body: a failed check skips it,
   and leftovers stop the next replay with `end-mismatch` or `target-ambiguous`.
-- **No date or time of day.** A mobile test picked a fixed midday slot and failed every
-  afternoon on both platforms. Compute dates in code and pass them in `params`; for a
-  date picker, pass the computed date, never "tomorrow".
-- **No dialog that shows only sometimes.** A rating prompt or a cookie banner that
+- **No date or time of day.** A mobile test picked an item tied to a fixed hour and
+  failed after that hour on both platforms. Compute dates in code and pass them in
+  `params`; for a date picker, pass the computed date, never "tomorrow".
+- **No dialog that shows only sometimes.** A promo popup or a cookie banner that
   appears on some runs cannot be recorded. Switch it off, or on for good, in the test
   environment (a flag, a seeded preference, a fixture), or report it as `BLOCKED`.
 - **No simulated events and no first-run screens.** A mock that answers on a timer, a

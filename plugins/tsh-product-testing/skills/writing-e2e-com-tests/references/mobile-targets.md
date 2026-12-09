@@ -18,7 +18,7 @@ existing app, plan it before promising a mobile suite in CI. A test build has:
   usable description makes its recording `truncated`;
 - **mock data on a fixed clock**, or at times relative to now, and no mock that
   answers on a timer;
-- **flags that switch off dialogs that show only sometimes** (rating prompts, promos),
+- **flags that switch off dialogs that show only sometimes** (promos, surveys),
   set through the target's `command.env`, for example as `EXPO_PUBLIC_` variables;
 - **permissions set before launch** with `app.permissions`, so no prompt appears;
 - **a release build for CI** (a simulator `.app` without signing, a release `.apk`):
@@ -37,8 +37,8 @@ passed the done gate after these changes:
   test with `device.openLink` once the first screen shows, and taps the iOS "Open"
   prompt when it appears.
 - Android gets the notification permission up front through `app.permissions`.
-- A test that books a slot opens one for tomorrow by a fixed id, not by time of day.
-- The test build switches off the rating prompt and the simulated support reply.
+- A test that needs a time-dependent item opens it by a fixed id, not by time of day.
+- The test build switches off the sometimes-shown prompt and the simulated messages.
 
 Keep each platform out of the required checks until it passes the done gate's 3
 strict runs in your project.
@@ -48,10 +48,10 @@ strict runs in your project.
 | Cause | What the strict run showed | Fix |
 | :-- | :-- | :-- |
 | A screen left underneath stays in the accessibility tree | The list under a form made a recorded tap on a form field match two controls: `target-ambiguous` in every run | Start the test on the screen under test with `device.openLink` |
-| A dialog that shows only sometimes | A rating prompt covered the screen in some runs: `end-mismatch` | Switch it off in the test build |
+| A dialog that shows only sometimes | A prompt covered the screen in some runs: `end-mismatch` | Switch it off in the test build |
 | The iOS "Open in …?" prompt | The simulator stopped the first custom-scheme link at this prompt; the recording tapped "Open", later runs had no prompt: `target-not-found` | Handle it outside `agent.act`, as e2e.com's docs say: tap `screen.getByRole('button', 'Open')` when it shows. Never write "dismiss any alert" into a goal: the agent records the tap |
-| Mock data tied to the clock | The recorded step picked a slot at a fixed hour; after that hour the slot had no button: `target-not-found` once the hour passed | A fixed clock, or times relative to now |
-| A mock that answers on a timer | A simulated support reply arrived while the step ended: `end-mismatch` in some runs | Switch simulated events off in the test build |
+| Mock data tied to the clock | The recorded step picked an item tied to a fixed hour; after that hour the item had no button: `target-not-found` once the hour passed | A fixed clock, or times relative to now |
+| A mock that answers on a timer | A simulated message arrived while the step ended: `end-mismatch` in some runs | Switch simulated events off in the test build |
 | A deep link sent too early (Android development build) | The app stayed on its home screen, the recording scrolled it, and the scroll ended elsewhere on every later run: `target-not-found` | Wait for the app's first screen (`locator.waitFor()`) before `device.openLink`, or run a release build |
 | A home screen whose content varies (first round) | Scroll targets and list positions moved between runs | The deep link above; target list items by a stable name in `params`, never by position |
 
