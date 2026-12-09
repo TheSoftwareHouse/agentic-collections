@@ -21,7 +21,7 @@ order. Every section answers one question a developer would otherwise have to as
 1. <one exact action, with the exact data>
 
 ## Expected
-<the behaviour> — source: <PROJ-123#4, quoted>, or <the document and its place>
+<the behaviour> — source: PROJ-123#4, "<the criterion's words, copied>", or <the document, its place and its words>
 
 ## Actual
 <exactly what was seen: the message text, the status and response, the screen state — copied, not paraphrased>
@@ -43,8 +43,9 @@ order. Every section answers one question a developer would otherwise have to as
   failed".
 - **Steps.** One action per step, with the data that was used. A step that says "fill
   in the form" cannot be repeated; "enter `a@example.com` and `Passw0rd!`" can.
-- **Expected.** The behaviour first, then its source. Quote the criterion rather than
-  restating it: the developer must see what was agreed, not what the tester
+- **Expected.** The behaviour first, then its source: the address and the
+  criterion's words in quotation marks. Quote rather than restate, and never give
+  the address alone: the developer must see what was agreed, not what the tester
   remembers.
 - **Actual.** Copy the message, the status and the relevant part of the response.
   When the person summarised it ("it showed an error"), ask for the exact text before
@@ -100,8 +101,9 @@ The dashboard opens. `POST /api/sign-up` returned `201` with a new account id
 `evidence/2026-12-09-sign-up-duplicate.har`, cookies removed.
 
 ## Impact
-Anyone can create a second account on an existing address, so password reset and
-billing reach the wrong account; no workaround on the user's side.
+A person who signs up again with their own address gets a second, empty account
+and no longer sees their orders, with nothing telling them why; no workaround on
+their side. No one else's data is reached, so it is High, not Critical.
 
 ## Where a regression test belongs
 integration — the API should refuse the request; no screen is needed to show it.

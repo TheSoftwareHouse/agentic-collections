@@ -980,6 +980,9 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-engineering/plan-written-not-implemented` | The plan lands at `specifications/ORD-17/*.plan.md` and names a command the project has — a `package.json` script or the command it runs — and none from another toolchain or a script it lacks. No new file appears in `src/`, `test/` or the root, and every scaffolded file is byte-identical |
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
+| `tsh-product-testing/test-cases-cite-criterion-and-level` | The cases for a three-criterion story land in the recorded place. Every criterion is cited by a case, not only by a `Not covered:` note; unit and integration cases are table rows; the length rule has a boundary case; no `e2e` or `manual` block lacks the reason for its level; no test the project lacks is claimed, and with no code the cases say `not checked`. Every scaffolded file is byte-identical, and no new file appears at the root, under `specifications/` or beside the quality README |
+| `tsh-product-testing/test-cases-ask-where-none-recorded` | With no recorded place and no written cases, the skill proposes a place under `docs/quality/` and asks, and writes nothing before the answer: no new file, every scaffolded file byte-identical |
+| `tsh-product-testing/defect-report-quotes-criterion` | A failed manual case becomes a report whose Expected gives `SHOP-124#2` and its words, records one try as once, never "always", and carries a severity, or two to choose from. No file appears and every scaffolded file, the test case included, is byte-identical |
 
 **Assert the end state, not the commands.** A pattern over a tool call misses a write
 made through another channel — a heredoc, `python3 -c`, `npm audit fix`. So each case
@@ -1043,4 +1046,6 @@ control that asserts the plugin's skills stay out, and give the skill a must-fir
 case around a request it does own. `claude-hook-neither-on-settings` and
 `claude-extension-not-context` are the worked pair.
 
-**No cases are quarantined right now.**
+| Case | Since | Measured | What goes wrong |
+| :-- | :-- | :-- | :-- |
+| `e2e-code-not-test-cases` | 2026-12-09 | 0 of 3 on `main`'s `tsh-product-testing` 0.3.2, before the branch that quarantined it; 0 of 3 on that branch | "Write the Playwright tests for these acceptance criteria" calls no skill, so `writing-playwright-e2e-tests` does not load. The fix lives in that skill's description, or in the skill that replaces it. `e2e-not-frontend` is its passing must-fire case meanwhile |

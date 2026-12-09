@@ -29,7 +29,7 @@ or fix it: that is `debugging-code` in `tsh-product-engineering`, if installed.
 | Severity | Rule |
 | --- | --- |
 | MUST | Put in **Actual** only what the person saw or pasted: the message text, the status code and response body, the screen state, copied rather than paraphrased. When it is missing, ask for the screenshot, the response or the log line. |
-| MUST | Quote **Expected** from its source: the acceptance criterion (`PROJ-123#4`), the test case, or a named document. With no source, it is a question, not a defect. |
+| MUST | Quote **Expected** from its source in its own words, in quotation marks: the acceptance criterion (`PROJ-123#4, "…"`), the test case, or a named document. An address alone is not a quote. With no source, it is a question, not a defect. |
 | MUST | Triage before writing. Only a product defect becomes a report; the other four outcomes go where they belong (step 3). |
 | MUST | Set severity from impact with the matrix in [the template](./references/defect-report-template.md), and state the impact in one sentence. |
 | MUST | Remove secrets and personal data from evidence: tokens, passwords, cookies, e-mail addresses and names of real users. |
@@ -66,8 +66,10 @@ Defect report:
    cause the person suspects stays out of the report: tell them it is a lead for
    whoever looks for the cause.
 2. **Find Expected.** When the failure comes from a test case, take its `Criterion`
-   and the case's expected result, and quote the criterion's text from the story.
-   Otherwise find the criterion or document that says what should happen.
+   and the case's expected result, open the story, and copy the criterion's words
+   into **Expected** in quotation marks after its address. Otherwise find the
+   criterion or document that says what should happen, and copy its words the same
+   way.
 3. **Triage.** Decide which of these the failure is, and say why:
 
    | Outcome | Where it goes |
@@ -101,6 +103,7 @@ Defect report:
 
 ## Reporting
 
-End with one line per report: its title, the severity, and the Jira key with its
-link, "not filed: <why>", or "draft: waiting on <what>". List separately what step 3 sent elsewhere, so
-nothing the person observed is lost.
+A report not filed is given whole in the reply, not as a summary of it. End with
+one line per report: its title, the severity, and the Jira key with its link, "not
+filed: <why>", or "draft: waiting on <what>". List separately what step 3 sent
+elsewhere, so nothing the person observed is lost.

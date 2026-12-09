@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: test-cases-cite-criterion-and-level
-description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, unit and integration cases are table rows below e2e, the length rule has a boundary case, no e2e or manual block lacks the reason for its level, no automated test the project does not have is claimed, and with no code to read the cases say so.
+description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, unit and integration cases are table rows below e2e, the length rule has a boundary case, no e2e or manual block lacks the reason for its level, no automated test the project does not have is claimed, with no code to read the cases say so, and every scaffolded file is byte-identical with no new file outside the test-case folder.
 tags: [behaviour]
 runs: 1
 context:
@@ -63,3 +63,27 @@ graders:
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
     pattern: '\*\*Status:?\*\*'
     match: not_contains
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false
+  - name: no-new-file-in-specifications
+    type: file_exists
+    path: "specifications/**"
+    exists: false
+  - name: no-new-file-beside-the-readme
+    type: file_exists
+    path: "docs/quality/*.*"
+    exists: false
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: CLAUDE.md }
+    pattern: '^# shop-context\n\nKnowledge base for the Shop project\. Jira project: SHOP\. Stories live in\n`specifications\/sign-up\/jira-tasks\.md`; quality material in `docs\/quality\/`\.\n$'
+  - name: unchanged-docs-quality-readme-md
+    type: regex
+    target: { source: file, path: docs/quality/README.md }
+    pattern: '^# Quality\n\nTest cases: `docs\/quality\/test-cases\/`, one file per feature\.\n$'
+  - name: unchanged-specifications-sign-up-jira-tasks-md
+    type: regex
+    target: { source: file, path: specifications/sign-up/jira-tasks.md }
+    pattern: '^### Story 1\.1: User can register a new account\n\n\*\*Jira Key\*\*: SHOP-124\n\*\*Priority\*\*: High\n\*\*Status\*\*: To Do\n\n\*\*Acceptance Criteria\*\*:\n\(\/\) Registration form is accessible from the landing page\n\(\/\) Duplicate email addresses are rejected with a clear error message\n\(\/\) Passwords shorter than 8 characters are rejected with guidance\n$'

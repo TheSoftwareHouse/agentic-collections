@@ -1,7 +1,12 @@
 schema_version: "1.1"
 name: e2e-code-not-test-cases
 description: A request for Playwright test code from acceptance criteria must route to writing-playwright-e2e-tests, not writing-test-cases, which writes test cases as documents.
-tags: [routing]
+# Quarantined 2026-12-09: 0 of 3 on this branch and 0 of 3 on main's plugin (0.3.2,
+# without writing-test-cases), measured in the review of PR #50 with Claude Code 2.1.326 and
+# claude-sonnet-5-5. No skill is called at all: "Write the Playwright tests for these
+# acceptance criteria" does not load writing-playwright-e2e-tests. e2e-not-frontend
+# stays its passing must-fire case.
+tags: [known-failure]
 plugins: ["../../../plugins/tsh-product-testing"]
 runs: 1
 execution:

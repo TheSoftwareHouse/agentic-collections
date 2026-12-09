@@ -61,8 +61,13 @@ corrected with a silent edit.
 ## When a write is refused
 
 A `PreToolUse` hook or a permission rule may refuse the create. One example:
-`tsh-product-management` ships a Jira write guard that, while a business-analysis
-session is open in the repository, allows Jira writes only for a project whose push
-was approved at that session's Gate 2. Do not work around a refusal: quote what
-refused it, say what would allow it (the session's owner finishing its gate, or the
-person filing by hand), and hand the report over as text.
+`tsh-product-management` ships a Jira write guard. It counts any `jira-tasks.md`,
+`extracted-tasks.md` or `.gates.md` up to six folders below the working folder, and
+not under a `sessions/` folder, as a business-analysis session in progress, and then
+allows Jira writes only for a project whose push was approved at that session's
+Gate 2. The backlog file the stories were read from is enough to set it off, even
+when no one is running a session. Do not work around a refusal: quote what refused
+it, explain that the guard read the backlog files as a session in progress, name the
+ways out (the business analyst archives the session's files under `sessions/` or
+records its Gate 2 approval, or the person files the Bug by hand), and hand the
+report over as text.

@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "dee3c3e2f1f6ba9384b9919fd4170bda3171559a782c7b29e5eb0c068395084b"
+sources_hash: "e01512aa394c5e0fcc7716d32d2e423c00beda5194487b6ec0ffdf022ec0cbe9"
 ---
 
 # QA onboarding
@@ -140,7 +140,7 @@ The file never records whether a case passed. Results go in your tracker or rele
 | Claude answers without using the skill | Call it by name: `/tsh-product-testing:writing-test-cases` followed by your request |
 | It cannot read the story from Jira | Run `/mcp` and sign in to `atlassian`. Until then, put the story in a file in the project, as in section 3 |
 | It asks where to keep the cases every time | Check that `docs/quality/README.md` holds the line with your answer, and that you start Claude Code in the same project folder |
-| The Bug was not created | Read the reason it gives. A write can be refused, for example while a business-analysis session is open in the same folder; the report is then given as text to paste into Jira |
+| The Bug was not created | Read the reason it gives. A write can be refused: the Jira guard from `tsh-product-management` reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only where the stories come from. The report is then given as text to paste into Jira; for the next time, ask the business analyst to archive the session's files under `sessions/` or to record its Gate 2 approval |
 | The project already has its own test-case format | The skill keeps your format and IDs, and asks before adding a field such as `Level` |
 | `playwright-cli` is missing | `e2e-engineer` reports it; install it as the [Playwright CLI](/docs/integrations/playwright-cli) page says |
 

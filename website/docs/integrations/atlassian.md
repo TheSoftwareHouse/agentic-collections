@@ -18,7 +18,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/
   - plugins/tsh-product-engineering/README.md
-sources_hash: "a7c109827556725ca93fde4aaa0a84426e51ebc4ce7ebc1d0597adc28d01a648"
+sources_hash: "b554b1c7d538093da817953309e060d878a5eff21be8181826f79d30dfced22c"
 ---
 
 # Atlassian

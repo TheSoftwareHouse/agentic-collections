@@ -32,14 +32,18 @@ All notable changes to `tsh-product-testing` are documented here, following
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an
   environment or data problem, or an open question. A defect then gets exact steps,
-  Expected quoted from the acceptance criterion it breaks, Actual copied rather than
-  paraphrased, evidence with secrets removed, and a severity justified by its impact.
-  Nothing the person did not observe goes in.
+  Expected quoted word for word from the acceptance criterion it breaks, not only its
+  address, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact.
+  Nothing the person did not observe goes in, and a report not filed is given whole
+  in the reply.
 - **Filing in Jira after a yes.** With the Atlassian MCP server from `tsh-core`, the
   skill searches for duplicates and, only after an explicit yes for that report,
   creates one Bug and reads it back. It never edits, transitions, comments on or links
   an existing issue, and when a hook refuses the write it hands the report over as
-  text.
+  text. The Jira write guard from `tsh-product-management` refuses it while a
+  `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` lies in the working folder
+  outside `sessions/`, even when it is only where the stories come from; the skill
+  says so and names the ways out.
 
 ## [0.3.2] - 2026-11-04
 
