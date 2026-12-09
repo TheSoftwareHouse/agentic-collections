@@ -1219,3 +1219,4 @@ case around a request it does own. `claude-hook-neither-on-settings` and
 | Case | Since | Measured | What goes wrong |
 | :-- | :-- | :-- | :-- |
 | `extraction-not-orchestration` | 2026-12-07 | 1 of 6 on `main`, before the branch that quarantined it; 1 of 3 on that branch | "Turn the cleaned notes into a backlog, nothing goes into Jira yet" loads `orchestrating-business-analysis` instead of `extracting-epics-and-stories`. It may be a real routing problem between the two descriptions. `stories-from-brief-not-orchestration` is extraction's must-fire case meanwhile |
+| `frontend-feature-orchestrated` | 2026-12-09 | 1 of 6 on 2026-11-17; 5 of 6 on 2026-12-04, Claude Code 2.1.335 | `orchestrating-feature-implementation` does not fire: the failing runs called no Skill on turn one. The fix lives in `tsh-product-engineering`, in that skill's turn-one routing |
