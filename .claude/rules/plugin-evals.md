@@ -9,7 +9,7 @@ paths:
 **Routing cases prove the right skill fires when plugins are installed together; they
 use free, deterministic graders and run on every pull request that touches `plugins/**`
 or `evals/**` once the `ANTHROPIC_API_KEY` repository secret exists.** A new or renamed
-model-invocable skill adds routing cases; a description change re-runs the cases that name the skill. How
+model-invocable skill adds routing cases; a description change re-runs the routing suite. How
 to run both checks, read their output, and lift a quarantine: `evals/README.md`.
 
 ## Where cases live
@@ -161,9 +161,9 @@ Expected stderr, not a failure: the Playwright and Context7 mocks were not start
   need none: their description is never preloaded.
 - **A layered request asserts both layers.** When a discipline skill and a stack skill
   should load together, give the case a must-fire grader for each and tag it `layered`.
-- **A description change re-runs the lint before the PR**, and the affected cases
-  with `python3 scripts/run-affected-evals.py --run`; a hook blocks `gh pr create` until
-  they have passed for the current frontmatter.
+- **A description change re-runs the lint before the PR**, and the routing suite with
+  `python3 scripts/run-routing-evals.py --run`; a hook blocks `gh pr create` until it has
+  passed for the current frontmatter and cases.
 - **`python3 scripts/check-eval-cases.py` passes before the PR.** It is the only thing
   that notices a must-not-fire grader naming a skill that does not exist, which would
   otherwise pass forever. A skill rename updates every case that names it.

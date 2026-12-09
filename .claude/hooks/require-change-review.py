@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse hook: block `gh pr create` until the change-reviewer agent has
-reviewed the current branch and the routing eval cases the branch can break have
-passed on this machine.
+reviewed the current branch and, when the branch changes routing, the full routing
+eval suite has passed on this machine.
 
 The agent writes the marker `<git dir>/change-review/<branch>` as its last step,
 with `/` in the branch name written as `%2F`. The marker records that a review
@@ -13,9 +13,9 @@ Only a branch whose commits since `origin/main` touch `plugins/`, `evals/` or
 `.claude/` needs the review; documentation-only changes pass. When the merge base
 with `origin/main` cannot be found, the review is required.
 
-The eval half runs `scripts/run-affected-evals.py --check` from the repository the
-command runs in; that script decides which cases are affected and where their pass
-is recorded. A repository without the script skips it.
+The eval half runs `scripts/run-routing-evals.py --check` from the repository the
+command runs in; that script decides whether the branch changes routing and where
+the pass is recorded. A repository without the script skips it.
 
 It is a reminder, not a lock: a command hidden in `bash -c`, backticks or a
 script is not seen, and `--head <other branch>` is checked against the current
@@ -82,9 +82,9 @@ def needs_review(cwd):
 
 
 def eval_problem(cwd):
-    """The affected-evals script's complaint, or None when it passes or is absent."""
+    """The routing-evals script's complaint, or None when it passes or is absent."""
     top = git(cwd, "rev-parse", "--show-toplevel")
-    script = os.path.join(top, "scripts", "run-affected-evals.py") if top else ""
+    script = os.path.join(top, "scripts", "run-routing-evals.py") if top else ""
     if not script or not os.path.isfile(script):
         return None
     try:
@@ -94,7 +94,7 @@ def eval_problem(cwd):
         return None
     if out.returncode == 0:
         return None
-    return out.stderr.strip() or "scripts/run-affected-evals.py --check failed."
+    return out.stderr.strip() or "scripts/run-routing-evals.py --check failed."
 
 
 def main():
