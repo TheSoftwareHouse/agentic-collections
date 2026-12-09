@@ -68,6 +68,6 @@ allows Jira writes only for a project whose push was approved at that session's
 Gate 2. The backlog file the stories were read from is enough to set it off, even
 when no one is running a session. Do not work around a refusal: quote what refused
 it, explain that the guard read the backlog files as a session in progress, name the
-ways out (the business analyst archives the session's files under `sessions/` or
-records its Gate 2 approval, or the person files the Bug by hand), and hand the
-report over as text.
+ways out (the business analyst archives the session's files under `sessions/`, the
+person waits until that session's Gate 2 is approved, or files the Bug by hand), and
+hand the report over as text.

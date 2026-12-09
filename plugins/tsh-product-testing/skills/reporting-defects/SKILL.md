@@ -70,7 +70,8 @@ Defect report:
    backlog file its `CLAUDE.md` or docs name, such as a `jira-tasks.md` or
    `extracted-tasks.md` under `specifications/`, or Jira through an Atlassian MCP
    server, read-only. Copy the criterion's words into **Expected** in quotation marks
-   after its address; ask for them only when none of these holds the story.
+   after its address; ask for them only when none of these holds the story. When an
+   entry in the story's `Changelog` changes that criterion, quote the entry instead.
    Otherwise find the criterion or document that says what should happen, and copy
    its words the same way.
 3. **Triage.** Decide which of these the failure is, and say why:

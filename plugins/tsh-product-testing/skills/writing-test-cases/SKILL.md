@@ -94,7 +94,7 @@ Test cases:
    third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key; a lettered
    part, `PROJ-123#1c`, is an address inside criterion 1, which counts once. A
    criterion marked as replaced no longer counts; one replaced in part counts for the
-   part still in force.
+   part still in force. A `Changelog` entry that changes a criterion overrides it.
 2. **Check each criterion against the three thresholds** before writing a case for
    it. One that fails is a question: raise it in the project's register of open
    questions, the one its docs name for the story, following that register's rules

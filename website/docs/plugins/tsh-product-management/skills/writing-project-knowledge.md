@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "1a6de943f354c1ef0329dcac12d4ee80b70d1d9962c8753dd603d3e3bc2a043a"
+sources_hash: "a0c52a9b1e17aa5482f6570be9a992d9aa9e5aa8e3c6383c28fab90f26f5d751"
 ---
 
 # Writing Project Knowledge

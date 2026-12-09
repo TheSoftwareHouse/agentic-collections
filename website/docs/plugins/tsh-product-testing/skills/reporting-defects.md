@@ -7,7 +7,8 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "d704b9e05093ab2686725330b98e3d6bb42bd82d1a3795217a93669862dea617"
+  - plugins/tsh-product-management/hooks/guard-jira-write.mjs
+sources_hash: "a252c7d51756a9db670efeb69ad6fe781d12e9d119fa0b671b9064f2a8a5d19e"
 ---
 
 # Reporting Defects
@@ -57,7 +58,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 6. Search the knowledge base for the same deviation already recorded, such as a known-discrepancy note on the test case, an open question or a to-do list, and, when an Atlassian MCP server is in the session, Jira. Show anything found and ask whether to file anyway.
 7. With no Atlassian server, or while a gap is still to confirm, hand the report over as text. Otherwise show the whole report and ask whether to create a Bug in the project. On a yes, create one issue, read it back and give its key and link. On a no, or when a write is refused, hand the report over as text.
 
-The skill ends with one line per report, its title, severity and Jira key, why it was not filed, or what the draft waits on, and lists separately what the triage sent elsewhere. The Jira write guard in `tsh-product-management` may refuse the create: it reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the working folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only the backlog the stories come from. The skill then quotes the refusal, names the ways out (archive the session's files, record its Gate 2 approval, or file by hand) and hands the report over as text.
+The skill ends with one line per report, its title, severity and Jira key, why it was not filed, or what the draft waits on, and lists separately what the triage sent elsewhere. The Jira write guard in `tsh-product-management` may refuse the create: it reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the working folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only the backlog the stories come from. The skill then quotes the refusal, names the ways out (archive the session's files, wait until its Gate 2 is approved, or file by hand) and hands the report over as text.
 
 ## References
 

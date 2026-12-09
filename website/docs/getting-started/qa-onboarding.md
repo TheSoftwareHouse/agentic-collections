@@ -12,7 +12,8 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "8b8bf4a65ca2d20084c74d9689ed7d00f6487afe041e12d47e5cfc5f4e3c8200"
+  - plugins/tsh-product-management/hooks/guard-jira-write.mjs
+sources_hash: "c8336b6129464701c9ba3e7ebb191c3172c2b5aaf061b1b0fd7c1c62ae4f721f"
 ---
 
 # QA onboarding
@@ -140,7 +141,7 @@ The file never records whether a case passed. Results go in your tracker or rele
 | Claude answers without using the skill | Call it by name: `/tsh-product-testing:writing-test-cases` followed by your request |
 | It cannot read the story from Jira | Run `/mcp` and sign in to `atlassian`. Until then, put the story in a file in the project, as in section 3 |
 | It asks where to keep the cases every time | Check that `docs/quality/README.md` holds the line with your answer, and that you start Claude Code in the same project folder |
-| The Bug was not created | Read the reason it gives. A write can be refused: the Jira guard from `tsh-product-management` reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only where the stories come from. The report is then given as text to paste into Jira; for the next time, ask the business analyst to archive the session's files under `sessions/` or to record its Gate 2 approval |
+| The Bug was not created | Read the reason it gives. A write can be refused: the Jira guard from `tsh-product-management` reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only where the stories come from. The report is then given as text to paste into Jira; for the next time, ask the business analyst to archive the session's files under `sessions/`, or wait until its Gate 2 is approved |
 | The project already has its own test-case format | The skill keeps your format and IDs, and asks before adding a field such as `Level` |
 | `playwright-cli` is missing | `e2e-engineer` reports it; install it as the [Playwright CLI](/docs/integrations/playwright-cli) page says |
 
