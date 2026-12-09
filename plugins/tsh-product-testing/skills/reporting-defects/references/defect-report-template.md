@@ -9,7 +9,7 @@ order. Every section answers one question a developer would otherwise have to as
 | Field | Value |
 | --- | --- |
 | Severity | Critical / High / Medium / Low |
-| Environment | <URL or environment, build or commit, browser or device> |
+| Environment | <URL or environment, build or commit, browser, device or API client> |
 | Found by | <test case and criterion, e.g. TC-005 · PROJ-123#4>, or <exploratory: area> |
 | Reproduces | always / <n> of <m> tries / once |
 | Observed on | <date; the time and time zone when the behaviour depends on them> |

@@ -15,8 +15,11 @@ after the guess.
 
 The project's own defect template, fields and severity scale outrank this skill's
 defaults: look for them in the knowledge base (`docs/quality/` when the project has
-one) and in the tracker's Bug issue type before writing. Write the report in the
-language the project's tracker uses.
+one) and in the tracker's Bug issue type before writing. A partial list of fields or
+level names still counts: keep this template and add their fields, and use their
+names for the levels. Write the report in the language the project's tracker uses
+(when it cannot be read, the language of the project's documents), and talk to the
+person in theirs.
 
 This skill writes the report and, after a yes, files it. It does not find the cause
 or fix it: that is `debugging-code` in `tsh-product-engineering`, if installed.
@@ -84,12 +87,13 @@ Defect report:
 5. **Write the report** from the template, with "Where a regression test belongs":
    the lowest test level (`unit`, `integration`, `e2e`) that would have caught it, as
    a suggestion for the developer.
-6. **Check duplicates.** When an Atlassian MCP server is in the session, read
+6. **Check duplicates.** Search the knowledge base for the same deviation already
+   recorded: a known-discrepancy note on the test case, an open question, a to-do list.
+   When an Atlassian MCP server is in the session, also read
    [filing-in-jira.md](./references/filing-in-jira.md) and run its duplicate search.
-   Show any likely duplicate and ask whether to file anyway, add to it by hand, or
-   stop.
-7. **File or hand over.** With no Atlassian server, or while a `[to confirm: …]`
-   remains, hand the report over as text without asking to file it. Otherwise show
+   Show anything found and ask whether to file anyway, add to it by hand, or stop.
+7. **File or hand over.** With no Atlassian server, or while a `[to confirm: …]` or
+   the severity choice remains, hand the report over as text without asking to file it. Otherwise show
    the whole report, then ask: "Create a Bug in `<PROJECT>` with this report?" On a
    yes, follow [filing-in-jira.md](./references/filing-in-jira.md): one create, then
    read the issue back and give its key and link. On a no, or when the write is

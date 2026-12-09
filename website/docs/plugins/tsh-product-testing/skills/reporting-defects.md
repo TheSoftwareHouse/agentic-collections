@@ -6,7 +6,7 @@ description: Writes up an observed failure as a defect report that quotes the ac
 sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
-sources_hash: "b8c3161a0d1f757a0ed73a0344773fdfd9f12ce930723ccd2eb237f66ba4ce49"
+sources_hash: "77a4f09eb9066e09cbbab400bb8dd7fa66f3b5cdea582a0f20d3965a14b8ff2f"
 ---
 
 # Reporting Defects
@@ -15,7 +15,7 @@ sources_hash: "b8c3161a0d1f757a0ed73a0344773fdfd9f12ce930723ccd2eb237f66ba4ce49"
 **Invoke:** `/tsh-product-testing:reporting-defects` (Claude also loads it when the work matches its description)  
 **Used by:** no agent preloads it and no skill delegates to it.
 
-Writes up a defect someone observed, a test case that failed during manual execution or wrong behaviour seen on a test environment, as a report a developer who has never seen the problem can reproduce. Everything in the report comes from what the person observed. The project's own defect template, fields and severity scale outrank the skill's defaults, and the report is written in the language the project's tracker uses.
+Writes up a defect someone observed, a test case that failed during manual execution or wrong behaviour seen on a test environment, as a report a developer who has never seen the problem can reproduce. Everything in the report comes from what the person observed. The project's own defect template, fields and severity scale outrank the skill's defaults; a partial list of fields or level names is added to the skill's template. The report is written in the language the project's tracker uses, and the skill talks to the person in theirs.
 
 ## Write up or fix
 
@@ -53,7 +53,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 3. Triage the failure into one of the five outcomes. Only a product defect continues; when the evidence does not separate two outcomes, the skill asks.
 4. Set severity and impact from the matrix.
 5. Write the report from the template, including where a regression test belongs.
-6. When an Atlassian MCP server is in the session, search Jira for duplicates and show any likely one.
+6. Search the knowledge base for the same deviation already recorded, such as a known-discrepancy note on the test case, an open question or a to-do list, and, when an Atlassian MCP server is in the session, Jira. Show anything found and ask whether to file anyway.
 7. With no Atlassian server, or while a gap is still to confirm, hand the report over as text. Otherwise show the whole report and ask whether to create a Bug in the project. On a yes, create one issue, read it back and give its key and link. On a no, or when a write is refused, hand the report over as text.
 
 The skill ends with one line per report, its title, severity and Jira key, why it was not filed, or what the draft waits on, and lists separately what the triage sent elsewhere. While a business-analysis session is open in the repository, the Jira write guard in `tsh-product-management` may refuse the create; the skill then quotes the refusal and hands the report over as text.

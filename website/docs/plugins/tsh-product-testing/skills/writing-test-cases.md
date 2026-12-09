@@ -6,7 +6,7 @@ description: Writes test cases from a story's acceptance criteria, each citing i
 sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/references/
-sources_hash: "5a8421ff282adac790e243acc65c4096ce8df1a512833846ccacb7ff1380e139"
+sources_hash: "4d759bd68fc87f4246079cca542c1a7501415a24865edf47279a0681ef33fc5b"
 ---
 
 # Writing Test Cases
@@ -15,7 +15,7 @@ sources_hash: "5a8421ff282adac790e243acc65c4096ce8df1a512833846ccacb7ff1380e139"
 **Invoke:** `/tsh-product-testing:writing-test-cases` (Claude also loads it when the work matches its description)  
 **Used by:** no agent preloads it and no skill delegates to it.
 
-Writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, is positive, negative or boundary, and sits at the lowest test level that shows the behaviour, so developers automate most cases and a tester runs only the manual ones. The file outlives the release as the regression list. A project's own test-case format, location and levels outrank the skill's defaults; its layout and case IDs stay, and every case still carries its criterion and level. Cases are written in the language the project's stories use.
+Writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, is positive, negative or boundary, and sits at the lowest test level that shows the behaviour, so developers automate most cases and a tester runs only the manual ones. The file outlives the release as the regression list. A project's own skills or rules for test cases come first, and the skill fills only what they leave out. A project's own format, location, case IDs and form of criterion reference outrank the skill's defaults, and every case still carries its criterion and level; when the format has no place for the level, or is synced to a test management tool, the skill asks before adding a field. Cases are written in the language the project's stories use.
 
 ## Test cases or test code
 
@@ -25,7 +25,7 @@ The skill writes the cases and decides their level. Writing the automated tests 
 
 | Area | Coverage |
 | :-- | :-- |
-| **Where cases live** | Before the first file, the skill looks for cases kept elsewhere and, if it finds any, asks whether to add to that place or move them. Otherwise it asks where to keep them, proposing `docs/quality/test-cases/`. Either way it records the answer in `docs/quality/README.md`, so the question is asked once per project |
+| **Where cases live** | A location recorded in the quality space's README or in `CLAUDE.md` is used as it is. When the skill finds cases but no recorded location, it asks whether to add to that place or move them; when it finds neither, it asks where to keep them, proposing `docs/quality/test-cases/`. An answer is recorded in that README, so the question is asked once per project |
 | **Criterion address** | Criteria are numbered top to bottom as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a Jira key. A case no criterion asks for cites a `Source` instead |
 | **Test level** | `unit`, `integration`, `e2e` or `manual`, chosen with a decision tree: the lowest level that shows the behaviour, with one sentence saying why. `manual` means not automated; every other level means automated at that level |
 | **Case types** | A checklist per kind of criterion: validation, limits, refusals, state changes, roles, messages sent, lists and shown text, plus dependency failure and concurrency for `critical` and `high` stories when a source says what should happen; when none does, the gap is named once in the handover |
@@ -48,14 +48,14 @@ The skill writes the cases and decides their level. Writing the automated tests 
 
 ## How it works
 
-1. Find where the cases live, or agree it and record it.
+1. Find where the cases live, or agree it and record it. When the requested stories already have cases, review them instead of writing them again (below).
 2. Read the stories from the knowledge base's backlog file, or from Jira through an Atlassian MCP server, read-only, and number each story's criteria.
 3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions (`/tsh-product-management:managing-open-questions`, if installed), or, with no register, a `Not covered:` note holding the question in full.
 4. Write the cases criterion by criterion, with the case-type checklist and the level from the decision tree.
 5. Search the code repositories the session can read for tests that already cover a case, and record them.
 6. Check coverage: every criterion has a case or a note, no case cites a criterion the story lacks, no case number repeats.
 
-When a story's criteria change, the skill goes through every case that cites the story, says for each whether the change affects it and why, and lets the person confirm before editing.
+When the stories already have cases, or their criteria changed, the skill reviews them: it maps each case to the criteria it cites and reports the criteria with no case, the cases citing a criterion the story lacks, the cases whose criterion changed and whether each is affected, and the cases with no level; when the format has no place for a level, it asks whether to add one. It proposes the missing cases and edits, and writes only those the person confirms.
 
 The skill ends with the file path, the coverage counts (criteria covered, covered in part and not covered, and questions raised), the number of cases per level, the automation gaps and the manual cases to run by priority. The automation gaps are for the tester to go through with the developers, and the team decides what enters its backlog. The pyramid is a picture for that conversation, not a norm: a project tested late has more manual cases.
 

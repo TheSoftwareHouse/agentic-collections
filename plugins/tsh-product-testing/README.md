@@ -18,7 +18,7 @@ after a yes.
 
 | Skill | Use for |
 | :-- | :-- |
-| `writing-test-cases` | Test cases from a story's acceptance criteria — each citing its criterion (`PROJ-123#2`), positive, negative or boundary, at the lowest level that shows it (unit, integration, e2e, manual) with the reason — then coverage per criterion, the test pyramid and the automation gaps for developers |
+| `writing-test-cases` | Test cases from a story's acceptance criteria — each citing its criterion (`PROJ-123#2`), positive, negative or boundary, at the lowest level that shows it (unit, integration, e2e, manual) with the reason — then coverage per criterion, the test pyramid and the automation gaps for developers; reviews existing cases against the criteria |
 | `writing-playwright-e2e-tests` | Mapping acceptance criteria to scenarios, Page Objects, user-visible locators, anti-flake rules, the bounded debug loop, CI readiness |
 | `auditing-accessibility` | WCAG 2.1 AA audits — semantics, keyboard and focus, ARIA correctness, contrast, reflow, axe-core triage — and the same criteria when building |
 | `reporting-defects` | Writing up a failed test case or wrong behaviour as a defect report — triage first, Expected quoted from its criterion, Actual copied, severity from impact — and filing it in Jira as a Bug only after an explicit yes |

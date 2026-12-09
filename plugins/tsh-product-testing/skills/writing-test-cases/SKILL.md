@@ -13,10 +13,13 @@ the release: it is the regression list.
 
 ## Applicability and Precedence
 
-A project's own test-case format, location and levels outrank this skill's defaults:
-look for them first (step 0). Its layout and its case IDs stay; every case still
-carries its criterion and its level with the reason, added as fields or columns when
-the format has none. Write cases in the language the project's stories use.
+A project's own skills or rules for test cases, named in its `CLAUDE.md`, come
+first: follow them, and use this skill only for what they leave out. A project's own
+test-case format, location, case IDs and form of criterion reference outrank this
+skill's defaults (step 0). Every case still carries its criterion and its level with
+the reason; when the format has no place for the level, or is synced to a test
+management tool, ask before adding a field. Write cases in the language the
+project's stories use, and talk to the person in theirs.
 
 This skill writes the cases and decides their level. Writing the automated tests is
 `writing-playwright-e2e-tests` for `e2e`, and the project's own unit and integration
@@ -26,22 +29,22 @@ test conventions below that. A case that fails when run goes to `reporting-defec
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Cite the source of every case: `Criterion: PROJ-123#2` (or `Story 1.1#2` before the story is in Jira), or `Source: <document, place>` for a case no criterion asks for. |
+| MUST | Cite the source of every case: its criterion, in the project's form or by default `Criterion: PROJ-123#2` (`Story 1.1#2` before the story is in Jira), or `Source: <document, place>` for a case no criterion asks for. |
 | MUST | Give every case the lowest level that shows its behaviour, and one sentence in `Why this level` naming the rule from [choosing-test-level.md](./references/choosing-test-level.md). |
 | MUST | Give every criterion at least one case, or a `Not covered:` note with the reason and who covers it instead. |
 | MUST | Make every case pass the three thresholds in [test-case-format.md](./references/test-case-format.md): reproducible, observable, decidable. |
-| MUST | Ask where the cases live before writing the first file, and keep using the answer (step 0). |
+| MUST | Use the place where the project's cases already live; when there is none, ask before writing the first file, and keep using the answer (step 0). |
 | NEVER | Fill a gap in a criterion with your own guess. An ambiguous or untestable criterion is a question for whoever owns the story. |
 | NEVER | Record results in the case file: no status, no "passed", no execution date. Results belong in the tracker or the release notes. |
-| NEVER | Reuse or renumber a `TC-<nnn>`. A deleted case leaves its number unused. |
+| NEVER | Reuse or renumber a case ID (`TC-<nnn>` by default). A deleted case leaves its number unused. |
 | NEVER | Write to Jira or any tracker. Stories are only read. |
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Test-case format](./references/test-case-format.md) | Before checking criteria for testability (step 2), and before writing or editing any case | The file's skeleton, every field and its values, the three thresholds, a worked example |
-| [Choosing the test level](./references/choosing-test-level.md) | Before setting any case's `Level` | The decision tree, the levels table, where developer work ends and tester work begins |
+| [Test-case format](./references/test-case-format.md) | Before checking criteria for testability (step 2), and before writing, editing or proposing any case | The file's skeleton, every field and its values, the three thresholds, a worked example |
+| [Choosing the test level](./references/choosing-test-level.md) | Before setting or proposing any case's `Level` | The decision tree, the levels table, where developer work ends and tester work begins |
 | [Case types](./references/case-types.md) | Before writing the cases of one criterion | The checklist of cases each kind of criterion needs |
 
 ## Steps
@@ -57,23 +60,30 @@ Test cases:
 - [ ] 6. Handed over
 ```
 
-0. **Find where cases live.** Read the knowledge base's `CLAUDE.md`, the
-   `docs/quality/README.md` line that records the location, and look for test cases
-   elsewhere (a `tests/` folder of written cases, another docs folder, a test
-   management tool named in the docs); automated test code is not such a place. When
-   cases already exist somewhere, stop, say what was found and ask whether to add to
-   that place or move its cases to a new one: never start a second place beside the
-   first. When nothing is recorded, ask where to keep them, proposing
-   `docs/quality/test-cases/`, one file per feature or epic. Either way, record the
-   answer as one line in `docs/quality/README.md` so the question is asked once per
-   project.
+0. **Find where cases live.** Read the knowledge base's `CLAUDE.md` and the README
+   of its quality or QA space (`docs/quality/README.md` by default), and look for
+   written test cases (a docs folder, a `tests/` folder of written cases, a test
+   management tool named in the docs); automated test code is not such a place.
+   - **Location recorded** in that README or in `CLAUDE.md`: use it and its format.
+   - **Cases found, location not recorded:** stop, say what was found, and ask whether
+     to add to that place or move its cases to a new one.
+   - **Nothing recorded and no cases:** ask where to keep them, proposing
+     `docs/quality/test-cases/`, one file per feature or epic.
+
+   Record an answer as one line in that README, so the question is asked once per
+   project. Never start a second place beside the first. When the requested stories
+   already have cases, go to **Review existing cases** below instead of writing them
+   again.
 1. **Read the stories** from the knowledge base's backlog file, or from Jira through
    an Atlassian MCP server, read-only. Number each story's criteria top to bottom,
-   as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key.
+   as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key;
+   a lettered part is `PROJ-123#1c`. A criterion that a later Changelog entry replaces
+   no longer counts.
 2. **Check each criterion against the three thresholds** before writing a case for
    it. One that fails is a question: raise it in the project's register of open
    questions (`/tsh-product-management:managing-open-questions`, if installed,
-   following its rules for cards, with QA as who raised it); with no register, write
+   following its rules for cards, with QA as who raised it; when the project keeps
+   several registers, the one its docs name for the story); with no register, write
    the question in full in a `Not covered:` note. A criterion testable only in part
    gets cases for that part and a `Not covered:` note for the rest. In the handover,
    give the number of questions, and list them only when asked.
@@ -81,7 +91,7 @@ Test cases:
    [case-types.md](./references/case-types.md) and the level from
    [choosing-test-level.md](./references/choosing-test-level.md). A case may cite
    several criteria when one check shows them all. Number new cases after the highest
-   `TC-<nnn>` in the file.
+   ID of the project's series in any file that holds IDs (the plan, a sync map).
 4. **Find existing tests.** For every case above `manual`, search the code
    repositories the session can read for a test that checks the same behaviour, and
    write `Automated by: <path:line> — "<test name>"`. Write a path only after reading
@@ -91,9 +101,14 @@ Test cases:
    case citing a criterion the story does not have, and every duplicated `TC-<nnn>`.
 6. **Hand over** in the shape under Reporting.
 
-**When a story's criteria change**, re-read the story and go through every case that
-cites it: say for each whether the change affects it and why, propose the edit, and
-let the person confirm before writing. Never conclude "nothing changed" silently.
+**Review existing cases** when the stories already have cases, or their criteria
+changed. Read the stories and their cases, and map each case to the criteria it cites.
+Report the criteria with no case, the cases citing a criterion the story does not
+have, the cases whose criterion changed (with whether the change affects each and
+why), and the cases with no level. When the format has no place for a level, say so
+and ask whether to add one, and leave the pyramid and the automation gaps out until
+it has. Propose the missing cases and the edits; write only the ones the person
+confirms. Never conclude "nothing changed" silently.
 
 ## Reporting
 

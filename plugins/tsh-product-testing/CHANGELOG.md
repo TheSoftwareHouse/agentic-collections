@@ -16,7 +16,8 @@ All notable changes to `tsh-product-testing` are documented here, following
   live, turns an untestable criterion into a question instead of a guess, fills in the
   automated test that already covers a case only after reading it, and ends with the
   coverage per criterion, the test pyramid and the automation gaps to agree with the
-  developers.
+  developers. When a story already has cases, in this format or the project's own, it
+  reviews them against the criteria instead of writing them again.
 - **`reporting-defects`: a defect report a developer can act on.** Describe what you
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an

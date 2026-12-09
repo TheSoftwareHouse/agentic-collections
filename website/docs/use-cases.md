@@ -60,7 +60,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "9fd59d9763906a1a002bdd846029a413d38cb57bc5ac33705542aa9a7f4f0171"
+sources_hash: "ae0cd57bc566333a4d220c05995ae394f76363100b2a9acfe9d03c13b503864c"
 ---
 
 # Use cases
@@ -161,7 +161,7 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ### Test cases with a level for each
 
-[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual, with one sentence saying why. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers.
+[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual, with one sentence saying why. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers. When a story already has cases, in the skill's format or the project's own, it reviews them against the criteria instead of writing them again.
 
 **Start:** ask for the test cases of a story, or run `/tsh-product-testing:writing-test-cases`
 
