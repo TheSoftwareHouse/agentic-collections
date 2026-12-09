@@ -1,7 +1,7 @@
 ---
 name: orchestrating-business-analysis
 description: "Runs the business-analysis workflow end to end from the main conversation: turns discovery workshop material — transcripts, Figma, PDFs, codebase context — into Jira-ready epics and user stories and a delivery roadmap, behind five human review gates, delegating the heavy reading to read-only worker subagents. Also imports an existing Jira backlog for local iteration and controlled push-back."
-when_to_use: "Trigger on: 'turn this workshop into tickets', workshop-to-backlog work, discovery material that needs epics and stories, pushing or updating a backlog in Jira, importing a Jira project or epic keys to iterate on, or planning delivery waves for a project."
+when_to_use: "Trigger on: 'turn this workshop into tickets', taking workshop material all the way to Jira or a delivery roadmap, pushing or updating a backlog in Jira, importing a Jira project or epic keys to iterate on, or planning delivery waves for a project. A backlog drafted from already-processed notes with no Jira step is extracting-epics-and-stories."
 allowed-tools: Read, Write, Edit, Grep, Glob, TodoWrite, AskUserQuestion, Agent
 ---
 
@@ -16,7 +16,8 @@ workshop raised them.
 
 ## When to Use
 
-- Discovery workshop material needs to become a backlog.
+- Discovery workshop material needs to go all the way to Jira or a delivery roadmap.
+  A backlog alone, with no Jira step, is `extracting-epics-and-stories`.
 - An existing Jira backlog needs local iteration, review and push-back.
 - The user asks to explore materials before committing to any backlog
   (**Explore Mode** — context summary only, no epics or stories).

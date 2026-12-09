@@ -1,7 +1,7 @@
 ---
 name: extracting-epics-and-stories
 description: "Turns processed workshop materials into a business-oriented backlog: an approved intent brief first, then epics as independently demonstrable vertical slices with a delivery contract, and user stories with source traceability and GIVEN/WHEN/THEN acceptance criteria. Use after transcripts and materials are processed, before any Jira formatting."
-when_to_use: "Trigger on: 'turn this into epics and stories', drafting an intent brief, breaking a workshop into a backlog, writing user stories from discovery material, or defining epic scope boundaries and dependencies."
+when_to_use: "Trigger on: 'turn this into epics and stories', drafting an intent brief, breaking a workshop into a backlog, a backlog from processed workshop notes that is not going into Jira yet, writing user stories from discovery material, or defining epic scope boundaries and dependencies."
 ---
 
 # Extracting Epics and Stories

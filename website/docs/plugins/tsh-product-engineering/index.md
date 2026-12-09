@@ -6,7 +6,7 @@ description: Spec-driven feature implementation with committed plan files, deleg
 sources:
   - plugins/tsh-product-engineering/.claude-plugin/plugin.json
   - plugins/tsh-product-engineering/README.md
-sources_hash: "3115d4f91483cb110986d30b787c058c7a5553458e893bf86aac1d8b339d1ae6"
+sources_hash: "048aa6fd05e6de72faabc2002cae49f0216c24ab9300578fc2286203f9f293f7"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';

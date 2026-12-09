@@ -6,7 +6,7 @@ description: Version-aware PHP 7.4–8.5 and Symfony 5.4–8.x guidance for desi
 sources:
   - plugins/tsh-stack-php/.claude-plugin/plugin.json
   - plugins/tsh-stack-php/README.md
-sources_hash: "5aa716c289fa964866aa1090b5f1fc14e6e9a38e09f94bf0165ad064e50d4154"
+sources_hash: "38aa1b562f6ce6e8137f72838b4f95434439bc7f6a30529eb596f5b8c9ef27d5"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
