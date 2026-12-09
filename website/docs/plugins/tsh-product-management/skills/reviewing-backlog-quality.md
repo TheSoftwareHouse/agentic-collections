@@ -6,7 +6,7 @@ description: Reviews an approved epic and story list for gaps, missing edge case
 sources:
   - plugins/tsh-product-management/skills/reviewing-backlog-quality/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "5367b2ab2faf4862528715dcacb9061bdb1faea17bfd0a293e542ca4573c6573"
+sources_hash: "8ddd8584324a1a69dd72a254071bc52e8f360c860c702f7d123bb3d4b8f469d8"
 ---
 
 # Reviewing Backlog Quality

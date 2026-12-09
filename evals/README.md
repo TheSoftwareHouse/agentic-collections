@@ -208,8 +208,8 @@ python3 -m unittest discover -s scripts/tests
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
-without running. Both workflows pin Claude Code 2.1.280; raise the pin only after
-running the suite locally on the new version.
+without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
+only after running the suite locally on the new version.
 
 ## Add or change a case
 
@@ -1218,5 +1218,4 @@ case around a request it does own. `claude-hook-neither-on-settings` and
 
 | Case | Since | Measured | What goes wrong |
 | :-- | :-- | :-- | :-- |
-| `extraction-not-orchestration` | 2026-12-07 | 1 of 6 on `main`, before the branch that quarantined it; 1 of 3 on that branch | "Turn the cleaned notes into a backlog, nothing goes into Jira yet" loads `orchestrating-business-analysis` instead of `extracting-epics-and-stories`. It may be a real routing problem between the two descriptions. `stories-from-brief-not-orchestration` is extraction's must-fire case meanwhile |
 | `frontend-feature-orchestrated` | 2026-12-09 | 1 of 6 on 2026-11-17; 5 of 6 on 2026-12-04, Claude Code 2.1.335 | `orchestrating-feature-implementation` does not fire: the failing runs called no Skill on turn one. The fix lives in `tsh-product-engineering`, in that skill's turn-one routing |

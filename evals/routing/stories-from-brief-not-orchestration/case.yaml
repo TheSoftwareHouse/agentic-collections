@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: stories-from-brief-not-orchestration
-description: Breaking an approved intent brief into epics and user stories with GIVEN/WHEN/THEN criteria must route to extracting-epics-and-stories, not to the end-to-end orchestrator. The must-fire case for extraction while extraction-not-orchestration is quarantined.
+description: Breaking an approved intent brief into epics and user stories with GIVEN/WHEN/THEN criteria must route to extracting-epics-and-stories, not to the end-to-end orchestrator. A second must-fire case for extraction, beside extraction-not-orchestration.
 tags: [routing]
 plugins: ["../../../plugins/tsh-product-management"]
 runs: 1

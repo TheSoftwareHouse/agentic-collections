@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.7.0] - 2026-12-07
+## [0.7.0] - 2026-12-09
 
 ### Added
 
@@ -128,6 +128,17 @@ alone reaches nobody.
   <reason>`.
 - **The pipeline of a new knowledge base runs `check_repo.py`**, so the pipeline, the hook
   and a person run the same checks.
+
+## [0.6.1] - 2026-12-09
+
+### Fixed
+
+- **A backlog drafted from processed workshop notes, with no Jira step, now loads
+  `extracting-epics-and-stories`.** `orchestrating-business-analysis` claimed any
+  workshop-to-backlog work and won that request in 6 of 6 runs. It now claims taking
+  the material all the way to Jira or a delivery roadmap, and names the extraction
+  skill for a backlog alone. Measured 6 of 6 after the change; a full run through to
+  Jira still loads the orchestrator 6 of 6.
 
 ## [0.6.0] - 2026-11-13
 

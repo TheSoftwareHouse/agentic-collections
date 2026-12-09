@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/skills/analyzing-discovery-context/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "d453fa7a24c2555dbcb3f2433536d053e2a8b7718cbb320a4e7ec134519c01ba"
+sources_hash: "ffff14d5ed457f648dab21a2e0102f31768559464403ba0ecc5b133a161e27e1"
 ---
 
 # Analyzing Discovery Context
