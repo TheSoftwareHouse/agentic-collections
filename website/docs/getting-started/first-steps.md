@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "25716d448828eeba3a7c8ce8077fb52ddebf845e2010e509f1d8f8aa2685329c"
+sources_hash: "dfee8329e37bda4eaf9a58239f2b231cd7a3000a910d334a54aaf866ebc38fe2"
 ---
 
 # First steps

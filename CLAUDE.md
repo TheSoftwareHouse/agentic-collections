@@ -216,16 +216,18 @@ python3 scripts/lint-descriptions.py        # skill and agent description lint
 `--strict` to treat them as errors. To test the catalog end to end without pushing, see
 `.claude/rules/plugin-manifests-and-marketplace.md`.
 
-When the lint flags a changed description, or you add or rename a model-invocable skill,
-also run the routing evals; they spend API budget on the signed-in account, about USD 0.12
-per case. `evals/README.md` is the one place that documents how to run these checks, what
-their output means, and what CI runs — keep commands there rather than copying them here.
+When you change a skill's or agent's frontmatter, or any eval case, also run the full
+routing suite locally; it spends API budget on the signed-in account, about USD 2 to 3.
+`evals/README.md` is the one place that documents how to run these checks, what their
+output means, and what CI runs — keep commands there rather than copying them here.
 
 The website's install, build and docs-check commands live in `.claude/rules/website.md`.
 
 Before opening a pull request, run the `change-reviewer` agent on the branch and fix
 or answer its findings; a hook blocks `gh pr create` until it has run, for a branch
 that changes `plugins/`, `evals/` or `.claude/` (documentation-only changes pass).
+When the branch changes routing, the same hook blocks it until the routing suite has
+passed locally — see "Run the suite before a pull request" in `evals/README.md`.
 
 ## Where the rest lives
 

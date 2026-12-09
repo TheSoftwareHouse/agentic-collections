@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-gcp/.mcp.json
-sources_hash: "69672374d7d99411842ec1340ac15e4b17bea9d59afedb8cc64545a22f580f24"
+sources_hash: "ecf4e76a1c15b327cbcb669233998b2be87aeab205a26c03c27779d0ce36d8dc"
 ---
 
 # Prerequisites

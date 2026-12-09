@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "b70b2be2f572e55ba4d95cc7f675441bbd1cf673af1763f84fff0b133b1d8828"
+sources_hash: "8b8bf4a65ca2d20084c74d9689ed7d00f6487afe041e12d47e5cfc5f4e3c8200"
 ---
 
 # QA onboarding
