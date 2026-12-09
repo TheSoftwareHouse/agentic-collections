@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "a348e26a8f90e23792a8a782737925fed36bc7ff05b1eb8cf90939a65ecd097d"
+sources_hash: "95f4f313399b4a37263e6252dd645845d2e3d7681baad1c6e07d6a658f6b380c"
 ---
 
 # First steps
@@ -85,6 +85,8 @@ Pick the line that matches your work. Each links to the full page.
 | Turn workshop material into a Jira-ready backlog | [`/tsh-product-management:analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) with a transcript path, a Figma or FigJam link, a PDF or a folder | Atlassian sign-in for anything Jira |
 
 For the end-to-end flows, see the [workflows](/docs/workflows/overview).
+
+New to testing with these plugins? The [QA onboarding](/docs/getting-started/qa-onboarding) walks a tester through a first run and the common tasks.
 
 ## If something does not show up
 
