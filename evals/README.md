@@ -10,10 +10,13 @@ honest. All three run from the repository root.
 | Description lint | `python3 scripts/lint-descriptions.py` | free, under a second | every pull request |
 | Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.12 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
 | Case check | `python3 scripts/check-eval-cases.py` | free, under a second | every pull request |
+| Affected cases | `python3 scripts/run-affected-evals.py --run` | about USD 0.05 to 0.12 per case, only the cases your branch can break | no; a hook requires it locally before `gh pr create` |
 
-Run the lint whenever you change a skill or agent description. Run the evals when
-the lint flags your skill, or when you add or rename a model-invocable skill. Run
-the case check whenever you add, change or rename a case or a skill.
+Run the lint whenever you change a skill or agent description. Run the affected
+cases before opening the pull request whenever you change a skill's or agent's
+frontmatter or a case; the hook in `.claude/hooks/require-change-review.py` blocks
+`gh pr create` until they have passed. Run the case check whenever you add, change
+or rename a case or a skill.
 
 ## Description lint
 
@@ -121,6 +124,32 @@ claude plugin eval . --eval-dir evals --case a11y-audit-not-build \
 ```
 
 `--case` takes the case directory name, or a glob such as `'a11y-*'`.
+
+### Run the cases your branch can break
+
+```shell
+python3 scripts/run-affected-evals.py          # list them, free
+python3 scripts/run-affected-evals.py --run    # run them, billed
+```
+
+A case is affected when one of its graders names a skill or agent whose frontmatter
+the branch changes against `origin/main`, or when the branch changes the case
+itself; quarantined cases are skipped. Uncommitted files count. When every case
+scores 1 the script records a pass in `<git dir>/routing-eval/<branch>`, tied to the
+frontmatter and case files it ran against: change a description afterwards and the
+pass no longer counts, while edits to a skill's body leave it standing. Failed
+cases' reports are in `evals/results/affected/<case>/`.
+
+The hook runs `--check` before `gh pr create` and blocks until the pass is recorded.
+If the user explicitly waives the run, they record it with `--waive`.
+
+This catches a changed description colliding with the cases that name it. It does
+not catch a change that pushes an unrelated skill out of routing, nor a description
+that changed on `origin/main` after the pass was recorded; only the full suite in CI
+can see those.
+
+The script runs the `claude` on your `PATH`, which may be newer than the version
+`.github/workflows/plugin-evals.yml` pins; it prints a warning when they differ.
 
 ### Measure one case
 

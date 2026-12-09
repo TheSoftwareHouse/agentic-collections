@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse hook: block `gh pr create` until the change-reviewer agent has
-reviewed the current branch.
+reviewed the current branch and the routing eval cases the branch can break have
+passed on this machine.
 
 The agent writes the marker `<git dir>/change-review/<branch>` as its last step,
 with `/` in the branch name written as `%2F`. The marker records that a review
@@ -11,6 +12,10 @@ stderr to Claude.
 Only a branch whose commits since `origin/main` touch `plugins/`, `evals/` or
 `.claude/` needs the review; documentation-only changes pass. When the merge base
 with `origin/main` cannot be found, the review is required.
+
+The eval half runs `scripts/run-affected-evals.py --check` from the repository the
+command runs in; that script decides which cases are affected and where their pass
+is recorded. A repository without the script skips it.
 
 It is a reminder, not a lock: a command hidden in `bash -c`, backticks or a
 script is not seen, and `--head <other branch>` is checked against the current
@@ -76,6 +81,22 @@ def needs_review(cwd):
     return any(path.startswith(REVIEWED_PATHS) for path in changed)
 
 
+def eval_problem(cwd):
+    """The affected-evals script's complaint, or None when it passes or is absent."""
+    top = git(cwd, "rev-parse", "--show-toplevel")
+    script = os.path.join(top, "scripts", "run-affected-evals.py") if top else ""
+    if not script or not os.path.isfile(script):
+        return None
+    try:
+        out = subprocess.run([sys.executable, script, "--check"], cwd=top,
+                             capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode == 0:
+        return None
+    return out.stderr.strip() or "scripts/run-affected-evals.py --check failed."
+
+
 def main():
     try:
         event = json.load(sys.stdin)
@@ -91,16 +112,21 @@ def main():
     marker_dir = git(cwd, "rev-parse", "--path-format=absolute", "--git-path", "change-review")
     if not branch or not marker_dir:
         return 0
+    problems = []
     marker = os.path.join(marker_dir, branch.replace("/", "%2F"))
-    if os.path.isfile(marker) or not needs_review(cwd):
+    if not os.path.isfile(marker) and needs_review(cwd):
+        problems.append(
+            f"No change review recorded for branch '{branch}'. Run the change-reviewer "
+            "agent on this branch and address its findings before opening the pull "
+            "request. If the user explicitly waives the review, they create the marker "
+            f"themselves: mkdir -p '{marker_dir}' && git rev-parse HEAD > '{marker}'"
+        )
+    evals = eval_problem(cwd)
+    if evals:
+        problems.append(evals)
+    if not problems:
         return 0
-    print(
-        f"No change review recorded for branch '{branch}'. Run the change-reviewer "
-        "agent on this branch and address its findings before opening the pull "
-        "request. If the user explicitly waives the review, they create the marker "
-        f"themselves: mkdir -p '{marker_dir}' && git rev-parse HEAD > '{marker}'",
-        file=sys.stderr,
-    )
+    print("\n\n".join(problems), file=sys.stderr)
     return 2
 
 
