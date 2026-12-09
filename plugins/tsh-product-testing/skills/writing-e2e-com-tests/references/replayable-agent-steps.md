@@ -45,6 +45,12 @@ await expect(screen.getByRole('button', 'Delete account')).toBeVisible();
 - **A run-unique value inside a recorded control name.** A row button labelled
   "Edit <name> <run id>" stopped replay on the next run (`target-not-found`). Pass the
   value as a `unique()` param and let the step find the row.
+- **A run-unique value on the screen where a later step ends.** A ticket's
+  description was a `unique()` param of the step that created it. The next step,
+  "open the ticket", recorded that description as its proof of being done. Every
+  later run had a new description, so replay stopped with `end-mismatch` in 10 of 10
+  Android runs; iOS passed only because its recording picked a different proof. Keep
+  one run-unique value per record, the one the test checks, and make the rest fixed.
 
 ## A step that is never recorded
 
