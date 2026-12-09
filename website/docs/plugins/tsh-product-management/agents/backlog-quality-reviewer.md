@@ -6,7 +6,7 @@ description: Read-only worker agent that runs assigned Lite or Full quality-revi
 sources:
   - plugins/tsh-product-management/agents/backlog-quality-reviewer.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "b01ea66359d3d203885feb268410d5651fe48a086d62aad2435d7d15e3c32234"
+sources_hash: "67bf81aea88ee9b80b382ccbac66275e84a69c1a15bf90d53b809a7f53dae3ae"
 ---
 
 # Backlog Quality Reviewer
@@ -44,7 +44,7 @@ Its final message is the return value, with no preamble:
 
 Each suggestion has an ID (`QR-nn`), a confidence (`High`, `Medium` or `Low`), an action type (`ADD_ACCEPTANCE_CRITERION`, `MODIFY_STORY`, `ADD_TECHNICAL_NOTE`, `NEW_STORY`, `NEW_EPIC` or `MODIFY_EPIC`), its target epic and story, the finding, the exact proposed text and the contributing pass letters. A question only the client or the tech team can answer goes under Notes for the Orchestrator, written out with what it blocks and no ID of its own: the register gives IDs.
 
-In verdict mode it returns a *Blocking* list and a *Notes* list, naming a criterion by its place in its story (`Story 1.2#2` is the second), and its last line is exactly one of `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …`, never two and never prose. On a story's third review it lists only what is still unresolved and says the two rework rounds are spent.
+In verdict mode it returns a *Blocking* list and a *Notes* list, opening with *Blocking* even when the delegation asks for the verdict first, naming a criterion by its place in its story (`Story 1.2#2` is the second), and its last line is exactly one of `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …`, never two and never prose. On a story's third review it lists only what is still unresolved and says the two rework rounds are spent.
 
 ## Used by
 

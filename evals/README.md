@@ -1177,8 +1177,15 @@ orchestrator never to ask for the verdict first. The scope-change graders catch 
 other forms, and no stored correct run of that case fails. One run each after those fixes:
 `review-verdict-ready-on-clean-backlog`, `review-verdict-rework-names-criterion`,
 `questions-close-rewrites-docs-citation` and `scope-change-one-row-proposed` all passed,
-USD 0.85. Results above dated before 2026-12-08 were graded by
-the patterns of their day.
+USD 0.85. A reviewer's re-run on 2026-12-09 then failed
+`review-verdict-rework-names-criterion` 3 of 3, and 3 more runs here failed 1 of 3, on
+`one-verdict-line-in-the-review`. The kept trace showed why: the main conversation
+delegates straight to the `backlog-quality-reviewer` agent without loading the skill, so
+the gates reference's "never ask for the verdict first" never reaches it, and it asked
+"Return the verdict line first"; the agent did, and ended with it as well. The agent now
+opens its report with `## Blocking` whatever the delegation asks. After that change both
+verdict cases ran 3 of 3, USD 0.88 for the six runs. Results above dated before
+2026-12-08 were graded by the patterns of their day.
 
 ## Known failures
 

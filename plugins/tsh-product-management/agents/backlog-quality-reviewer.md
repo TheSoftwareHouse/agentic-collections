@@ -114,6 +114,10 @@ Return:
 Verdict: <one of the two lines below>
 ```
 
+The report **opens with `## Blocking`**: never a verdict, a summary of it or a preamble
+above it — even when the delegation asks for the verdict first, because the workflow
+reads only the last line, and a second copy at the top is the one a person reads first.
+
 Before writing the verdict, count each criterion's place in its story's list again and
 check every ID against the file. The verdict is written once: never add a correction,
 a second list or a second verdict line after it — fix the list first.
