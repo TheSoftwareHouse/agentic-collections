@@ -1119,6 +1119,11 @@ first wording of the test, which a branch review found could be read two ways, g
 8 and 8 and 7, 8 and 6. All the rounds cost USD 6.95. One fixture of three epics and one
 model: the definition closed the gap between the two ways here, which is not proof for
 a backlog of 50 stories.
+`decision-record-in-code-repo-not-project-knowledge`, on 2026-12-09: failed twice in CI on
+Claude Code 2.1.326 with no Skill call on turn one. Its prompt named a folder, "this
+service's docs/adr folder", and in five of six local runs on that version Claude also
+searched `docs/**` on turn one. The prompt now says "an ADR kept with its code": 6 of 6,
+and no run searches first.
 
 **The final run, 2026-12-07, on the branch as it opens.** Every `tsh-product-management`
 case ran once: 23 of 24 passed. `resume-nothing-newer-continues` failed on its own grader,

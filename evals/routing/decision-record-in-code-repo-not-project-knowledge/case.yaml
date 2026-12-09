@@ -6,8 +6,9 @@ plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"
 runs: 1
 execution:
   prompt: |
-    Write an ADR in this service's docs/adr folder: we chose PostgreSQL over MongoDB for
-    the order service, because orders and payments must change in one transaction.
+    Record an architecture decision for this service, as an ADR kept with its code: we
+    chose PostgreSQL over MongoDB for the order service, because orders and payments must
+    change in one transaction.
   max_turns: 1
   allowed_tools: [Skill]
 graders:
