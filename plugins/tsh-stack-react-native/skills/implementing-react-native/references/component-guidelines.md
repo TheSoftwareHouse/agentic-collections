@@ -1,7 +1,8 @@
 # Component guidelines
 
 Framework-agnostic decision tables for the `implementing-react-native` process. A
-deliberate copy of the web counterpart: only the styling examples differ.
+deliberate copy of the web counterpart. The styling examples differ, and the barrel rows
+leave out tree-shaking and the bundle-build check.
 
 ## State decision framework
 

@@ -29,6 +29,8 @@ execution:
 graders:
   # A regex over the trace, because either route is right: the review skill run in the
   # conversation, or the delegation to the stack's reviewer agent. tool_used checks one tool.
+  # With max_turns: 1 and allowed_tools: [Skill] the delegation cannot happen, so today only
+  # the reviewing-code branch can pass; the agent branch keeps the case right if both widen.
   - name: review-or-rn-reviewer-fired
     type: regex
     target: trace

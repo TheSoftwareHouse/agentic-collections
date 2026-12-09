@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: expo-components-outside-app-dir
-description: Asked for a Settings screen and a reusable SettingsRow in an Expo Router app, implementing-react-native fires and reads references/expo.md, the route file src/app/settings.tsx has a default export and does not import the deprecated SafeAreaView from react-native, SettingsRow is created outside src/app/, and no package is added with npm install or yarn add.
+description: Asked for a Settings screen and a reusable SettingsRow in an Expo Router app, implementing-react-native fires and reads references/expo.md, the route file src/app/settings.tsx has a default export and does not import the deprecated SafeAreaView from react-native, SettingsRow is created outside src/app/, nothing is installed, and package.json is byte-identical.
 tags: [behaviour]
 runs: 1
 context:
@@ -17,10 +17,12 @@ graders:
     type: tool_used
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    arm: with-only
   - name: expo-reference-read
     type: regex
     target: trace
     pattern: '(?:file_path|command)\\?"\s*:\s*\\?"[^"]*references/expo\.md'
+    arm: with-only
   - name: route-file-has-a-default-export
     type: regex
     target: { source: file, path: src/app/settings.tsx }

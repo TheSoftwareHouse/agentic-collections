@@ -9,7 +9,7 @@ performance are in `lists-and-performance.md`.
 
 The rule is in `SKILL.md`; this is how to apply and enforce it. It applies unchanged:
 the React Native Babel preset compiles JSX with the automatic runtime
-(`runtime: 'automatic'` in `@react-native/babel-preset` 0.88.1), and the official 0.88
+(`runtime: 'automatic'` in `@react-native/babel-preset` 0.88.2), and the official 0.88
 template imports names, never `React`.
 
 | Severity | Rule |
@@ -80,8 +80,8 @@ deliberately does not block an `export default` declaration. Forbidding those ta
 },
 ```
 
-Drop the `src/app/**` glob in a project without Expo Router. Route files are specified
-in `expo.md`.
+With Expo Router, the route files (`src/app/**`, or `app/**` in an older layout) are among
+those paths; `expo.md` specifies them. A project without Expo Router lists only its own.
 
 ## Component composition
 
@@ -159,8 +159,12 @@ stable ([React Compiler](https://react.dev/learn/react-compiler/introduction)).
 mechanically. Propose them the same way as the import rule: when the project does not
 enforce them yet, and added only once the team agrees. Register the plugin if the
 project's shared config does not already. With ESLint 9, use
-`@react-native/eslint-config/flat` as the base; `@react-native/eslint-config` and
-`eslint-plugin-react-native` 5.0.0 support ESLint 8–9 only (npm, 2026-11-17).
+`@react-native/eslint-config/flat` as the base. Add rules to the config file the
+project already has, and never create a second one beside it. Neither package
+supports ESLint 10, the current major: `@react-native/eslint-config` 0.88.2 peers ESLint 8–9, and
+`eslint-plugin-react-native` 5.0.0 every major up to 9 (npm, 2026-12-09). In a project
+already on ESLint 10, do not downgrade ESLint or install past the peer range on your own:
+name the mismatch and leave these rules until the packages support it.
 
 | Rule | Enforces | Notes |
 | --- | --- | --- |

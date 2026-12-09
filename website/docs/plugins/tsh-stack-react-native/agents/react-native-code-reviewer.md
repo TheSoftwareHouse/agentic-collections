@@ -2,10 +2,10 @@
 title: react-native-code-reviewer
 sidebar_label: react-native-code-reviewer
 sidebar_position: 1
-description: Read-only reviewer for React Native and Expo changes that checks them against the installed versions and the plugin's device, performance and accessibility rules, and runs the project's own checks.
+description: Reviewer for React Native and Expo changes that never edits files. It checks them against the installed versions and the plugin's device, performance and accessibility rules, and runs the project's own checks.
 sources:
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "1d2fe9b55b52ffdf22ed9cd39e2962d3363d24e067bda76658a507d4de1821ec"
+sources_hash: "bae0fe1e8613ac930d0d58d8628e55bc6031add2db50153e0ef0593d551a5ac2"
 ---
 
 # react-native-code-reviewer
@@ -44,7 +44,9 @@ plugin's skills for the mobile part.
 1. **Target.** React Native, React, Expo SDK and the relevant library versions, and where each was
    read from.
 2. **Verdict.** Approve, or changes needed, in one line.
-3. **Findings**, ordered blocker, major, minor. Each has `file:line`, the rule broken and the skill or
+3. **Findings**, ordered blocker, major, minor: a broken NEVER on secrets, session or release-build
+   leakage is a blocker, any other broken MUST or NEVER is major, and a PREFER is minor, raised only
+   where the change touched that code. Each has `file:line`, the rule broken and the skill or
    reference it comes from, the consequence on the device and the minimum correction. Repeats of the
    same rule are consolidated.
 4. **Unverified on device.** What only a run on iOS, Android or with a screen reader would settle,

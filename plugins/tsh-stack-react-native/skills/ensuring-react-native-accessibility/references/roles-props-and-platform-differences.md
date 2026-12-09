@@ -21,7 +21,7 @@ a platform note.
 | Meaningful image | `img` | `image` |
 | Slider or other adjustable value | `slider` | `adjustable` |
 | Search field | `searchbox` | `search` |
-| List and its items | `list`, `listitem` | — |
+| List and its items | `list`, `listitem` | `list` (Android maps no role for `listitem`) |
 | No role | `none` or `presentation` | `none` |
 | Static text | — | `text` |
 | Toggle button | — | `togglebutton` (with checked state) |
@@ -80,7 +80,7 @@ accessible by default; `Text` is accessible by default
 | Hide one view and its children | `accessibilityElementsHidden` | `importantForAccessibility="no-hide-descendants"` | `aria-hidden` |
 | The view is not important, descendants unaffected | — | `importantForAccessibility="no"` | — |
 | Ignore siblings of an open custom modal | `aria-modal` (wins over `accessibilityViewIsModal`) | hide the background with `no-hide-descendants` | — |
-| Announce changes to a region | — | `aria-live` / `accessibilityLiveRegion` (`polite`, `assertive`) | `announceForAccessibility` |
+| Announce changes to a region | `announceForAccessibility` (iOS has no live regions) | `aria-live` / `accessibilityLiveRegion` (`polite`, `assertive`); Android 16 deprecates `announceForAccessibility` | — |
 
 Sources: [view](https://reactnative.dev/docs/view),
 [accessibility](https://reactnative.dev/docs/accessibility).
@@ -91,7 +91,7 @@ From [accessibilityinfo](https://reactnative.dev/docs/accessibilityinfo):
 
 | Call | Platform | Use |
 | --- | --- | --- |
-| `sendAccessibilityEvent(ref, 'focus')` | both | Move screen-reader focus; `ref` is the host component's ref (`ref.current`). The target needs `accessible={true}`. To return focus when a modal or sheet closes, call it on the trigger's ref. `'click'`, `'viewHoverEnter'` and `'windowStateChange'` are Android only. |
+| `sendAccessibilityEvent(ref.current, 'focus')` | both | Move screen-reader focus; pass the host component instance (`ref.current`), not the ref object. The target needs `accessible={true}`. To return focus when a modal or sheet closes, call it on the trigger's ref. `'click'`, `'viewHoverEnter'` and `'windowStateChange'` are Android only. |
 | `setAccessibilityFocus(reactTag)` | — | Deprecated; use `sendAccessibilityEvent` with `'focus'`. |
 | `announceForAccessibility(text)` | both | Speak a message. Interrupts current speech by default. Use it on iOS; Android 16 deprecates such announcements for all apps ([Android 16 behavior changes](https://developer.android.com/about/versions/16/behavior-changes-all)), so on Android mark the region with `aria-live` instead. |
 | `announceForAccessibilityWithOptions(text, { queue, priority })` | iOS options | `queue: true` waits behind current speech; `priority` is `'low'`, `'default'` or `'high'`. |
@@ -116,7 +116,7 @@ on unmount ([accessibilityinfo](https://reactnative.dev/docs/accessibilityinfo))
 | Reduce transparency | `isReduceTransparencyEnabled()` | `reduceTransparencyChanged` | iOS |
 | Invert colours | `isInvertColorsEnabled()` | `invertColorsChanged` | iOS |
 | Grayscale | `isGrayscaleEnabled()` | `grayscaleChanged` | iOS |
-| High text contrast | `isHighTextContrastEnabled()` | — | Android |
+| High text contrast | `isHighTextContrastEnabled()` | `highTextContrastChanged` | Android |
 
 With Invert Colors on, set `accessibilityIgnoresInvertColors` on photos so they are not
 inverted ([accessibility](https://reactnative.dev/docs/accessibility)).
@@ -190,8 +190,11 @@ Shortcut. The simulator has no VoiceOver; Xcode's Accessibility Inspector helps,
 test on a device ([accessibility](https://reactnative.dev/docs/accessibility)).
 
 **TalkBack (Android).** Settings → Accessibility → TalkBack → Use service; holding
-both volume keys for three seconds toggles it. Emulators need TalkBack installed from
-the Google Play Store ([accessibility](https://reactnative.dev/docs/accessibility)).
+both volume keys for a few seconds toggles it while the TalkBack shortcut is on (Settings →
+Accessibility → TalkBack → TalkBack shortcut;
+[TalkBack help](https://support.google.com/accessibility/android/answer/6007100)).
+Emulators need TalkBack installed from the Google Play Store
+([accessibility](https://reactnative.dev/docs/accessibility)).
 Google's Accessibility Scanner app checks contrast on a running screen
 ([Android](https://developer.android.com/guide/topics/ui/accessibility/apps)).
 

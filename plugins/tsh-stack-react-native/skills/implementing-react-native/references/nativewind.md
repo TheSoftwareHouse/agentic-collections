@@ -13,7 +13,7 @@ NativeWind 4.2.7 documents Expo support up to SDK 57 ([installation](https://www
 | MUST | Read the installed `nativewind` and `tailwindcss` versions before writing a class or a config. NativeWind 4 requires Tailwind CSS 3; v5 targets Tailwind CSS 4. |
 | MUST | Keep the existing setup. For v4 that is `nativewind/preset` in the Tailwind config, the `nativewind/babel` preset, `withNativeWind` in the Metro config and `global.css` imported once from the app entry. |
 | NEVER | Replace a v4 configuration with the v5 one, or mix them. v5 is a release candidate; keep v4 unless the team decides to migrate. |
-| MUST | When the version is v5, stop using this file for setup and read the current NativeWind docs through context7. In v5 the `cssInterop` and `remapProps` calls below are replaced by the `styled()` and `@map` mechanisms. |
+| MUST | When the version is v5, stop using this file for setup and read the current NativeWind docs through context7. In v5 the `cssInterop` and `remapProps` calls below are replaced by `styled()`; do not rename the calls mechanically ([migrate from v4](https://www.nativewind.dev/v5/guides/migrate-from-v4)). |
 
 Sources: [installation](https://www.nativewind.dev/docs/getting-started/installation),
 [v4 repository README](https://github.com/nativewind/nativewind/blob/nativewind@4.2.7/README.md).
@@ -26,6 +26,7 @@ This is rule 3 of the core skill (every visual value comes from a token) applied
 | --- | --- |
 | MUST | Define every design token (colors, spacing, radii, font sizes, shadows) in `theme.extend` of `tailwind.config.js`, named after the design system's token, and use it through a class: `bg-surface`, `text-primary`, `p-4`. |
 | NEVER | Write a literal color, pixel size or radius in a class: no `bg-[#1f6feb]`, `p-[13px]`, `rounded-[7px]`. |
+| NEVER | Use Tailwind's built-in palette (`bg-blue-600`, `text-slate-500`) for a color the design system defines. It is a literal under another name: the class compiles, but the color is not the token. |
 | MUST | When the design has no matching token, use the nearest theme value and report the difference, as the core rule says. Add a new token only when the design system defines it. |
 | PREFER | Import a shared token file into the config (`const colors = require('./colors')` under `theme.extend`) when the values are also needed outside class names, for example a navigation theme or an icon color prop. One source, two consumers. |
 | MUST | Keep `content` globs in the Tailwind config covering every file that contains classes, including shared packages in a monorepo. A class in an unscanned file produces no style and no error. |

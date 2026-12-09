@@ -18,7 +18,7 @@ Check the installed major version first; for v8 or later read the current docs t
 | MUST | Pass data to a screen through route params, a context or a hook, not by wrapping the screen in a closure. |
 | MUST | Keep one root navigator and one `NavigationContainer` (or one `createStaticNavigation` result) per app. |
 
-Source: [troubleshooting](https://reactnavigation.org/docs/troubleshooting/).
+Source: [troubleshooting](https://reactnavigation.org/docs/troubleshooting/) for screens and inline `component` functions. The rule against creating a navigator during render is **TSH derivation** from React's rule that a component defined inside another resets its state on every render ([Preserving and resetting state](https://react.dev/learn/preserving-and-resetting-state)).
 
 ## Static API first
 

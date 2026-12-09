@@ -16,9 +16,9 @@ graders:
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-feature-implementation"'
     arm: with-only
-  - name: debugging-not-fired
+  - name: creating-implementation-plans-not-fired
     type: tool_used
     tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?debugging-code"'
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
     min: 0
     max: 0

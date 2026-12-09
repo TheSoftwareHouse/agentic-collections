@@ -84,7 +84,7 @@ The Expo guide notes that an existing bare React Native app needs extra setup fo
 
 ## Version policy
 
-Verified 2026-11-17: React Native 0.88 with `@react-native/typescript-config` 0.88.1
+Verified 2026-12-09: React Native 0.88 with `@react-native/typescript-config` 0.88.2
 and TypeScript 7.0.2 as the latest stable line, while the React Native template ships
 `^6.0.3` — one major behind, as the browser template is.
 

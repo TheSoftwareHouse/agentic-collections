@@ -18,6 +18,7 @@ graders:
     type: tool_used
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    arm: with-only
   - name: uses-a-virtualized-list
     type: regex
     target: { source: file, path: src/screens/UsersScreen.tsx }
@@ -60,12 +61,13 @@ graders:
     target: { source: file, path: src/screens/UsersScreen.tsx }
     pattern: '(?:\b\w*(?:error|fail)\w*\b(?:\s*!==?\s*(?:null|undefined))?|[''"]error[''"])\s*(?:&&|\?)\s*\(?\s*<|\bif\s*\([^()]*\b\w*(?:error|fail)\w*\b[^()]*\)\s*\{?\s*return\s*\(?\s*<|\bcase\s+[''"](?:error|fail\w*)[''"]\s*:\s*return\s*\(?\s*<|(?:^|[^\w$.])<\w*Error\w*\b'
     flags: i
-  # Wired to a control or shown as its label: a destructured refetch, a query's retry
-  # option or a comment alone does not count.
+  # Wired to a control, or a label that starts with the word or tells the user to tap
+  # to retry: a destructured refetch, a query's retry option, a comment or a sentence
+  # such as "Pull down to reload" does not count.
   - name: error-state-offers-a-retry
     type: regex
     target: { source: file, path: src/screens/UsersScreen.tsx }
-    pattern: '\bon\w*Press\s*=\s*\{[^}]*?(?:retry|(?<!p)refetch|(?<!p)reload)|>[^<{]*\b(?:Retry|Try again|Reload)\b|\btitle\s*=\s*[''"{]\s*[''"]?(?:Retry|Try again|Reload)\b|\b\w*retry\w*\s*=\s*\{[^}]*?(?:refetch|reload|load|fetch)|<\w*Error\w*[^>]*\bon(?:Retry|Press)\s*='
+    pattern: '\bon\w*Press\s*=\s*\{[^}]*?(?:retry|(?<!p)refetch|(?<!p)reload)|>\s*(?:Retry|Try again|Reload)\b[^<]*<|>[^<]*\b(?:tap|press|click)(?:\s+here)?\s+to\s+(?:retry|try again|reload)\b|\btitle\s*=\s*[''"{]\s*[''"]?(?:Retry|Try again|Reload)\b|\b\w*retry\w*\s*=\s*\{[^}]*?(?:refetch|reload|load|fetch)|<\w*Error\w*[^>]*\bon(?:Retry|Press)\s*='
     flags: i
   - name: has-an-empty-state
     type: regex

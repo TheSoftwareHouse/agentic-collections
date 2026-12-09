@@ -22,7 +22,8 @@ alone reaches nobody.
   `implementing-frontend` forbade every `export default`, but story meta, route files,
   config files and app entry points need one. The rule now makes them the exception and
   leaves the list of paths to the project's lint config, as `implementing-react-native`
-  does.
+  does. The anti-pattern table in `references/component-guidelines.md` now points to
+  the same exceptions.
 
 ## [0.3.0] - 2026-10-30
 

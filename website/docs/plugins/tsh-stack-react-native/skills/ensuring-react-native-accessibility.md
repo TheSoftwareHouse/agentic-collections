@@ -7,14 +7,15 @@ sources:
   - plugins/tsh-stack-react-native/skills/ensuring-react-native-accessibility/SKILL.md
   - plugins/tsh-stack-react-native/skills/ensuring-react-native-accessibility/references/
   - plugins/tsh-stack-react-native/agents/react-native-code-reviewer.md
-sources_hash: "572a20b8ab6ad5c12ece2a6d1db590eb2a7f64ef0fa7c2116c2ad371eb08c5d4"
+  - plugins/tsh-product-engineering/agents/ui-engineer.md
+sources_hash: "668deee7bb7f150929d46c6c57cdc02740e45214f742a0ad95a5f6fe99857c1c"
 ---
 
 # Ensuring React Native Accessibility
 
 **Plugin:** [`tsh-stack-react-native`](/docs/plugins/tsh-stack-react-native/)  
 **Invoke:** `/tsh-stack-react-native:ensuring-react-native-accessibility` (Claude also loads it when the work matches its description)  
-**Used by:** [`implementing-react-native`](/docs/plugins/tsh-stack-react-native/skills/implementing-react-native) lists it as a related skill; the [`react-native-code-reviewer`](/docs/plugins/tsh-stack-react-native/agents/react-native-code-reviewer) preloads it for reviews
+**Used by:** [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in `tsh-product-engineering`, which loads it by name for a React Native screen when `tsh-stack-react-native` is installed. [`implementing-react-native`](/docs/plugins/tsh-stack-react-native/skills/implementing-react-native) lists it as a related skill; the [`react-native-code-reviewer`](/docs/plugins/tsh-stack-react-native/agents/react-native-code-reviewer) preloads it for reviews
 
 Accessibility patterns for React Native screens on iOS and Android: the roles, labels and state that VoiceOver and TalkBack announce, focus and announcements, text that follows the system font size, contrast and motion. They are applied while building, not audited afterwards. The project's component library and its accessible primitives come first; the skill says to check which `role`, label and state props they already set instead of re-implementing them, and to follow the React Native documentation for the version the project pins.
 
@@ -29,9 +30,9 @@ This skill is for **building** accessible screens. **Auditing** an existing app 
 | **Roles and names** | Every interactive element has a `role` (`button`, `checkbox`, `radio`, `switch`, `tab`, `heading`, `img`, …), which wins over `accessibilityRole`, and a spoken name from its `Text` children or, for an icon-only control, `aria-label`. `button` is for in-app navigation and actions; `link` only opens an external URL. A built-in control (`Switch`, `TextInput`) is preferred over a custom one |
 | **Reachability** | One logical item is one screen-reader stop (`accessible` on its container), unless the group holds its own controls, which stay separate stops or are exposed as `accessibilityActions`. A swipe, long-press or drag-only action is also offered through `accessibilityActions` or a visible control |
 | **State** | Checked, selected, expanded, disabled and busy go through `aria-checked`, `aria-selected`, `aria-expanded`, `aria-disabled` and `aria-busy`, and sliders and progress bars through the `aria-value*` props, never through colour alone |
-| **Focus and announcements** | Focus moves into an opened custom modal or sheet (a native `<Modal>` opens its own window), back to the trigger when it closes and onto the first error after a failed submit, with `AccessibilityInfo.sendAccessibilityEvent(ref, 'focus')`, not the deprecated `setAccessibilityFocus`. Toasts and saved or error messages are announced with `aria-live` on the region on Android, where Android 16 deprecates spoken announcements, and with `announceForAccessibility` on iOS, which has no live regions |
+| **Focus and announcements** | Focus moves into an opened custom modal or sheet (a native `<Modal>` opens its own window), back to the trigger when it closes and onto the first error after a failed submit, with `AccessibilityInfo.sendAccessibilityEvent(ref.current, 'focus')`, not the deprecated `setAccessibilityFocus`. Toasts and saved or error messages are announced with `aria-live` on the region on Android, where Android 16 deprecates spoken announcements, and with `announceForAccessibility` on iOS, which has no live regions |
 | **Names and noise** | Decorative images and duplicated text are hidden with `aria-hidden`, a label does not repeat the role ("Submit", not "Submit button"), and `accessibilityHint` is only for what the label cannot say |
-| **Large text** | `allowFontScaling` stays on for body text, any `maxFontSizeMultiplier` is at least 2, and layouts grow with the text instead of using fixed heights |
+| **Large text** | `allowFontScaling` stays on for body text, any `maxFontSizeMultiplier` is `0` (no cap) or at least 2, and layouts grow with the text instead of using fixed heights |
 | **Colour and contrast** | Information is never conveyed by colour alone. Contrast is 4.5:1 for normal text and 3:1 for large text (thresholds per platform in the reference), in both light and dark appearances |
 | **Reduced motion** | `AccessibilityInfo.isReduceMotionEnabled()` is read and `reduceMotionChanged` subscribed to, and automatic and repetitive animation is replaced when the setting is on |
 | **Touch targets** | The minimum size is a rule of [`implementing-react-native`](/docs/plugins/tsh-stack-react-native/skills/implementing-react-native); this skill does not restate it |

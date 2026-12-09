@@ -62,8 +62,9 @@ The rules target **React Native 0.88 with React 19**. Read the project's
 | MUST | Render every string inside a `<Text>` component, never as a bare child of a `View`; enforced by `react-native/no-raw-text` where the project lints with it; propose it otherwise. |
 | MUST | Render any list that can grow long through a virtualized list (`FlatList`, or `FlashList` where the project uses it) with a stable `keyExtractor` or `key`; NEVER `ScrollView` + `map` for unbounded data. |
 | MUST | Respect the safe area (through `react-native-safe-area-context`, never the deprecated `SafeAreaView` from `react-native`) and the on-screen keyboard on every screen, and give each pressable a touch target of at least 44 pt on iOS and 48 dp on Android. |
+| MUST | Give every pressable a role, an accessible name and its state (disabled, selected, checked), and make each list row a single focus stop. When building or changing a screen, also load `ensuring-react-native-accessibility` for the rest. |
 | NEVER | Store tokens or secrets in `AsyncStorage`, plain MMKV, source or the JS bundle; use the platform Keychain and Keystore through a secure-storage library. |
-| MUST | Keep development-only code — a mock backend or sample data, debug panels, a `localhost` fallback — out of release builds: load it with `require()` inside a literal `if (__DEV__)` block at the place that uses it, never with a top-level import or behind a helper function. Where the linter forbids `require()`, disable `no-require-imports` on that line alone with a comment saying why; never move the mock to a top-level import to satisfy it. A release build with a required value missing fails loudly; it never falls back to a development value. |
+| MUST | Keep development-only code — a mock backend or sample data, debug panels, a `localhost` fallback — out of release builds: load it with `require()` inside a literal `if (__DEV__)` block at the place that uses it, never with a top-level import or behind a helper function. A separate test build — a release-mode E2E run against a mock backend — may instead compare a flag the bundler inlines at build time (`process.env.EXPO_PUBLIC_E2E === 'true'` in Expo, `process.env.E2E === 'true'` with Babel's inline-environment-variables plugin), so the store build, made without the flag, still drops the code; never a value read while the app runs, such as `react-native-config`. Where the linter forbids `require()`, disable `no-require-imports` on that line alone with a comment saying why; never move the mock to a top-level import to satisfy it. A release build with a required value missing fails loudly; it never falls back to a development value. |
 | MUST | Isolate platform-dependent code behind `Platform.select` or `.ios.tsx` / `.android.tsx` files, and verify the change on both platforms — or name the platform you could not verify. |
 | MUST | Read `package.json` before writing code, and read the matching reference first when it depends on `expo` ([expo.md](./references/expo.md)), `nativewind` ([nativewind.md](./references/nativewind.md)) or `@react-navigation/native` without `expo-router` ([react-navigation.md](./references/react-navigation.md)); an Expo Router project navigates by `expo.md` even when `@react-navigation/native` is listed. Their framework rules — route files, class-based tokens, navigator structure — override the defaults here. |
 
@@ -101,9 +102,9 @@ hook, a refactor, a data or logic change — start at step 3.
    is platform-dependent, also run it on an iOS simulator and an Android emulator, or
    name the platform you could not run. For a design-backed task, if the calling
    workflow provides a verification loop (a UI verification gate run by the
-   orchestrator), defer to it — do not duplicate verification here. Otherwise,
-   compare the rendered screen against the Figma design yourself and walk through
-   each interaction state, iterating until it matches within tolerance.
+   orchestrator), defer to it — do not duplicate verification here. React Native has no
+   such loop yet: say in the report that fidelity to the design was not verified,
+   and list the screens and states a person should check on iOS and Android.
 
 ## Component Checklist
 
@@ -124,6 +125,7 @@ the diff against it and the Non-negotiable Rules above.
 - [ ] Text — every string inside <Text>
 - [ ] Lists — virtualized, stable keys
 - [ ] Safe area and keyboard — handled; touch targets 44 pt / 48 dp
+- [ ] Accessibility — role, name and state on every pressable; one focus stop per row
 - [ ] Platforms — platform code isolated, checked on iOS and Android
 - [ ] Secrets — tokens only in Keychain/Keystore; sign-out clears the session
 - [ ] Release build — development-only code and fallbacks unreachable
@@ -135,9 +137,9 @@ the diff against it and the Non-negotiable Rules above.
 | --- | --- | --- |
 | [Component guidelines](./references/component-guidelines.md) | Deciding where state lives, adding a barrel file, moving or splitting modules, or reviewing for anti-patterns | The state decision framework, barrel-file details, the anti-pattern table |
 | [React Native patterns](./references/react-native-patterns.md) | Before writing or reviewing React Native code | How React implements the composition, state, error-handling, and performance patterns above, plus the lint rules that enforce imports, exports and raw text |
-| [Platform and device](./references/platform-and-device.md) | Laying out a screen, handling forms or the keyboard, storing data on the device, or code that differs per platform | Text and styles, flexbox defaults, Pressable, safe area, keyboard, platform files, AppState, deep links, secure storage, session and sign-out, environment variables |
+| [Platform and device](./references/platform-and-device.md) | Laying out a screen, handling forms or the keyboard, storing data on the device, or code that differs per platform | Text and styles, flexbox defaults, Pressable, safe area, keyboard, platform files, AppState, deep links, secure storage and token migration, session and sign-out, environment variables |
 | [Lists and performance](./references/lists-and-performance.md) | Writing a list, or investigating jank or slow screens | FlatList and FlashList, keys, pull-to-refresh state, release-build measurement, JS thread versus UI thread |
-| [TypeScript for React Native](./references/typescript-for-react-native.md) | Editing `tsconfig`, adding path aliases, typing navigation, or upgrading TypeScript | The preset-owned config, `tsc` as a separate gate, aliases, version policy |
+| [TypeScript for React Native](./references/typescript-for-react-native.md) | Editing `tsconfig`, adding path aliases, or upgrading TypeScript (typing navigation is in the navigation references) | The preset-owned config, `tsc` as a separate gate, aliases, version policy |
 | [Expo](./references/expo.md) | `package.json` depends on `expo` | Expo-specific setup, config, routing, unsaved-changes guard, monorepo native modules, release-build guards and build conventions |
 | [NativeWind](./references/nativewind.md) | `package.json` depends on `nativewind` | Tokens through Tailwind classes, setup and its limits |
 | [React Navigation](./references/react-navigation.md) | `package.json` depends on `@react-navigation/native` and not on `expo-router` | Navigator structure, typed routes, screen options, deep links, unsaved-changes guard |

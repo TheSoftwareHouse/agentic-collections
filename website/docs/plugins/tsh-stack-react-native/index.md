@@ -6,7 +6,7 @@ description: TSH conventions for React Native 0.88 with React 19 on iOS and Andr
 sources:
   - plugins/tsh-stack-react-native/.claude-plugin/plugin.json
   - plugins/tsh-stack-react-native/README.md
-sources_hash: "ea27a2220cf8245b5a51173aecb92ec7ef2decb43f7fc799ed3ad795ea4be006"
+sources_hash: "5a67060264899c343bd3504e9272b9be75280503a4dc72a7e5052d6d348d7def"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -29,7 +29,7 @@ The plugin ships the skills and the agent below. The skills are model-invocable:
 
 [`ensuring-react-native-accessibility`](/docs/plugins/tsh-stack-react-native/skills/ensuring-react-native-accessibility) covers accessibility while building screens: `role`, label and state props that VoiceOver and TalkBack announce, moving screen-reader focus and announcing changes, text that follows the system font size, reduced motion, and a walk with the screen reader on a device.
 
-[`@tsh-stack-react-native:react-native-code-reviewer`](/docs/plugins/tsh-stack-react-native/agents/react-native-code-reviewer) is a read-only review of a React Native or Expo change against the installed versions and both skills, plus the project's type check, linter and tests. It returns a findings report that names what only a device run would settle.
+[`@tsh-stack-react-native:react-native-code-reviewer`](/docs/plugins/tsh-stack-react-native/agents/react-native-code-reviewer) reviews a React Native or Expo change without editing files, against the installed versions and both skills, plus the project's type check, linter and tests. It returns a findings report that names what only a device run would settle.
 
 ## References
 

@@ -6,7 +6,7 @@ description: TSH conventions for any change to frontend application code, from n
 sources:
   - plugins/tsh-stack-frontend/skills/implementing-frontend/SKILL.md
   - plugins/tsh-stack-frontend/skills/implementing-frontend/references/
-sources_hash: "506e5c99014a4c7af7d2477ad1b0faff60d6c7d68bf359ba33277fe4b6b2b76f"
+sources_hash: "8b06db02b76e057b4fa52a68ec17f8fee5dcddff5e708c5634d8ec82f9be2ddb"
 ---
 
 # Implementing Frontend

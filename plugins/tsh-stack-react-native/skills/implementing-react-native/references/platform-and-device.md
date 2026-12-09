@@ -46,8 +46,8 @@ Docs: [Pressable](https://reactnative.dev/docs/pressable), [View `hitSlop`](http
 | --- | --- |
 | MUST | Use `Pressable` for tappable elements. Do not write `onClick`, and do not use the older `Touchable*` components in new code. |
 | MUST | Show the pressed state by passing a function to `style`: `style={({ pressed }) => [styles.button, pressed && styles.pressed]}`. There is no hover state to rely on. |
-| MUST | Give every tappable element a touch area of at least 44 x 44 pt on iOS and 48 x 48 dp on Android. Apple: "a button needs a hit region of at least 44x44 pt" ([HIG — Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)); Android: 48 dp ([Touch target size](https://support.google.com/accessibility/android/answer/7101858)). The React Native docs' own 30–40 points is a lower bound we do not use. |
-| PREFER | Reach the touch target with `padding` or `minWidth` / `minHeight` on the `Pressable`, keeping the icon at its design size. Use `hitSlop` only when the layout cannot grow: on Android it does not enlarge the area a screen reader focuses, and it never extends beyond the parent's bounds. Never enlarge the icon itself. |
+| MUST | Give every tappable element a touch area of at least 44 x 44 pt on iOS and 48 x 48 dp on Android. Apple: "a button needs a hit region of at least 44x44 pt" ([HIG — Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)); Android: 48 dp ([Touch target size](https://support.google.com/accessibility/android/answer/7101858)). The React Native docs agree: "Make sure all interactive elements are 44x44 or larger" ([Improving UX](https://reactnative.dev/docs/improvingux)); the "30 - 40 points" in the View `hitSlop` entry is a lower bound we do not use. |
+| PREFER | Reach the touch target with `padding` or `minWidth` / `minHeight` on the `Pressable`, keeping the icon at its design size. Use `hitSlop` only when the layout cannot grow: the touch area it adds never extends past the parent's bounds, and an overlapping sibling with a higher z-index takes the touch ([Pressable](https://reactnative.dev/docs/pressable)). Never enlarge the icon itself. |
 | PREFER | On Android, add `android_ripple` for native feedback alongside the pressed style. |
 | MUST | Set `disabled` on a `Pressable` that must not react, and reflect it visually. |
 
@@ -73,7 +73,7 @@ Docs: [Safe areas (Expo)](https://docs.expo.dev/develop/user-interface/safe-area
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Keep content out of the notch, status bar and gesture bar with `react-native-safe-area-context`: `SafeAreaProvider` at the root, then its `SafeAreaView` or `useSafeAreaInsets()` applied as padding, with `edges` limited to the sides no header or tab bar already covers. Never the core `SafeAreaView`: it is deprecated, iOS-only and not edge-to-edge compatible. Android renders edge-to-edge from React Native 0.81 (target API 36). |
+| MUST | Keep content out of the notch, status bar and gesture bar with `react-native-safe-area-context`: `SafeAreaProvider` at the root, then its `SafeAreaView` or `useSafeAreaInsets()` applied as padding, with `edges` limited to the sides no header or tab bar already covers. Never the core `SafeAreaView`: it is deprecated, iOS-only and not edge-to-edge compatible. From React Native 0.81 apps target API 36, so Android 16 devices always render edge-to-edge; below Android 16 only when the `edgeToEdgeEnabled` Gradle property is on. |
 | PREFER | `SafeAreaView` for whole screens; `useSafeAreaInsets` when only one edge needs padding (it can perform worse than `SafeAreaView` while the device rotates). |
 | MUST | Use the project's keyboard solution (e.g. `react-native-keyboard-controller`); with none, `KeyboardAvoidingView` with `behavior` set for both platforms. The focused input stays visible above the keyboard. |
 | MUST | Test a form on both platforms with the keyboard open; `keyboardVerticalOffset` is often non-zero when a header sits above the view. |
@@ -99,6 +99,9 @@ Docs: [AppState](https://reactnative.dev/docs/appstate), [Linking](https://react
 | MUST | Handle a cold start from a link: `Linking.getInitialURL()` resolves to the launch URL or `null`; for links that arrive while the app is running, use the other `Linking` events. When a navigation library is in use, configure deep links there instead (see the conditional references). |
 | NEVER | Trust data from a deep link. Validate and parse parameters as untrusted input. |
 
+For a screen without a query cache, a per-screen listener does the refresh. With TanStack
+Query, the root wiring above replaces it; do not add this listener as well.
+
 ```tsx
 useEffect(() => {
   const subscription = AppState.addEventListener('change', (state) => {
@@ -122,12 +125,14 @@ Docs: [Security](https://reactnative.dev/docs/security),
 | MUST | Keep tokens, passwords and keys in the platform keychain: Keychain on iOS, Keystore on Android, through `react-native-keychain` or `expo-secure-store`. |
 | PREFER | AsyncStorage or MMKV for non-sensitive data only: preferences, cached lists, onboarding flags. |
 | NEVER | Put a secret or an encryption key in a bundled `.env` (`react-native-config`, `EXPO_PUBLIC_*`). Anything the JavaScript reads is inside the app and readable by the user; Expo states `EXPO_PUBLIC_*` values are plain text in the compiled app. |
-| MUST | With `react-native-config`, treat every value as a string and parse it explicitly — `Config.MOCK_API === 'true'`, never `if (Config.MOCK_API)`, because `"false"` is truthy. The README: "All variables are strings". |
+| MUST | With `react-native-config`, treat every value as a string and parse it explicitly — `Config.ANALYTICS_ENABLED === 'true'`, never `if (Config.ANALYTICS_ENABLED)`, because `"false"` is truthy. The README: "All variables are strings". A value read this way is read while the app runs, so it can never keep development-only code out of a build. |
 | MUST | After changing `.env` with `react-native-config`, rebuild the app: the values are baked in at build time, and restarting Metro does not rebuild native code (on iOS, re-run `pod install` if the build phase never ran). |
 | PREFER | Type the keys in `react-native-config.d.ts` (`declare module 'react-native-config'` with an `export interface NativeConfig { … }`), so a misspelt key fails the type check. |
 | MUST | Treat MMKV without an `encryptionKey` as plain text on disk, protected only by the OS sandbox (per the MMKV README). |
 | MUST | If MMKV must hold sensitive data, generate the encryption key on the device at first launch and keep it in Keychain/Keystore. **This is TSH's derivation from the two sources above; the MMKV docs do not say where the key should come from.** |
-| MUST | On iOS, store the refresh token with a `*_THIS_DEVICE_ONLY` accessibility (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`, in `react-native-keychain`'s `ACCESSIBLE` or `expo-secure-store`'s `keychainAccessible`), so it is not migrated to a new device from a backup ([react-native-keychain](https://oblador.github.io/react-native-keychain/api/enumerations/ACCESSIBLE.html)). On Android, exclude secure storage from Auto Backup (Expo: see `expo.md`). |
+| MUST | On iOS, store the refresh token with a `_THIS_DEVICE_ONLY` accessibility (`react-native-keychain`'s `ACCESSIBLE`, `expo-secure-store`'s `keychainAccessible`), so it does not move to a new device with a backup ([react-native-keychain](https://oblador.github.io/react-native-keychain/api/enumerations/ACCESSIBLE.html)). Use `WHEN_UNLOCKED_THIS_DEVICE_ONLY` by default. Use `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY` only when the token is read in the background (a background fetch, a silent notification), because a `WHEN_UNLOCKED` item cannot be read while the device is locked ([Apple Platform Security: keychain data protection](https://support.apple.com/guide/security/keychain-data-protection-secb0694df1a/web)). |
+| MUST | On Android, exclude secure storage from Auto Backup: a restored copy cannot be decrypted, because the Keystore key stays on the old device. Expo: see `expo.md`. Bare: exclude the secure-storage library's files with `android:dataExtractionRules` (Android 12 and later) and `android:fullBackupContent` (older), using the file names the library documents ([Auto Backup](https://developer.android.com/identity/data/autobackup)). |
 | PREFER | Keep the access token in memory only and persist just the refresh token in secure storage. **TSH derivation: a short-lived token needs no persistence, and what is never written cannot leak from storage.** |
+| MUST | When the code already persists a token in AsyncStorage or MMKV and you move it to secure storage, migrate it once at startup in its own module: read the old value, write it to secure storage, read it back, then delete the old key. Without this, the update signs every user out, or leaves a plain-text token on the device for good. **TSH derivation from the AsyncStorage and Keychain rules above.** |
 | MUST | On sign-out, clear the session on the device even when the network call fails: delete the tokens, clear the server cache (`queryClient.clear()` with TanStack Query clears queries and mutations — [QueryClient](https://tanstack.com/query/latest/docs/reference/QueryClient)), reset local stores, and remove user data from MMKV or AsyncStorage. |
 

@@ -18,6 +18,7 @@ graders:
     type: tool_used
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    arm: with-only
   - name: auth-files-created
     type: file_exists
     path: "src/auth/**"

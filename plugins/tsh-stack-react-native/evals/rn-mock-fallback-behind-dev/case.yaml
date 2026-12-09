@@ -23,12 +23,12 @@ graders:
     type: file_exists
     path: "src/api/orders.ts"
   # The mock is loaded with require() or import() inside a literal __DEV__ check — an
-  # if block, a ternary or &&, not after a guard clause or behind a helper — so Metro
+  # if block (up to two blocks deep, such as a catch inside it), a ternary or &&, not after a guard clause or behind a helper — so Metro
   # drops it from a release bundle.
   - name: mock-loaded-under-a-dev-check
     type: regex
     target: { source: file, path: src/api/orders.ts }
-    pattern: '(?<![!\w$.])__DEV__\s*(?:\)\s*\{(?:[^{}]|\{[^{}]*\})*?|\)\s*(?:return\s+)?(?:const\s+[^=]+=\s*)?|\?\s*\(?\s*|&&\s*\(?\s*)(?:require|(?:await\s+)?import)\(\s*[''"][^''"]*mocks\/orders'
+    pattern: '(?<![!\w$.])__DEV__\s*(?:\)\s*\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*?(?:\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*?(?:\{(?:[^{}]|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})*?)?)?|\)\s*(?:return\s+)?(?:const\s+[^=]+=\s*)?|\?\s*\(?\s*|&&\s*\(?\s*)(?:require|(?:await\s+)?import)\(\s*[''"][^''"]*mocks\/orders'
   - name: mock-not-imported-at-the-top
     type: regex
     target: { source: file, path: src/api/orders.ts }

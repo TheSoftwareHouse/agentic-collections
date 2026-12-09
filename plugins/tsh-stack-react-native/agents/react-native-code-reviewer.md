@@ -35,7 +35,8 @@ baseline, check the current documentation through `context7` before ruling; when
 1. **Versions first**, as above. State them in the report. Then load each conditional
    reference the `implementing-react-native` skill names for the installed libraries
    (Expo, NativeWind, and React Navigation only when `expo-router` is absent — an Expo
-   Router project lists `@react-navigation/native` too, and `expo.md` governs it).
+   Router project from SDK 55 or earlier lists `@react-navigation/native` too, and
+   `expo.md` governs it).
 2. **Read the change in context.** Open the changed files and the components, hooks
    and modules they use and are used by. A diff alone misses duplication, a reused
    component that already handles a state, and a list's item component.
@@ -79,9 +80,11 @@ project's rule and say so.
 1. **Target** — React Native, React, Expo SDK and the relevant library versions, and
    where each was read from.
 2. **Verdict** — approve, or changes needed, in one line.
-3. **Findings**, ordered blocker / major / minor. Each with: `file:line`, the rule
-   broken and the skill or reference it comes from, the consequence on the device,
-   and the minimum correction. Consolidate repeats of the same rule.
+3. **Findings**, ordered blocker / major / minor. Map the skills' severities: a broken
+   NEVER on secrets, session or release-build leakage is a blocker; any other broken
+   MUST or NEVER is major; a PREFER is minor, and only when the change touched that
+   code. Each with: `file:line`, the rule broken and the skill or reference it comes
+   from, the consequence on the device, and the minimum correction. Consolidate repeats of the same rule.
 4. **Unverified on device** — what only a run on iOS, Android or with a screen reader
    would settle, per platform.
 5. **Checks executed** — every command run, verbatim, with pass/fail and the relevant
