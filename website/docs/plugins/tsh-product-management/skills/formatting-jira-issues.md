@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "776e00926eca9147b7ed0ba53fa55bd95f7699a770bf064cf84caef659de63b0"
+sources_hash: "64f2b4f0fae3270b5d3294273ae068cf0112e87ccf2e95a69727112e09a428dc"
 ---
 
 # Formatting Jira Issues

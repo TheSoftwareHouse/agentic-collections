@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "8fb2e7c033e4c58c4b6aabb1664ff61556759cc8f43bd16746a7860e5ca61bb6"
+sources_hash: "0a594532d4828d736d2ba328ff31d07291f76b473d3fd5691c702f9d81eec34a"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';

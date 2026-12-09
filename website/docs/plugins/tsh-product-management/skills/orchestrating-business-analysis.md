@@ -7,13 +7,13 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "ed6722647b06a72844fe69f1d7e57d22cb9399d758bd20cdfa63da54c6251d3e"
+sources_hash: "6efc20baec5652cec140599fe96bea28759a44be15b42f47b770f79eb1dffb20"
 ---
 
 # Orchestrating Business Analysis
 
 **Plugin:** `tsh-product-management`  
-**Invoke:** `/tsh-product-management:orchestrating-business-analysis`. Claude also loads it when a request matches its description. The entry-point commands [`analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) and [`explore-materials`](/docs/plugins/tsh-product-management/skills/explore-materials) both invoke it.  
+**Invoke:** `/tsh-product-management:orchestrating-business-analysis`. Claude also loads it when a request takes workshop material through to Jira or a delivery roadmap; a backlog alone, with no Jira step, loads `extracting-epics-and-stories` instead. The entry-point commands [`analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) and [`explore-materials`](/docs/plugins/tsh-product-management/skills/explore-materials) both invoke it.  
 **Used by:** [`analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials), [`explore-materials`](/docs/plugins/tsh-product-management/skills/explore-materials) (Explore Mode)
 
 Runs the business-analysis workflow from the main conversation. The main conversation is the orchestrator: it owns the materials, the gates, the files and the Jira mutations, while the reading and drafting run in read-only worker subagents so their document parsing stays out of its context. Output is business-oriented throughout: epics and stories a stakeholder understands without technical knowledge, with technical notes only where the workshop raised them.
