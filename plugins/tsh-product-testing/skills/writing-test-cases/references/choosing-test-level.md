@@ -12,7 +12,7 @@ flowchart TD
     B -- yes --> U["unit · developer · automated"]
     B -- no --> C{"Is one layer with its real dependencies enough:<br/>the API with its database, or one screen with a stubbed API?"}
     C -- yes --> I["integration · developer · automated"]
-    C -- no --> D{"Does it need a person?<br/>judging by eye, a physical device,<br/>an external system with no sandbox"}
+    C -- no --> D{"Does it need a person, or is it too rare to pay for automating?<br/>judging by eye, a physical device,<br/>an external system with no sandbox"}
     D -- yes --> M["manual · tester"]
     D -- no --> E{"Is it a key business path through the whole system,<br/>checked on every release?"}
     E -- yes --> E2["e2e · automated"]

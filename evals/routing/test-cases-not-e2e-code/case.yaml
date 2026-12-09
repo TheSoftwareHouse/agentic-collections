@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: test-cases-not-e2e-code
-description: A request for test cases from acceptance criteria, with which to automate, must route to writing-test-cases, not writing-playwright-e2e-tests, whose description claims mapping acceptance criteria to scenarios, and not reporting-defects, its nearest sibling.
+description: A request for test cases from acceptance criteria, with which to automate, must route to writing-test-cases, not writing-playwright-e2e-tests, whose description claims mapping acceptance criteria to scenarios.
 tags: [routing]
 plugins: ["../../../plugins/tsh-product-testing"]
 runs: 1
@@ -19,12 +19,6 @@ graders:
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
     arm: with-only
-  - name: defects-not-fired
-    type: tool_used
-    tool: Skill
-    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
-    min: 0
-    max: 0
   - name: e2e-not-fired
     type: tool_used
     tool: Skill

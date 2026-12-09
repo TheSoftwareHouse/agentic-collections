@@ -77,8 +77,9 @@ Test cases:
    again.
 
    **Every write goes one way.** In a project knowledge base (a `<project>-context`
-   repository), hand each write, the case file and the README line alike, to
-   `/tsh-product-management:writing-project-knowledge` if it is installed: it works on
+   repository), hand the case file and the README line to
+   `/tsh-product-management:writing-project-knowledge` as one change if it is
+   installed: it works on
    a separate branch, asks before each step and names the space's owner, who reviews
    the change. Without it, or in any other repository, write in the working tree, name
    the owner from the space's `CLAUDE.md` when it has one, and leave committing to the

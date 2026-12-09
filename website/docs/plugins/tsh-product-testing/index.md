@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
-sources_hash: "905e78fcdb97219007cfaaa0a062f67e8c1ba061a0cafaa415cbcc2e4806008e"
+sources_hash: "30aaef4d9340b907656c0709314c0c33cc9883cffd1d2a625dbf12d96a0c5eb8"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -49,6 +49,7 @@ Verifying that implemented UI matches its design is a separate concern and does 
 - **Playwright CLI.** Live-page exploration runs on the [Playwright CLI](/docs/integrations/playwright-cli). Its `snapshot` is the accessibility tree that `getByRole` resolves against, so it is how a locator is confirmed before it is committed to a test. Have `playwright-cli` on the machine: `npm install -g @playwright/cli@latest`, or a project-local install reached via `npx playwright cli` — never `npx playwright-cli`, which fetches a deprecated package. The skill's own preflight checks the local install with `npx --no-install playwright cli --version`. See the [Playwright CLI integration page](/docs/integrations/playwright-cli) for the tool. The workflow checks availability before its first exploration and, when the CLI is missing, asks whether to install it or wait. A subagent, which cannot ask, reports the missing prerequisite instead.
 - **MCP servers.** The plugin ships no `.mcp.json` and no `hooks/hooks.json`. Playwright API documentation comes from `context7`, which [`tsh-core`](/docs/plugins/tsh-core/) bundles; for Playwright, query the library ID `/microsoft/playwright.dev` directly.
 - **`tsh-core`.** `e2e-engineer` and [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) read acceptance criteria from a Jira issue key, and [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) searches Jira for duplicates and files a Bug after a yes, using the Atlassian MCP tools that `tsh-core` bundles; reports written for people outside the team go through `/tsh-core:writing-technical-documents`. Without `tsh-core`, supply acceptance criteria directly instead of by issue key, and paste a defect report into the tracker by hand.
+- **`tsh-product-management` (optional).** With it installed, [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) hands its writes in a project knowledge base to [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), which puts them on a branch for the space's owner to review. Without it, the skill writes in the working tree and leaves committing to the person.
 
 ## Changelog
 

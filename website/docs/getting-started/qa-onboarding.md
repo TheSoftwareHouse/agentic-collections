@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "60582c9134a69fc5e147e74119921c5673eff176ec92575b23a3e90c5a56c60c"
+sources_hash: "71ee0481567228e37c7a52d9ec88151e5e9b94b88a573069a2c3a1986db68201"
 ---
 
 # QA onboarding
@@ -44,7 +44,7 @@ All of them are in the `tsh-product-testing` plugin.
 
 Do this once per computer.
 
-1. Follow the [installation steps](/docs/getting-started/installation). They check your Claude Code version, add the marketplace, install plugins and sign you in to Jira. You need two plugins:
+1. Check that your Claude Code version meets the [prerequisites](/docs/getting-started/prerequisites), then follow the [installation steps](/docs/getting-started/installation). They add the marketplace, install plugins and sign you in to Jira. You need two plugins:
    - `tsh-core`: connections to Jira and other tools, for everyone;
    - `tsh-product-testing`: the testing tools.
 2. The Jira sign-in (step 4 there) is optional, but needed to read stories from Jira and to file bugs. It works with Atlassian Cloud only, and it can do nothing you could not do in Jira yourself.
@@ -84,7 +84,7 @@ You need nothing but Claude Code and `tsh-product-testing`. No Jira.
 
 A criterion it cannot test as written, for example what exactly "a clear error message" says, is not guessed: it becomes a question, written in the file as a `Not covered:` note.
 
-What you get: a test-case file in `docs/quality/` with cases numbered `TC-001`, `TC-002` and so on, and a summary like this one. It is an example from a trial run of the skill on this story; your cases and numbers will differ:
+What you get: a test-case file in `docs/quality/` with cases numbered `TC-001`, `TC-002` and so on, and a summary like this one. It is an illustrative summary; your cases and numbers will differ:
 
 ```text
 Test cases — Sign-up: docs/quality/test-cases-sign-up.md

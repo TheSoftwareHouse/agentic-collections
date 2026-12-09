@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/references/
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
-sources_hash: "393e6f82601fb2f45d8ad24b1a8d6da179486f0e90ffea21ec3cc196e5e303c4"
+sources_hash: "8c911cd3dfbe513dd54e120ac4190f34255711afae48a079af65ae5f474a7b87"
 ---
 
 # Writing Test Cases
@@ -26,7 +26,7 @@ The skill writes the cases and decides their level. Writing the automated tests 
 
 | Area | Coverage |
 | :-- | :-- |
-| **Where cases live** | A location recorded in the quality space's README or in `CLAUDE.md` is used as it is. When the skill finds cases but no recorded location, it asks whether to add to that place or move them; when it finds neither, it asks where to keep them, proposing one file per feature or epic flat in `docs/quality/`. An answer is recorded in that README, so the question is asked once per project. In a project knowledge base, every write goes through [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) when it is installed, on a separate branch and reviewed by the space's owner; otherwise the skill writes in the working tree and leaves committing to the person |
+| **Where cases live** | A location recorded in the quality space's README or in `CLAUDE.md` is used as it is. When the skill finds cases but no recorded location, it asks whether to add to that place or move them; when it finds neither, it asks where to keep them, proposing one file per feature or epic flat in `docs/quality/`. An answer is recorded in that README, so the question is asked once per project. In a project knowledge base, the skill is designed to hand every write to [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) when it is installed, as one change on a separate branch reviewed by the space's owner (no eval has run this route yet); otherwise the skill writes in the working tree and leaves committing to the person |
 | **Criterion address** | Criteria are numbered top to bottom as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a Jira key. A case no criterion asks for cites a `Source` instead |
 | **Test level** | `unit`, `integration`, `e2e` or `manual`, chosen with a decision tree: the lowest level that shows the behaviour, with one sentence saying why. `manual` means not automated; every other level means automated at that level |
 | **Case types** | A checklist per kind of criterion: validation, limits, refusals, state changes, roles, messages sent, lists and shown text, plus dependency failure and concurrency for `critical` and `high` stories when a source says what should happen; when none does, the gap is named once in the handover |

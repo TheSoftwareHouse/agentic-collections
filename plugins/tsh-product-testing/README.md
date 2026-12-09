@@ -71,6 +71,11 @@ through `/tsh-core:writing-technical-documents`. Install it — it depends on no
 Without it, supply acceptance criteria directly instead of by issue key, and paste a
 defect report into the tracker by hand.
 
+`tsh-product-management` is optional. With it installed, `writing-test-cases` hands
+its writes in a project knowledge base to `writing-project-knowledge`, which puts them
+on a branch for the space's owner to review. Without it, the skill writes in the
+working tree and leaves committing to you.
+
 ## Conventions this plugin holds to
 
 - **A failing test is either a wrong test or a real bug**, and deciding which is the

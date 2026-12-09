@@ -20,7 +20,7 @@ The worked example below is the skeleton to copy.
 
 A story section starts with `## <story key or Story N.M> <story title>`. A criterion
 with no case gets one line under it: `- **Not covered:** PROJ-123#6 — <why; who
-covers it instead>`.
+covers it instead, or the question in full>`.
 
 ## The three thresholds
 
@@ -45,7 +45,7 @@ Stories: Jira GYM, read 2026-12-08
 
 ## GYM-31 Member books a class
 
-- **Not covered:** GYM-31#5 — the booking screen's layout is judged against the approved design in the design review, not by a test case
+- **Not covered:** GYM-31#5 — "a member can cancel shortly before the class" names no limit. Question: until how many hours before the start can a member cancel a booking?
 
 ### TC-004 Refuses a booking when the class is full, and keeps the places unchanged
 
@@ -57,7 +57,7 @@ Stories: Jira GYM, read 2026-12-08
 - **Priority:** high
 - **Check:** GIVEN a class with 0 free places WHEN a member books it THEN the booking is refused with "This class is full" and the class still has 0 free places
 
-### TC-005 Accepts a booking 2 hours and 1 minute before the start and refuses one 2 hours before
+### TC-005 Refuses a booking when 2 hours or less remain before the start
 
 - **Criterion:** GYM-31#3
 - **Type:** boundary
@@ -66,7 +66,7 @@ Stories: Jira GYM, read 2026-12-08
 - **Priority:** high
 - **Check:** GIVEN a class starting at 18:00 WHEN a booking is checked at 15:59 and at 16:00 THEN the first is allowed and the second is refused as closed
 
-### TC-006 A member books a class from the schedule and sees it in their bookings
+### TC-006 Shows the class in My bookings when a member books it from the schedule
 
 - **Criterion:** GYM-31#1
 - **Type:** positive
@@ -82,7 +82,7 @@ Stories: Jira GYM, read 2026-12-08
 | 1 | Open the schedule and choose tomorrow's class | — | The class shows its free places and a "Book" button |
 | 2 | Choose "Book" | — | The class appears in "My bookings" and its free places drop by one |
 
-### TC-007 The booking confirmation SMS reaches the member's phone
+### TC-007 Sends a confirmation SMS to the member's phone when a booking succeeds
 
 - **Criterion:** GYM-31#4
 - **Type:** positive

@@ -18,9 +18,9 @@ All notable changes to `tsh-product-testing` are documented here, following
   coverage per criterion, the test pyramid and the automation gaps to agree with the
   developers. When a story already has cases, in this format or the project's own, it
   reviews them against the criteria instead of writing them again. In a project
-  knowledge base it writes through `writing-project-knowledge` from
-  `tsh-product-management` when that is installed, so the change lands on a branch
-  for the space's owner to review.
+  knowledge base it is designed to hand its writes to `writing-project-knowledge`
+  from `tsh-product-management` when that is installed, so the change lands on a
+  branch for the space's owner to review; no eval has run this route yet.
 - **`reporting-defects`: a defect report a developer can act on.** Describe what you
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an

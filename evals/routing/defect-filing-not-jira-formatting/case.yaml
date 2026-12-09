@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: defect-filing-not-jira-formatting
-description: Asking for an observed failure to be filed in Jira as a bug must route to reporting-defects, not formatting-jira-issues, whose description claims use before creating any Jira issue.
+description: Asking for an observed failure to be filed in Jira as a bug must route to reporting-defects, not formatting-jira-issues, whose description claims use "before creating or updating any Jira issue from a workshop backlog".
 tags: [routing, cross-plugin]
 plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-management"]
 runs: 1
