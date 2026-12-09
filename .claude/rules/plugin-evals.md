@@ -186,8 +186,8 @@ Expected stderr, not a failure: the Playwright and Context7 mocks were not start
 ## Security
 
 A pull request supplies its own `case.yaml`, and CI runs it as the CI identity.
-`allowed_tools` is not what keeps it contained. On Claude Code 2.1.280 a session with
-`allowed_tools: [Skill]` still offered Task, Glob, Grep, Read, Skill, TaskStop and
+`allowed_tools` is not what keeps it contained. On Claude Code 2.1.280 and again on
+2.1.326 a session with `allowed_tools: [Skill]` still offered Task, Glob, Grep, Read, Skill, TaskStop and
 ToolSearch, and a subagent did use Glob and Read in the sandbox's empty working
 directory. Bash, Write, Edit and WebFetch were absent. Claude still tried to call Bash,
 and the CLI refused it: "No such tool available: Bash. Bash is disabled for this session,

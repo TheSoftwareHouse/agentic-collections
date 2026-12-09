@@ -208,8 +208,8 @@ python3 -m unittest discover -s scripts/tests
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
-without running. Both workflows pin Claude Code 2.1.280; raise the pin only after
-running the suite locally on the new version.
+without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
+only after running the suite locally on the new version.
 
 ## Add or change a case
 

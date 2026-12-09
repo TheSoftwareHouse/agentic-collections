@@ -6,14 +6,14 @@ description: Implementation and review of Symfony 5.4–8.x applications as a se
 sources:
   - plugins/tsh-stack-php/skills/implementing-symfony-applications/SKILL.md
   - plugins/tsh-stack-php/skills/implementing-symfony-applications/references/
-sources_hash: "07ed2f4392b66fca89a790746b40ce90425a1705d13b40ffb60b24285b75a142"
+sources_hash: "4cdff81cef491c62d19e900a808b312046cedd824fda845ebe87d6c94ec3f6e4"
 ---
 
 # implementing-symfony-applications
 
 **Plugin:** [tsh-stack-php](/docs/plugins/tsh-stack-php/)  
 **Invoke:** `/tsh-stack-php:implementing-symfony-applications`. Claude also loads it when the work
-matches its description.  
+matches its description, before it reads or edits the project's files.  
 **Used by:** the [php-code-reviewer](/docs/plugins/tsh-stack-php/agents/php-code-reviewer) agent,
 which preloads it.
 

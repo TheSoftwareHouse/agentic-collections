@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/initializing-project-context/scripts/wire_repos.py
-sources_hash: "ce72ce969759aeccd1850dc52a1e8263a384d3d139ff8ae98156257b3f63233e"
+sources_hash: "18ae26e3461b2f3c0d5a717bfed6e426d5d41103cf77a6525587822ec7b6a052"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
