@@ -129,8 +129,8 @@ and record the skip in the review output.
    the domain model, every suggestion generated, each disposition, and a summary of
    what was applied. A finding nobody could accept or reject because only the client
    or the tech team can settle it is a question: offer to add it to the project's
-   register with `/tsh-product-management:managing-open-questions`, which puts a
-   small one that blocks no story on its epic's collective card.
+   register with `/tsh-product-management:managing-open-questions`, which puts one
+   that blocks one story of its epic, or none, on that epic's collective card.
 
 ## Related Skills
 

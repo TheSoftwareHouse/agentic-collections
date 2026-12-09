@@ -137,4 +137,4 @@ Until Gate 1 these are drafts, with no ID of their own:
 At Gate 1 they go to the project's one register of questions, and this section keeps
 only their IDs, as the stories that wait on them do:
 
-- Registered at Gate 1: Q-012 (Story 1.2), Q-013 (Epic 1's collective card of open points)
+- Registered at Gate 1: Q-012 (Story 1.2 and Story 1.3), Q-013 (Epic 1's collective card of open points; its first point blocks Story 1.1)

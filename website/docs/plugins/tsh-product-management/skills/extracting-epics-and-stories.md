@@ -6,7 +6,7 @@ description: Turns processed workshop materials into a business-oriented backlog
 sources:
   - plugins/tsh-product-management/skills/extracting-epics-and-stories/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "7776f945dcd727b9d3ed5daf16391f1d1b275aea59ea4e95e4551eb1593126c2"
+sources_hash: "6f9487ca87a95a85fcf524514e273fc6c7772bf92a8158ad6f58e09a16113ecf"
 ---
 
 # Extracting Epics and Stories

@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/before-creating-a-list.md
-sources_hash: "077d7e418d80c60df1d5b54f3008619c18e9ae95af401cfb1efb362c71fd268e"
+sources_hash: "3b37e8adbbf06ceae34470ff0c9f30ad37e287f6ce74413278a61754239a6bbb"
 ---
 
 # Managing Open Questions
@@ -57,7 +57,7 @@ Statuses are `open`, `asked` with the date and where, and `answered` while the w
 | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | MUST | One register per project, and a question lives only there, never also as a list in a backlog; a register in a workshop folder moves into the knowledge base with its IDs unchanged |
 | MUST     | Search the knowledge base and the workshop material before adding a card                                                    |
-| MUST | One question per card, and a card only for a question the sources do not settle; a technical fact and the business choice it forces are two cards, the fact first. The one exception: a small backlog question from a workshop that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`, which a story cites by its ID. A question that blocks a story, a change-request row, a document or an agenda decision has a card of its own |
+| MUST | One question per card, and a card only for a question the sources do not settle; a technical fact and the business choice it forces are two cards, the fact first. The one exception: a backlog question from a workshop that blocks one story of its epic, or none, is a point on that epic's one collective card, `Open points — Epic <n>`; the point names the story it blocks, and the story cites the card by its ID. A question that blocks two or more stories, a change-request row, a document or an agenda decision has a card of its own |
 | NEVER    | Delete a closed row, reuse an ID, or add a card for a question the register already holds                                    |
 | NEVER    | Close a card before the answer is where the work reads it                                                                    |
 | NEVER    | Invent an answer, an owner, or who said something                                                                            |

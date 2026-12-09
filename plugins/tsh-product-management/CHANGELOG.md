@@ -47,9 +47,9 @@ alone reaches nobody.
   tech team, `questions/README.md`, or the workshop folder's until the project has a
   knowledge base, which it then moves to with the same IDs. A question lives only
   there: the backlog's open questions go to it at Gate 1, and the backlog keeps only
-  their IDs. A small backlog question that blocks no story is a point on its epic's
-  collective card; one that blocks a story, a change request, a document or an agenda
-  decision has a card of its own. Closing a question rewrites every document in
+  their IDs. A backlog question that blocks one story of its epic, or none, is a point
+  on that epic's collective card; one that blocks two or more stories, a change request,
+  a document or an agenda decision has a card of its own. Closing a question rewrites every document in
   `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
