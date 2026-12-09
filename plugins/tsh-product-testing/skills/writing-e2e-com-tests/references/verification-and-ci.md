@@ -112,6 +112,8 @@ e2e.com's default CI passes a model key, so a step that no longer replays heals 
 and CI pays for it on every run until someone updates the cache. TSH opts out with
 `--strict-cache`, which e2e.com provides for exactly this: CI never heals.
 
+- **Telemetry off.** Add `E2E_TELEMETRY_DISABLED: '1'` to the job's `env`, as e2e.com's
+  CI docs describe; the CLI sends usage data by default.
 - **No model credentials in the CI job.** Define no model key, Claude Code token,
   or AWS Bedrock or Google Vertex access for the e2e job: with nothing to sign in
   with, a step that does not replay fails instead of calling a paid model. Blanking

@@ -6,7 +6,7 @@ description: TSH's standard for end-to-end tests in any runner, with e2e.com the
 sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/references/
-sources_hash: "7fe8bf59c90e2a127df6f47074c5f862b5136c557523506a8007be19d37240c0"
+sources_hash: "606b64277c33854d03bdc2b7aeba854785b1220788b5a9d3d7bb069e0136febb"
 ---
 
 # Writing e2e.com Tests
@@ -47,6 +47,7 @@ When a `*.plan.md` exists, its Technical Context is the primary source.
 | MUST | Treat a test as done only after 3 consecutive passes with retries off. On e2e.com these are 3 `--strict-cache` runs with no model available, in which `report.json` shows every agent step replayed (`self-finalized`) |
 | MUST | After a red strict run, read the trace before re-recording. Re-record only a UI change the branch made on purpose; anything else is a bug |
 | MUST | Commit `.e2e/cache/` after reading its diff: typed values are stored verbatim, and a deleted entry means a local run evicted it |
+| MUST | Keep e2e's telemetry off in the project, because it is on by default and no config key turns it off: `E2E_TELEMETRY_DISABLED=1` under `env` in `.claude/settings.json`, in the `e2e` server's `env` in `.mcp.json`, and in the CI job's `env` |
 | MUST | Pass passwords and keys only through `credentials` or `secrets` handles, with their values in `E2E_USER_*` or `E2E_SECRET_*` variables, because the agent's process gets every other variable |
 | MUST | When a test fails because the application is broken, report the bug and call `test.fixme('BUG: …')` at the top of the test body; a bug-bash repro test carries the `bugbash` tag instead, so it still runs and fails. Never reword a goal or weaken a check to reach green |
 | NEVER | Mock the application's own API. Only third-party services, such as payments, maps or SMS |

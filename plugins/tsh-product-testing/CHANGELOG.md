@@ -27,7 +27,8 @@ migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI
   model: keys blanked and Claude Code signed out, so a step that would call a model
   fails the gate instead of passing on the developer's login, and `report.json` must
   show every agent step replayed. A new suite starts from `e2e init` with every answer
-  named (no paid gateway) and agent steps on the developer's Claude Code login. CI runs the same way,
+  named (no paid gateway), e2e's telemetry off in the project and in CI, and agent
+  steps on the developer's Claude Code login. CI runs the same way,
   with retries off and no model credentials in the job: a test never heals or retries
   itself there, and a step that does not replay fails the job until someone
   re-records it locally on their Claude Code login. A Linux container with no
