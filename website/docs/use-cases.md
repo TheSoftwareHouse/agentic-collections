@@ -59,7 +59,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "bff78d387de0fe3cd53fe96a2c20ee821afd00db440001d42dfa335e6ad972f6"
+sources_hash: "1867718f88f4b8b09c42f8972674868a7eaf7107e5938a87d59b65f3042ff2ac"
 ---
 
 # Use cases
@@ -166,7 +166,7 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ### A suite that replays without a model
 
-[`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) adds to e2e.com's own skill the rules that keep a test reliable and free to replay: UI only through `agent.act`, every run-unique value passed as a `unique()` param, checks with `expect` and never a model's judgment, and test data created in fixtures through the app's API. CI replays the committed recordings with no model, so a test never heals or retries itself there: a step that does not replay fails the job and is re-recorded locally. A bounded debug loop with explicit iteration limits and flake detection handles a test that fails sometimes. The same `e2e-engineer` agent diagnoses a failing, flaky or non-replaying suite.
+[`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) adds to e2e.com's own skill the rules that keep a test reliable and free to replay: UI only through `agent.act`, every run-unique value passed as a `unique()` param, checks with `expect` and never a model's judgment, and test data created in fixtures through the app's API. CI replays the committed recordings with no model, so a test never heals or retries itself there: a step that does not replay fails the job and is re-recorded locally. A bounded debug loop with explicit iteration limits and flake detection handles a test that fails sometimes. In a suite that already runs on Playwright, it writes the test there under TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data. The same `e2e-engineer` agent diagnoses a failing, flaky or non-replaying suite.
 
 **Start:** describe the failing test, or run `/tsh-product-testing:writing-e2e-com-tests`
 

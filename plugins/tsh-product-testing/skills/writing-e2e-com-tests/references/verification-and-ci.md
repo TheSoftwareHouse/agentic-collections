@@ -7,8 +7,8 @@ is done, and how CI runs. The run flags, trace format and error codes are in
 ## Iteration limits
 
 An unbounded fix loop is the main way E2E work uses up a day. On e2e.com it is also
-the main cost: in TSH's benchmark 79–94% of an authoring session was the agent's own
-test runs, because each new or changed agent step runs live for 10–50 s.
+the main cost: most of an authoring session is the agent's own test runs, because
+each new or changed agent step runs live, with a model call per action.
 
 Run only the test you are editing, by line, with `--retries 0`, and read
 `.e2e/results/<test>/trace.md` before changing anything.
@@ -30,10 +30,10 @@ job; re-recording until green is not.
 | What the run shows | Response |
 | :-- | :-- |
 | `REPLAY_STALE`, and the branch changed that UI on purpose | Re-record with a normal run, read the cache diff, commit it |
-| `REPLAY_STALE`, and nothing on the branch explains it | A regression or a changed environment: find which before touching the cache |
+| `REPLAY_STALE`, and nothing on the branch explains it | A regression, a changed environment, or a new cache key (another app URL, `context`, engine, `projectId` or `e2e` version; see [replayable-agent-steps.md](./replayable-agent-steps.md)): find which before touching the cache |
 | A check fails | Compare with the acceptance criterion, not current behavior. If the app is wrong, `test.fixme` with `BUG:` |
 | Blocked, exit 2 or 3 (`ENVIRONMENT_UNAVAILABLE`, `AUTH_CREDENTIAL_*`, `SEED_DATA_MISSING`, `APP_ALREADY_RUNNING`) | The environment, not the test: fix it or report `BLOCKED` |
-| Under `--strict-cache` with no model: `MODEL_PROVIDER_FAILED` (exit 3) whose message says the agent is not signed in or `Authentication required`; from `e2e` 0.27.0 `REPLAY_MISSING` (exit 2) | A step has no recording that replays: never recorded, its recording missed (see the cache key in [replayable-agent-steps.md](./replayable-agent-steps.md)), `gap`, `truncated`, or the cache store could not be read. Not the environment: record it locally; never add a key |
+| Under `--strict-cache` with no model: `MODEL_PROVIDER_FAILED` (exit 3) whose message says the agent is not signed in or `Authentication required`; from `e2e` 0.27.0 `REPLAY_MISSING` | A step has no recording that replays: never recorded (a new step, see [replayable-agent-steps.md](./replayable-agent-steps.md)), `gap`, `truncated`, or the cache store could not be read. Not the environment: record it locally; never add a key |
 
 ## The done gate
 
@@ -51,7 +51,7 @@ npx e2e run tests/products.e2e.ts:12 --no-cache --retries 0  # each new or rewor
       CLAUDE_CODE_OAUTH_TOKEN= CLAUDE_CONFIG_DIR="$NO_MODEL" CI=1 \
       npx e2e run tests/products.e2e.ts --strict-cache --retries 0 || exit $?
     jq -e '[.run.results[].attempts[]?.steps[]? | .cache.mode? // empty]
-           | all(. == "self-finalized")' .e2e/report.json > /dev/null || exit 1
+           | length > 0 and all(. == "self-finalized")' .e2e/report.json > /dev/null || exit 1
   done )
 ```
 
@@ -68,16 +68,16 @@ npx e2e run tests/products.e2e.ts:12 --no-cache --retries 0  # each new or rewor
 
 **Why the gate signs Claude Code out.** On `e2e` 0.26.x, as its cache docs say, a step
 that was never recorded, hit a store read failure, or has a `gap` or `truncated`
-recording still runs live under `--strict-cache`, and a developer's login answers it:
-in the benchmark one strict run spent USD 0.42 on three such steps and passed. Signed
+recording still runs live under `--strict-cache`, and a developer's login answers it,
+and the run passes while calling the model. Signed
 out, the same step fails with `MODEL_PROVIDER_FAILED`, as it does in CI. An empty
 `CLAUDE_CONFIG_DIR` is Claude Code's own behaviour, not an e2e.com option; it signed
 Claude Code out on macOS and in a Linux container on 2026-12-08. From `e2e` 0.27.0
 `--strict-cache` alone fails such a step with `REPLAY_MISSING`, and the sign-out
 stays as a second layer. If the project's agent uses another provider, blank that
 provider's key instead. The proof is `report.json`, not the console and not the
-author's claim: one benchmark session reported its strict run as passed while 8 of its
-steps called the model on every run. Copy the last run's `Cache` line, with no `AI`
+author's claim: an agent can report a strict run as passed while some of its steps
+call the model on every run. Copy the last run's `Cache` line, with no `AI`
 line, into the report.
 
 Checked on 2026-12-08 in a Linux container with no credentials, as a CI job runs: the
@@ -124,6 +124,12 @@ and CI pays for it on every run until someone updates the cache. TSH opts out wi
 - **A step that does not replay fails the job.** CI never heals. The fix is
   re-recorded locally and committed. A failure for lack of a model does not evict the
   committed recordings.
+- **The same app URL locally and in CI.** A recording is keyed to the app's identity,
+  by default the URL's origin and base path, and to its environment. An app served
+  on `localhost:3000` in CI after recording on `localhost:5173` fails every step with
+  `REPLAY_STALE`. Keep the URL identical, or set a fixed `app.identity` and
+  `app.environment: 'test'` in the config: a host other than loopback, `.localhost` or
+  `.test` defaults to `production`, which changes the key too, and needs `https://`.
 - **Retries off.** CI defaults to one retry, which turns a random failure into a pass.
 - **Install devDependencies.** The config loads the executor's adapter
   (`@agentclientprotocol/claude-agent-acp`) even when no step needs it, and fails with
@@ -155,22 +161,16 @@ engine: web({ connect: { cdpEndpoint: async () => 'http://127.0.0.1:9222' } }),
 ```
 
 `cdpEndpoint` must be a function; a string fails at config load. Return the HTTP
-address: `ws://127.0.0.1:9222` without the browser's id fails with a 404. Prefer trusting the
+address: in the benchmark, `ws://127.0.0.1:9222` failed with `404 Not Found`, because
+Chromium serves its WebSocket only at `/devtools/browser/<id>` and Playwright looks
+that up from the HTTP address. The `ws://` example in e2e.com's web reference works only
+where the server accepts a WebSocket at the root, such as Lightpanda. Prefer trusting the
 certificate on the machine, for example with `mkcert`.
 
 ## What it costs
 
 CI calls no model. The model runs only on the developer's Claude Code login: writing
 tests, recording, re-recording after a UI change. On a subscription that is time and
-usage limits, not an invoice. Measured in the benchmark, Claude Sonnet, USD at API
-prices:
-
-| Phase | e2e.com | Playwright, for comparison |
-| :-- | :-- | :-- |
-| Writing 3 web scenarios (agent session) | 26–52 min, USD 1.82–2.23 | 3.4–3.9 min, USD 0.68–0.81 |
-| A recorded web run | 30–34 s, USD 0 | 18–20 s, USD 0 |
-| A renamed button | re-recorded locally, USD 0.76–0.85 once | an agent fixed the tests, about USD 0.30 |
-| A field moved on the form | re-recorded locally, USD 0.12 once | still passes |
-
-The session cost excludes the agent steps of the session's own runs. Running one test
-by line is the main lever on writing time.
+usage limits, not an invoice. Writing a test takes longer than in a runner without
+agent steps, because each new step runs live; a recorded run calls no model. Running
+one test by line is the main lever on writing time.

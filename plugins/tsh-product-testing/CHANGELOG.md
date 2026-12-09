@@ -32,13 +32,15 @@ migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI
   itself there, and a step that does not replay fails the job until someone
   re-records it locally on their Claude Code login. A Linux container with no
   credentials confirmed this on `e2e` 0.26.1. For a suite on another runner the skill
-  keeps that runner and applies only its runner-neutral rules. References cover the benchmark's replay traps, the done gate and CI, and
+  keeps that runner and applies its runner-neutral rules, plus a Playwright reference on
+  a Playwright suite. References cover the benchmark's replay traps, the done gate and CI, and
   what mobile targets need beyond e2e.com's docs, including Expo development builds
-  on Android. Neither mobile platform has passed the gate yet: in 40 strict runs on
-  iOS and Android no run called a model and none passed all three tests, and each
-  failure traced to the app's test environment (a screen left in the accessibility
-  tree, dialogs, mock data on clock times, a deep link sent before a development
-  build loaded). The mobile reference lists each cause with its fix.
+  on Android. On mobile, replay without a model needs an app made ready for it:
+  the benchmark's app passed the gate on iOS and Android, in runs that are not
+  published, only after the changes the
+  mobile reference lists (a screen left in the accessibility tree, dialogs, mock data
+  on clock times, a deep link sent before a development build loaded), and none of
+  its strict runs called a model.
   How much the step rules add beside e2e.com's own skill is not proven yet: in a
   behavioural eval where `e2e init` had installed that skill, the agent wrote
   replayable steps without this plugin too, and only the report contract differed.
@@ -47,24 +49,25 @@ migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI
   one explorer of 6 steps unless the user asks for more, a separate `explorer` agent
   configured in full, and triage that calls a finding a bug only after a repro test
   or a manual reproduction confirms it. Repro tests carry the `bugbash` tag and are
-  run once before reporting, so each reported bug still fails. In the benchmark, 3 of
-  7 explorer findings were real bugs.
+  run once before reporting, so each reported bug still fails.
 
 ### Changed
 
 - **`e2e-engineer` writes e2e.com tests.** It walks the flow in the `e2e mcp`
   session, follows the new skill's rules, and reports the strict-cache run's
-  `Cache` line. It no longer needs the Playwright CLI.
+  `Cache` line. It needs the Playwright CLI only in an existing Playwright suite.
 
 ### Removed
 
-- **`writing-playwright-e2e-tests`** and its Playwright CLI exploration reference.
-  Invoking `/tsh-product-testing:writing-playwright-e2e-tests` now fails. A request
-  for Playwright tests loads `writing-e2e-com-tests` instead, which writes the test
-  in the existing Playwright suite under its runner-neutral rules (criteria mapping,
-  the pinned language, bug reporting, credentials, no mocks of the app's own API, no
-  auth bypass, 3 consecutive passes with retries off); the
-  Playwright-specific guidance on Page Objects, locators and the CLI is gone.
+- **`writing-playwright-e2e-tests`.** Invoking
+  `/tsh-product-testing:writing-playwright-e2e-tests` now fails. A request for
+  Playwright tests loads `writing-e2e-com-tests` instead, which writes the test in the
+  existing Playwright suite under its runner-neutral rules (criteria mapping, the
+  pinned language, bug reporting, credentials, no mocks of the app's own API, no auth
+  bypass, 3 consecutive passes with retries off) and loads its Playwright reference:
+  locator priority, a `playwright-cli` locator check, Page Objects, waiting,
+  parallel-safe data, failure triage and the done checklist. A new project gets
+  e2e.com, never Playwright.
 
 ## [0.3.2] - 2026-11-04
 

@@ -1,7 +1,7 @@
 # Replayable agent steps
 
-The traps below are the ones TSH's December 2026 benchmark hit: agent sessions wrote
-the same web and mobile scenarios, and each suite ran 10 times. How the cache records
+The traps below are the ones TSH's December 2026 benchmark hit, where agent sessions
+wrote the same web and mobile scenarios and each suite ran repeatedly. How the cache records
 and replays a step is in e2e.com's own skill (`npx e2e guide agent`); this file covers
 only what went wrong anyway. The examples use a neutral product list.
 
@@ -48,14 +48,15 @@ await expect(screen.getByRole('button', 'Delete account')).toBeVisible();
 - **A run-unique value on the screen where a later step ends.** A ticket's
   description was a `unique()` param of the step that created it. The next step,
   "open the ticket", recorded that description as its proof of being done. Every
-  later run had a new description, so replay stopped with `end-mismatch` in 10 of 10
-  Android runs; iOS passed only because its recording picked a different proof. Keep
+  later run had a new description, so replay stopped with `end-mismatch` on every
+  later Android run; iOS passed only because its recording picked a different proof. Keep
   one run-unique value per record, the one the test checks, and make the rest fixed.
 
 ## A step that is never recorded
 
-The reason is in `.e2e/report.json`: `step.cache.write` (`unconfirmed`, `no-change`)
-or `step.cache.notRecorded` (`param-collision`). A trace page states it in prose, but
+The reason is in `.e2e/report.json`: `step.cache.write` (`unconfirmed`, `no-change`),
+`step.cache.notRecorded` (`param-collision`), or `step.cache.reason` (`gap`,
+`truncated`: recorded, but the recording never replays). A trace page states it in prose, but
 by default only a failed test gets one; run with `--trace on` to keep it for passing
 tests.
 
@@ -64,7 +65,7 @@ tests.
 | `unconfirmed` | No check after the step passed | End the test with an `expect` on what the step changed |
 | `no-change` | The step changed nothing visible, such as a field filled before submit | Merge it into the step whose result shows, or drive it with `screen` |
 | `param-collision` | See `unique()` traps | Independent values |
-| `gap` | The step typed a value read off the screen or worked out from the date, or used a project tool that changes data (from `e2e` 0.27.0 also a value a tool returned) | Pass the value in `params`, `unique()` if it changes per run, or drive that part with `screen` |
+| `gap` | The step typed a value read off the screen or worked out from the date, or used a project tool that changes data | Pass the value in `params`, `unique()` if it changes per run, or drive that part with `screen` |
 | `truncated` | More than 50 actions, a typed string over 4,096 characters, a registered secret typed directly, or a control with no usable description (common on mobile) | Split the goal; pass secrets as `Secret` handles from `credentials` or `secrets`; give the control an accessible name |
 
 What counts as a check: locator matchers, engine matchers such as `toHaveURL`,
@@ -74,8 +75,8 @@ What counts as a check: locator matchers, engine matchers such as `toHaveURL`,
 ## What replaces `agent.assert`, `agent.waitFor` and `agent.extract`
 
 In the benchmark one session used `agent.waitFor` for intermediate states and agent
-steps for cleanup: 8 steps called the model on every run, and the session reported
-success. CI has no model, so each of these fails there.
+steps for cleanup: those steps called the model on every run, and the session
+reported success. CI has no model, so each of these fails there.
 
 | Need | Use |
 | --- | --- |
@@ -107,12 +108,18 @@ A recorded step replays one path. Anything that changes between runs breaks it.
 
 ## Changes that make every recording miss
 
-A recording belongs to one test, target, instruction, set of params and agent. Renaming
-the test, its `describe` or the target, moving the file, rewording the instruction or
-a normal param, switching agent or changing its `context`, switching engine, or
-changing `projectId` or `app.identity` makes it miss. A changed `context` fails a
-strict run with `REPLAY_STALE`; after any other of these changes the step counts as
-never recorded and runs live (see the triage in
-[verification-and-ci.md](./verification-and-ci.md)). Do not reword a passing goal,
+A recording belongs to one test, target, instruction, set of params and agent, and
+sits under a cache key. Two kinds of change make it miss, and a strict run treats
+them differently (see the triage in [verification-and-ci.md](./verification-and-ci.md)):
+
+- **A new step.** Renaming the test, its `describe` or the target, moving the file,
+  rewording the instruction or a normal param, or switching agent. The step counts
+  as never recorded and runs live (from `e2e` 0.27.0 a strict run fails it with
+  `REPLAY_MISSING`).
+- **A new cache key.** Changing the agent's `context`, the engine or platform,
+  `projectId`, the app's identity (by default the URL's origin and base path, or
+  the `bundleId` on mobile) or its `environment`, or upgrading `e2e` to a version
+  that changes the cache key. A strict run fails every such step with `REPLAY_STALE`. With a custom
+  `cache.store` it cannot tell, and the step runs live instead. Do not reword a passing goal,
 rename a test or change `context` while fixing another test. Keep exploration notes on a
 separate agent (see `exploring-apps-with-e2e-com`).

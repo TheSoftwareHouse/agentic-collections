@@ -1,7 +1,7 @@
 ---
 name: writing-e2e-com-tests
-description: "TSH's standard for end-to-end tests in any runner: Playwright, Cypress, Maestro, Detox, or e2e.com (`e2e` 0.26+, `*.e2e.ts`), the default for a new suite on web, iOS and Android. Covers acceptance criteria mapped to scenarios, a pinned language, honest bug reporting and 3 consecutive passes with retries off; on e2e.com also `agent.act` steps that replay from the committed cache, checks with `expect`, `unique()` data and a `--strict-cache` CI with no model. Use when writing, fixing, reviewing or making CI-ready E2E tests in an existing suite, which keeps its runner, or when a project with no E2E suite needs one."
-when_to_use: "Trigger on: writing E2E or end-to-end tests for a feature or acceptance criteria, adding tests to an existing Playwright, Cypress, Maestro or Detox suite (the skill keeps that runner), a failing or flaky e2e test, `agent.act`, `agent.assert`, `unique()`, `.e2e/cache` or `--strict-cache` questions, a step that never replays or keeps calling the model, adding e2e to a web or React Native/Expo app, running e2e tests in CI, reviewing E2E tests before merge, or a plan task whose Definition of Done includes end-to-end coverage. Exploratory testing and bug bashes are exploring-apps-with-e2e-com."
+description: "TSH's standard for end-to-end tests in any runner: Playwright, Cypress, Maestro, Detox, or e2e.com (`e2e` 0.26+, `*.e2e.ts`), the default for a new suite on web, iOS and Android. Covers acceptance criteria mapped to scenarios, a pinned language, honest bug reporting and 3 consecutive passes with retries off; on Playwright also locator priority, Page Objects and a playwright-cli locator check; on e2e.com also `agent.act` steps that replay from the committed cache, checks with `expect`, `unique()` data and a `--strict-cache` CI with no model. Use when writing, fixing or making CI-ready E2E tests in an existing suite, which keeps its runner, or when a project with no E2E suite needs one."
+when_to_use: "Trigger on: writing E2E or end-to-end tests for a feature or acceptance criteria, adding tests to an existing Playwright, Cypress, Maestro or Detox suite (the skill keeps that runner), Page Objects or a Playwright locator that cannot be found, a failing or flaky e2e test, `agent.act`, `agent.assert`, `unique()`, `.e2e/cache` or `--strict-cache` questions, a step that never replays or keeps calling the model, adding e2e to a web or React Native/Expo app, running e2e tests in CI, judging whether E2E tests will replay or stay stable, or a plan task whose Definition of Done includes end-to-end coverage. Exploratory testing and bug bashes are exploring-apps-with-e2e-com; reviewing a pull request is tsh-product-engineering's reviewing-code."
 ---
 
 # Writing e2e.com Tests
@@ -40,7 +40,8 @@ what the repository uses: `e2e.config.ts` and `*.e2e.ts`, or another runner's co
 - **The suite uses another runner.** Write the test in that runner. Never migrate a
   suite or add e2e.com beside it unasked. The runner-neutral rules still apply:
   criteria mapping, the pinned language, bug reporting, credentials, no mocks of the
-  app's own API, no auth bypass, and 3 consecutive passes with retries off.
+  app's own API, no auth bypass, and 3 consecutive passes with retries off. On
+  Playwright, also load [playwright-suites.md](./references/playwright-suites.md).
 - **There is no E2E suite.** e2e.com is the TSH default. Get the user's agreement
   before `npx e2e init`: it writes `e2e.config.ts`, an example test and
   `package.json` entries, adds the skill line to `CLAUDE.md`, the skill to
@@ -72,7 +73,7 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 | MUST | Treat a test as done only after 3 consecutive passes with retries off. On e2e.com these are 3 `--strict-cache` runs with no model available, each replaying every `agent.act`: `report.json` shows every step's `cache.mode` as `self-finalized`. |
 | MUST | After a red strict run, read the trace before re-recording. Re-record only a UI change the branch made on purpose; anything else is a bug. |
 | MUST | Commit `.e2e/cache/` after reading its diff: typed values are stored verbatim, and a deleted entry means a local run evicted it. |
-| MUST | Pass passwords and keys only through `credentials` or `secrets` handles. Never write or print them. |
+| MUST | Pass passwords and keys only through `credentials` or `secrets` handles, with their values in `E2E_USER_*` or `E2E_SECRET_*` variables: the agent's process gets every other variable. Never write or print them. |
 | MUST | When a test fails because the **application** is broken, report the bug and call `test.fixme('BUG: <what is wrong>')` at the top of the test body; a bug-bash repro test carries the `bugbash` tag instead, so it still runs and fails. Never reword a goal or weaken a check to reach green. |
 | NEVER | Mock the application's own API. Mock only third-party services, such as payments, maps or SMS. |
 | NEVER | Bypass, seed or inject authentication state. A session that a `test.setup` saved after a real sign-in is fine. |
@@ -83,7 +84,8 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 | --- | --- | --- |
 | [Replayable agent steps](./references/replayable-agent-steps.md) | Writing or reviewing any test that uses `agent.act` | The traps the benchmark hit, with code: locator guards, `unique()` collisions, steps that never record, what replaces `agent.assert`, a deterministic environment |
 | [Done gate and CI](./references/verification-and-ci.md) | A test is new, red or flaky, or the suite goes to CI | Iteration limits, the gate script and its proof, triage after a red run, the CI job, the cache in git, cost |
-| [Mobile targets](./references/mobile-targets.md) | The target is iOS or Android | What the benchmark found beyond e2e.com's docs: strict-run results, why mobile recordings missed and the fix for each, Expo development builds |
+| [Existing Playwright suites](./references/playwright-suites.md) | The suite already runs on Playwright | Locator priority, a `playwright-cli` locator check, Page Objects, waiting, parallel-safe data, what to do when a test fails, the done checklist |
+| [Mobile targets](./references/mobile-targets.md) | The target is iOS or Android | What the benchmark found beyond e2e.com's docs: what its app needed before it passed, why mobile recordings missed and the fix for each, Expo development builds |
 
 ## Procedure
 

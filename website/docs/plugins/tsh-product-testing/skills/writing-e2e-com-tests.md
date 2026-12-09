@@ -6,7 +6,7 @@ description: TSH's standard for end-to-end tests in any runner, with e2e.com the
 sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/references/
-sources_hash: "6e96c3721b6151c0b6aa0ddb24476fa78bf911a1dec6834cfa4af6d73abc1eec"
+sources_hash: "7fe8bf59c90e2a127df6f47074c5f862b5136c557523506a8007be19d37240c0"
 ---
 
 # Writing e2e.com Tests
@@ -26,7 +26,7 @@ Before writing or fixing a test, the skill reads e2e.com's skill for the install
 The project's existing E2E runner and conventions outrank this skill. The skill first finds what the repository uses (`e2e.config.ts` and `*.e2e.ts`, or another runner's config such as `playwright.config.*`, `cypress.config.*`, `.maestro/` or `.detoxrc*`):
 
 - **The suite uses e2e.com.** Follow its config, fixtures and layout; apply the rules where it is silent.
-- **The suite uses another runner.** Write the test in that runner. The skill never migrates a suite or adds e2e.com beside it unasked. The runner-neutral rules still apply: criteria mapping, the pinned language, bug reporting, credentials, no mocks of the app's own API, no auth bypass, and 3 consecutive passes with retries off.
+- **The suite uses another runner.** Write the test in that runner. The skill never migrates a suite or adds e2e.com beside it unasked. The runner-neutral rules still apply: criteria mapping, the pinned language, bug reporting, credentials, no mocks of the app's own API, no auth bypass, and 3 consecutive passes with retries off. On Playwright the skill also loads its Playwright reference.
 - **There is no E2E suite.** e2e.com is the TSH default. The skill gets the user's agreement before `npx e2e init`, which writes the config, an example test and `package.json` entries and edits `CLAUDE.md`, `.gitignore` and `.mcp.json`. It names every answer (`--yes --engine web --gateway none --skills .claude/skills --mcp .mcp.json`), because `--yes` alone picks the Vercel AI Gateway, then un-ignores `.e2e/cache/` and runs agent steps on the developer's Claude Code login: `@e2e-dev/acp` with `@agentclientprotocol/claude-agent-acp`, and `claudeCode({ model: 'sonnet' })` as the default agent's executor.
 
 When a `*.plan.md` exists, its Technical Context is the primary source.
@@ -47,7 +47,7 @@ When a `*.plan.md` exists, its Technical Context is the primary source.
 | MUST | Treat a test as done only after 3 consecutive passes with retries off. On e2e.com these are 3 `--strict-cache` runs with no model available, in which `report.json` shows every agent step replayed (`self-finalized`) |
 | MUST | After a red strict run, read the trace before re-recording. Re-record only a UI change the branch made on purpose; anything else is a bug |
 | MUST | Commit `.e2e/cache/` after reading its diff: typed values are stored verbatim, and a deleted entry means a local run evicted it |
-| MUST | Pass passwords and keys only through `credentials` or `secrets` handles |
+| MUST | Pass passwords and keys only through `credentials` or `secrets` handles, with their values in `E2E_USER_*` or `E2E_SECRET_*` variables, because the agent's process gets every other variable |
 | MUST | When a test fails because the application is broken, report the bug and call `test.fixme('BUG: …')` at the top of the test body; a bug-bash repro test carries the `bugbash` tag instead, so it still runs and fails. Never reword a goal or weaken a check to reach green |
 | NEVER | Mock the application's own API. Only third-party services, such as payments, maps or SMS |
 | NEVER | Bypass, seed or inject authentication state. A session that a `test.setup` saved after a real sign-in is fine |
@@ -76,7 +76,8 @@ The report is an `E2E Test Summary` with a coverage table and results per file, 
 | :-- | :-- |
 | Replayable agent steps | Writing or reviewing any test that uses `agent.act`: the benchmark's traps, from locator guards to steps that never record |
 | Done gate and CI | A test is new, red or flaky, or the suite goes to CI |
-| Mobile targets | The target is iOS or Android: the strict-run results, why mobile recordings missed and the fix for each, Expo development builds |
+| Existing Playwright suites | The suite already runs on Playwright: locator priority, a `playwright-cli` locator check, Page Objects, waiting, parallel-safe data, what to do when a test fails, the done checklist |
+| Mobile targets | The target is iOS or Android: what the benchmark's app needed before it passed, why mobile recordings missed and the fix for each, Expo development builds |
 
 ## Related skills
 

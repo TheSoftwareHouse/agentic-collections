@@ -17,7 +17,7 @@ sources:
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-azure/README.md
   - plugins/tsh-stack-gcp/README.md
-sources_hash: "ba7725f0f0b599de63ff0203fffe4314923b036fb292da68f0592719bb527706"
+sources_hash: "91c094110088c306a6926077515af5bab818dd51d9b0176492229c8f1fe2f875"
 ---
 
 # Context7
@@ -55,7 +55,7 @@ bundled one.
 | Plugin | Components |
 | :-- | :-- |
 | `tsh-product-engineering` | [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) consults documentation for the version in the project manifest, through Context7 when it is available |
-| `tsh-product-testing` | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) and [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) look up e2e.com API detail, only after the docs shipped in the installed `e2e` package |
+| `tsh-product-testing` | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) and [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) look up e2e.com API detail, only after the docs shipped in the installed `e2e` package; `writing-e2e-com-tests` also looks up the Playwright API under `/microsoft/playwright.dev` in a suite that already runs on Playwright |
 | `tsh-platform-engineering` | [`devops-engineer`](/docs/plugins/tsh-platform-engineering/agents/devops-engineer), [`designing-multi-cloud-architecture`](/docs/plugins/tsh-platform-engineering/skills/designing-multi-cloud-architecture), [`implementing-ci-cd-pipelines`](/docs/plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines), [`implementing-terraform-modules`](/docs/plugins/tsh-platform-engineering/skills/implementing-terraform-modules) and [`managing-secrets`](/docs/plugins/tsh-platform-engineering/skills/managing-secrets) check provider, platform and syntax documentation against pinned versions |
 | `tsh-stack-frontend` | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) looks up current React documentation for its version policy; without Context7 it falls back to react.dev |
 | `tsh-stack-aws` | [`implementing-aws-terraform`](/docs/plugins/tsh-stack-aws/skills/implementing-aws-terraform) and [`auditing-aws-cost`](/docs/plugins/tsh-stack-aws/skills/auditing-aws-cost) use it for Terraform AWS provider documentation |

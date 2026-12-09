@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "9095b6e337cd15f8d68039bf2e785d65c1233e14587b47714a7565e854609db3"
+sources_hash: "481b3b7bc3b776d533dc489054a793deda068fb9448c7e89d32757af74dd7265"
 ---
 
 # Playwright CLI
@@ -25,8 +25,10 @@ tool you install, not an MCP server, and no plugin bundles it.
 Its output is files on disk, so only paths and measured values enter the model's
 context. That is why it replaced the Playwright MCP server that `tsh-product-engineering`
 bundled through 0.6.0, and none of its output spends MCP tool context.
-`tsh-product-testing` writes its E2E tests on
-[e2e.com](https://e2e.com/docs) instead (see the [plugin overview](/docs/plugins/tsh-product-testing/)).
+`tsh-product-testing` writes new E2E suites on
+[e2e.com](https://e2e.com/docs) instead (see the [plugin overview](/docs/plugins/tsh-product-testing/)), and uses
+the CLI only to check locators when it adds tests to a suite that already runs on
+Playwright.
 
 ## Install
 

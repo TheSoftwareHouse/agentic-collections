@@ -26,10 +26,9 @@ Invoked as `/tsh-product-testing:<skill>`.
 
 **Say "e2e" or describe the user's flow.** "Write e2e tests for the orders module"
 and "test it the way a user clicks through it" load `writing-e2e-com-tests`. "Write
-tests for the orders module" does not: Claude reads the code and writes unit or
-component tests without asking, in 6 of 6 runs measured. A plugin cannot change
-that, because Claude decides after reading the files. To have it ask instead, add
-this line to the project's `CLAUDE.md`; with it, Claude asked in 3 of 3 runs:
+tests for the orders module" may not: Claude can read the code first and write unit
+or component tests without asking. To have it ask instead, add this line to the
+project's `CLAUDE.md`:
 
 ```markdown
 When someone asks for tests without saying which kind, ask first: unit, integration or end-to-end (e2e). Write nothing before the answer.
@@ -68,14 +67,19 @@ from a committed cache after that. A project with no E2E suite gets it through
 `npx e2e init`, which the skill proposes and runs only with your agreement, because
 it edits `CLAUDE.md`, `.gitignore` and `.mcp.json`. A project whose suite already
 uses another runner (Playwright, Cypress, Maestro, Detox) keeps it: the skill writes
-tests in that runner and never migrates a suite unasked.
+tests in that runner and never migrates a suite unasked. On Playwright it also loads
+TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data.
 
 Agent steps need a model only on developer machines: a Claude Code login through
 `@e2e-dev/acp`, on the developer's subscription, which is how the TSH benchmark ran.
 CI needs no model and no API key: it replays the committed recordings with
 `--strict-cache`, and a step that does not replay fails the job. Mobile tests need
 Xcode with a simulator runtime, or the Android SDK with an emulator; `npx e2e doctor`
-checks both. Neither mobile platform has passed the strict-cache gate yet.
+checks both. Adding tests to an existing Playwright suite uses
+[`playwright-cli`](https://www.npmjs.com/package/@playwright/cli) to check locators;
+the skill asks before installing it. Mobile replays without a model only once the app
+is ready for it: the mobile reference lists what the benchmark's app needed before iOS
+and Android passed the strict-cache gate in runs that are not published.
 
 The skills were checked against `e2e` 0.26.1, `@e2e-dev/web` 0.17.2,
 `@e2e-dev/mobile` 0.13.1 and `@e2e-dev/acp` 0.1.5.

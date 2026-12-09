@@ -46,7 +46,7 @@ export default {
   ],
   agents: { default: { executor: claudeCode({ model: 'sonnet' }) } },
   credentials: {
-    admin: { username: 'admin@example.test', password: () => process.env.E2E_ADMIN_PASSWORD ?? '' },
+    admin: { username: 'admin@example.test', password: () => process.env.E2E_USER_ADMIN_PASSWORD ?? '' },
   },
 } satisfies E2EConfig;
 TS

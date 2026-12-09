@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-platform-engineering/README.md
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "8e2ca3a06151964d2ce5187991be19425536dc8209a1775986d40a2aacffe138"
+sources_hash: "86cd9072b15220ee643643d0d4c85461185c3761f16d8954bd3c57df6180353e"
 ---
 
 # Integrations overview
@@ -32,7 +32,7 @@ session that never touches a server pays only for its tool names.
 | [Context7](/docs/integrations/context7) | `tsh-core` | http | None |
 | [AWS Documentation](/docs/integrations/aws-documentation) | `tsh-stack-aws` | stdio (`uvx`) | `uv` installed |
 | [GCP](/docs/integrations/gcp): `gcp-gcloud`, `gcp-observability`, `gcp-storage` | `tsh-stack-gcp` | stdio (`npx`) | See the page |
-| [Playwright CLI](/docs/integrations/playwright-cli) | Not bundled; a CLI you install | Command line, not MCP | `npm install -g @playwright/cli@latest`; used by `tsh-product-engineering` |
+| [Playwright CLI](/docs/integrations/playwright-cli) | Not bundled; a CLI you install | Command line, not MCP | `npm install -g @playwright/cli@latest`; used by `tsh-product-engineering`, and by `tsh-product-testing` in an existing Playwright suite |
 
 `tsh-stack-azure`, `tsh-platform-engineering` and `tsh-product-testing` bundle no
 server of their own.

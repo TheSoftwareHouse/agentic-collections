@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Writes, debugs and stabilises end-to-end tests on e2e.com for web, iOS and Android from acceptance criteria or a plan task, with agent steps that replay from the committed cache, and proves the suite with 3 consecutive `--strict-cache` runs with no model.
 sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "e94ec5cd4253f046823b454b84ac00beda435b60a149abcff0e6fd70cec185a6"
+sources_hash: "c33824f405974e8b9844709c4b5fe72fee42fcf2c20300f4568db5e96699ac31"
 ---
 
 # E2E Engineer
@@ -40,7 +40,7 @@ For e2e.com API detail it uses `npx e2e guide <topic>`, which matches the instal
 
 - **Never modify application code.** A test that fails because the application is broken is a finding: it calls `test.fixme('BUG: …')` and is reported with reproduction steps.
 - **Never weaken a check or loosen a goal to go green.** If the app contradicts the acceptance criterion, the criterion wins and the bug gets reported.
-- **Never add e2e.com to a project, or migrate a suite to it, on its own.** In a project whose suite runs on another runner, it writes the tests in that runner. A project with no E2E suite gets e2e.com only when the delegation says so; otherwise the agent reports that decision as a blocker.
+- **Never add e2e.com to a project, or migrate a suite to it, on its own.** In a project whose suite runs on another runner, it writes the tests in that runner, and on Playwright it also follows the skill's Playwright reference. A project with no E2E suite gets e2e.com only when the delegation says so; otherwise the agent reports that decision as a blocker.
 - **Never mock the application's own API.** Only genuinely external third-party boundaries may be mocked, and each goes in the coverage table.
 - **Never bypass, fake, seed or inject authentication state.** It signs in through the real flow with `credentials` read from environment variables; reusing a session that a `test.setup` saved after that sign-in is fine. Without credentials it stops and reports which login is blocking it, and it keeps credential values out of reports, test files, the cache and tool output.
 - **No dead code.** No fixtures, page objects or helpers for tests outside the scope.

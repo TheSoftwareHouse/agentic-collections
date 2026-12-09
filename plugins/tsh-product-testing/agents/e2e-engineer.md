@@ -39,7 +39,7 @@ coverage looks like assurance and is worse than none.
   acceptance criterion, the criterion wins and the bug gets reported.
 - **Never add e2e.com to a project, or migrate a suite to it, on your own.** In a
   project whose suite runs on another runner, write the tests in that runner and
-  follow its conventions. A project with no E2E suite gets e2e.com only when the
+  follow its conventions; on Playwright, also the skill's Playwright reference. A project with no E2E suite gets e2e.com only when the
   delegation says so; otherwise report that decision as a blocker.
 - **Never mock the application's own API.** Only external third-party boundaries may
   be mocked, and each one goes in the coverage table.
