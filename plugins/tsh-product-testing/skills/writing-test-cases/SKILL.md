@@ -64,6 +64,9 @@ Test cases:
    of its quality or QA space (`docs/quality/README.md` by default), and look for
    written test cases (a docs folder, a `tests/` folder of written cases, a test
    management tool named in the docs); automated test code is not such a place.
+   Written cases are quality documents, not test code: a space rule that keeps "the
+   tests themselves" in the code repositories is about test code. When the space
+   rules out written cases too, ask where they go.
    - **Location recorded** in that README or in `CLAUDE.md`: use it and its format.
    - **Cases found, location not recorded:** stop, say what was found, and ask whether
      to add to that place or move its cases to a new one.
@@ -84,8 +87,10 @@ Test cases:
    the change. Without it, or in any other repository, write in the working tree, name
    the owner from the space's `CLAUDE.md` when it has one, and leave committing to the
    person.
-1. **Read the stories** from the knowledge base's backlog file, or from Jira through
-   an Atlassian MCP server, read-only. Number each story's criteria top to bottom,
+1. **Read the stories** from the backlog file the person names or the project's docs
+   record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis
+   session left under `specifications/`, or from Jira through an Atlassian MCP
+   server, read-only. Number each story's criteria top to bottom,
    as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key;
    a lettered part is `PROJ-123#1c`. A criterion the story marks as replaced no longer
    counts.
@@ -102,10 +107,10 @@ Test cases:
    several criteria when one check shows them all. Number each new case after the
    highest ID already used in its series, in every file that lists the project's case
    IDs.
-4. **Find existing tests.** For every case above `manual`, search the code
-   repositories the session can read for a test that checks the same behaviour, and
-   write `Automated by: <path:line> — "<test name>"`. Write a path only after reading
-   the test; when unsure, leave the field out.
+4. **Find existing tests.** For every case at a level other than `manual`, search
+   the code repositories the session can read for a test that checks the same
+   behaviour, and write `Automated by: <path:line> — "<test name>"`. Write a path
+   only after reading the test; when unsure, leave the field out.
 5. **Check coverage.** Build the table criterion → cases, and count the cases per
    level. Fix every criterion with neither a case nor a `Not covered:` note, every
    case citing a criterion the story does not have, and every duplicated case ID.
@@ -113,9 +118,12 @@ Test cases:
 
 **Review existing cases** when the stories already have cases, or their criteria
 changed. Read the stories and their cases, and map each case to the criteria it cites.
-Report the criteria with no case, the cases citing a criterion the story does not
-have, the cases whose criterion changed (with whether the change affects each and
-why), and the cases with no level. When the format has no place for a level, say so
+No copy of a criterion's text is kept, so compare what each case checks with what
+the criterion at its address says now. Report the criteria with no case, the cases
+citing a criterion the story does not have, the cases that no longer match the
+criterion at their address (its text changed, or a criterion added or removed above
+it moved the numbers) with what differs, and the cases with no level. When the
+format has no place for a level, say so
 and ask whether to add one, and leave the pyramid and the automation gaps out until
 it has. Propose the missing cases and the edits; write only the ones the person
 confirms. Never conclude "nothing changed" silently.

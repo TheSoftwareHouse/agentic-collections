@@ -6,14 +6,15 @@ description: Writes up an observed failure as a defect report that quotes the ac
 sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
-sources_hash: "73530142ceddf3a723f9abe372e279383d5c04814435326c29203258ff3724ef"
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
+sources_hash: "be9b66a40479ac91117c28df7d789fb5a43e857d0288191a02f882fd0e33bdc7"
 ---
 
 # Reporting Defects
 
 **Plugin:** [`tsh-product-testing`](/docs/plugins/tsh-product-testing/)  
 **Invoke:** `/tsh-product-testing:reporting-defects` (Claude also loads it when the work matches its description)  
-**Used by:** no agent preloads it and no skill delegates to it.
+**Used by:** [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) names it as where a case that fails when run goes. No agent preloads it.
 
 Writes up a defect someone observed, a test case that failed during manual execution or wrong behaviour seen on a test environment, as a report a developer who has never seen the problem can reproduce. Everything in the report comes from what the person observed. The project's own defect template, fields and severity scale outrank the skill's defaults; a partial list of fields or level names is added to the skill's template. The report is written in the language the project's tracker uses, and the skill talks to the person in theirs.
 
@@ -69,6 +70,7 @@ The skill loads these on demand:
 
 ## Related skills
 
+- [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases): writes the cases a failed run comes from, each with the criterion the report quotes.
 - [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code): finds and fixes the cause of the defect in code.
 
 ## Source

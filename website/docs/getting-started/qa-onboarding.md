@@ -2,7 +2,7 @@
 title: QA onboarding
 sidebar_label: QA onboarding
 sidebar_position: 6
-description: A ten-minute start for testers and anyone new to the project who has never used these tools — what the testing tools are for, what to set up, a first run from zero to a test-case file, short recipes, how to read the results, and what to do when something goes wrong.
+description: A start for testers and anyone new to the project who has never used these tools — what the testing tools are for, what to set up, a first run from zero to a test-case file, short recipes, how to read the results, and what to do when something goes wrong.
 sources:
   - README.md
   - .claude-plugin/marketplace.json
@@ -12,14 +12,13 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "71ee0481567228e37c7a52d9ec88151e5e9b94b88a573069a2c3a1986db68201"
+sources_hash: "a99fcbce177313ba745c21df7cab20ebc1fa4faf13192df5a760e24332cc8822"
 ---
 
 # QA onboarding
 
 This page is for a tester, or anyone new to the team, who has not used these tools
-before. Read it in ten minutes; work through it in thirty. You do not need to be a
-programmer.
+before. You do not need to be a programmer.
 
 A few words first:
 
@@ -101,7 +100,7 @@ Open the file. Each case has a `Criterion` (such as `SHOP-124#2`, the second cri
 | I want to | Type | I will see |
 | :-- | :-- | :-- |
 | Write test cases for a story in Jira | `Write the test cases for PROJ-123` (with Jira signed in) | A test-case file and the summary above |
-| Check existing cases against a story | `Check the test cases of PROJ-123 against its acceptance criteria` | Criteria with no case, cases pointing at a criterion that no longer exists, proposed new cases. Nothing is written until you confirm |
+| Check existing cases against a story | `Check the test cases of PROJ-123 against its acceptance criteria` | Criteria with no case, cases pointing at a criterion that no longer exists or no longer matching it, proposed new cases. Nothing is written until you confirm |
 | Report a failed case as a bug | `TC-004 failed on staging: I did X and saw Y. Write it up as a bug.` Add the error text or the response you saw | A report with steps, Expected quoted from the criterion, Actual as you saw it, and a severity. Once nothing is left to confirm and Jira is connected, the question `Create a Bug in PROJ with this report?` |
 | File that bug in Jira | `yes`, after reading the report | The new Jira key and its link |
 | Automate an end-to-end check | `@tsh-product-testing:e2e-engineer` and the story key or its criteria | Playwright tests and an `E2E Test Summary` |

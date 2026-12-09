@@ -59,12 +59,13 @@ order. Every section answers one question a developer would otherwise have to as
 | Severity | When | Blocks a release? |
 | --- | --- | --- |
 | Critical | A feature does not work at all; data is lost or corrupted; authentication or isolation between users is bypassed; a payment is wrong | Yes |
-| High | An important feature is impaired, with no workaround | It should |
-| Medium | Impaired, with a workaround | Fix before the next release |
-| Low | Cosmetic, or a small inconsistency in text | When convenient |
+| High | An important feature is impaired, with no workaround | Normally yes |
+| Medium | Impaired, with a workaround | No |
+| Low | Cosmetic, or a small inconsistency in text | No |
 
 Severity is about impact, not about how hard the fix is, how visible the screen is or
-who found it. Priority, when to fix it, is the team's decision and is not set here.
+who found it. The last column is where the release conversation starts, not its
+outcome. Priority, when to fix it, is the team's decision and is not set here.
 
 ## Worked example
 

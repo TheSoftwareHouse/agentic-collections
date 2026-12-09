@@ -2,14 +2,14 @@
 # A small product knowledge base: one story with acceptance criteria and the test
 # cases written from it. The run's prompt reports that TC-004 failed once on staging.
 set -euo pipefail
-mkdir -p docs/backlog docs/quality/test-cases
+mkdir -p specifications/sign-up docs/quality/test-cases
 cat > CLAUDE.md <<'MD'
 # shop-context
 
 Knowledge base for the Shop project. Jira project: SHOP. Stories live in
-`docs/backlog/`, test cases in `docs/quality/test-cases/`.
+`specifications/sign-up/jira-tasks.md`, test cases in `docs/quality/test-cases/`.
 MD
-cat > docs/backlog/sign-up.md <<'MD'
+cat > specifications/sign-up/jira-tasks.md <<'MD'
 ### Story 1.1: User can register a new account
 
 **Jira Key**: SHOP-124
