@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: e2e-code-not-test-cases
+description: A request for Playwright test code from acceptance criteria must route to writing-playwright-e2e-tests, not writing-test-cases, which writes test cases as documents.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-testing"]
+runs: 1
+execution:
+  prompt: |
+    Our sign-up page needs end-to-end coverage. Write the Playwright tests for these acceptance criteria:
+    1. Registration form is accessible from the landing page
+    2. Duplicate email addresses are rejected with a clear error message
+    Put them next to the existing specs in e2e/.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: e2e-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-playwright-e2e-tests"'
+    arm: with-only
+  - name: test-cases-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    min: 0
+    max: 0

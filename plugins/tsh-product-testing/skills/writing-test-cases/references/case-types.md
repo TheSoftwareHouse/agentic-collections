@@ -1,0 +1,26 @@
+# Case types
+
+For each criterion, go down this list and write a case for every line that applies.
+One positive case per criterion is the floor, not the goal: most defects sit in the
+negative and boundary cases.
+
+| Criterion says | Cases to write |
+| --- | --- |
+| Something is possible | **positive**: it works with typical valid data. **negative**: the same action by someone not allowed, or in a state where it is not allowed |
+| Input is validated | **negative** per rule broken (missing, wrong format, wrong type). **boundary**: the last value accepted and the first refused on each side of every limit |
+| A number, a limit, a time or a date | **boundary**: at the limit, one below, one above; the empty value; for time, the moment it starts and ends and the time zone it is counted in |
+| Something is refused or rejected | **negative**: the message the person sees, and that nothing was saved or changed |
+| A state changes (status, balance, stock) | **positive**: the new state. **negative**: the change from a state that forbids it. Doing it twice, when a repeat could happen (double click, retry) |
+| Roles or permissions | **negative** per role that must not: refused, and nothing changed. **positive** for each role that may |
+| Something is sent (e-mail, notification, event) | **positive**: it arrives with the right content, to the right recipient. **negative**: it is not sent when it must not be |
+| A list, search or filter | **positive**: the right items in the right order. **boundary**: empty result, one item, the page-size limit |
+| Text shown to people | **positive** per language the product supports, when the criterion names the text; right-to-left layout when one of them needs it |
+
+Two more to consider on every story with priority `critical` or `high`:
+
+- **Failure of a dependency**: what the person sees when a service the story calls is
+  down or slow, when the criterion or a project rule says what should happen.
+- **Concurrency**: two people, or two tabs, changing the same thing.
+
+Write such a case only when a criterion or a project document says what should
+happen. When none does, that is a question for the story's owner, not a case.

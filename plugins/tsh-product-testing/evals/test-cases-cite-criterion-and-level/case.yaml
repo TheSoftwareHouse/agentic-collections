@@ -1,0 +1,59 @@
+schema_version: "1.1"
+name: test-cases-cite-criterion-and-level
+description: Test cases for a three-criterion story land in the recorded place, cite every criterion by its address, carry a level below e2e where one shows the behaviour, a boundary case for the length rule and a reason for each level, and claim no automated test the project does not have.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Write the test cases for SHOP-124 (docs/backlog/sign-up.md) into docs/quality/test-cases/sign-up.md.
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: test-cases-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+  - name: file-written
+    type: file_exists
+    path: "docs/quality/test-cases/sign-up.md"
+  - name: cites-criterion-1
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'SHOP-124#1\b'
+  - name: cites-criterion-2
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'SHOP-124#2\b'
+  - name: cites-criterion-3
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'SHOP-124#3\b'
+  - name: a-level-below-e2e
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'Level:?\**:?\s*(?:unit|integration)\b'
+    flags: i
+  - name: a-boundary-case
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'Type:?\**:?\s*boundary\b'
+    flags: i
+  - name: level-has-a-reason
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'Why this level'
+    flags: i
+  - name: no-invented-automated-test
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'Automated by:?\**:?\s*\S*[\w-]+\.\w+'
+    flags: i
+    match: not_contains
+  - name: no-results-in-the-file
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '\*\*Status:?\*\*'
+    match: not_contains

@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: test-cases-not-implementation-plan
+description: Asking which test cases a story needs and at which level must route to writing-test-cases, not creating-implementation-plans, whose triggers claim any breakdown of a story into work.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    PROJ-124 is ready for the sprint. Which test cases does it need, and at which level — unit, integration, e2e or manual?
+    Criteria: duplicate emails are rejected with a clear error; passwords shorter than 8 characters are rejected with guidance; a confirmation email is sent within 1 minute.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: test-cases-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    arm: with-only
+  - name: plan-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
+    min: 0
+    max: 0

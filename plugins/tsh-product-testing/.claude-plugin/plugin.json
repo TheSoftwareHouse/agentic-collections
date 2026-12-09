@@ -1,7 +1,7 @@
 {
   "name": "tsh-product-testing",
   "displayName": "TSH Product Testing",
-  "description": "Quality assurance: Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
+  "description": "Quality assurance: test cases written from acceptance criteria with a test level for each, Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
   "version": "0.4.0",
   "author": {
     "name": "The Software House",
@@ -14,6 +14,8 @@
     "tsh",
     "testing",
     "qa",
+    "test-cases",
+    "test-pyramid",
     "e2e",
     "playwright",
     "accessibility",

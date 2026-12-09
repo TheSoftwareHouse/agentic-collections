@@ -8,6 +8,15 @@ All notable changes to `tsh-product-testing` are documented here, following
 
 ### Added
 
+- **`writing-test-cases`: test cases from acceptance criteria, each with a level.**
+  Every case cites the criterion it checks (`PROJ-123#2`), is positive, negative or
+  boundary, and sits at the lowest level that shows the behaviour (unit, integration,
+  e2e or manual) with one sentence saying why. So developers automate most of them and
+  a tester runs only the manual ones. The skill asks once per project where the cases
+  live, turns an untestable criterion into a question instead of a guess, fills in the
+  automated test that already covers a case only after reading it, and ends with the
+  coverage per criterion, the test pyramid and the automation gaps to agree with the
+  developers.
 - **`reporting-defects`: a defect report a developer can act on.** Describe what you
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an

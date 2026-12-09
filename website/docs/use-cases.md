@@ -38,6 +38,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-platform-engineering/README.md
   - plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines/SKILL.md
@@ -59,7 +60,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "389221a34213e3847fcada1fa7193330085da563e4e5dc0f1fa54b4e1fc4b581"
+sources_hash: "f83d0e92a31396a87e67f064256c0f56edef06953047b750787ce10e9fe47f40"
 ---
 
 # Use cases
@@ -157,6 +158,12 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 **Start:** ask "how does this project do X?", or run `/tsh-product-engineering:discovering-technical-context`
 
 ## Product Testing
+
+### Test cases with a level for each
+
+[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual, with one sentence saying why. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers.
+
+**Start:** ask for the test cases of a story, or run `/tsh-product-testing:writing-test-cases`
 
 ### End-to-end tests from acceptance criteria
 

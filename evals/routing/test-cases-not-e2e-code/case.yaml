@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: test-cases-not-e2e-code
+description: A request for test cases from acceptance criteria, with which to automate, must route to writing-test-cases, not writing-playwright-e2e-tests, whose description claims mapping acceptance criteria to scenarios.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-testing"]
+runs: 1
+execution:
+  prompt: |
+    Here is story SHOP-124 with its acceptance criteria:
+    1. Registration form is accessible from the landing page
+    2. Duplicate email addresses are rejected with a clear error message
+    3. Passwords shorter than 8 characters are rejected with guidance
+    Write the test cases for it, and say for each one whether developers should automate it or I check it by hand.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: test-cases-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    arm: with-only
+  - name: e2e-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-playwright-e2e-tests"'
+    min: 0
+    max: 0
