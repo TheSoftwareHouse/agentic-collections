@@ -9,7 +9,7 @@ paths:
 **Routing cases prove the right skill fires when plugins are installed together; they
 use free, deterministic graders and run on every pull request that touches `plugins/**`
 or `evals/**` once the `ANTHROPIC_API_KEY` repository secret exists.** A new or renamed
-model-invocable skill adds routing cases; a description change re-runs the suite. How
+model-invocable skill adds routing cases; a description change re-runs the routing suite. How
 to run both checks, read their output, and lift a quarantine: `evals/README.md`.
 
 ## Where cases live
@@ -138,9 +138,10 @@ someone runs with ablation; CI runs `--ablation none`.
 **Every grader in this repo today is deterministic and free; the only spend is the model
 turns.**
 
-- One routing case-run costs about USD 0.08 to 0.12 and 9 s on `claude-sonnet-5-5`
-  (measured 2026-10-07 and 2026-10-09). CI is capped by `max_turns: 1`,
-  `--max-cost-usd 3` and a 15-minute timeout.
+- One routing case-run costs about USD 0.02 to 0.04 on `claude-sonnet-5-5` and Claude
+  Code 2.1.326: the 89-case suite cost USD 2.10 in CI and USD 3.27 locally
+  (2026-12-09). CI is capped by `max_turns: 1`, `--max-cost-usd 10` and a 15-minute
+  timeout.
 - `max_turns` does not bound a subagent. A run in which Claude delegated to
   `ui-capture-worker` cost USD 1.01 (2026-10-09).
 - `tool_used`, `tool_order`, `regex` and `file_exists` cost nothing. An `llm` or
@@ -161,8 +162,9 @@ Expected stderr, not a failure: the Playwright and Context7 mocks were not start
   need none: their description is never preloaded.
 - **A layered request asserts both layers.** When a discipline skill and a stack skill
   should load together, give the case a must-fire grader for each and tag it `layered`.
-- **A description change re-runs the lint before the PR**, and the evals when the lint
-  flags the pair or the skill is new or renamed.
+- **A description change re-runs the lint before the PR**, and the routing suite with
+  `python3 scripts/run-routing-evals.py --run`; a hook blocks `gh pr create` until it has
+  passed for the current frontmatter and cases.
 - **`python3 scripts/check-eval-cases.py` passes before the PR.** It is the only thing
   that notices a must-not-fire grader naming a skill that does not exist, which would
   otherwise pass forever. A skill rename updates every case that names it.
