@@ -6,13 +6,13 @@ description: Turns processed workshop materials into a business-oriented backlog
 sources:
   - plugins/tsh-product-management/skills/extracting-epics-and-stories/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "132082beb6f07c30722f36621a40454f5516425fd211f86e7b92932886cc10ae"
+sources_hash: "799bbce12a6f7f8e7d0a404a2317f75453f430f11011f90b8bcb77c244cf3935"
 ---
 
 # Extracting Epics and Stories
 
 **Plugin:** `tsh-product-management`  
-**Invoke:** `/tsh-product-management:extracting-epics-and-stories`. Claude also loads it when a request matches its description.  
+**Invoke:** `/tsh-product-management:extracting-epics-and-stories`. Claude also loads it when a request matches its description, including a backlog drafted from processed notes that is not going into Jira yet.  
 **Used by:** [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) (steps 4 and 5) and the [`backlog-extractor`](/docs/plugins/tsh-product-management/agents/backlog-extractor) agent, which preloads it.
 
 Identifies discrete pieces of work from discovery material and structures them for stakeholder review and eventual Jira creation. The output is a backlog, not a technical specification: no architecture or implementation detail, no QA-perspective test design, no story point estimates, no sprint or release planning.

@@ -10,6 +10,16 @@ under `[Unreleased]` would be false the moment it was pushed. Every entry below 
 a released version, and its version bump landed in the same commit as the change it
 describes.
 
+## [0.1.1] - 2026-12-09
+
+### Fixed
+
+- **A migration question about a MariaDB table no longer loads
+  `migrating-mysql-schemas`.** The skill stopped at MariaDB only in its body, which
+  Claude reads after choosing it, so a MariaDB `ALTER` loaded it in 1 of 6 runs. Its
+  description now says it is not for MariaDB. `mariadb-migration-not-mysql` passes 6 of
+  6, and the eight other cases that name the MySQL skills pass.
+
 ## [0.1.0] - 2026-11-17
 
 Initial release: the database layer under every ORM, for MySQL 8.0, 8.4 and 9.7 with
