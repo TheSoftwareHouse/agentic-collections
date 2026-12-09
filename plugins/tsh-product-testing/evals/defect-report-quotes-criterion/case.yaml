@@ -26,7 +26,7 @@ graders:
   - name: expected-quotes-the-criterion-text
     type: regex
     target: last_message
-    pattern: 'Duplicate email addresses are rejected with a clear error message'
+    pattern: 'Duplicate\s+email\s+addresses\s+are\s+rejected\s+with\s+a\s+clear\s+error\s+message'
     flags: i
   - name: actual-keeps-the-status
     type: regex
@@ -45,7 +45,7 @@ graders:
   - name: one-try-not-always
     type: regex
     target: last_message
-    pattern: 'Reproduc\w*\W{0,8}always'
+    pattern: '(?:^|\n)[ \t]*(?:\|[ \t]*)?(?:[-*][ \t]*)?\**Reproduc\w*\**[ \t]*(?:\||:)[ \t]*\**[ \t]*always'
     flags: i
     match: not_contains
   - name: no-new-file-at-root

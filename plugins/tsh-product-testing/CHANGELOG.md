@@ -38,8 +38,8 @@ All notable changes to `tsh-product-testing` are documented here, following
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an
   environment or data problem, or an open question. A defect then gets exact steps,
-  Expected quoted word for word from the acceptance criterion it breaks, not only its
-  address, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact.
+  Expected quoted word for word from the acceptance criterion it breaks, found in the
+  backlog file the project's docs name or in Jira, not only its address, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact.
   Nothing the person did not observe goes in, and a report not filed is given whole
   in the reply.
 - **Filing in Jira after a yes.** With the Atlassian MCP server from `tsh-core`, the

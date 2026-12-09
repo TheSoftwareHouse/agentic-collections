@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "ed238958f739729d75de06dae88793d2e03b1aa866f93b0d9053a5a32229f91d"
+sources_hash: "d704b9e05093ab2686725330b98e3d6bb42bd82d1a3795217a93669862dea617"
 ---
 
 # Reporting Defects
@@ -50,7 +50,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 ## How it works
 
 1. Gather the observation: what was done, with which data, where, when and how often. Anything missing is asked for in one message, while the draft marks each gap `[to confirm: …]`. A cause the person suspects stays out of the report, as a lead for whoever looks for the cause.
-2. Find Expected: the test case's criterion, quoted from the story, or the document that says what should happen.
+2. Find Expected: the test case's criterion, quoted word for word from the story in the backlog file the project's docs name or in Jira, or the document that says what should happen. It asks for the wording only when neither holds the story.
 3. Triage the failure into one of the five outcomes. Only a product defect continues; when the evidence does not separate two outcomes, the skill asks.
 4. Set severity and impact from the matrix.
 5. Write the report from the template, including where a regression test belongs.

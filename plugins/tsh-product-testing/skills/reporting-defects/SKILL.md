@@ -66,10 +66,13 @@ Defect report:
    cause the person suspects stays out of the report: tell them it is a lead for
    whoever looks for the cause.
 2. **Find Expected.** When the failure comes from a test case, take its `Criterion`
-   and the case's expected result, open the story, and copy the criterion's words
-   into **Expected** in quotation marks after its address. Otherwise find the
-   criterion or document that says what should happen, and copy its words the same
-   way.
+   and the case's expected result. Find the story where the project keeps it: the
+   backlog file its `CLAUDE.md` or docs name, such as a `jira-tasks.md` or
+   `extracted-tasks.md` under `specifications/`, or Jira through an Atlassian MCP
+   server, read-only. Copy the criterion's words into **Expected** in quotation marks
+   after its address; ask for them only when none of these holds the story.
+   Otherwise find the criterion or document that says what should happen, and copy
+   its words the same way.
 3. **Triage.** Decide which of these the failure is, and say why:
 
    | Outcome | Where it goes |
