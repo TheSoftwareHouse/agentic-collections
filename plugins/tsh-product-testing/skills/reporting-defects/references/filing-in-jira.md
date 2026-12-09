@@ -2,9 +2,9 @@
 
 All Jira access goes through the Atlassian MCP server available in the session.
 **Find the exact tool names before the first call rather than assuming them**: they
-vary by server and version. Atlassian's v2 server exposes primary tools such as
-`getJiraIssue` and `createJiraIssue`, a `discover` catalogue, and runners that take an
-operation name. Reads are safe at any point. The one write this skill makes is
+vary by server and version, and a server may offer a catalogue of operations or a
+runner that takes an operation name instead of one tool per action. Reads are safe at
+any point. The one write this skill makes is
 creating one issue, after a yes for that report.
 
 With no Atlassian server in the session, skip this file: hand the report over as text.

@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "a7cedc311d751d5ba106b307695ae4efc52ffdf74fac7e83260ed0660a79b7e1"
+sources_hash: "66658d3634261322ccd357942493e7a14075ebf3c9547fe12b2a7fa9ae929c2a"
 ---
 
 # QA onboarding
@@ -148,4 +148,3 @@ The file never records whether a case passed. Results go in your tracker or rele
 
 - The plugin's own description: `plugins/tsh-product-testing/README.md` in this repository, and the [skill pages](/docs/plugins/tsh-product-testing/).
 - Installation problems: [Troubleshooting](/docs/getting-started/troubleshooting).
-- Something wrong in a tool: tell the person who maintains it. {/* TODO(verify): name the owner or channel testers should contact; no file in the repository names one */}
