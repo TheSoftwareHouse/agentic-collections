@@ -28,6 +28,12 @@ All notable changes to `tsh-product-testing` are documented here, following
   knowledge base it is designed to hand its writes to `writing-project-knowledge`
   from `tsh-product-management` when that is installed, so the change lands on a
   branch for the space's owner to review; no eval has run this route yet.
+- **Written test cases feed the automated tests.** `writing-playwright-e2e-tests`
+  and `e2e-engineer` take a story's written `e2e` cases as their scenarios, one test
+  per case with its ID in the test name, and map the criteria themselves only for a
+  story with none. `writing-test-cases` names who takes each part of its file: the
+  `gap` and `not built` rows are the tests a developer, or a plan for the story's
+  work, automates; it looks for a case's ID in test names first.
 - **`reporting-defects`: a defect report a developer can act on.** Describe what you
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an

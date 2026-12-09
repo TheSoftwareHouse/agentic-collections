@@ -18,12 +18,13 @@ first: follow them, and use this skill only for what they leave out. A project's
 test-case format, location, case IDs and form of criterion reference outrank this
 skill's defaults (step 0). Every case still carries its criterion and its level;
 when the format has no place for the level, or is synced to a test management tool,
-ask before adding a field. Write cases in the language the
-project's stories use, and talk to the person in theirs.
+ask before adding a field. Write cases in the language the project's stories use,
+and talk to the person in theirs.
 
-This skill writes the cases and decides their level. Writing the automated tests is
-`writing-playwright-e2e-tests` for `e2e`, and the project's own unit and integration
-test conventions below that. A case that fails when run goes to `reporting-defects`.
+The file is the input for the tests: a developer automates each `gap` row, and each
+`not built` row with its code, from its `Check`, with the case's ID in the test name;
+`writing-playwright-e2e-tests` takes the `e2e` blocks as its scenarios; a tester runs
+the `manual` ones. A case that fails when run goes to `reporting-defects`.
 
 ## Non-negotiable Rules
 
@@ -82,42 +83,39 @@ Test cases:
    **Every write goes one way.** In a project knowledge base (a `<project>-context`
    repository), hand the case file and the README line to
    `/tsh-product-management:writing-project-knowledge` as one change if it is
-   installed: it works on
-   a separate branch, asks before each step and names the space's owner, who reviews
-   the change. Without it, or in any other repository, write in the working tree, name
-   the owner from the space's `CLAUDE.md` when it has one, and leave committing to the
-   person.
+   installed: it works on a separate branch, asks before each step and names the
+   space's owner, who reviews the change. Without it, or in any other repository,
+   write in the working tree, name the owner from the space's `CLAUDE.md` when it has
+   one, and leave committing to the person.
 1. **Read the stories** from the backlog file the person names or the project's docs
    record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis
    session left under `specifications/`, or from Jira through an Atlassian MCP
-   server, read-only. Number each story's criteria top to bottom,
-   as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key;
-   a lettered part is `PROJ-123#1c`, an address inside criterion 1, which counts once.
-   A criterion the story marks as replaced no longer counts; one replaced in part
-   counts for the part still in force.
+   server, read-only. Number each story's criteria top to bottom, as written: the
+   third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key; a lettered
+   part, `PROJ-123#1c`, is an address inside criterion 1, which counts once. A
+   criterion marked as replaced no longer counts; one replaced in part counts for the
+   part still in force.
 2. **Check each criterion against the three thresholds** before writing a case for
    it. One that fails is a question: raise it in the project's register of open
    questions, the one its docs name for the story, following that register's rules
    and with QA as who raised it; with no register, write the question in full in a
-   `Not covered:` note. A criterion testable only in part
-   gets cases for that part and a `Not covered:` note for the rest. In the handover,
-   give the number of questions, and list them only when asked.
+   `Not covered:` note. A criterion testable only in part gets cases for that part
+   and a `Not covered:` note for the rest. In the handover, give the number of
+   questions, and list them only when asked.
 3. **Write the cases**, criterion by criterion, with the checklist in
    [case-types.md](./references/case-types.md) and the level from
    [choosing-test-level.md](./references/choosing-test-level.md): a `unit` or
    `integration` case is a table row, an `e2e` or `manual` case a block with steps.
    A case may cite several criteria when one check shows them all. A rule from
    outside the story gets a case only as case-types.md allows. Number each new case
-   after the highest ID already used in its series, in every file that lists the
-   project's case IDs.
+   after the highest ID used in its series, in every file listing the project's IDs.
 4. **Find existing tests.** For every case at a level other than `manual`, search
-   the code repositories the session can read for a test that checks the same
-   behaviour, and give the case its `In code` value as choosing-test-level.md says:
+   the code the session can read, its ID in test names first, for a test of the same
+   behaviour, and give the case its `In code` value (choosing-test-level.md):
    `tested` with the test's `path:line` and name, `gap`, `not built` or
    `contradicted`. Write `tested` only after reading the test; when unsure, `gap`.
-5. **Check coverage.** Build the table criterion → cases for the check (show it
-   only when asked: the file's rows already carry it), and count the cases per
-   level. Fix every criterion with neither a case nor a `Not covered:` note, every
+5. **Check coverage.** Build the table criterion → cases (show it only when asked:
+   the file's rows already carry it), and count the cases per level. Fix every criterion with neither a case nor a `Not covered:` note, every
    case citing a criterion the story does not have, and every duplicated case ID.
 6. **Hand over** in the shape under Reporting.
 
@@ -129,10 +127,10 @@ citing a criterion the story does not have, the cases that no longer match the
 criterion at their address (its text changed, or a criterion added or removed above
 it moved the numbers) with what differs, and the cases with no level. Read the code
 again and update each `In code` value and the date in the file's header. When the
-format has no place for a level, say so
-and ask whether to add one, and leave the pyramid and the automation gaps out until
-it has. Propose the missing cases and the edits; write only the ones the person
-confirms. Never conclude "nothing changed" silently.
+format has no place for a level, say so and ask whether to add one, and leave the
+pyramid and the automation gaps out until it has. Propose the missing cases and the
+edits; write only the ones the person confirms. Never conclude "nothing changed"
+silently.
 
 ## Reporting
 
@@ -147,5 +145,6 @@ Manual cases to run: TC-…, by priority
 ```
 
 The automation gaps are for the tester to go through with the developers; the team
-decides what enters its backlog. The pyramid is a picture for that conversation, not
-a norm: a project tested late has more manual cases.
+decides what enters its backlog, and a plan for the story's work takes the `gap` and
+`not built` rows as the tests of its tasks. The pyramid is a picture for that
+conversation, not a norm: a project tested late has more manual cases.

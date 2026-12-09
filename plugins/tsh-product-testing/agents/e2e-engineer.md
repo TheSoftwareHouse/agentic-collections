@@ -23,6 +23,10 @@ change with it. When nothing pins it, derive it from the plan, the Playwright co
 or the existing tests, and state the choice in your report rather than guessing
 silently.
 
+When the project's written test cases hold `e2e` cases for the story, take them as
+the scenarios, one test per case with its ID in the test name, instead of mapping
+the criteria again.
+
 Given only a Jira issue key, fetch the issue with the Atlassian MCP tools from
 `tsh-core` and take the acceptance criteria from there. Read the linked issues too when
 the criteria reference them. If the issue has no acceptance criteria, say so rather

@@ -7,20 +7,22 @@ sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/references/
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
-sources_hash: "60892701339246b7166c333fc29fc552a7df128fd3e7d54024b291be366f15c5"
+  - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
+  - plugins/tsh-product-testing/agents/e2e-engineer.md
+sources_hash: "6b9ec93d4f99a4b3e3f50b7f900f6970995318033317b0355c14c1a16f0700fc"
 ---
 
 # Writing Test Cases
 
 **Plugin:** [`tsh-product-testing`](/docs/plugins/tsh-product-testing/)  
 **Invoke:** `/tsh-product-testing:writing-test-cases` (Claude also loads it when the work matches its description)  
-**Used by:** no agent preloads it and no skill delegates to it.
+**Used by:** [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) and `e2e-engineer` name it as where their scenarios come from when its `e2e` cases exist. No agent preloads it and no skill delegates to it.
 
 Writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, is positive, negative or boundary, and sits at the lowest test level that shows the behaviour, so developers automate most cases and a tester runs only the manual ones. The file outlives the release as the regression list. A project's own skills or rules for test cases come first, and the skill fills only what they leave out. A project's own format, location, case IDs and form of criterion reference outrank the skill's defaults, and every case still carries its criterion and level; when the format has no place for the level, or is synced to a test management tool, the skill asks before adding a field. Cases are written in the language the project's stories use.
 
 ## Test cases or test code
 
-The skill writes the cases and decides their level. Writing the automated tests is [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) for `e2e`, and the project's own unit and integration test conventions below that. A case that fails when run goes to [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects).
+The skill writes the cases and decides their level, and the file is the input for the tests. A developer automates each `gap` row, and each `not built` row with its code, from the row's check, with the case's ID in the test name; a plan for the story's work takes those rows as the tests of its tasks. [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) and `e2e-engineer` take the `e2e` cases as their scenarios, a tester runs the `manual` ones, and a case that fails when run goes to [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects).
 
 ## Key Areas
 
