@@ -10,6 +10,7 @@ Checks, each a script in this folder:
 2. check_tables.py    — every markdown table renders
 3. check_decisions.py — decision numbers are unique
 4. check_plugin.py    — the project plugin stays Markdown-only and versioned
+5. check_conflicts.py — no file holds a merge conflict left unresolved
 
 `check_plugin.py` also compares the plugin's version with a base branch. The base is
 `--base <ref>` when given; otherwise the remote's default branch, `origin/HEAD`, when
@@ -46,6 +47,7 @@ def main():
         ["check_tables.py"],
         ["check_decisions.py"],
         ["check_plugin.py", "--base", base] if base else ["check_plugin.py"],
+        ["check_conflicts.py"],
     ]
     failed = []
     for check in checks:

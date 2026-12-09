@@ -137,13 +137,13 @@ def main():
         check("the change-request register, copied into a knowledge base, passes the link and table checks",
               links[0] == 0 and tables[0] == 0, (links[1] + tables[1])[-300:])
         copied.unlink()
-        for extra in ("check_decisions.py", "check_plugin.py"):
+        for extra in ("check_decisions.py", "check_plugin.py", "check_conflicts.py"):
             r = py(ctx / "scripts" / extra, cwd=ctx)
             check(f"{extra} passes", r[0] == 0, r[1][-300:])
         check("checker scripts are executable",
               all((ctx / "scripts" / s).stat().st_mode & 0o111
                   for s in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
-                            "check_repo.py")))
+                            "check_conflicts.py", "check_repo.py")))
         hook = ctx / ".githooks" / "pre-push"
         check("pre-push hook shipped and executable", hook.is_file() and bool(hook.stat().st_mode & 0o111))
         marker = ctx / ".tsh-worktree-only"
@@ -152,8 +152,22 @@ def main():
         r = py(ctx / "scripts" / "check_repo.py", cwd=ctx)
         check("check_repo.py runs every check and passes",
               r[0] == 0 and all(f"== {s}" in r[1] for s in
-                                ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py")),
+                                ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
+                                 "check_conflicts.py")),
               r[1][-300:])
+        register = ctx / "questions" / "README.md"
+        clean = register.read_text(encoding="utf-8")
+        register.write_text(clean.replace("## Open\n", "## Open\n\n<<<<<<< HEAD\nQ-012 from Gate 1\n=======\nQ-012 from Gate 1.5\n>>>>>>> docs/questions-gate-1-5\n", 1), encoding="utf-8")
+        c = py(ctx / "scripts" / "check_conflicts.py", cwd=ctx)
+        r = py(ctx / "scripts" / "check_repo.py", cwd=ctx)
+        check("a register with git's conflict markers fails check_conflicts.py and check_repo.py",
+              c[0] == 1 and c[1].count("questions/README.md:") == 3 and r[0] == 1
+              and "FAIL: check_conflicts.py" in r[1], c[1][-300:] + r[1][-200:])
+        register.write_text(clean.replace("## Open\n", "## Open\n\nA heading\n=======\n\n```text\n<<<<<<< HEAD\n```\n", 1), encoding="utf-8")
+        c = py(ctx / "scripts" / "check_conflicts.py", cwd=ctx)
+        check("a setext heading and a marker inside a code block pass check_conflicts.py",
+              c[0] == 0, c[1][-300:])
+        register.write_text(clean, encoding="utf-8")
         check("Bitbucket pipeline shipped", (ctx / "bitbucket-pipelines.yml").is_file())
         ignore = ctx / ".gitignore"
         check(".gitignore keeps a session's specifications/ out of git",

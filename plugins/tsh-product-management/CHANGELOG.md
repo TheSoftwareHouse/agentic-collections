@@ -33,6 +33,10 @@ alone reaches nobody.
   command.
 - **A link to a heading that does not exist fails** in `check_links.py`. A link inside
   code is not checked.
+- **A merge conflict left in a file fails** in a new `check_conflicts.py`, which
+  `check_repo.py` runs: a line starting with `<<<<<<<` or `>>>>>>>`, outside a markdown
+  code block. A register with git's markers used to pass every check, the pre-push hook
+  included.
 - **What a skill says about the server is current.** Before it says that a branch is
   merged or how far a clone is behind, or writes that into a file, it syncs again.
 - **An agent's Edit or Write lands in a knowledge base only in a write worktree.** A hook
