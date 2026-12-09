@@ -65,7 +65,8 @@ here; a meeting not yet cleaned goes through
 - **What only the client or the tech team can answer** is a question card: the
   register's card when one exists, otherwise a new one through
   `/tsh-product-management:managing-open-questions`, offered to the person. The
-  agenda item cites the card's ID.
+  agenda item cites the card's ID; until the register gives one, it writes the
+  question out and says it is not registered yet — never a "provisional" `Q-` number.
 
 **Step 5 — Write each decision request** by the six blocks, for the people in the
 room: a client representative reads it without having read anything else. Every item

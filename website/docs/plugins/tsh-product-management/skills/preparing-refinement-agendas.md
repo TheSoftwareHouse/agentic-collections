@@ -6,7 +6,7 @@ description: Prepares a refinement or client meeting on one topic as an agenda o
 sources:
   - plugins/tsh-product-management/skills/preparing-refinement-agendas/
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "d4aab563ce6fc8a9af7bc04a24b0effdbb0c7c5b43a70a328a8a79c259703d93"
+sources_hash: "8f94152ab7f545ac30df2b551606c1d3340061277c2c6d2feed954f8e44d31ba"
 ---
 
 # Preparing Refinement Agendas
@@ -30,7 +30,7 @@ A refinement fails in two ways: the room rediscovers something already decided, 
 | **Unknown**     | No source says anything                                                     | Routed to someone specific                                                   |
 | **Unsupported** | The backlog asserts it, no source supports it                               | Surfaced every time: an assumption written as a requirement looks decided    |
 
-4. **Route each open point to its decider.** Two sources the owner of a topic settles become a `todo/` finding, listed under _Before the meeting_ for the team to settle first. Only what the client or the tech team must answer becomes a question card in [Managing Open Questions](/docs/plugins/tsh-product-management/skills/managing-open-questions); the agenda cites its ID and keeps no second copy.
+4. **Route each open point to its decider.** Two sources the owner of a topic settles become a `todo/` finding, listed under _Before the meeting_ for the team to settle first. Only what the client or the tech team must answer becomes a question card in [Managing Open Questions](/docs/plugins/tsh-product-management/skills/managing-open-questions); the agenda cites its ID and keeps no second copy. A question not registered yet is written out and marked as such, never given a provisional ID.
 5. **Write each decision request** with the six blocks of the plugin's question standard — the decision, today, already decided, the problem, at most three options, a recommendation — in plain words for the people in the room. Every item has a recommendation; a small choice gets one line per block. The items follow the process the topic goes through, not story numbers.
 6. **Check story readiness**: a story with no acceptance criteria, or waiting on open cards, is flagged.
 7. **Write**, after syncing the knowledge base again so the file is true when written, `specifications/<workshop-name>/refinement-prep.md` — scope, sources current to and the commit read, Decided, Before the meeting, Agenda, Unsupported, Story readiness — and report. New cards and todo rows are written only through their own skills, after the person agrees.

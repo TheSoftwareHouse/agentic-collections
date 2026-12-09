@@ -130,7 +130,9 @@ and record the skip in the review output.
    what was applied. A finding nobody could accept or reject because only the client
    or the tech team can settle it is a question: offer to add it to the project's
    register with `/tsh-product-management:managing-open-questions`, which puts one
-   that blocks one story of its epic, or none, on that epic's collective card.
+   that blocks one story of its epic, or none, on that epic's collective card. Until
+   the register gives it an ID it has none: the report writes the question out, never
+   `N-01` or a "provisional" `Q-` number, and cites the register's ID once it exists.
 
 ## Related Skills
 

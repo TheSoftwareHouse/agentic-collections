@@ -68,6 +68,10 @@ preamble:
 ## Notes for the Orchestrator     (overlaps you could not resolve, possible duplicates)
 ```
 
+A question only the client or the tech team can answer goes under Notes for the
+Orchestrator, written out with what it blocks and **no ID of its own** — never `N-01`
+or a "provisional" `Q-` number. The register gives IDs, when the orchestrator adds it.
+
 Each suggestion in this shape:
 
 ```text
