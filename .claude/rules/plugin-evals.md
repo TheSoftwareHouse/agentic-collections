@@ -138,9 +138,10 @@ someone runs with ablation; CI runs `--ablation none`.
 **Every grader in this repo today is deterministic and free; the only spend is the model
 turns.**
 
-- One routing case-run costs about USD 0.08 to 0.12 and 9 s on `claude-sonnet-5-5`
-  (measured 2026-10-07 and 2026-10-09). CI is capped by `max_turns: 1`,
-  `--max-cost-usd 3` and a 15-minute timeout.
+- One routing case-run costs about USD 0.02 to 0.04 on `claude-sonnet-5-5` and Claude
+  Code 2.1.326: the 89-case suite cost USD 2.10 in CI and USD 3.27 locally
+  (2026-12-09). CI is capped by `max_turns: 1`, `--max-cost-usd 10` and a 15-minute
+  timeout.
 - `max_turns` does not bound a subagent. A run in which Claude delegated to
   `ui-capture-worker` cost USD 1.01 (2026-10-09).
 - `tool_used`, `tool_order`, `regex` and `file_exists` cost nothing. An `llm` or

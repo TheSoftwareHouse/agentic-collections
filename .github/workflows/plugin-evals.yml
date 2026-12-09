@@ -6,17 +6,12 @@ on:
       - plugins/**
       - evals/**
       - .github/workflows/plugin-evals.yml
-  # Weekly on main: catches what no pull request changes — a new Claude Code or model
-  # version, and cases that fail only now and then.
-  schedule:
-    - cron: "0 6 * * 1"
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:

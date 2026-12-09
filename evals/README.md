@@ -8,9 +8,9 @@ honest. All three run from the repository root.
 | Check | Command | Cost | Runs in CI |
 | :-- | :-- | :-- | :-- |
 | Description lint | `python3 scripts/lint-descriptions.py` | free, under a second | every pull request |
-| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.12 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
+| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.02 to 0.04 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
 | Case check | `python3 scripts/check-eval-cases.py` | free, under a second | every pull request |
-| Routing evals, locally | `python3 scripts/run-routing-evals.py --run` | the whole suite, about USD 2 to 3; a retry runs only what failed | no; a hook requires it before `gh pr create` when the branch changes routing |
+| Routing evals, locally | `python3 scripts/run-routing-evals.py --run` | the whole suite, about USD 2 to 3 (USD 2.10 for 89 cases in CI on 2026-12-09) | no; a hook requires it before `gh pr create` when the branch changes routing |
 
 Run the lint whenever you change a skill or agent description. Run the routing suite
 locally before opening the pull request whenever you change a skill's or agent's
@@ -137,10 +137,11 @@ any skill or agent, or adds, changes or removes a case. Uncommitted files count.
 branch that changes only skill bodies, references, READMEs, changelogs or the website
 needs none.
 
-`--run` runs every non-quarantined routing case once, as CI does. When a case fails,
-fix it and run `--run` again: it re-runs only the cases that have not passed yet, so a
-one-off failure costs one case rather than the suite. `--fresh` starts over. Reports
-are in `evals/results/local/`.
+`--run` runs every non-quarantined routing case once, as CI does. A fix to a
+description or a case changes what every case may route to, so the next `--run`
+runs the whole suite again. Only when nothing routing-relevant changed — a case that
+failed once and should simply be tried again — does `--run` re-run just the cases that
+have not passed. `--fresh` starts over regardless. Reports are in `evals/results/local/`.
 
 The pass is recorded in `<git dir>/routing-eval/<branch>`, tied to the frontmatter of
 every skill and agent and to every case file. Change any of them afterwards — on the
@@ -151,8 +152,10 @@ The hook runs `--check` before `gh pr create` and blocks until the pass is recor
 If the user explicitly waives the run, they record it with `--waive`.
 
 What it cannot catch: a regression that comes from a new Claude Code or model version
-with nothing changed in the repository, and a case that fails only now and then. The
-weekly run on `main` (see [In CI](#in-ci)) is there for those.
+with nothing changed in the repository, and a case that fails only now and then.
+Without the eval job in CI, the first sign of either is the next branch that changes
+routing: its run fails on cases it did not touch. Run `--run --fresh` on `main` after
+a Claude Code upgrade to find out before that.
 
 The script runs the `claude` on your `PATH`, which may be newer than the version
 `.github/workflows/plugin-evals.yml` pins; it prints a warning when they differ.
@@ -239,7 +242,7 @@ python3 -m unittest discover -s scripts/tests
 | Workflow | Trigger | Does |
 | :-- | :-- | :-- |
 | `.github/workflows/quality.yml` | every pull request, and pushes to `main` | runs the script unit tests, the lint and the case check with `--github`, `claude plugin validate` on the catalog and each plugin, and the project-context contract tests and init smoke test (`.claude/rules/project-context-contract.md`) |
-| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**` or the workflow itself; every Monday at 06:00 UTC on `main`; and on demand from the Actions tab | runs the suite command above; uploads `evals/results/` as the `routing-eval-results` artifact |
+| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**` or the workflow itself | runs the suite command above; uploads `evals/results/` as the `routing-eval-results` artifact |
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes

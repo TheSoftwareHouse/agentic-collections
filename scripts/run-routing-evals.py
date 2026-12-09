@@ -8,6 +8,7 @@ the working tree. A branch that changes nothing routing reads needs no run.
 
     python3 scripts/run-routing-evals.py           say whether a run is required and how far it got
     python3 scripts/run-routing-evals.py --run     run every routing case not yet passed; record when all pass
+                                                   (runs even when not required, e.g. on main after an upgrade)
     python3 scripts/run-routing-evals.py --check   exit 1 if a run is required and has not passed
     python3 scripts/run-routing-evals.py --waive   record a pass without running (the user's call)
 
@@ -212,6 +213,8 @@ def main(argv=None):
     ap.add_argument("--max-cost-usd", type=float, default=8.0, help="cost cap for a whole-suite run (default 8)")
     ap.add_argument("--claude", default="claude", help="the claude executable (default: claude on PATH)")
     args = ap.parse_args(argv)
+    if args.fresh and not args.run:
+        ap.error("--fresh only applies with --run")
     root = args.root
 
     base = (git(root, "merge-base", "HEAD", "origin/main") or "").strip()
@@ -229,11 +232,16 @@ def main(argv=None):
     record = load_record(marker, fingerprint) if marker else {"passed": [], "complete": False}
     passed = set(record.get("passed", [])) & set(cases)
 
-    if not changes:
+    if not changes and not args.run:
         if not args.check:
             print("This branch changes no skill or agent frontmatter and no eval case; no run is required.")
         return 0
     if args.check:
+        dirty = [rel for rel in routing_changes(root, "HEAD")]
+        if dirty:
+            print(f"Uncommitted routing changes ({', '.join(dirty[:3])}): the pull request publishes HEAD, "
+                  "so commit them, and run the suite on what you commit.", file=sys.stderr)
+            return 1
         if marker is None or record.get("complete"):
             return 0
         print(f"This branch changes routing ({len(changes)} file(s), e.g. {changes[0]}), and the full routing "
@@ -259,6 +267,10 @@ def main(argv=None):
     if args.fresh:
         passed = set()
     todo = [case for case in cases if case not in passed]
+    if not todo:
+        save_record(marker, fingerprint, passed, True, "passed")
+        print(f"All {len(cases)} routing cases have already passed on this routing state; nothing to run.")
+        return 0
     warning = version_warning(root, args.claude)
     if warning:
         print(warning, file=sys.stderr)
@@ -267,13 +279,15 @@ def main(argv=None):
         print(f"Running all {len(todo)} routing cases on {MODEL}, {args.concurrency} at a time.", flush=True)
         outcome, code, output = run_suite(root, args.claude, args.max_cost_usd, args.concurrency)
         passed |= {case for case, ok in outcome.items() if ok}
-        failed = [case for case in todo if case not in passed]
+        failed = [case for case in todo if outcome.get(case) is False]
+        not_run = [case for case in todo if case not in outcome]
         if not outcome:
             print(f"The suite did not run (exit {code}):\n" + "\n".join(output.splitlines()[-15:]), file=sys.stderr)
             return 1
-        if code == 2:
-            print("The cost cap or a rejected credential stopped the run early; cases that did not run "
-                  "count as not passed.", file=sys.stderr)
+        if not_run:
+            print(f"{len(not_run)} case(s) did not run{' (the cost cap stopped the suite)' if code == 2 else ''}; "
+                  "run --run again to run them.", file=sys.stderr)
+            failed += not_run
     else:
         print(f"Re-running the {len(todo)} case(s) that have not passed yet: {', '.join(todo)}", flush=True)
         with ThreadPoolExecutor(max_workers=max(1, min(args.concurrency, 8))) as pool:

@@ -90,6 +90,11 @@ class RoutingEvalsTest(unittest.TestCase):
         self.assertEqual(self.gate("--check")[0], 0)
         self.assertIn("no run is required", self.gate()[1])
 
+    def test_run_works_without_a_routing_change(self):
+        code, out, _ = self.gate("--run")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.calls(), ["suite alpha-not-beta beta-not-alpha"])
+
     def test_frontmatter_change_requires_the_full_suite(self):
         self.repo.skill("p", "alpha", "Does alpha things differently.")
         code, _, err = self.gate("--check")
@@ -105,6 +110,7 @@ class RoutingEvalsTest(unittest.TestCase):
 
     def test_run_covers_every_routing_case_but_the_quarantined_one(self):
         self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.commit("alpha")
         code, out, _ = self.gate("--run")
         self.assertEqual(code, 0, out)
         self.assertEqual(self.calls(), ["suite alpha-not-beta beta-not-alpha"])
@@ -112,6 +118,7 @@ class RoutingEvalsTest(unittest.TestCase):
 
     def test_a_second_run_retries_only_the_failures(self):
         self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.commit("alpha")
         self.claude(fail=["beta-not-alpha"])
         self.assertEqual(self.gate("--run")[0], 1)
         self.assertEqual(self.gate("--check")[0], 1)
@@ -142,11 +149,38 @@ class RoutingEvalsTest(unittest.TestCase):
 
     def test_waive_records_without_running(self):
         self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.commit("alpha")
         self.assertEqual(self.gate("--waive")[0], 0)
         self.assertEqual(self.gate("--check")[0], 0)
         self.assertEqual(self.calls(), [])
         record = json.loads(gate.marker_path(self.root).read_text())
         self.assertEqual(record["how"], "waived")
+
+    def test_check_refuses_uncommitted_routing_changes(self):
+        self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.gate("--run")
+        code, _, err = self.gate("--check")
+        self.assertEqual(code, 1)
+        self.assertIn("Uncommitted routing changes", err)
+        self.commit("alpha")
+        self.assertEqual(self.gate("--check")[0], 0)
+
+    def test_a_fix_to_a_description_reruns_the_whole_suite(self):
+        self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.claude(fail=["beta-not-alpha"])
+        self.gate("--run")
+        self.claude()
+        self.repo.skill("p", "beta", "Does beta things, fixed.")
+        self.assertEqual(self.gate("--run")[0], 0)
+        self.assertTrue(self.calls()[-1].startswith("suite "))
+
+    def test_nothing_left_to_run(self):
+        self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.gate("--run")
+        code, out, _ = self.gate("--run")
+        self.assertEqual(code, 0)
+        self.assertIn("nothing to run", out)
+        self.assertEqual(len(self.calls()), 1)
 
     def test_missing_base_fails(self):
         sh(self.root, "git", "update-ref", "-d", "refs/remotes/origin/main")
@@ -182,6 +216,7 @@ class RoutingEvalsTest(unittest.TestCase):
 
         self.assertEqual(hook().returncode, 0)
         self.repo.skill("p", "alpha", "Does alpha things differently.")
+        self.commit("alpha")
         blocked = hook()
         self.assertEqual(blocked.returncode, 2)
         self.assertIn("run-routing-evals.py --run", blocked.stderr)
