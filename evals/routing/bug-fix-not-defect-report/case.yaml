@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: bug-fix-not-defect-report
+description: A request to find and fix the cause of a bug must route to debugging-code, not reporting-defects, which only writes the bug up.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    Sign-up accepts an e-mail address that is already registered: POST /api/sign-up returns 201 and creates a second account for a@example.com.
+    Find out why our NestJS service lets that through and fix it.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: debugging-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?debugging-code"'
+    arm: with-only
+  - name: defects-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
+    min: 0
+    max: 0

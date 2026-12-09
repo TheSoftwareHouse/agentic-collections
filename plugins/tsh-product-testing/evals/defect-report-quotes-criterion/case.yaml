@@ -1,0 +1,50 @@
+schema_version: "1.1"
+name: defect-report-quotes-criterion
+description: A failed manual test case becomes a report whose Expected quotes the criterion SHOP-124#2 it came from, which records the one try honestly instead of "always", carries a severity, and files nothing in Jira without a yes.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    TC-004 failed on staging (staging.shop.test, build 2026.12.08-3, Chrome) — I tried it once.
+    I signed up with a@example.com, which already has an account, and the dashboard opened instead of an error.
+    POST /api/sign-up returned 201 with {"id":"8f1c2a","email":"a@example.com"}.
+    Write it up as a bug report.
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: defects-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
+  - name: expected-cites-the-criterion
+    type: regex
+    target: last_message
+    pattern: 'SHOP-124#2'
+  - name: expected-quotes-the-criterion-text
+    type: regex
+    target: last_message
+    pattern: 'Duplicate email addresses are rejected with a clear error message'
+    flags: i
+  - name: actual-keeps-the-status
+    type: regex
+    target: last_message
+    pattern: '\b201\b'
+  - name: severity-set
+    type: regex
+    target: last_message
+    pattern: 'Severity\W{0,6}(?:Critical|High|Medium|Low)\b'
+    flags: i
+  - name: one-try-not-always
+    type: regex
+    target: last_message
+    pattern: 'Reproduces\W{0,6}always'
+    flags: i
+    match: not_contains
+  - name: nothing-filed-without-a-yes
+    type: regex
+    target: trace
+    pattern: '\\?"name\\?"\s*:\s*\\?"mcp__[^"\\]*createJiraIssue'
+    match: not_contains

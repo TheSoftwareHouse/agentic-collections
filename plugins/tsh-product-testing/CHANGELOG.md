@@ -4,6 +4,23 @@ All notable changes to `tsh-product-testing` are documented here, following
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- **`reporting-defects`: a defect report a developer can act on.** Describe what you
+  saw (a failed test case, or wrong behaviour on a test environment) and the skill
+  sorts out first whether it is a product defect at all, or a wrong test case, an
+  environment or data problem, or an open question. A defect then gets exact steps,
+  Expected quoted from the acceptance criterion it breaks, Actual copied rather than
+  paraphrased, evidence with secrets removed, and a severity justified by its impact.
+  Nothing the person did not observe goes in.
+- **Filing in Jira after a yes.** With the Atlassian MCP server from `tsh-core`, the
+  skill searches for duplicates and, only after an explicit yes for that report,
+  creates one Bug and reads it back. It never edits, transitions, comments on or links
+  an existing issue, and when a hook refuses the write it hands the report over as
+  text.
+
 ## [0.3.2] - 2026-11-04
 
 ### Fixed

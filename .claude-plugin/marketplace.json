@@ -36,7 +36,7 @@
       "name": "tsh-product-testing",
       "source": "./plugins/tsh-product-testing",
       "displayName": "TSH Product Testing",
-      "description": "Quality assurance: Playwright end-to-end tests proven stable by repeated headless runs, and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding.",
+      "description": "Quality assurance: Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
       "category": "quality",
       "license": "MIT",
       "author": {

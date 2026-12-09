@@ -37,6 +37,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
+  - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-platform-engineering/README.md
   - plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines/SKILL.md
@@ -58,7 +59,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "b7319e2818b7ddfa55faad8698a03ef70266da8b79b54dfe0bfd23071ca1035d"
+sources_hash: "389221a34213e3847fcada1fa7193330085da563e4e5dc0f1fa54b4e1fc4b581"
 ---
 
 # Use cases
@@ -174,6 +175,12 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 [`auditing-accessibility`](/docs/plugins/tsh-product-testing/skills/auditing-accessibility) audits a page, component or flow against WCAG 2.1 AA. Every finding names its success criterion and is located in the source or reproduced in a browser. A keyboard-inoperable interactive element is a blocker, not a nit. The audit checks light and dark themes, and LTR and RTL where the app is localized, and triages axe-core output. Building accessible components is a separate job, owned by `ensuring-accessibility` in `tsh-stack-frontend`.
 
 **Start:** ask for an accessibility audit, or run `/tsh-product-testing:auditing-accessibility`
+
+### A defect report a developer can act on
+
+[`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) turns a failed test case, or wrong behaviour seen on a test environment, into a report a developer can reproduce. It first decides whether the failure is a product defect at all, or a wrong test case, an environment or data problem, or an open question. A defect gets exact steps, Expected quoted from the acceptance criterion it breaks, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact. With the Atlassian MCP tools that `tsh-core` bundles, it searches Jira for duplicates and, only after an explicit yes for that report, creates one Bug and reads it back; it never edits an existing issue. Finding and fixing the cause in code is `debugging-code` in `tsh-product-engineering`.
+
+**Start:** describe what failed and what you saw, or run `/tsh-product-testing:reporting-defects`
 
 ## Platform Engineering
 
