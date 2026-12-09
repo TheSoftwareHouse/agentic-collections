@@ -30,33 +30,43 @@ flowchart TD
 
 An `integration` case names the part it tests in its `Level`: `integration (API)`
 for the backend with its database or queue, `integration (screen)` for one screen
-with a stubbed API, or the project's word for another part, such as `worker`. The
-parts go to different developers, and the pyramid counts them apart.
+with a stubbed API, or the project's word for another part, such as `worker` or
+`identity provider`. The parts go to different developers, and the pyramid counts
+each apart.
 
 ## Where developer work ends
 
 API checks (statuses, validation, permissions, error codes) are `integration` cases:
-developers automate them. The tester writes each as one `Check` line so it counts in
-the coverage, and the built ones with no `Automated by` become the automation-gap
-list to agree with the developers. By hand, the tester runs only the `manual` cases,
+developers automate them. The tester writes each as one table row so it counts in
+the coverage, and the rows marked `gap` become the automation-gap list to agree with
+the developers. By hand, the tester runs only the `manual` cases,
 `critical` and `high` priority first, `medium` and `low` when time is left.
 
-`Why this level` names the branch of the tree that decided it, for example "One
-validation rule, no I/O" or "The provider has no sandbox". A case that could be
-automated but is kept `manual` says why automating it does not pay.
+A table row's level names its branch of the tree, so the row needs no reason
+unless it sits higher than that branch. An `e2e` or `manual` block's `Why this
+level` names the branch that decided it, for example "The provider has no sandbox".
+A case that could be automated but is kept `manual` says why automating it does not
+pay.
 
-## A case left without `Automated by`
+## Sorting a case by what the code holds
 
-After the search for existing tests, a case at a level other than `manual` with no
-`Automated by` is one of three things, and the handover lists each apart:
+After the search for existing tests, every case at a level other than `manual`
+gets one `In code` value ([test-case-format.md](./test-case-format.md)), and the
+handover lists all but `tested` apart:
 
-| What the code shows | The case is | Handover line |
+| What the code shows | `In code` | Handover line |
 | --- | --- | --- |
-| The behaviour is built and no test checks it | an automation gap | `Automation gaps` |
-| The behaviour is not built yet | not a gap: its test comes with the code | `Not built yet` |
-| A test, or the code, expects the opposite of the criterion | contradicted | `Contradicted in the code`, with the `path:line` and what differs |
+| A test that was read checks the behaviour | `tested: …` | — |
+| The behaviour is built and no test checks it | `gap` | `Automation gaps` |
+| The behaviour is not built yet; its test comes with the code | `not built` | `Not built yet` |
+| A test, or the code, expects the opposite of the criterion | `contradicted: …` | `Contradicted in the code`, with the `path:line` and what differs |
+| No code repository could be read | `not checked` | `Automation gaps: not checked: no code to read` |
+
+A test that checks only part of a case's expected result does not make it
+`tested`: the case is a `gap`, and the handover names the part the test misses.
 
 Never decide which side of a contradiction is right: the criterion may be newer
 than the code, or the code may carry a decision the story missed. The case keeps
-what the criterion says. With no code repository to read, write `not checked: no
-code to read` on the `Automation gaps` line and leave the other two out.
+what the criterion says. The same holds for a criterion that contradicts another
+story or a project document: it is not untestable, so write its cases as the
+criterion says and raise the conflict as a question naming both places.

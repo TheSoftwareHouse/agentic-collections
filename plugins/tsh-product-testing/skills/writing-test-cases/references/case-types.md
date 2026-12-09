@@ -14,7 +14,9 @@ negative and boundary cases.
 | Roles or permissions | **negative** per role that must not: refused, and nothing changed. **positive** for each role that may |
 | Something is sent (e-mail, notification, event) | **positive**: it arrives with the right content, to the right recipient. **negative**: it is not sent when it must not be |
 | A list, search or filter | **positive**: the right items in the right order. **boundary**: empty result, one item, the page-size limit |
-| Text shown to people | **positive** per language the product supports, when the criterion names the text; right-to-left layout when one of them needs it |
+| Text shown to people | **positive** per language the product supports, when the criterion names the text; right-to-left layout when one of them needs it. A language whose wording no source gives is one question for the whole file, not one per story |
+| Something is not offered or does not exist | **negative**: where it would show, it is absent, and the call that would reach it is refused |
+| No behaviour of the product: a scope rule, a document to deliver, a decision | No case: a `Not covered:` line naming who checks it instead, such as a review of the document |
 
 Two more to consider on every story with priority `critical` or `high`:
 

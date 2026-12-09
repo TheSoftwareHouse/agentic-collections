@@ -1,6 +1,6 @@
 ---
 name: writing-test-cases
-description: "Writes test cases from a story's acceptance criteria into the project's knowledge base: each case cites the criterion it checks (PROJ-123#2), is positive, negative or boundary, and carries the lowest test level that shows the behaviour — unit, integration, e2e or manual — with the reason, so developers automate most of them and a tester runs only the manual ones. Ends with coverage per criterion, the test pyramid and the automation gaps for developers. Use when test cases or test coverage for stories are asked for, by a tester or anyone on the team. Writing the automated test code is writing-playwright-e2e-tests."
+description: "Writes test cases from a story's acceptance criteria into the project's knowledge base: each case cites the criterion it checks (PROJ-123#2), is positive, negative or boundary, and carries the lowest test level that shows the behaviour — unit, integration, e2e or manual — so developers automate most of them and a tester runs only the manual ones. Ends with coverage per criterion, the test pyramid and the automation gaps for developers. Use when test cases or test coverage for stories are asked for, by a tester or anyone on the team. Writing the automated test code is writing-playwright-e2e-tests."
 when_to_use: "Trigger on: 'write test cases for PROJ-123', 'which test cases does this story need', 'what should be tested and at which level', test scenarios from acceptance criteria, the test cases of a feature or an epic, checking that every acceptance criterion has a case, deciding which checks stay manual and which get automated, updating cases after a story's criteria changed. Writing Playwright or unit test code is a test-code skill; an implementation plan with tasks is creating-implementation-plans; a failed case to write up is reporting-defects."
 ---
 
@@ -16,9 +16,9 @@ the release: it is the regression list.
 A project's own skills or rules for test cases, named in its `CLAUDE.md`, come
 first: follow them, and use this skill only for what they leave out. A project's own
 test-case format, location, case IDs and form of criterion reference outrank this
-skill's defaults (step 0). Every case still carries its criterion and its level with
-the reason; when the format has no place for the level, or is synced to a test
-management tool, ask before adding a field. Write cases in the language the
+skill's defaults (step 0). Every case still carries its criterion and its level;
+when the format has no place for the level, or is synced to a test management tool,
+ask before adding a field. Write cases in the language the
 project's stories use, and talk to the person in theirs.
 
 This skill writes the cases and decides their level. Writing the automated tests is
@@ -30,7 +30,7 @@ test conventions below that. A case that fails when run goes to `reporting-defec
 | Severity | Rule |
 | --- | --- |
 | MUST | Cite the source of every case: its criterion, in the project's form or by default `Criterion: PROJ-123#2` (`Story 1.1#2` before the story is in Jira), or `Source: <document, place>` for a case no criterion asks for. |
-| MUST | Give every case the lowest level that shows its behaviour, and one sentence in `Why this level` naming the rule from [choosing-test-level.md](./references/choosing-test-level.md). |
+| MUST | Give every case the lowest level that shows its behaviour ([choosing-test-level.md](./references/choosing-test-level.md)); an `e2e` or `manual` case also says why in `Why this level`. |
 | MUST | Give every criterion at least one case, or a `Not covered:` note with the reason and who covers it instead. |
 | MUST | Make every case pass the three thresholds in [test-case-format.md](./references/test-case-format.md): reproducible, observable, decidable. |
 | MUST | Use the place where the project's cases already live; when there is none, ask before writing the first file, and keep using the answer (step 0). |
@@ -43,7 +43,7 @@ test conventions below that. A case that fails when run goes to `reporting-defec
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Test-case format](./references/test-case-format.md) | Before checking criteria for testability (step 2), and before writing, editing or proposing any case | The file's skeleton, every field and its values, the three thresholds, a worked example |
+| [Test-case format](./references/test-case-format.md) | Before checking criteria for testability (step 2), and before writing, editing or proposing any case | The file's skeleton: a table row per `unit` and `integration` case, a block per `e2e` and `manual` case, the `In code` values, the three thresholds, a worked example |
 | [Choosing the test level](./references/choosing-test-level.md) | Before setting or proposing any case's `Level` | The decision tree, the levels table, where developer work ends and tester work begins, how a case with no existing test is sorted |
 | [Case types](./references/case-types.md) | Before writing the cases of one criterion | The checklist of cases each kind of criterion needs, and when a rule from outside the story gets a case |
 
@@ -55,7 +55,7 @@ Test cases:
 - [ ] 1. Stories read, criteria numbered
 - [ ] 2. Criteria checked for testability; questions raised
 - [ ] 3. Cases written, each with its level
-- [ ] 4. Existing tests found -> Automated by
+- [ ] 4. Existing tests found -> In code
 - [ ] 5. Coverage, pyramid and automation gaps checked
 - [ ] 6. Handed over
 ```
@@ -92,8 +92,9 @@ Test cases:
    session left under `specifications/`, or from Jira through an Atlassian MCP
    server, read-only. Number each story's criteria top to bottom,
    as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key;
-   a lettered part is `PROJ-123#1c`. A criterion the story marks as replaced no longer
-   counts.
+   a lettered part is `PROJ-123#1c`, an address inside criterion 1, which counts once.
+   A criterion the story marks as replaced no longer counts; one replaced in part
+   counts for the part still in force.
 2. **Check each criterion against the three thresholds** before writing a case for
    it. One that fails is a question: raise it in the project's register of open
    questions, the one its docs name for the story, following that register's rules
@@ -103,17 +104,19 @@ Test cases:
    give the number of questions, and list them only when asked.
 3. **Write the cases**, criterion by criterion, with the checklist in
    [case-types.md](./references/case-types.md) and the level from
-   [choosing-test-level.md](./references/choosing-test-level.md). A case may cite
-   several criteria when one check shows them all. A rule from outside the story
-   gets a case only as case-types.md allows. Number each new case after the highest
-   ID already used in its series, in every file that lists the project's case IDs.
+   [choosing-test-level.md](./references/choosing-test-level.md): a `unit` or
+   `integration` case is a table row, an `e2e` or `manual` case a block with steps.
+   A case may cite several criteria when one check shows them all. A rule from
+   outside the story gets a case only as case-types.md allows. Number each new case
+   after the highest ID already used in its series, in every file that lists the
+   project's case IDs.
 4. **Find existing tests.** For every case at a level other than `manual`, search
    the code repositories the session can read for a test that checks the same
-   behaviour, and write `Automated by: <path:line> — "<test name>"`. Write a path
-   only after reading the test; when unsure, leave the field out. Sort every case
-   left without one as choosing-test-level.md says: an automation gap, not built
-   yet, or contradicted in the code.
-5. **Check coverage.** Build the table criterion → cases, and count the cases per
+   behaviour, and give the case its `In code` value as choosing-test-level.md says:
+   `tested` with the test's `path:line` and name, `gap`, `not built` or
+   `contradicted`. Write `tested` only after reading the test; when unsure, `gap`.
+5. **Check coverage.** Build the table criterion → cases for the check (show it
+   only when asked: the file's rows already carry it), and count the cases per
    level. Fix every criterion with neither a case nor a `Not covered:` note, every
    case citing a criterion the story does not have, and every duplicated case ID.
 6. **Hand over** in the shape under Reporting.
@@ -124,7 +127,8 @@ No copy of a criterion's text is kept, so compare what each case checks with wha
 the criterion at its address says now. Report the criteria with no case, the cases
 citing a criterion the story does not have, the cases that no longer match the
 criterion at their address (its text changed, or a criterion added or removed above
-it moved the numbers) with what differs, and the cases with no level. When the
+it moved the numbers) with what differs, and the cases with no level. Read the code
+again and update each `In code` value and the date in the file's header. When the
 format has no place for a level, say so
 and ask whether to add one, and leave the pyramid and the automation gaps out until
 it has. Propose the missing cases and the edits; write only the ones the person
@@ -135,8 +139,8 @@ confirms. Never conclude "nothing changed" silently.
 ```text
 Test cases — <feature>: <file path>
 <n> stories, <n> criteria: <n> covered (<n> in part), <n> Not covered, <n> questions raised
-Pyramid: unit <n> · integration <n> (API <n>, screen <n>) · e2e <n> · manual <n> · <n> of them from a Source, not a criterion
-Automation gaps (built, no "Automated by"): TC-…, TC-… -> to agree with the developers
+Pyramid: unit <n> · integration <n> (API <n>, screen <n>, <other part> <n>) · e2e <n> · manual <n> · <n> of them from a Source, not a criterion
+Automation gaps (In code: gap): TC-…, TC-… -> to agree with the developers
 Not built yet: TC-…, TC-… -> their tests come with the code
 Contradicted in the code: TC-… (<path:line>, what differs) -> for the story's owner and the developers
 Manual cases to run: TC-…, by priority

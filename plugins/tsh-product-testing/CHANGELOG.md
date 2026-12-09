@@ -11,13 +11,15 @@ All notable changes to `tsh-product-testing` are documented here, following
 - **`writing-test-cases`: test cases from acceptance criteria, each with a level.**
   Every case cites the criterion it checks (`PROJ-123#2`), is positive, negative or
   boundary, and sits at the lowest level that shows the behaviour (unit, integration,
-  e2e or manual) with one sentence saying why. So developers automate most of them and
-  a tester runs only the manual ones. The skill asks once per project where the cases
+  e2e or manual). So developers automate most of them and a tester runs only the
+  manual ones. Unit and integration cases are one table row each, a `GIVEN … WHEN …
+  THEN` check with what the code holds for it (tested, a gap, not built, contradicted);
+  only e2e and manual cases are blocks with steps and the reason for their level. The skill asks once per project where the cases
   live, turns an untestable criterion into a question instead of a guess, fills in the
   automated test that already covers a case only after reading it, and ends with the
   coverage per criterion, the test pyramid and the automation gaps to agree with the
-  developers. An integration case names the part it tests (API or screen), so the
-  pyramid counts the two apart; a case with no existing test is listed as an
+  developers. An integration case names the part it tests (API, screen or another),
+  so the pyramid counts each apart; a case with no existing test is listed as an
   automation gap, as not built yet, or as contradicted in the code, and the skill
   never decides which side of a contradiction is right. A rule from outside the
   story gets a case only when the story cites it or the quality space's README lists

@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "9b3dc49e74774cda1f699f5038eecc9892003ee8db0c9eb00de65a3c2bee1a8d"
+sources_hash: "1adf0bb6b641e774b36d0c0526d4f478281a4fe0c935f8555b8ee38d3c8e89af"
 ---
 
 # Reporting Defects

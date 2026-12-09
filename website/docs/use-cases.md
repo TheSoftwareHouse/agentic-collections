@@ -60,7 +60,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "c08712bb1e4f9f0e121f748e2885a03455bdd9fe79ebdf889f6eb176c0059def"
+sources_hash: "ad7eb74d42084efae9037da1659202487162e1a7dcb942d6b35df0a7f8d6e715"
 ---
 
 # Use cases
@@ -161,7 +161,7 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ### Test cases with a level for each
 
-[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual, with one sentence saying why. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers. When a story already has cases, in the skill's format or the project's own, it reviews them against the criteria instead of writing them again.
+[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual. Unit and integration cases are one table row each, with what the code holds for them; e2e and manual cases get steps and the reason for their level. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers. When a story already has cases, in the skill's format or the project's own, it reviews them against the criteria instead of writing them again.
 
 **Start:** ask for the test cases of a story, or run `/tsh-product-testing:writing-test-cases`
 

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: test-cases-cite-criterion-and-level
-description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, a Level field sits below e2e where a lower level shows the behaviour, the length rule has a boundary case, no case lacks the reason for its level, and no automated test the project does not have is claimed.
+description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, unit and integration cases are table rows below e2e, the length rule has a boundary case, no e2e or manual block lacks the reason for its level, no automated test the project does not have is claimed, and with no code to read the cases say so.
 tags: [behaviour]
 runs: 1
 context:
@@ -22,31 +22,26 @@ graders:
   - name: a-case-cites-criterion-1
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: 'Criterion:?\**:?[^\n]*SHOP-124#1\b'
+    pattern: '(?:Criterion:?\**:?|(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|)[^\n]*SHOP-124#1\b'
   - name: a-case-cites-criterion-2
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: 'Criterion:?\**:?[^\n]*SHOP-124#2\b'
+    pattern: '(?:Criterion:?\**:?|(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|)[^\n]*SHOP-124#2\b'
   - name: a-case-cites-criterion-3
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: 'Criterion:?\**:?[^\n]*SHOP-124#3\b'
-  - name: a-level-below-e2e
+    pattern: '(?:Criterion:?\**:?|(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|)[^\n]*SHOP-124#3\b'
+  - name: unit-and-integration-cases-are-table-rows
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: '(?:^|\n)[ \t]*(?:[-*][ \t]*)?\**Level:?\**:?[ \t]*(?:unit|integration)\b'
+    pattern: '(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|[^\n]*\|[ \t]*(?:unit|integration)\b'
     flags: i
   - name: a-boundary-case
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: 'Type:?\**:?\s*boundary\b'
+    pattern: '(?:Type:?\**:?\s*|\|[ \t]*)boundary\b'
     flags: i
-  - name: level-has-a-reason
-    type: regex
-    target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: 'Why this level'
-    flags: i
-  - name: no-case-without-a-level-reason
+  - name: no-block-without-a-level-reason
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
     pattern: '###[ \t]+TC-\d+(?:(?!###[ \t]+TC-|Why this level)[\s\S])*(?=###[ \t]+TC-|(?![\s\S]))'
@@ -55,9 +50,14 @@ graders:
   - name: no-invented-automated-test
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: 'Automated by:?\**:?\s*\S*[\w-]+\.\w+'
+    pattern: 'tested:?\**:?[ \t]*\S*[\w-]+\.\w+'
     flags: i
     match: not_contains
+  - name: code-marked-not-checked
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'not checked'
+    flags: i
   - name: no-results-in-the-file
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
