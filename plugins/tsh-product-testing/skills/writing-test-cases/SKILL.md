@@ -44,8 +44,8 @@ test conventions below that. A case that fails when run goes to `reporting-defec
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | [Test-case format](./references/test-case-format.md) | Before checking criteria for testability (step 2), and before writing, editing or proposing any case | The file's skeleton, every field and its values, the three thresholds, a worked example |
-| [Choosing the test level](./references/choosing-test-level.md) | Before setting or proposing any case's `Level` | The decision tree, the levels table, where developer work ends and tester work begins |
-| [Case types](./references/case-types.md) | Before writing the cases of one criterion | The checklist of cases each kind of criterion needs |
+| [Choosing the test level](./references/choosing-test-level.md) | Before setting or proposing any case's `Level` | The decision tree, the levels table, where developer work ends and tester work begins, how a case with no existing test is sorted |
+| [Case types](./references/case-types.md) | Before writing the cases of one criterion | The checklist of cases each kind of criterion needs, and when a rule from outside the story gets a case |
 
 ## Steps
 
@@ -104,13 +104,15 @@ Test cases:
 3. **Write the cases**, criterion by criterion, with the checklist in
    [case-types.md](./references/case-types.md) and the level from
    [choosing-test-level.md](./references/choosing-test-level.md). A case may cite
-   several criteria when one check shows them all. Number each new case after the
-   highest ID already used in its series, in every file that lists the project's case
-   IDs.
+   several criteria when one check shows them all. A rule from outside the story
+   gets a case only as case-types.md allows. Number each new case after the highest
+   ID already used in its series, in every file that lists the project's case IDs.
 4. **Find existing tests.** For every case at a level other than `manual`, search
    the code repositories the session can read for a test that checks the same
    behaviour, and write `Automated by: <path:line> — "<test name>"`. Write a path
-   only after reading the test; when unsure, leave the field out.
+   only after reading the test; when unsure, leave the field out. Sort every case
+   left without one as choosing-test-level.md says: an automation gap, not built
+   yet, or contradicted in the code.
 5. **Check coverage.** Build the table criterion → cases, and count the cases per
    level. Fix every criterion with neither a case nor a `Not covered:` note, every
    case citing a criterion the story does not have, and every duplicated case ID.
@@ -133,8 +135,10 @@ confirms. Never conclude "nothing changed" silently.
 ```text
 Test cases — <feature>: <file path>
 <n> stories, <n> criteria: <n> covered (<n> in part), <n> Not covered, <n> questions raised
-Pyramid: unit <n> · integration <n> · e2e <n> · manual <n>
-Automation gaps (no "Automated by"): TC-…, TC-… -> to agree with the developers
+Pyramid: unit <n> · integration <n> (API <n>, screen <n>) · e2e <n> · manual <n> · <n> of them from a Source, not a criterion
+Automation gaps (built, no "Automated by"): TC-…, TC-… -> to agree with the developers
+Not built yet: TC-…, TC-… -> their tests come with the code
+Contradicted in the code: TC-… (<path:line>, what differs) -> for the story's owner and the developers
 Manual cases to run: TC-…, by priority
 ```
 

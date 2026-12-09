@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/references/
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
-sources_hash: "2912c5182041884113e1b3181a356bd74bd5ef60cd183097cf6b6e3e810fc3ca"
+sources_hash: "7d9765ea18d516a832e2bd6d76fb12d8d70ca9874e8cdd10393753a935b31c90"
 ---
 
 # Writing Test Cases
@@ -28,10 +28,10 @@ The skill writes the cases and decides their level. Writing the automated tests 
 | :-- | :-- |
 | **Where cases live** | A location recorded in the quality space's README or in `CLAUDE.md` is used as it is. When the skill finds cases but no recorded location, it asks whether to add to that place or move them; when it finds neither, it asks where to keep them, proposing one file per feature or epic flat in `docs/quality/`. Written cases count as quality documents, not test code, so a space rule that keeps the tests themselves in the code repositories does not exclude them; when the space rules out written cases too, the skill asks where they go. An answer is recorded in that README, so the question is asked once per project. In a project knowledge base, the skill is designed to hand every write to [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) when it is installed, as one change on a separate branch reviewed by the space's owner (no eval has run this route yet); otherwise the skill writes in the working tree and leaves committing to the person |
 | **Criterion address** | Criteria are numbered top to bottom as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a Jira key. A case no criterion asks for cites a `Source` instead |
-| **Test level** | `unit`, `integration`, `e2e` or `manual`, chosen with a decision tree: the lowest level that shows the behaviour, with one sentence saying why. `manual` means not automated; every other level means automated at that level |
-| **Case types** | A checklist per kind of criterion: validation, limits, refusals, state changes, roles, messages sent, lists and shown text, plus dependency failure and concurrency for `critical` and `high` stories when a source says what should happen; when none does, the gap is named once in the handover |
+| **Test level** | `unit`, `integration`, `e2e` or `manual`, chosen with a decision tree: the lowest level that shows the behaviour, with one sentence saying why. `manual` means not automated; every other level means automated at that level. An `integration` case names the part it tests, `integration (API)` or `integration (screen)`, so the pyramid counts the two apart |
+| **Case types** | A checklist per kind of criterion: validation, limits, refusals, state changes, roles, messages sent, lists and shown text, plus dependency failure and concurrency for `critical` and `high` stories when a source says what should happen; when none does, the gap is named once in the handover. Cases come from the story's criteria and what the story cites: a rule the project applies to every story, such as accessibility, gets a case only when the story cites it or the quality space's README lists it |
 | **Quality of a case** | Three thresholds: reproducible, observable, decidable. A criterion that cannot meet them becomes a question for the story's owner, not a guess; one testable only in part gets cases for that part and a note for the rest |
-| **Existing tests** | For a case at a level other than `manual`, the test that already covers it is recorded as `Automated by`, only after the skill has read it. A missing one is an automation gap |
+| **Existing tests** | For a case at a level other than `manual`, the test that already covers it is recorded as `Automated by`, only after the skill has read it. A case left without one is sorted three ways: an automation gap when the behaviour is built and untested, not built yet when the code does not exist, or contradicted in the code when a test or the code expects the opposite of the criterion. The skill never decides which side of a contradiction is right |
 
 ## Non-negotiable rules
 
@@ -53,12 +53,12 @@ The skill writes the cases and decides their level. Writing the automated tests 
 2. Read the stories from the backlog file the person names or the project's docs record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis session left under `specifications/`, or from Jira through an Atlassian MCP server, read-only, and number each story's criteria.
 3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions, the one its docs name for the story, or, with no register, a `Not covered:` note holding the question in full.
 4. Write the cases criterion by criterion, with the case-type checklist and the level from the decision tree.
-5. Search the code repositories the session can read for tests that already cover a case, and record them.
+5. Search the code repositories the session can read for tests that already cover a case, record them, and sort every case left without one: an automation gap, not built yet, or contradicted in the code.
 6. Check coverage: every criterion has a case or a note, no case cites a criterion the story lacks, no case number repeats.
 
 When the stories already have cases, or their criteria changed, the skill reviews them: it maps each case to the criteria it cites and, keeping no copy of a criterion's text, compares what each case checks with what the criterion at its address says now. It reports the criteria with no case, the cases citing a criterion the story lacks, the cases that no longer match the criterion at their address (its text changed, or a criterion added or removed above it moved the numbers) with what differs, and the cases with no level; when the format has no place for a level, it asks whether to add one. It proposes the missing cases and edits, and writes only those the person confirms.
 
-The skill ends with the file path, the coverage counts (criteria covered, covered in part and not covered, and questions raised), the number of cases per level, the automation gaps and the manual cases to run by priority. The automation gaps are for the tester to go through with the developers, and the team decides what enters its backlog. The pyramid is a picture for that conversation, not a norm: a project tested late has more manual cases.
+The skill ends with the file path, the coverage counts (criteria covered, covered in part and not covered, and questions raised), the number of cases per level with `integration` split into API and screen and the number of cases that cite a `Source` instead of a criterion, the automation gaps, the cases not built yet, the cases contradicted in the code with the `path:line` and what differs, and the manual cases to run by priority. With no code repository to read, it says the search was not possible instead. The automation gaps are for the tester to go through with the developers, and the team decides what enters its backlog; a contradiction goes to the story's owner and the developers. The pyramid is a picture for that conversation, not a norm: a project tested late has more manual cases.
 
 ## References
 
@@ -67,8 +67,8 @@ The skill loads these on demand:
 | Reference | Loaded when |
 | :-- | :-- |
 | Test-case format | Before writing or editing any case. It holds the file's skeleton, every field, the three thresholds and a worked example |
-| Choosing the test level | Before setting any case's level. It holds the decision tree, the levels table and where developer work ends |
-| Case types | Before writing the cases of one criterion |
+| Choosing the test level | Before setting any case's level. It holds the decision tree, the levels table, where developer work ends and how a case with no existing test is sorted |
+| Case types | Before writing the cases of one criterion. It also says when a rule from outside the story gets a case |
 
 ## Related skills
 

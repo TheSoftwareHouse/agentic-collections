@@ -11,9 +11,9 @@ The worked example below is the skeleton to copy.
 | **Criterion** | One or more criterion addresses, `PROJ-123#2` or `Story 1.1#2`; once the story has a Jira key, the key form replaces the story form at the next edit | yes, or **Source** |
 | **Source** | `<document, place>` for a case no criterion asks for, such as a business rule or a defect | instead of **Criterion** |
 | **Type** | `positive`, `negative`, `boundary` | yes |
-| **Level** | `unit`, `integration`, `e2e`, `manual`. `manual` = not automated; every other level = automated at that level | yes |
+| **Level** | `unit`, `integration`, `e2e`, `manual`. `manual` = not automated; every other level = automated at that level. `integration` names its part: `integration (API)`, `integration (screen)` | yes |
 | **Why this level** | One sentence naming the rule from `choosing-test-level.md`; for `manual`, also why automating it does not pay when it could be automated | yes |
-| **Automated by** | `<path:line> — "<test name>"` of a test that exists and was read. Absent on a level other than `manual` = an automation gap | no |
+| **Automated by** | `<path:line> — "<test name>"` of a test that exists and was read. Absent on a level other than `manual` = an automation gap, or not built yet | no |
 | **Priority** | `critical`, `high`, `medium`, `low`, normally the story's | yes |
 | **Check** | One `GIVEN … WHEN … THEN …` sentence, instead of steps | `unit`, `integration` |
 | **Preconditions** and **Steps** | A list, then a table of at most 8 steps: `#`, `Action`, `Data`, `Expected result` | `e2e`, `manual` |
@@ -51,7 +51,7 @@ Stories: Jira GYM, read 2026-12-08
 
 - **Criterion:** GYM-31#2
 - **Type:** negative
-- **Level:** integration
+- **Level:** integration (API)
 - **Why this level:** The refusal and the unchanged place count show on the API and in the database; no screen is needed.
 - **Automated by:** api/test/booking.spec.ts:41 — "refuses a full class"
 - **Priority:** high

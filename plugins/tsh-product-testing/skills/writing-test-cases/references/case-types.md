@@ -25,3 +25,14 @@ Two more to consider on every story with priority `critical` or `high`:
 Write such a case only when a criterion or a project document says what should
 happen. When none does, do not raise a question per story: name the gap once in the
 handover, and let the person decide whether to ask.
+
+## Rules from outside the story
+
+Cases come from the story's criteria and from what the story cites. Do not read
+through other stories or project documents looking for more rules: what one session
+happens to find the next does not, and the counts stop being comparable. A rule the
+project applies to every story, such as accessibility, languages or permissions,
+gets a `Source` case only when the story cites it or the quality space's README
+lists it. One met elsewhere is named once in the handover, for the person to decide.
+An accessibility audit of a page is `auditing-accessibility`, not a manual case in
+every story.

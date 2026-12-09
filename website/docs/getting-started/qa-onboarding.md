@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "a99fcbce177313ba745c21df7cab20ebc1fa4faf13192df5a760e24332cc8822"
+sources_hash: "a7cedc311d751d5ba106b307695ae4efc52ffdf74fac7e83260ed0660a79b7e1"
 ---
 
 # QA onboarding
@@ -88,8 +88,8 @@ What you get: a test-case file in `docs/quality/` with cases numbered `TC-001`, 
 ```text
 Test cases — Sign-up: docs/quality/test-cases-sign-up.md
 1 story, 3 criteria: 3 covered (2 in part), 0 Not covered, 3 questions raised
-Pyramid: unit 2 · integration 5 · e2e 0 · manual 0
-Automation gaps (no "Automated by"): TC-001, TC-002, TC-003, TC-004, TC-005, TC-006, TC-007 -> to agree with the developers
+Pyramid: unit 2 · integration 5 (API 4, screen 1) · e2e 0 · manual 0 · 0 of them from a Source, not a criterion
+Automation gaps (built, no "Automated by"): not checked: no code to read
 Manual cases to run: none
 ```
 
@@ -112,8 +112,10 @@ Open the file. Each case has a `Criterion` (such as `SHOP-124#2`, the second cri
 
 - `covered` — the criterion has at least one case. `in part` means some of it still waits on a question.
 - `Not covered` — no case, with the reason written in the file. Not an error, but read the reason.
-- `Pyramid` — how many cases sit at each level. Many `manual` cases are normal when testing starts late; it is a picture to discuss with the developers, not a score.
-- `Automation gaps` — cases meant to be automated that have no automated test yet. Take this list to the developers; the team decides what to build.
+- `Pyramid` — how many cases sit at each level. `integration` is split into `API` and `screen`, because different developers automate them. Many `manual` cases are normal when testing starts late; it is a picture to discuss with the developers, not a score.
+- `Automation gaps` — cases for behaviour that is built and has no automated test yet. Take this list to the developers; the team decides what to build. In a folder with no code, as in this first run, the line says `not checked: no code to read`.
+- `Not built yet` — cases for behaviour the code does not have yet. Not a gap: their tests come with the code.
+- `Contradicted in the code` — cases where a test, or the code, expects the opposite of the criterion, with the place and what differs. The skill does not decide which side is right; take it to the story's owner and the developers.
 - `Manual cases to run` — your own work, most important first.
 - Below the summary, it may name gaps that no criterion settles, such as what happens when a service is down. It does not raise a question for each; you decide whether to ask.
 

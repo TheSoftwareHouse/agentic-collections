@@ -28,15 +28,35 @@ flowchart TD
 | `e2e` | A key path through the screens and the backend, stable, checked on every release; kept few | developer, or the tester with the e2e skill | CI | Buying a membership from the basket to the confirmation |
 | `manual` | A person's judgement (layout, wording, a screen reader), a physical device, a system with no sandbox, a path too rare to pay for automating | — | tester | The confirmation e-mail arrives and opens the app on a phone |
 
+An `integration` case names the part it tests in its `Level`: `integration (API)`
+for the backend with its database or queue, `integration (screen)` for one screen
+with a stubbed API, or the project's word for another part, such as `worker`. The
+parts go to different developers, and the pyramid counts them apart.
+
 ## Where developer work ends
 
 API checks (statuses, validation, permissions, error codes) are `integration` cases:
-developers automate them. The tester writes each as one
-`Check` line so it counts in the coverage, and the ones with no `Automated by` become
-the automation-gap list to agree with the developers. By hand, the tester runs only
-the `manual` cases, `critical` and `high` priority first, `medium` and `low` when
-time is left.
+developers automate them. The tester writes each as one `Check` line so it counts in
+the coverage, and the built ones with no `Automated by` become the automation-gap
+list to agree with the developers. By hand, the tester runs only the `manual` cases,
+`critical` and `high` priority first, `medium` and `low` when time is left.
 
 `Why this level` names the branch of the tree that decided it, for example "One
 validation rule, no I/O" or "The provider has no sandbox". A case that could be
 automated but is kept `manual` says why automating it does not pay.
+
+## A case left without `Automated by`
+
+After the search for existing tests, a case at a level other than `manual` with no
+`Automated by` is one of three things, and the handover lists each apart:
+
+| What the code shows | The case is | Handover line |
+| --- | --- | --- |
+| The behaviour is built and no test checks it | an automation gap | `Automation gaps` |
+| The behaviour is not built yet | not a gap: its test comes with the code | `Not built yet` |
+| A test, or the code, expects the opposite of the criterion | contradicted | `Contradicted in the code`, with the `path:line` and what differs |
+
+Never decide which side of a contradiction is right: the criterion may be newer
+than the code, or the code may carry a decision the story missed. The case keeps
+what the criterion says. With no code repository to read, write `not checked: no
+code to read` on the `Automation gaps` line and leave the other two out.

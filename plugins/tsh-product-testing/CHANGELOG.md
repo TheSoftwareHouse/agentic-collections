@@ -16,7 +16,12 @@ All notable changes to `tsh-product-testing` are documented here, following
   live, turns an untestable criterion into a question instead of a guess, fills in the
   automated test that already covers a case only after reading it, and ends with the
   coverage per criterion, the test pyramid and the automation gaps to agree with the
-  developers. When a story already has cases, in this format or the project's own, it
+  developers. An integration case names the part it tests (API or screen), so the
+  pyramid counts the two apart; a case with no existing test is listed as an
+  automation gap, as not built yet, or as contradicted in the code, and the skill
+  never decides which side of a contradiction is right. A rule from outside the
+  story gets a case only when the story cites it or the quality space's README lists
+  it. When a story already has cases, in this format or the project's own, it
   reviews them against the criteria instead of writing them again. In a project
   knowledge base it is designed to hand its writes to `writing-project-knowledge`
   from `tsh-product-management` when that is installed, so the change lands on a
