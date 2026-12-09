@@ -25,7 +25,7 @@ sources:
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-decision-records/SKILL.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "f559dfc8cb1f33805c4e212133b6a5f026d84f0bbfcb68acafad7942aa440330"
+sources_hash: "25edd8af9b377bd5f2f444b25f51050316680c579a06aecd75f252d00c98bd09"
 ---
 
 # For CTOs
