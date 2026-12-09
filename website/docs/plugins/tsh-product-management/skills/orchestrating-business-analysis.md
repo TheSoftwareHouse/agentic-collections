@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "0c88aead310c30c46a7366bbdfaccc935e707a393bc57a6dfdb65a4d634a6d3e"
+sources_hash: "13fcf1d8b867ae17d35fbfbb98bd3de82066d618cc65e0b2fa5398a85d870ced"
 ---
 
 # Orchestrating Business Analysis
@@ -50,7 +50,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 2. Process the transcript with [`processing-workshop-transcripts`](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) when raw discussion material is supplied.
 3. Analyze the remaining materials and the project baseline with [`analyzing-discovery-context`](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context). This is the phase that most often justifies parallel workers. If `domain-dictionary.md` exists for the project it is consumed as canonical terms; otherwise the skill suggests [`/tsh-product-management:domain-dictionary`](/docs/plugins/tsh-product-management/skills/domain-dictionary).
 4. Draft the intent brief with [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories), then run and record Gate 0.
-5. Extract epics and stories, run the backlog check on `extracted-tasks.md` until it reports no blocking finding, then run and record Gate 1. Then hand the backlog's open questions to [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions), all in one change: the knowledge base's register when there is one, otherwise the workshop folder's. The backlog keeps only their `Q-NNN` IDs.
+5. Extract epics and stories, run the backlog check on `extracted-tasks.md` until it reports no blocking finding, then run and record Gate 1. Then hand the backlog's open questions to [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions), all in one change: the knowledge base's register when there is one, otherwise the workshop folder's. The backlog keeps only their `Q-NNN` IDs. Gate 1.5's questions later go onto the same register branch while it is not merged.
 6. Run the quality review with [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) automatically after Gate 1. Present the suggestions file-first at Gate 1.5, apply what the user accepts, and record it.
 7. Summarize what changed in `extracted-tasks.md` and proceed only on confirmation.
 8. Send the confirmed tasks, accepted findings, baseline and any existing roadmap to a single [`roadmap-planner`](/docs/plugins/tsh-product-management/agents/roadmap-planner), which applies [`planning-delivery-roadmaps`](/docs/plugins/tsh-product-management/skills/planning-delivery-roadmaps) and returns an in-memory proposal. Write it to `.roadmap-proposal.md`. The orchestrator may instead apply `planning-delivery-roadmaps` inline, and says that it did and why.
@@ -74,7 +74,7 @@ Outliving the session, in `specifications/projects/<project-name>/`: `roadmap.md
 | `review-gates-and-ledger.md` | Before the first gate and before recording any approval: the five gates, the ledger format, the hook interlock, how to ask well |
 | `shared/asking-for-a-decision.md` (the plugin's) | Before any question that asks the user to decide: the six blocks, the words, how to ask |
 | `protected-status-policy.md` | Whenever existing tasks are in play and before every delegation that touches them |
-| `delegating-to-workers.md` | Before spawning any worker: routing, when to parallelize, the prompt contract, merge rules |
+| `delegating-to-workers.md` | Before spawning any worker: routing, when to parallelize, the prompt contract, merge rules — among them folding a worker's story that fails the story test into the one it belongs to |
 | `working-with-jira.md` | Any Jira read, push or iteration-mode session |
 | `reading-workshop-materials.md` | Processing PDFs, designs or mixed material bundles |
 

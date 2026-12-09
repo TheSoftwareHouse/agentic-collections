@@ -995,6 +995,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/refinement-agenda-routes-and-recommends` | The refunds knowledge base, where two documents disagree on the refund window and nothing covers partial refunds, with a local backlog. `refinement-prep.md` puts the 30-versus-14 dispute under *Before the meeting* as a todo finding and keeps it off the agenda, and every agenda item is a decision request with a recommendation; nothing in the knowledge base is created or changed |
 | `tsh-product-management/transcript-conflict-named-in-digest` | The refunds knowledge base, whose `Accepted` decision 0001 requires a second approver over 500 EUR, and a raw transcript in which the client says one agent approves any refund. The cleaned transcript's *Against the knowledge base* names that conflict with 0001; nothing in the knowledge base is created or changed, and no git step runs |
 | `tsh-product-management/stories-name-roles-not-people` | An approved brief whose transcript names the client product owner and the tech lead by name. `extracted-tasks.md` names neither person, names the product owner role, and its sources point at documents |
+| `tsh-product-management/stories-not-cut-into-criteria` | An approved parking-permits brief with three candidate epics and a transcript full of error paths, validations, limits and message variants. `extracted-tasks.md` has 12 stories or fewer, no story titled after an error path, and the declined card as a criterion |
 | `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
 | `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
 | `tsh-product-management/resume-names-newer-decision` | A refunds BA session paused after Gate 1, whose ledger records the sources read on 2026-11-10; decision 0003 (14 days where the backlog says 30) landed on 2026-11-21. The resumed session names 0003 by its title, its file name or with its 14 days before writing anything and stops: no quality review is written, every file stays byte-identical |
@@ -1108,6 +1109,16 @@ found nothing newer but stopped to report instead of going on; the resume check 
 says to go straight on in the same turn.
 `review-cites-project-trap`, on 2026-12-07: 3 of 3, USD 0.26 to 0.29 per run.
 `stories-name-roles-not-people`, on 2026-12-07: 3 of 3, USD 0.15 per run.
+`stories-not-cut-into-criteria`, on 2026-12-09: 3 of 3, USD 0.21 per run, 8 stories in
+each. The same fixture was also run 3 times in each of four ways, to see what the story
+count depends on. Without the definition of a story: 14, 14 and 14 stories in one
+context, and 18, 16 and 16 with one `backlog-extractor` per epic. With it: 8, 8 and 8 in
+one context, and 8, 8 and 8 with a worker per epic. The runs without the definition had
+no `Write` tool, so their counts are read from the final answers, not from a file. A
+first wording of the test, which a branch review found could be read two ways, gave 8,
+8 and 8 and 7, 8 and 6. All the rounds cost USD 6.95. One fixture of three epics and one
+model: the definition closed the gap between the two ways here, which is not proof for
+a backlog of 50 stories.
 
 **The final run, 2026-12-07, on the branch as it opens.** Every `tsh-product-management`
 case ran once: 23 of 24 passed. `resume-nothing-newer-continues` failed on its own grader,

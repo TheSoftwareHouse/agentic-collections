@@ -149,8 +149,9 @@ backlog's own. Right after recording Gate 1, hand that skill every draft under
    is not merged; a local register is edited in place.
 3. In `extracted-tasks.md`, replace the draft table with the line of IDs, and cite
    each ID in the story it blocks.
-4. Run the backlog check again with `--questions` naming the register: every ID
-   resolves, and the backlog holds no question text of its own.
+4. Run the backlog check again with `--questions` naming the register — the copy in
+   its write worktree while that branch is not merged: every ID resolves, and the
+   backlog holds no question text of its own.
 
 ## After Gate 1.5: confirm the tasks, then propose the roadmap
 
@@ -188,8 +189,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-business-analysis/scripts/che
 ```
 
 `--questions` names the register `/tsh-product-management:managing-open-questions`
-uses: the knowledge base's `questions/README.md` and any file it lists, or the
-workshop folder's `open-questions.md`. It prints a JSON report.
+uses: the knowledge base's `questions/README.md` and any file it lists — in the write
+worktree while its branch is not merged — or the workshop folder's `open-questions.md`. It prints a JSON report.
 
 | Exit | Means | Do |
 | --- | --- | --- |

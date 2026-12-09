@@ -83,7 +83,10 @@ for that epic only, following the story template. Each returns stories with
 acceptance criteria, technical notes and priority for its epics.
 
 Merge sequentially afterwards: consistent numbering, duplicates resolved,
-cross-epic dependencies mapped. Then write `extracted-tasks.md` yourself.
+cross-epic dependencies mapped. A worker that owns one epic tends to cut it finer than
+one context would: apply the story test of `extracting-epics-and-stories` step 5 across
+each epic's returned stories, and fold a story that fails it into the one it belongs
+to, as criteria, before numbering. Then write `extracted-tasks.md` yourself.
 
 ## Scenario 3 — quality review (pass level)
 

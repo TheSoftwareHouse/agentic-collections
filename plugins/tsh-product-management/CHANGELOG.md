@@ -45,8 +45,8 @@ alone reaches nobody.
   a business-analysis session's `specifications/`, may stay in the clone, and a new
   knowledge base's `.gitignore` ignores that folder.
 - **A change after a push goes onto a new branch.** `commit` refuses a branch that was
-  pushed, unless the person names it and confirms its pull request is still open
-  (`--append`); `push` never brings back a branch deleted from origin.
+  pushed, unless the person names it, or accepts a register branch the skill proposes,
+  and confirms its pull request is still open (`--append`); `push` never brings back a branch deleted from origin.
 - **`managing-open-questions` keeps one register of questions** for the client or the
   tech team, `questions/README.md`, or the workshop folder's until the project has a
   knowledge base, which it then moves to with the same IDs. A question lives only there:
@@ -55,8 +55,8 @@ alone reaches nobody.
   epic's collective card; one that blocks two or more stories, a change request, a
   document or an agenda decision has a card of its own. A question has no ID until the
   register gives it one: no draft numbering such as `N-01`, and no "provisional" `Q-`
-  number. While a register branch is not merged, new questions go onto it, so two pull
-  requests never conflict in `questions/README.md`. Closing a question rewrites every
+  number. While a register branch on this machine is not merged, new questions go onto it,
+  so Gate 1's and Gate 1.5's questions share one pull request. Closing a question rewrites every
   document in `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
@@ -106,6 +106,16 @@ alone reaches nobody.
 
 ### Changed
 
+- **A story has a definition**, applied by every extractor, at the merge before Gate 1
+  and by the quality review. A story is one thing its actor sets out to do, with an
+  outcome the product owner can accept on its own; a second piece is a second story
+  only when it is a goal of its own and the product owner would accept the first
+  without it. An error path, a validation, a variant, a screen detail or a limit is a
+  criterion. The rule replaces "small enough for a single sprint". The review folds
+  such a story into its sibling and adds a gap as a new story only when it passes the
+  same test. On one three-epic fixture the count went from 14 stories in one context
+  and 16 to 18 with a worker per epic to 8 either way, three runs each;
+  `evals/README.md` has the runs.
 - **A Gate 2 row approves only when its Status cell reads `approved`.** The Jira write
   guard used to take any row numbered 2 with the word anywhere in it, so a pending row
   saying "push once approved" opened Jira writes. A project key inside an issue key,

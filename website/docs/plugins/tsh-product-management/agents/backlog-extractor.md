@@ -6,7 +6,7 @@ description: Read-only worker agent that drafts intent briefs and extracts epics
 sources:
   - plugins/tsh-product-management/agents/backlog-extractor.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "f9f45ec12cbd2e07de16c9682419af2f3a88fe5618c92bb5548c3b1c2560c60c"
+sources_hash: "25acb3434f2eda25b3ab940b7fb82701d725a8d83e9ba6aa3b049d364f393fb2"
 ---
 
 # Backlog Extractor
@@ -25,6 +25,7 @@ Turns approved business intent into structured backlog content that a stakeholde
 | :-- | :-- |
 | **Inputs** | The delegation must name the source files to read and the exact scope it owns: which epic or epics. If the scope or the inputs are missing, it stops and reports what is absent instead of widening the scope. PDFs are read with `Read` and an explicit `pages` range beyond 10 pages |
 | **Procedure** | Follows the preloaded `extracting-epics-and-stories` skill and applies its templates exactly |
+| **Story size** | It writes the stories its epic has: owning one epic is no reason to cut it finer, and error paths, validations and variants stay criteria |
 | **Epic boundary** | Stories belonging to another worker's epic are not its, even when the material discusses them |
 | **Traceability** | Every story carries a `Source` pointing back to the material it came from |
 | **Delivery contract** | Every epic carries a complete Epic Delivery Contract: customer outcome, end-to-end boundary, explicit exclusions, demonstrable scenario or criteria, known dependency or required shared contract, and the collaboration/concurrency classification. Downstream review and roadmap planning read those fields, and a missing one becomes a finding against the epic |

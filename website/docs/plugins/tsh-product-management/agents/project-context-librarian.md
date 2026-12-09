@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/SKILL.md
   - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
   - plugins/tsh-product-management/skills/preparing-refinement-agendas/SKILL.md
-sources_hash: "255b47973026c9a7c61cdfd97d6b3cc8f0b92d22e22655cac6807ca7fced6c23"
+sources_hash: "22f6f57d038a54b3e6d8a25109bd8ecb05686875543b6e0d8a13fa2fa7ef500c"
 ---
 
 # Project Context Librarian

@@ -6,7 +6,7 @@ description: Read-only worker agent that runs assigned Lite or Full quality-revi
 sources:
   - plugins/tsh-product-management/agents/backlog-quality-reviewer.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "67bf81aea88ee9b80b382ccbac66275e84a69c1a15bf90d53b809a7f53dae3ae"
+sources_hash: "fc4a7ff07e6e42af59fc8f3f42ea40616f25d5ee8000d103fad2b5573891a82d"
 ---
 
 # Backlog Quality Reviewer

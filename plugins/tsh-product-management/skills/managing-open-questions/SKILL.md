@@ -69,7 +69,8 @@ register is edited in place.
 `questions/README.md`, so a second branch cut from the default branch conflicts with the
 first, and numbers its IDs without the first one's. Before proposing a branch, look for
 a `docs-questions-*` worktree under `<KB parent>/<KB name>-worktrees/` and run `status`
-on it. `PUSHED=no`: write under that W. Otherwise propose adding to it by the shared
+on it. With several, take the newest whose `status` says `PUSHED=no` or `ON_ORIGIN=yes`.
+`PUSHED=no`: write under that W. Otherwise propose adding to it by the shared
 guide's *A branch the person names to add to* — Gate 1.5's questions go onto Gate 1's
 branch. Only on `New branch` or `ON_ORIGIN=no` start a new one; while the old pull
 request is open, say that the two will conflict in `questions/README.md`.

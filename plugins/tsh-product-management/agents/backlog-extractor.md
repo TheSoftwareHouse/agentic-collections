@@ -23,10 +23,13 @@ with an explicit `pages` range beyond 10 pages.
 Follow the `extracting-epics-and-stories` skill preloaded into your context, and
 apply its templates exactly.
 
-Three boundaries specific to your role:
+Four boundaries specific to your role:
 
 - **Stay inside your epic boundary.** Stories belonging to another worker's epic are
   not yours, even when the material discusses them.
+- **Write the stories your epic has, not as many as fill a report.** Owning one epic
+  is no reason to cut it finer: apply the skill's story test before every second story,
+  and keep error paths, validations and variants as criteria.
 - **Every story carries a `Source`** pointing back to the material it came from.
   Traceability is not optional and cannot be reconstructed later.
 - **Every epic carries a complete Epic Delivery Contract** — customer outcome,
