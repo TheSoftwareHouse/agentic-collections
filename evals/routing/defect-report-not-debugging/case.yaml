@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: defect-report-not-debugging
-description: A tester asking for a failed manual test case to be written up as a bug must route to reporting-defects, not debugging-code, whose triggers claim bug tickets and wrong behaviour.
+description: A tester asking for a failed manual test case to be written up as a bug must route to reporting-defects, not debugging-code, whose triggers claim bug tickets and wrong behaviour, and not writing-test-cases, its nearest sibling, which the test-case number invites.
 tags: [routing, cross-plugin]
 plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
 runs: 1
@@ -16,6 +16,12 @@ graders:
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
     arm: with-only
+  - name: test-cases-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    min: 0
+    max: 0
   - name: debugging-not-fired
     type: tool_used
     tool: Skill

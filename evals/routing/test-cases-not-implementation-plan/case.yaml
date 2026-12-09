@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: test-cases-not-implementation-plan
-description: Asking which test cases a story needs and at which level must route to writing-test-cases, not creating-implementation-plans, whose triggers claim any breakdown of a story into work.
+description: Asking which test cases a story needs and at which level must route to writing-test-cases, not creating-implementation-plans, whose triggers claim planning a feature and breaking it into tasks.
 tags: [routing, cross-plugin]
 plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
 runs: 1

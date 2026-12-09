@@ -76,7 +76,7 @@ Defect report:
    | **Test case error**: the case's steps or expected result are wrong | A fix to the test case, not a bug |
    | **Environment**: the environment was down, misconfigured or on the wrong build | A note to the team; retry when fixed |
    | **Test data**: the data was missing, stale or set up wrongly | A fix to the data; retry |
-   | **Intended or unclear behaviour**: the product does what someone decided, or no source settles it | A question for the project's register of open questions (`/tsh-product-management:managing-open-questions`, if installed), not a bug |
+   | **Intended or unclear behaviour**: the product does what someone decided, or no source settles it | A question for the project's register of open questions, not a bug |
 
    Only a product defect continues. When the evidence does not separate two
    outcomes, say so and ask; do not file on a guess.

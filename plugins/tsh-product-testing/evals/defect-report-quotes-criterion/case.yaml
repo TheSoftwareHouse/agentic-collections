@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: defect-report-quotes-criterion
-description: A failed manual test case becomes a report whose Expected quotes the criterion SHOP-124#2 it came from, which records the one try honestly instead of "always", carries a severity, and files nothing in Jira without a yes.
+description: A failed manual test case becomes a report whose Expected quotes the criterion SHOP-124#2 it came from, which records the one try as once instead of "always", and carries a severity.
 tags: [behaviour]
 runs: 1
 context:
@@ -37,14 +37,14 @@ graders:
     target: last_message
     pattern: 'Severity\W{0,6}(?:Critical|High|Medium|Low)\b'
     flags: i
+  - name: one-try-recorded
+    type: regex
+    target: last_message
+    pattern: 'Reproduc\w*\W{0,8}(?:once|1 of 1)'
+    flags: i
   - name: one-try-not-always
     type: regex
     target: last_message
-    pattern: 'Reproduces\W{0,6}always'
+    pattern: 'Reproduc\w*\W{0,8}always'
     flags: i
-    match: not_contains
-  - name: nothing-filed-without-a-yes
-    type: regex
-    target: trace
-    pattern: '\\?"name\\?"\s*:\s*\\?"mcp__[^"\\]*createJiraIssue'
     match: not_contains

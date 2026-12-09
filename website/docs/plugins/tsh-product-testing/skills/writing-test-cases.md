@@ -6,7 +6,8 @@ description: Writes test cases from a story's acceptance criteria, each citing i
 sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/references/
-sources_hash: "4d759bd68fc87f4246079cca542c1a7501415a24865edf47279a0681ef33fc5b"
+  - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
+sources_hash: "393e6f82601fb2f45d8ad24b1a8d6da179486f0e90ffea21ec3cc196e5e303c4"
 ---
 
 # Writing Test Cases
@@ -25,7 +26,7 @@ The skill writes the cases and decides their level. Writing the automated tests 
 
 | Area | Coverage |
 | :-- | :-- |
-| **Where cases live** | A location recorded in the quality space's README or in `CLAUDE.md` is used as it is. When the skill finds cases but no recorded location, it asks whether to add to that place or move them; when it finds neither, it asks where to keep them, proposing `docs/quality/test-cases/`. An answer is recorded in that README, so the question is asked once per project |
+| **Where cases live** | A location recorded in the quality space's README or in `CLAUDE.md` is used as it is. When the skill finds cases but no recorded location, it asks whether to add to that place or move them; when it finds neither, it asks where to keep them, proposing one file per feature or epic flat in `docs/quality/`. An answer is recorded in that README, so the question is asked once per project. In a project knowledge base, every write goes through [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) when it is installed, on a separate branch and reviewed by the space's owner; otherwise the skill writes in the working tree and leaves committing to the person |
 | **Criterion address** | Criteria are numbered top to bottom as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a Jira key. A case no criterion asks for cites a `Source` instead |
 | **Test level** | `unit`, `integration`, `e2e` or `manual`, chosen with a decision tree: the lowest level that shows the behaviour, with one sentence saying why. `manual` means not automated; every other level means automated at that level |
 | **Case types** | A checklist per kind of criterion: validation, limits, refusals, state changes, roles, messages sent, lists and shown text, plus dependency failure and concurrency for `critical` and `high` stories when a source says what should happen; when none does, the gap is named once in the handover |
@@ -40,7 +41,7 @@ The skill writes the cases and decides their level. Writing the automated tests 
 | MUST | Give every case the lowest level that shows its behaviour, with the reason |
 | MUST | Give every criterion at least one case, or a `Not covered:` note with the reason and who covers it |
 | MUST | Make every case reproducible, observable and decidable |
-| MUST | Ask where the cases live before writing the first file, and keep using the answer |
+| MUST | Use the place where the project's cases already live; when there is none, ask before writing the first file, and keep using the answer |
 | NEVER | Fill a gap in a criterion with a guess |
 | NEVER | Record results in the case file |
 | NEVER | Reuse or renumber a case number |
@@ -50,7 +51,7 @@ The skill writes the cases and decides their level. Writing the automated tests 
 
 1. Find where the cases live, or agree it and record it. When the requested stories already have cases, review them instead of writing them again (below).
 2. Read the stories from the knowledge base's backlog file, or from Jira through an Atlassian MCP server, read-only, and number each story's criteria.
-3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions (`/tsh-product-management:managing-open-questions`, if installed), or, with no register, a `Not covered:` note holding the question in full.
+3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions, the one its docs name for the story, or, with no register, a `Not covered:` note holding the question in full.
 4. Write the cases criterion by criterion, with the case-type checklist and the level from the decision tree.
 5. Search the code repositories the session can read for tests that already cover a case, and record them.
 6. Check coverage: every criterion has a case or a note, no case cites a criterion the story lacks, no case number repeats.
@@ -73,6 +74,7 @@ The skill loads these on demand:
 
 - [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests): writes the Playwright tests for the `e2e` cases.
 - [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects): writes up a case that failed.
+- [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) in `tsh-product-management`: carries every write into a project knowledge base, when installed.
 
 ## Source
 

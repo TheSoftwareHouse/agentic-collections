@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "c9da89ece1af3ee0b23f7617f24b4259a4cefb84257f457ab1c43460134977dd"
+sources_hash: "60582c9134a69fc5e147e74119921c5673eff176ec92575b23a3e90c5a56c60c"
 ---
 
 # QA onboarding
@@ -42,33 +42,14 @@ All of them are in the `tsh-product-testing` plugin.
 
 ## 2. Before you start
 
-Do these once per computer. Steps 2–5 are typed inside Claude Code, not in the terminal itself.
+Do this once per computer.
 
-1. **Claude Code v2.1 or newer.** In a terminal, check the version:
-   ```shell
-   claude --version
-   ```
-   To update: `npm install -g @anthropic-ai/claude-code@latest`, or `brew upgrade claude-code` if you installed it with Homebrew.
-2. **Start Claude Code** in any folder by typing `claude` in the terminal, then add the marketplace:
-   ```shell
-   /plugin marketplace add TheSoftwareHouse/agentic-collections
-   ```
-3. **Install two plugins**: `tsh-core` (connections to Jira and other tools, for everyone) and `tsh-product-testing` (the testing tools):
-   ```shell
-   /plugin install tsh-core@tsh-agentic-collections
-   /plugin install tsh-product-testing@tsh-agentic-collections
-   ```
-4. **Activate.** If the install message says `Run /reload-plugins to activate.`, run:
-   ```shell
-   /reload-plugins
-   ```
-5. **Sign in to Jira** (optional, but needed to read stories from Jira and file bugs). Jira access goes through the Atlassian connection that `tsh-core` adds:
-   ```shell
-   /mcp
-   ```
-   Pick `atlassian` and finish the sign-in in your browser. It works with Atlassian Cloud only, and it can do nothing you could not do in Jira yourself.
+1. Follow the [installation steps](/docs/getting-started/installation). They check your Claude Code version, add the marketplace, install plugins and sign you in to Jira. You need two plugins:
+   - `tsh-core`: connections to Jira and other tools, for everyone;
+   - `tsh-product-testing`: the testing tools.
+2. The Jira sign-in (step 4 there) is optional, but needed to read stories from Jira and to file bugs. It works with Atlassian Cloud only, and it can do nothing you could not do in Jira yourself.
 
-You need no other access to start. For automated end-to-end tests you also need the Playwright CLI; `e2e-engineer` checks for it and offers to install it.
+You need no other access to start. For automated end-to-end tests you also need the [Playwright CLI](/docs/integrations/playwright-cli) on your computer; if it is missing, `e2e-engineer` reports it and you install it.
 
 ## 3. First run: test cases for one story
 
@@ -99,14 +80,14 @@ You need nothing but Claude Code and `tsh-product-testing`. No Jira.
    ```text
    Write the test cases for SHOP-124 (docs/backlog/sign-up.md)
    ```
-4. Claude loads `writing-test-cases`. Because the folder has no test cases yet, it first asks where to keep them and proposes `docs/quality/test-cases/`. Answer `yes`. It records your answer in `docs/quality/README.md`, so it asks only once per project.
+4. Claude should load `writing-test-cases`; if it answers without it, type `/tsh-product-testing:writing-test-cases` before your request. Because the folder has no test cases yet, it first asks where to keep them and proposes a file in `docs/quality/`, such as `docs/quality/test-cases-sign-up.md`. Answer `yes`. It records your answer in `docs/quality/README.md`, so it asks only once per project. It writes the files but does not commit them: that, and a review by whoever owns the folder, stays with you.
 
 A criterion it cannot test as written, for example what exactly "a clear error message" says, is not guessed: it becomes a question, written in the file as a `Not covered:` note.
 
-What you get: a file in `docs/quality/test-cases/` with cases numbered `TC-001`, `TC-002` and so on, and a summary in this shape (your numbers will differ):
+What you get: a test-case file in `docs/quality/` with cases numbered `TC-001`, `TC-002` and so on, and a summary like this one. It is an example from a trial run of the skill on this story; your cases and numbers will differ:
 
 ```text
-Test cases — Sign-up: docs/quality/test-cases/sign-up.md
+Test cases — Sign-up: docs/quality/test-cases-sign-up.md
 1 story, 3 criteria: 3 covered (2 in part), 0 Not covered, 3 questions raised
 Pyramid: unit 2 · integration 5 · e2e 0 · manual 0
 Automation gaps (no "Automated by"): TC-001, TC-002, TC-003, TC-004, TC-005, TC-006, TC-007 -> to agree with the developers
@@ -121,7 +102,7 @@ Open the file. Each case has a `Criterion` (such as `SHOP-124#2`, the second cri
 | :-- | :-- | :-- |
 | Write test cases for a story in Jira | `Write the test cases for PROJ-123` (with Jira signed in) | A test-case file and the summary above |
 | Check existing cases against a story | `Check the test cases of PROJ-123 against its acceptance criteria` | Criteria with no case, cases pointing at a criterion that no longer exists, proposed new cases. Nothing is written until you confirm |
-| Report a failed case as a bug | `TC-004 failed on staging: I did X and saw Y. Write it up as a bug.` Add the error text or the response you saw | A report with steps, Expected quoted from the criterion, Actual as you saw it, and a severity. Then the question `Create a Bug in PROJ with this report?` |
+| Report a failed case as a bug | `TC-004 failed on staging: I did X and saw Y. Write it up as a bug.` Add the error text or the response you saw | A report with steps, Expected quoted from the criterion, Actual as you saw it, and a severity. Once nothing is left to confirm and Jira is connected, the question `Create a Bug in PROJ with this report?` |
 | File that bug in Jira | `yes`, after reading the report | The new Jira key and its link |
 | Automate an end-to-end check | `@tsh-product-testing:e2e-engineer` and the story key or its criteria | Playwright tests and an `E2E Test Summary` |
 | Check a page's accessibility | `Audit the sign-up page for accessibility` | Findings ordered by severity, each with its WCAG rule and a fix |
@@ -147,20 +128,20 @@ The file never records whether a case passed. Results go in your tracker or rele
 
 **End-to-end tests.** The `E2E Test Summary` lists each criterion and its test, and how many consecutive passes each test file had. A line starting `BUG:` means the app is broken, not the test.
 
-**Where things are.** Test cases are files in your project (`docs/quality/test-cases/` unless your project keeps them elsewhere). Bug reports are in the chat or in Jira. If a tool fails to load, `/plugin` → **Errors** tab shows the reason.
+**Where things are.** Test cases are files in your project (in `docs/quality/` unless your project keeps them elsewhere). Bug reports are in the chat or in Jira. If a tool fails to load, `/plugin` → **Errors** tab shows the reason.
 
 ## 6. Common problems
 
 | Problem | What to do |
 | :-- | :-- |
-| `/plugin` is not recognised | Claude Code is too old. Update it (step 1 of section 2) and restart the terminal |
+| `/plugin` is not recognised | Claude Code is too old. Update it as the [prerequisites](/docs/getting-started/prerequisites) say, and restart the terminal |
 | `/tsh-product-testing:…` is not in the list | Run `/plugin marketplace update tsh-agentic-collections`, install again, then `/reload-plugins` |
 | Claude answers without using the skill | Call it by name: `/tsh-product-testing:writing-test-cases` followed by your request |
 | It cannot read the story from Jira | Run `/mcp` and sign in to `atlassian`. Until then, put the story in a file in the project, as in section 3 |
 | It asks where to keep the cases every time | Check that `docs/quality/README.md` holds the line with your answer, and that you start Claude Code in the same project folder |
 | The Bug was not created | Read the reason it gives. A write can be refused, for example while a business-analysis session is open in the same folder; the report is then given as text to paste into Jira |
 | The project already has its own test-case format | The skill keeps your format and IDs, and asks before adding a field such as `Level` |
-| `playwright-cli` is missing | `e2e-engineer` asks whether to install it for you |
+| `playwright-cli` is missing | `e2e-engineer` reports it; install it as the [Playwright CLI](/docs/integrations/playwright-cli) page says |
 
 ## 7. Where to get help
 

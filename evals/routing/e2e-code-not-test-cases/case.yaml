@@ -9,7 +9,6 @@ execution:
     Our sign-up page needs end-to-end coverage. Write the Playwright tests for these acceptance criteria:
     1. Registration form is accessible from the landing page
     2. Duplicate email addresses are rejected with a clear error message
-    Put them next to the existing specs in e2e/.
   max_turns: 1
   allowed_tools: [Skill]
 graders:

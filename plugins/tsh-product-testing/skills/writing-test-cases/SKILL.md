@@ -67,38 +67,47 @@ Test cases:
    - **Location recorded** in that README or in `CLAUDE.md`: use it and its format.
    - **Cases found, location not recorded:** stop, say what was found, and ask whether
      to add to that place or move its cases to a new one.
-   - **Nothing recorded and no cases:** ask where to keep them, proposing
-     `docs/quality/test-cases/`, one file per feature or epic.
+   - **Nothing recorded and no cases:** ask where to keep them, proposing one file per
+     feature or epic flat in the quality space, such as
+     `docs/quality/test-cases-sign-up.md`.
 
    Record an answer as one line in that README, so the question is asked once per
    project. Never start a second place beside the first. When the requested stories
    already have cases, go to **Review existing cases** below instead of writing them
    again.
+
+   **Every write goes one way.** In a project knowledge base (a `<project>-context`
+   repository), hand each write, the case file and the README line alike, to
+   `/tsh-product-management:writing-project-knowledge` if it is installed: it works on
+   a separate branch, asks before each step and names the space's owner, who reviews
+   the change. Without it, or in any other repository, write in the working tree, name
+   the owner from the space's `CLAUDE.md` when it has one, and leave committing to the
+   person.
 1. **Read the stories** from the knowledge base's backlog file, or from Jira through
    an Atlassian MCP server, read-only. Number each story's criteria top to bottom,
    as written: the third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key;
-   a lettered part is `PROJ-123#1c`. A criterion that a later Changelog entry replaces
-   no longer counts.
+   a lettered part is `PROJ-123#1c`. A criterion the story marks as replaced no longer
+   counts.
 2. **Check each criterion against the three thresholds** before writing a case for
    it. One that fails is a question: raise it in the project's register of open
-   questions (`/tsh-product-management:managing-open-questions`, if installed,
-   following its rules for cards, with QA as who raised it; when the project keeps
-   several registers, the one its docs name for the story); with no register, write
-   the question in full in a `Not covered:` note. A criterion testable only in part
+   questions, the one its docs name for the story, following that register's rules
+   and with QA as who raised it; with no register, write the question in full in a
+   `Not covered:` note. A criterion testable only in part
    gets cases for that part and a `Not covered:` note for the rest. In the handover,
    give the number of questions, and list them only when asked.
 3. **Write the cases**, criterion by criterion, with the checklist in
    [case-types.md](./references/case-types.md) and the level from
    [choosing-test-level.md](./references/choosing-test-level.md). A case may cite
-   several criteria when one check shows them all. Number new cases after the highest
-   ID of the project's series in any file that holds IDs (the plan, a sync map).
+   several criteria when one check shows them all. Number each new case after the
+   highest ID already used in its series, in every file that lists the project's case
+   IDs.
 4. **Find existing tests.** For every case above `manual`, search the code
    repositories the session can read for a test that checks the same behaviour, and
    write `Automated by: <path:line> — "<test name>"`. Write a path only after reading
    the test; when unsure, leave the field out.
 5. **Check coverage.** Build the table criterion → cases, and count the cases per
    level. Fix every criterion with neither a case nor a `Not covered:` note, every
-   case citing a criterion the story does not have, and every duplicated `TC-<nnn>`.
+   case citing a criterion the story does not have, and every duplicated case ID.
 6. **Hand over** in the shape under Reporting.
 
 **Review existing cases** when the stories already have cases, or their criteria

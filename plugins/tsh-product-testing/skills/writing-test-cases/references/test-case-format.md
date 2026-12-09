@@ -7,7 +7,7 @@ The worked example below is the skeleton to copy.
 
 | Field | Values | Required |
 | --- | --- | --- |
-| `### TC-<nnn> <title>` | Numbered within the file, never reused. The title reads as a test name, `<behaviour> when <condition>`, so a developer can carry it into a test as it is; no criterion ID in it | yes |
+| `### TC-<nnn> <title>` | Numbered after the highest ID already used, never reused. The title reads as a test name, `<behaviour> when <condition>`, so a developer can carry it into a test as it is; no criterion ID in it | yes |
 | **Criterion** | One or more criterion addresses, `PROJ-123#2` or `Story 1.1#2`; once the story has a Jira key, the key form replaces the story form at the next edit | yes, or **Source** |
 | **Source** | `<document, place>` for a case no criterion asks for, such as a business rule or a defect | instead of **Criterion** |
 | **Type** | `positive`, `negative`, `boundary` | yes |
@@ -39,46 +39,62 @@ account was created, needs a sharper expected result.
 ## Worked example
 
 ```markdown
-# Test cases — Sign-up
+# Test cases — Class booking
 
-Stories: Jira SHOP, read 2026-12-08
+Stories: Jira GYM, read 2026-12-08
 
-## SHOP-124 User can register a new account
+## GYM-31 Member books a class
 
-- **Not covered:** SHOP-124#4 — the e-mail provider has no test sandbox; the PM checks the confirmation e-mail at release
+- **Not covered:** GYM-31#5 — the booking screen's layout is judged against the approved design in the design review, not by a test case
 
-### TC-004 Refuses an e-mail address that is already registered, and creates no second account
+### TC-004 Refuses a booking when the class is full, and keeps the places unchanged
 
-- **Criterion:** SHOP-124#2
+- **Criterion:** GYM-31#2
 - **Type:** negative
 - **Level:** integration
-- **Why this level:** The refusal and the absence of a new account show on the API and in the database; no screen is needed.
-- **Automated by:** api/test/sign-up.spec.ts:88 — "refuses a registered e-mail"
+- **Why this level:** The refusal and the unchanged place count show on the API and in the database; no screen is needed.
+- **Automated by:** api/test/booking.spec.ts:41 — "refuses a full class"
 - **Priority:** high
-- **Check:** GIVEN an account with a@example.com WHEN sign-up is sent with a@example.com THEN 409 with `email_taken`, and the account count is unchanged
+- **Check:** GIVEN a class with 0 free places WHEN a member books it THEN the booking is refused with "This class is full" and the class still has 0 free places
 
-### TC-005 Rejects a 7-character password and shows the length rule
+### TC-005 Accepts a booking 2 hours and 1 minute before the start and refuses one 2 hours before
 
-- **Criterion:** SHOP-124#3
+- **Criterion:** GYM-31#3
 - **Type:** boundary
 - **Level:** unit
-- **Why this level:** One validation rule, no I/O.
-- **Priority:** medium
-- **Check:** GIVEN the password `Abc123!` (7 characters) WHEN it is validated THEN it is rejected with "Use at least 8 characters"; `Abc1234!` (8) is accepted
+- **Why this level:** One time rule with the clock injected, no I/O.
+- **Priority:** high
+- **Check:** GIVEN a class starting at 18:00 WHEN a booking is checked at 15:59 and at 16:00 THEN the first is allowed and the second is refused as closed
 
-### TC-006 A new member signs up from the landing page and lands on the dashboard
+### TC-006 A member books a class from the schedule and sees it in their bookings
 
-- **Criterion:** SHOP-124#1, SHOP-124#5
+- **Criterion:** GYM-31#1
 - **Type:** positive
 - **Level:** e2e
 - **Why this level:** The key path through the screens and the API, checked on every release.
 - **Priority:** critical
 - **Preconditions:**
-  - Staging, an e-mail address with no account
+  - Staging, a member with no booking, a class tomorrow with free places
 - **Steps:**
 
 | # | Action | Data | Expected result |
 | --- | --- | --- | --- |
-| 1 | Open the landing page and choose "Sign up" | — | The form shows e-mail, password and consent (unticked) |
-| 2 | Fill in and submit the form | new e-mail, `Passw0rd!`, consent ticked | The dashboard opens with the new member's e-mail in the header |
+| 1 | Open the schedule and choose tomorrow's class | — | The class shows its free places and a "Book" button |
+| 2 | Choose "Book" | — | The class appears in "My bookings" and its free places drop by one |
+
+### TC-007 The booking confirmation SMS reaches the member's phone
+
+- **Criterion:** GYM-31#4
+- **Type:** positive
+- **Level:** manual
+- **Why this level:** The SMS provider has no test sandbox, so only a real phone shows it.
+- **Priority:** medium
+- **Preconditions:**
+  - Staging, a member whose profile holds a phone number the tester can read
+- **Steps:**
+
+| # | Action | Data | Expected result |
+| --- | --- | --- | --- |
+| 1 | Book any class tomorrow as that member | — | The booking succeeds |
+| 2 | Read the phone's messages | — | An SMS names the class, its date and its start time |
 ```

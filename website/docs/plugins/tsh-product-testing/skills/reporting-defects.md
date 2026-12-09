@@ -6,7 +6,7 @@ description: Writes up an observed failure as a defect report that quotes the ac
 sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/references/
-sources_hash: "77a4f09eb9066e09cbbab400bb8dd7fa66f3b5cdea582a0f20d3965a14b8ff2f"
+sources_hash: "73530142ceddf3a723f9abe372e279383d5c04814435326c29203258ff3724ef"
 ---
 
 # Reporting Defects
@@ -25,7 +25,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 
 | Area | Coverage |
 | :-- | :-- |
-| **Triage** | Before writing, the failure is sorted into one of five outcomes. Only a product defect becomes a report; a test case error goes to a fix of the case, an environment or test data problem to the team and a retry, and intended or unclear behaviour to the project's register of open questions (`/tsh-product-management:managing-open-questions`, if installed) |
+| **Triage** | Before writing, the failure is sorted into one of five outcomes. Only a product defect becomes a report; a test case error goes to a fix of the case, an environment or test data problem to the team and a retry, and intended or unclear behaviour to the project's register of open questions |
 | **Expected and Actual** | Expected is quoted from its source: the acceptance criterion (`PROJ-123#4`), the test case, or a named document. Actual holds only what was seen or pasted, copied rather than paraphrased |
 | **Severity** | Critical, High, Medium or Low from a matrix by impact, argued in a one-sentence Impact line. When it sits between two levels, both are shown and the person chooses. Priority stays the team's decision |
 | **Evidence** | Paths or links only, with tokens, passwords, cookies and personal data removed |
