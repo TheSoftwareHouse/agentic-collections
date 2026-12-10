@@ -106,7 +106,7 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
    [verification-and-ci.md](./references/verification-and-ci.md).
 6. **Pass the done gate** in that reference.
 7. **Make it CI-ready and report**: cache diff read, no `.only`, the CI job as that
-   reference describes.
+   reference describes, then the summary below.
 
 ## Output
 
@@ -136,7 +136,9 @@ Strict-cache run: <Cache line of the last gate run, e.g. "Cache 9 replayed", no 
 ```
 
 `Runner`, `Language pinned by` and `Strict-cache run` are contract fields: fill them
-with real values. A suite with a named bug and a step that still misses the cache is a
+with real values. The reply is always this summary, even when the request asks for
+something else, such as what is left to verify: answer that under it, never instead
+of it. A suite with a named bug and a step that still misses the cache is a
 better outcome than a green run that hides both.
 
 ## Related skills in this plugin

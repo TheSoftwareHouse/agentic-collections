@@ -6,7 +6,7 @@ description: TSH's standard for end-to-end tests in any runner, with e2e.com the
 sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/references/
-sources_hash: "68dc2116f483973eaee567f8c91dd43ccf1ce5203b8fdb9b812272ab69af393c"
+sources_hash: "36f728f98c03733ac20f0c32c18faf628ffe89e497dca595e0657945b6e03fde"
 ---
 
 # Writing e2e.com Tests
@@ -69,7 +69,7 @@ Checked against `e2e` 0.26.1, the latest stable release on 2026-12-07. The skill
 
 ### Output
 
-The report is an `E2E Test Summary` with a coverage table and results per file, followed by issues (`BUG`, `FLAKY`, `NOT REPLAYED` and `BLOCKED`) and files. `Runner`, `Language pinned by` and `Strict-cache run` are contract fields that must carry real values.
+The report is an `E2E Test Summary` with a coverage table and results per file, followed by issues (`BUG`, `FLAKY`, `NOT REPLAYED` and `BLOCKED`) and files. `Runner`, `Language pinned by` and `Strict-cache run` are contract fields that must carry real values. The reply is always this summary; a question in the request, such as what is left to verify, is answered under it, not instead of it.
 
 ## References
 
