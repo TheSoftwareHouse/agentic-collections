@@ -99,6 +99,19 @@ h2. Technical Notes
 
 Scenario-style criteria are also valid when written as `(/) GIVEN ... WHEN ... THEN ...`.
 
+A story with more than about six criteria groups them under `h4.` lines inside the
+field, and the count runs straight through the groups:
+
+```
+h4. The form
+(/) The sign-up page shows these fields:
+** e-mail address
+** password
+(/) A registered e-mail address is refused and the page says so
+h4. Limits
+(/) Five failed attempts in 10 minutes lock the form for 15 minutes. See Story 1.4.
+```
+
 ---
 
 ## Formatting Guidelines
@@ -109,7 +122,8 @@ Scenario-style criteria are also valid when written as `(/) GIVEN ... WHEN ... T
 - **No implementation details**: Do not specify technologies, frameworks, or code patterns in stories — that is the architect's responsibility
 - **Consistent tone**: Use active voice and present tense ("User can create…" not "User should be able to create…")
 - **Verifiable acceptance criteria**: Every criterion must be testable with a clear pass/fail condition
-- **Traceability**: Keep source context concise but present so the Jira issue can be compared back to the extracted task during post-push verification
+- **Traceability**: Keep source context concise but present so the Jira issue can be compared back to the extracted task during post-push verification — a document and the place in it, never a person
+- **Writing rules**: roles not people, lists as bullets, references at the end of a criterion, no commentary on our own analysis — `${CLAUDE_PLUGIN_ROOT}/skills/extracting-epics-and-stories/references/story-writing-rules.md`, which holds for `jira-tasks.md` too
 
 ### Priority Mapping
 
@@ -148,7 +162,7 @@ The `Status` field reflects the current Jira workflow status of the task (e.g., 
 - Do not manually fill this field — it is managed by the agent
 - After a successful import, the agent populates the Status from the fetched Jira issue
 - After a successful push (create or update), the agent records the current status returned by Jira
-- Tasks whose status is **Done**, **Cancelled**, or **PO APPROVE** are considered **protected** and are treated as read-only. The agent will not modify their content locally or push updates to Jira for them. See the Protected Status Policy in the orchestrating-business-analysis skill for full details.
+- Tasks whose status is **Done**, **Cancelled**, or **PO APPROVE** are considered **protected**, and a task in progress has a frozen body too. A change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry at the end of its Description; a Cancelled task takes none. See the Protected Status Policy in the orchestrating-business-analysis skill for full details.
 
 ### Marking a protected task
 
@@ -157,6 +171,9 @@ the title — see Story 1.4 in the worked example. This placement is load-bearin
 not cosmetic: the Jira write guard parses `jira-tasks.md` task blocks, and it
 treats the `Jira Key` of a block as immutable when the block's heading carries
 `🔒` **or** its `Status` line names a protected status. Either signal alone
-protects the task; the marker exists so a human scanning the file sees it too.
+protects the task; the marker exists so a human scanning the file sees it too. The
+one write the guard lets through is a reopen: a Done or PO APPROVE block with an
+`h2. Changelog` section in its Description, listed as an item of its own, `reopen <KEY>`,
+at the end of the approved Gate 2 row.
 
 ---

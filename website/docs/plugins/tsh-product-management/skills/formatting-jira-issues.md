@@ -7,7 +7,9 @@ sources:
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "64f2b4f0fae3270b5d3294273ae068cf0112e87ccf2e95a69727112e09a428dc"
+  - plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/check_backlog.py
+  - plugins/tsh-product-management/shared/asking-for-a-decision.md
+sources_hash: "ae3c4827d85bada1556b2b7437fe5672db922a60532324e40e51d92906505e43"
 ---
 
 # Formatting Jira Issues
@@ -26,10 +28,11 @@ Applies one consistent template to every task, preserves source traceability, va
 | **Priority mapping** | Critical to Highest, High to High, Medium to Medium, Low to Low |
 | **Sizing** | A Small, Medium or Large suggestion marked as guidance for refinement, not an estimate |
 | **Jira Key and Status** | Every epic and story carries a `Jira Key`, the real key or `—` when never pushed. A task that already has a key is updated, never recreated. Each returned key is written back into `jira-tasks.md` immediately after the issue is created |
-| **Protected tasks** | Done, Cancelled and PO APPROVE tasks are preserved exactly as imported, marked `🔒` in their `###` heading, and skipped by every formatting, validation and update step. The Jira write guard parses that heading marker |
-| **Gate 2** | Approval is recorded in `.gates.md` before the first Jira write call, naming the target project key. A `PreToolUse` hook enforces it |
+| **Writing rules** | The rules of `extracting-epics-and-stories` hold in Jira markup too: roles not people, a source as a document and its place, grouped criteria under `h4.` lines counted straight through, nested lists with `**`, references at the end of a criterion |
+| **Protected tasks** | Done, Cancelled and PO APPROVE tasks are preserved exactly as imported, marked `🔒` in their `###` heading, and skipped by every formatting and validation step. The Jira write guard parses that heading marker. A change to a Done, PO APPROVE or in-progress task goes only as a new `h3.` entry under `h2. Changelog` at the end of its description: the push appends it and adds a comment, and for Done or PO APPROVE moves the issue back to To Do, which the Gate 2 row must list as an item of its own, `reopen <KEY>`, at its end. A Cancelled task takes no change |
+| **Gate 2** | Approval is recorded in `.gates.md` before the first Jira write call, naming the target project key. A `PreToolUse` hook enforces it. Before it, the orchestrator's backlog check runs on `jira-tasks.md`, and nothing about the push is asked while it reports a blocking finding. Then it reads the issues again and `scripts/compare_with_jira.py` compares them with the snapshot: changed locally, changed in Jira, changed on both sides, present on one side only. A change made in Jira is settled before the push — taking Jira's version is recommended — each conflict is asked on its own, and a task whose Jira status is now protected is named with its local change, never dropped silently. Such a task still reads as To Do in `jira-tasks.md` and the snapshot, which is all the backlog check and the Jira write guard read, so the script's `protect` command writes Jira's status and the `🔒` into both before the gate: the check then blocks an edited body and the guard asks for `reopen <KEY>`. Without a snapshot the differences get one decision for all. A `jira-tasks.md` the script cannot read is never compared: it reports "format not recognised" and the person is asked, never told that nothing changed in Jira. The backlog check runs again after taking Jira's version, and the snapshot is refreshed after every verified push |
 | **Sync summary** | Created, updated and skipped tasks, with counts, are presented and approved before pushing |
-| **Import Mode** | Fetches a project key, specific epic keys or a JQL query with the Atlassian read tools and writes `jira-tasks.md` with keys populated. Import is read-only and Gate 2 does not apply until local changes are pushed back |
+| **Import Mode** | Fetches a project key, specific epic keys or a JQL query with the Atlassian read tools and writes `jira-tasks.md` with keys populated. Import is read-only and Gate 2 does not apply until local changes are pushed back. It also writes `.jira-snapshot.json`: every imported issue as Jira returned it — status, last update, summary, description, criteria — and its block as first written locally, so the backlog check can refuse a changed protected task |
 | **Canonical terms** | Issue titles and descriptions use the project's canonical terms when a domain dictionary exists. The `UI label` column never replaces the identifier in a title |
 | **Execution context** | Jira mutation and file writing belong to the orchestrator. As the `jira-formatter` subagent the skill has no write or Atlassian tools and returns formatted content, the completeness table, the sync summary or the verification diff |
 
@@ -55,7 +58,7 @@ The reference covers steps 8 to 11, all orchestrator-only:
 - **Step 10, verification:** issues are read back and checked per task for summary, parent linkage, acceptance criteria, description sections and status.
 - **Step 11, archive and baseline:** session artifacts are archived under `specifications/projects/<project-name>/sessions/<YYYY-MM-DD>-<workshop-name>/`, which also closes the gate, and `task-baseline.md` is refreshed with `Jira Key` as the primary identity.
 
-A single change outside the main workflow is refused for a protected task. Otherwise it updates `jira-tasks.md` first and asks once whether to push it now. That push still needs an approved Gate 2 row naming the task's project key.
+A single change outside the main workflow is refused for a Cancelled task; for a Done, PO APPROVE or in-progress task it is written as a Changelog entry, and the user is told what the push will do. Otherwise it updates `jira-tasks.md` first and asks once whether to push it now. That push still needs an approved Gate 2 row naming the task's project key.
 
 ## Related skills
 

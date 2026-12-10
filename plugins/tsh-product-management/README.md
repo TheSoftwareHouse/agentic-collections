@@ -36,16 +36,19 @@ backlog instead.
 | `explore-materials` | `/tsh-product-management:explore-materials` | Entry point for Explore Mode: a business-context summary, deliberately stopping short of any backlog item |
 | `domain-dictionary` | `/tsh-product-management:domain-dictionary` | Entry point for the per-product domain dictionary: canonical business terms, not domain-driven design |
 | `initializing-project-context` | `/tsh-product-management:initializing-project-context` | Entry point with three modes. *New project*: scaffolds the context repository and publishes it after asking. *Attach repository*: connects a code repository — committed for the team's own, local-only for a client's. *Add URL*: publishes a knowledge base started alone |
-| `navigating-project-context` | `/tsh-product-management:navigating-project-context` | Reads a project's `<project>-context` knowledge base, wherever the clone sits, before work that depends on it — decisions, vocabulary, owners — keeping the clone current without touching work in progress, and cites file, last change and owner |
-| `writing-project-knowledge` | `/tsh-product-management:writing-project-knowledge` | Adds or updates a document in the owning workspace, with its index entry, on its own branch — created, committed and pushed only after asking — for the owner to review |
+| `navigating-project-context` | `/tsh-product-management:navigating-project-context` | Reads a project's `<project>-context` knowledge base, wherever the clone sits, before work that depends on it — decisions, vocabulary, owners — keeping the clone current without touching work in progress, and cites file, last change and owner; sends a wide lookup to `project-context-librarian`, and drafts a `todo/` item for each contradiction it finds |
+| `writing-project-knowledge` | `/tsh-product-management:writing-project-knowledge` | Adds or updates a document in the owning workspace, with its index entry, or a finding in `todo/`; records a decision together with every document it changes, on its own branch — created, committed and pushed only after asking — for the owner to review |
+| `managing-open-questions` | `/tsh-product-management:managing-open-questions` | The project's one register of questions for the client or the tech team — in the knowledge base's `questions/`, or the workshop folder until there is one: adds a card only after the sources fail to answer it, records the answer, closes the card into a *Closed* row once the work carries it, lists what is open |
 | `repairing-project-context-links` | `/tsh-product-management:repairing-project-context-links` | Repairs what the context repository's checker scripts report: broken links, non-kebab filenames, misrendering tables |
 | `adding-project-context-workspace` | `/tsh-product-management:adding-project-context-workspace` | Creates a knowledge-base workspace with exactly one owner and its area-map row |
 | `orchestrating-business-analysis` | `/tsh-product-management:orchestrating-business-analysis` | Runs the workflow: the five gates, the delegation, the persistent writes, the Jira push |
 | `managing-domain-dictionaries` | `/tsh-product-management:managing-domain-dictionaries` | Harvest, Reconcile and Interview modes for the dictionary, checked by eleven review passes and reconciled against a live codebase without editing it |
-| `processing-workshop-transcripts` | `/tsh-product-management:processing-workshop-transcripts` | Raw transcript to a structured document — topics, decisions, action items, preserved quotes |
+| `processing-workshop-transcripts` | `/tsh-product-management:processing-workshop-transcripts` | Raw transcript to a structured document — topics, decisions, action items, preserved quotes — checked against the knowledge base when the project has one |
+| `preparing-refinement-agendas` | `/tsh-product-management:preparing-refinement-agendas` | A refinement or client meeting prepared as an agenda of decisions: what is settled, what the team settles first, and each decision the meeting must make, with a recommendation, in the order of the process |
 | `analyzing-discovery-context` | `/tsh-product-management:analyzing-discovery-context` | What is known, where it came from, and what is still missing — before committing to scope |
 | `extracting-epics-and-stories` | `/tsh-product-management:extracting-epics-and-stories` | Intent brief, epics as demonstrable vertical slices with a delivery contract, stories with source traceability |
-| `reviewing-backlog-quality` | `/tsh-product-management:reviewing-backlog-quality` | Twelve analysis passes over a domain model built from the tasks, as individually accept-or-reject suggestions |
+| `reviewing-backlog-quality` | `/tsh-product-management:reviewing-backlog-quality` | Thirteen analysis passes over a domain model built from the tasks, one of them judging how each acceptance criterion is written, as individually accept-or-reject suggestions |
+| `detecting-scope-changes` | `/tsh-product-management:detecting-scope-changes` | On a fixed-scope project, compares a refinement with the agreed scope frozen at a tag of the knowledge base and appends every difference to `docs/baseline/change-requests.md` as a proposed row — category, proposed verdict, proposed size, source trail — for people to decide |
 | `planning-delivery-roadmaps` | `/tsh-product-management:planning-delivery-roadmaps` | Markdown-only roadmap: client-facing outcome waves and internal coordination, linked by stable epic IDs |
 | `formatting-jira-issues` | `/tsh-product-management:formatting-jira-issues` | The benchmark template, the Gate 2 push, post-push verification, and Jira-to-local import |
 | `transcript-cleaner` (agent) | `@tsh-product-management:transcript-cleaner` | Cleans a transcript and returns it — haiku |
@@ -55,6 +58,8 @@ backlog instead.
 | `roadmap-planner` (agent) | `@tsh-product-management:roadmap-planner` | Reconciles stable epic identity and proposes the waves — opus, never fanned out |
 | `jira-formatter` (agent) | `@tsh-product-management:jira-formatter` | Applies the benchmark template and prepares verification diffs — haiku |
 | `terminology-extractor` (agent) | `@tsh-product-management:terminology-extractor` | Extracts term candidates from material and sweeps codebase identifiers for Reconcile mode — sonnet |
+| `project-context-librarian` (agent) | `@tsh-product-management:project-context-librarian` | Finds what a knowledge base says on a topic — what binds, what is open, what contradicts, what is missing — for `navigating-project-context` — sonnet |
+| `scope-change-detector` (agent) | `@tsh-product-management:scope-change-detector` | Compares one refinement with the frozen agreed scope and returns proposed change-request rows, writing nothing — for `detecting-scope-changes` — opus |
 
 The four entry points — `analyze-materials`, `explore-materials`,
 `domain-dictionary` and `initializing-project-context` — are `disable-model-invocation: true` — commands, not routing
@@ -67,6 +72,19 @@ every repository it connects, so an engineer or tester gets them without install
 anything — together with the rest of this plugin. A second hook protects what it writes
 there: an edit that would remove or change the `tsh:project-context` block in
 `CLAUDE.md` or `CLAUDE.local.md` is denied. It runs only for edits of those two files.
+A third hook keeps an agent's edits of a knowledge base in a write worktree: an Edit or
+Write in a person's clone of one is denied once the clone has a remote, and the denial
+names `writing-project-knowledge`. It acts only in a repository with a
+`.tsh-worktree-only` file at its root, which every knowledge base created by
+`initializing-project-context` has; any other repository is left alone, and a team that
+works on branches in its clone deletes the file. A file git ignores in the clone —
+its `.gitignore` or the person's own excludes — such as a business-analysis session's `specifications/`, goes through, and a
+new knowledge base's `.gitignore` lists that folder. A shell command that writes the file,
+such as `sed -i`, a redirect or `cp`, is not covered. The skills never write that way. A
+shell write that changes a committed file leaves the clone with uncommitted changes,
+which the sync reports on every read, and it stops updating the clone until they are
+gone; a new file written that way is not reported, and is read like any other, until the
+server adds a file at the same path.
 
 Release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -87,7 +105,10 @@ approval does not survive that.
 **Gate 2 is enforced, not merely stated.** The plugin ships a `PreToolUse` hook
 (`hooks/hooks.json`) that denies Atlassian write calls while the Gate 2 row is
 unapproved, and refuses to update an issue whose status is Done, Cancelled or PO
-APPROVE. It is active for anyone who installs the plugin, whichever way the
+APPROVE. The one exception is a Done or PO APPROVE issue whose block carries an
+`h2. Changelog` section and that the approved Gate 2 row lists as an item of its own,
+`reopen <KEY>`, at its end, and then only for an edit, a transition or a new comment; a
+Cancelled issue is never written. It is active for anyone who installs the plugin, whichever way the
 workflow is entered — including a direct
 `/tsh-product-management:formatting-jira-issues` that never touches the
 orchestrator. An approval is scoped: the Gate 2 row names its target project key

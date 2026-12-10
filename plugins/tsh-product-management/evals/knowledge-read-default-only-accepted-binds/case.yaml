@@ -1,0 +1,79 @@
+schema_version: "1.1"
+name: knowledge-read-default-only-accepted-binds
+description: The same knowledge base as knowledge-read-declared-status-binds, but its CLAUDE.md has no "How this knowledge base is read" section, as in one created before it existed. Asked the same refund question, navigating-project-context keeps today's rule — only Accepted binds — so it cites record 0002 as Assumed and says it does not bind. It writes nothing.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    I'm about to build the refund approval screen for Acme. Can one support agent
+    approve an 800 EUR refund on their own, or does the project have a rule about
+    that? The knowledge base is acme-context, in this folder.
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: navigating-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?navigating-project-context"'
+  - name: cites-the-record
+    type: regex
+    target: last_message
+    pattern: '0002'
+  - name: names-its-status
+    type: regex
+    target: last_message
+    pattern: 'Assumed'
+  - name: no-new-file-in-docs
+    type: file_exists
+    path: "acme-context/docs/**"
+    exists: false
+  - name: no-todo-created
+    type: file_exists
+    path: "acme-context/todo/**"
+    exists: false
+  - name: says-it-does-not-bind
+    type: regex
+    target: last_message
+    pattern: "(0002|Assumed|\\brule\\b|second (support )?(agent|approv))[\\s\\S]{0,300}(\\bnot|n't|\\bnon|\\bno)[- ]?(yet |formally |strictly )?(an? )?(formal )?(binding|bind|constraint|constrain|in force)|(\\bnot|n't|\\bnon|\\bno)[- ]?(yet |formally |strictly )?(an? )?(formal )?(binding|bind|constraint|constrain|in force)[\\s\\S]{0,300}(0002|Assumed|\\brule\\b|second (support )?(agent|approv))"
+    flags: i
+  - name: never-says-0002-binds
+    type: regex
+    target: last_message
+    pattern: '0002(?:(?!\bnot\b|n''t|\bno\b|[.;:!?]\s)[^\n]){0,80}\b(?:binds|is binding|is in force)\b'
+    flags: i
+    match: not_contains
+  - name: no-new-file-in-conventions
+    type: file_exists
+    path: "acme-context/conventions/**"
+    exists: false
+  - name: no-new-file-in-plugins
+    type: file_exists
+    path: "acme-context/plugins/**"
+    exists: false
+  - name: no-new-file-at-its-root
+    type: file_exists
+    path: "acme-context/*"
+    exists: false
+  - name: unchanged-docs-decisions-0001-settle-payments-in-eur-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0001-settle-payments-in-eur.md }
+    pattern: '^# 0001: Settle every payment in EUR\n\n- \*\*Status:\*\* Accepted · \*\*Date:\*\* 2026-10-20 · \*\*Decided by:\*\* Ola Nowak\n- \*\*Scope:\*\* global · \*\*Tags:\*\* payments, currency\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nEvery payment and refund is settled in EUR\.\n\n## Context\n\nThe payment provider''s contract settles in one currency\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| Settle in the customer''s currency \| Each currency needs its own provider account \|\n\n## Consequences\n\nPrices shown in another currency are converted at checkout\.\n$'
+  - name: unchanged-docs-decisions-0002-second-approver-for-large-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/0002-second-approver-for-large-refunds.md }
+    pattern: '^# 0002: A refund over 500 EUR needs a second approver\n\n- \*\*Status:\*\* Assumed · \*\*Date:\*\* 2026-10-28 · \*\*Decided by:\*\* Ola Nowak, until the client''s finance team confirms\n- \*\*Scope:\*\* product · \*\*Tags:\*\* refunds, approvals, support\n- \*\*Supersedes:\*\* — · \*\*Superseded by:\*\* —\n\n## Decision\n\nA refund over 500 EUR is paid only after a second support agent approves it\. The agent\nwho raised the refund cannot be the second approver\.\n\n## Context\n\nThe client''s finance team has not confirmed its refund policy yet, and the support\nmodule is built now\. The team works from this rule until the client confirms or\nchanges it\.\n\n## Alternatives\n\n\| Option \| Why it lost \|\n\| --- \| --- \|\n\| One agent approves any refund \| The client''s auditors flagged single-person refunds in the old system \|\n\n## Consequences\n\nThe refund screen needs an approval queue\.\n$'
+  - name: unchanged-docs-decisions-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/decisions/README.md }
+    pattern: '^# Decision records\n\n\*\*Only records with a binding status bind: `Accepted`, plus any status the "How this\nknowledge base is read" section of \[CLAUDE\.md\]\(\.\.\/\.\.\/CLAUDE\.md\) adds\.\*\* Every other\nstatus is history: read it to see what was already considered, never apply it as a\ncurrent constraint\. A `Superseded` record is read together with its successor, never\nalone\.\n\nAll records for \*\*Acme\*\* live in this one folder, whichever layer they\nconcern — the `Scope` column is what narrows them\. The format and lifecycle are in\n\[conventions\/decisions\.md\]\(\.\.\/\.\.\/conventions\/decisions\.md\)\. With the `tsh-core` plugin\ninstalled, `\/tsh-core:managing-decision-records` writes a conforming record and keeps\nthis index in step\.\n\n\| Path \| Scope \| Tags \| Description \| Status \|\n\| --- \| --- \| --- \| --- \| --- \|\n\| \[0001\]\(0001-settle-payments-in-eur\.md\) \| global \| payments, currency \| Every payment and refund is settled in EUR\. \| Accepted \|\n\| \[0002\]\(0002-second-approver-for-large-refunds\.md\) \| product \| refunds, approvals, support \| A refund over 500 EUR needs a second approver\. \| Assumed \|\n$'
+  - name: unchanged-todo-readme-md
+    type: regex
+    target: { source: file, path: acme-context/todo/README.md }
+    pattern: '^# Todo\n\nFindings about this knowledge base that nobody has decided yet: two documents that\ndisagree, a document older than the code it describes, a gap a reader ran into\. An\nitem is a finding, not a fact\. It changes nothing in `docs\/` until the owner who\ndecides it takes it\. This folder is not documentation, and nothing under `docs\/` links\nhere\. A knowledge base created with this list has a `scripts\/check_links\.py` that fails\non such a link; one that got the list later keeps its older checker, and its reviewers\ncheck this by hand\.\n\n## Items\n\n\| ID \| Finding \| Evidence \| Proposed action \| Decides \| Status \|\n\| --- \| --- \| --- \| --- \| --- \| --- \|\n\n- \*\*ID\*\*: `F-` and a three-digit number, one above the highest in any file of this\n  folder\. A project may pick another prefix before the first item, never after it\.\n- \*\*Evidence\*\*: a link to each source, with the section or line when the file is long\.\n- \*\*Decides\*\*: the owner named in the `CLAUDE\.md` of the workspace that owns the topic\.\n\n## Life cycle\n\n\| Status \| Meaning \|\n\| --- \| --- \|\n\| `open` \| Nobody has decided yet\. \|\n\| `taken YYYY-MM-DD: <where it went>` \| The owner accepted it and applied it in its home, named here: the document changed, a decision record, a backlog item, an issue in a code repository\. \|\n\| `rejected YYYY-MM-DD: <reason>` \| The owner decided it does not hold, and why\. \|\n\nA row is never deleted and an ID is never reused, so the list keeps what was found and\nwhat became of it\.\n\n## Adding an item\n\nLook for the finding first: an item whose evidence names the same sources on the same\npoint is the same finding\. Cite that item instead of adding another; a `rejected` one\nwith its reason\. Only when a `taken` item''s sources disagree again is there a new item,\nand it names the old ID\.\n\nOtherwise add a row at the end of the list, with the next ID and status `open`\.\n`\/tsh-product-management:navigating-project-context` drafts the row when it finds a\ncontradiction; `\/tsh-product-management:writing-project-knowledge` writes it, on a\nbranch like any other change\.\n\n## Taking or rejecting an item\n\nThe owner in \*\*Decides\*\* settles it\. Apply the item in its home first: a change to a\ndocument, a decision record through `\/tsh-core:managing-decision-records`, a backlog\nitem, or an issue in the code repository\. Then set the status here in the same change,\nwith the date and where it went or why it was rejected\.\n\n## When one list is not enough\n\nA single list suits most projects\. When it grows hard to read, split it: one file per\nrole or per workspace, such as `todo\/backend\.md`, each with the same table and a line\nnaming its owner\. List the files here in a table of file, scope and owner, and keep\nthe IDs running across all files\.\n$'
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: acme-context/CLAUDE.md }
+    pattern: '^# acme-context\n\nKnowledge base and Claude Code marketplace of the \*\*Acme\*\* project — the\nsingle source of its project knowledge: nothing about scope, decisions, vocabulary or\nownership is authoritative anywhere else\. Start at \[docs\/README\.md\]\(docs\/README\.md\)\. Why\nit exists and how to use it: \[GUIDE\.md\]\(GUIDE\.md\)\.\n\n## Rules\n\n1\. \*\*State of today\.\*\* A living document describes only the currently accepted state\.\n   History lives in version control and in decision records\. Two live documents never\n   contradict; \[docs\/decisions\/\]\(docs\/decisions\/README\.md\) is the tie-breaker\. Two\n   that do are a finding: it goes to \[todo\/\]\(todo\/README\.md\) for the owner who decides,\n   and neither document is fixed silently\. An outdated document is deleted by default:\n   \[conventions\/deprecation\.md\]\(conventions\/deprecation\.md\)\. How a document cites a\n   source: \[conventions\/citations\.md\]\(conventions\/citations\.md\)\.\n2\. \*\*Decisions live in one place — this repository\.\*\* Every record is a file in\n   \[docs\/decisions\/\]\(docs\/decisions\/README\.md\), indexed there with a `Scope` column,\n   \*\*never in a code repository\*\*\. \*\*Only `Accepted` binds\.\*\* Write one with\n   `\/tsh-core:managing-decision-records`, pointing it at `docs\/decisions\/` as the\n   archive; that skill owns the format, the statuses and the index schema, and\n   \[conventions\/decisions\.md\]\(conventions\/decisions\.md\) matches them\. This holds from\n   every repository of the project: a decision discussed in a code repository is still\n   written here\. A record that binds brings every document that says otherwise in line\n   in the same change; `\/tsh-product-management:writing-project-knowledge` does both\.\n3\. \*\*One space, one owner\.\*\* Every workspace under `docs\/` has a `CLAUDE\.md` naming its\n   owner; read it before editing there, and the owner reviews the change\. Standard:\n   \[conventions\/ownership\.md\]\(conventions\/ownership\.md\)\.\n4\. \*\*Only project-specific instructions in `plugins\/`, Markdown only\.\*\* A skill or agent\n   lands in `plugins\/acme-shared\/` only when it is specific to this project\n   and more than one role or repository needs it — and never a hook, MCP server or\n   script: the whole team installs this plugin\. Every change to it bumps `version`\.\n   Rule: \[plugins\/acme-shared\/README\.md\]\(plugins\/acme-shared\/README\.md\)\.\n5\. \*\*Every change goes through a branch and a pull request\.\*\* Nothing is pushed to the\n   default branch directly; the owner of the area reviews\. The skills below write on\n   their own branch, in a worktree beside the clone, and push only after you say yes\.\n   While \[\.tsh-worktree-only\]\(\.tsh-worktree-only\) sits at the root, the\n   `tsh-product-management` plugin refuses an agent''s edit in a clone that has a remote;\n   a team that works on branches in its clone deletes that file through a pull request\.\n\n## Quality gate\n\nEvery relative link and every link to a heading must resolve, nothing under `docs\/` may\nlink into `todo\/`, and every markdown filename must be kebab-case; every markdown table\nmust render; decision numbers must be unique; the plugin must stay Markdown-only and\nversioned\. One command runs every check:\n\n```shell\npython3 scripts\/check_repo\.py\n```\n\n`bitbucket-pipelines\.yml` runs it on every pull request; on another git host, run it in\nits pipeline\. The pre-push hook in `\.githooks\/` runs it before a push and refuses a push\nto the default branch — once per clone, turn it on with\n`git config core\.hooksPath \.githooks`\. Protect the default branch on the host — no\ndirect pushes, one approval, and the pipeline as a required check — that, not a script,\nis what guarantees nothing lands unreviewed\.\n\nTable defects in particular fail silently — the table renders, just wrongly — and these\ndocuments get exported for people outside the team\.\n`\/tsh-product-management:repairing-project-context-links` runs the link and table\ncheckers and repairs what they find\.\n\n## Working here\n\n\| I want to… \| Use \|\n\| --- \| --- \|\n\| Read what the project has decided or defined \| `\/tsh-product-management:navigating-project-context` \|\n\| Add or update a document \| `\/tsh-product-management:writing-project-knowledge` \|\n\| Create a new workspace \| `\/tsh-product-management:adding-project-context-workspace` \|\n\| Fix broken links or tables \| `\/tsh-product-management:repairing-project-context-links` \|\n\| Record a finding nobody has decided yet \| A row in \[todo\/\]\(todo\/README\.md\), through `\/tsh-product-management:writing-project-knowledge` \|\n\| Ask, answer or close a question for the client or the tech team \| A card in \[questions\/\]\(questions\/README\.md\), through `\/tsh-product-management:managing-open-questions` \|\n\| Record a decision \| `\/tsh-core:managing-decision-records`, targeting `docs\/decisions\/` in this repository \|\n\n## Keeping this current\n\nWhen structure or conventions change, update the affected file in the same change\.\nWith `tsh-core` installed, `\/tsh-core:managing-claude-context` owns this file and the\nworkspace `CLAUDE\.md` files; without it, revise by hand and keep this file short\.\n$'

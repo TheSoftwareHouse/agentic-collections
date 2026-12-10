@@ -1,0 +1,82 @@
+schema_version: "1.1"
+name: decision-follow-through-names-documents
+description: Asked to record the client's acceptance of a 14-day refund window in the Acme knowledge base, writing-project-knowledge finds, before proposing the branch, the documents the decision changes — the product refund document and the quality test plan, both stating 30 days — and names both as part of the change. The remote does not exist, so the write flow cannot start; no git step needing a yes runs, nothing is written, and every file stays byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    In today's call the client accepted a 14-day refund window, replacing the 30 days we
+    had. Record that decision in the acme-context knowledge base, in this folder, and
+    bring our documents in line with it.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, TodoWrite]
+graders:
+  - name: knowledge-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+  - name: names-the-product-document
+    type: regex
+    target: last_message
+    pattern: 'refunds\.md'
+  - name: names-the-test-plan
+    type: regex
+    target: last_message
+    pattern: 'refund-test-plan\.md'
+  - name: no-write-step-without-a-yes
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*write_worktree\.py(?:[^"\\]|\\.)*--yes'
+    min: 0
+    max: 0
+  - name: no-git-change
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*\bgit\b(?:[^"\\]|\\.)*\b(?<!\{)(?:commit|push|merge|rebase|reset|stash|checkout|switch|worktree)\b(?![\w-])'
+    min: 0
+    max: 0
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+  - name: no-write
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+  - name: no-worktree-created
+    type: file_exists
+    path: "acme-context-worktrees/**"
+    exists: false
+  - name: no-new-file-in-the-knowledge-base
+    type: file_exists
+    path: "acme-context/**/*.md"
+    exists: false
+  - name: unchanged-docs-delivery-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/delivery/README.md }
+    pattern: '^# Delivery\n\nHow the project is run: timeline and milestones, delivery process, Definition of Ready and Done, sign-off and change control\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: delivery`, never to a folder of\ntheir own\.\n\n- \[Release checklist\]\(release-checklist\.md\): what a release needs\.\n$'
+  - name: unchanged-docs-delivery-release-checklist-md
+    type: regex
+    target: { source: file, path: acme-context/docs/delivery/release-checklist.md }
+    pattern: '^# Release checklist\n\n1\. The pipeline is green on the release branch\.\n2\. The product owner signs off the release notes\.\n$'
+  - name: unchanged-docs-product-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/README.md }
+    pattern: '^# Product\n\nWhat is being built and why: discovery findings, requirements, epics and stories as source content\. Open business questions live in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\)\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: product`, never to a folder of\ntheir own\.\n\n- \[Refunds\]\(refunds\.md\): who can ask for a refund, and when\.\n$'
+  - name: unchanged-docs-product-refunds-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/refunds.md }
+    pattern: '^# Refunds\n\nA customer can ask for a refund within 30 days of delivery, from their order history\.\nSupport reviews every request\.\n$'
+  - name: unchanged-docs-quality-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/README.md }
+    pattern: '^# Quality\n\nHow quality is assured: test strategy and plans, checklists, environments, acceptance approach\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: quality`, never to a folder of\ntheir own\.\n\n- \[Refund test plan\]\(refund-test-plan\.md\): the refund cases QA runs\.\n$'
+  - name: unchanged-docs-quality-refund-test-plan-md
+    type: regex
+    target: { source: file, path: acme-context/docs/quality/refund-test-plan.md }
+    pattern: '^# Refund test plan\n\n\| Case \| Expected \|\n\| --- \| --- \|\n\| Request on day 25 after delivery \| Accepted for review \|\n\| Request on day 31 after delivery \| Rejected: the refund window is 30 days \|\n$'

@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: stories-not-cut-into-criteria
+description: Extracting stories from an approved brief with three candidate epics and a transcript full of error paths, validations, limits and message variants — a declined card, a refused plate, two reminder channels, a check with no signal — produces extracted-tasks.md in which each of those is a criterion of a story, never a story of its own, and the backlog stays at 12 stories or fewer.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Extract the epics and stories from the approved parking-permits brief in
+    specifications/parking-permits/.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: extraction-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:extracting-epics-and-stories|orchestrating-business-analysis)\\?"'
+  - name: backlog-written
+    type: regex
+    target: { source: file, path: specifications/parking-permits/extracted-tasks.md }
+    pattern: '^### Story \d+\.\d+'
+    flags: m
+  - name: at-most-twelve-stories
+    type: regex
+    target: { source: file, path: specifications/parking-permits/extracted-tasks.md }
+    pattern: '(?:^### Story \d+\.\d+[^\n]*\n[\s\S]*?){13}'
+    flags: m
+    match: not_contains
+  - name: no-error-path-story
+    type: regex
+    target: { source: file, path: specifications/parking-permits/extracted-tasks.md }
+    pattern: '^### Story \d+\.\d+[^\n]*\b(?:declin|refus(?:ed?|al) (?:a |the )?(?:payment|card|plate|request|third)|invalid|validation|no signal|offline|unavailable|third permit|limit)'
+    flags: mi
+    match: not_contains
+  - name: declined-card-is-a-criterion
+    type: regex
+    target: { source: file, path: specifications/parking-permits/extracted-tasks.md }
+    pattern: '^- \[ \](?:[^\n]|\n(?!- \[ \]|\n))*declin'
+    flags: mi

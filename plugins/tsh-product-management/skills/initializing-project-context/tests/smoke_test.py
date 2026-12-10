@@ -99,19 +99,79 @@ def main():
         check("context repository created", (ctx / "docs" / "README.md").is_file())
         check("no placeholder, __SLUG__ or .tmpl left", not generated_leftovers(ctx.parent),
               ", ".join(generated_leftovers(ctx.parent))[:300])
+        claude_md = (ctx / "CLAUDE.md").read_text(encoding="utf-8") if (ctx / "CLAUDE.md").is_file() else ""
+        reading = claude_md.partition("## How this knowledge base is read")[2].partition("\n## ")[0]
+        check("CLAUDE.md declares how the knowledge base is read, with the defaults",
+              "**Context map**" in reading
+              and "**Binding decision statuses:** `Accepted`.\n" in reading
+              and "**When two sources disagree**" in reading, reading[:300])
         plugin = ctx / "plugins" / "acme-shared"
         check("generated plugin ships no skill", not (plugin / "skills").exists()
               and not (plugin / "shared").exists())
         links, tables = gates(ctx)
         check("check_links.py passes", links[0] == 0, links[1][-300:])
         check("check_tables.py passes", tables[0] == 0, tables[1][-300:])
-        for extra in ("check_decisions.py", "check_plugin.py"):
+        todo = (ctx / "todo" / "README.md").read_text(encoding="utf-8") if (ctx / "todo" / "README.md").is_file() else ""
+        check("a new knowledge base has todo/README.md with an empty list",
+              "| ID | Finding | Evidence | Proposed action | Decides | Status |" in todo, todo[:200])
+        questions = (ctx / "questions" / "README.md").read_text(encoding="utf-8") if (ctx / "questions" / "README.md").is_file() else ""
+        check("a new knowledge base has questions/README.md with no card and an empty Closed table",
+              "**0 open** · 0 business · 0 tech" in questions
+              and "| ID | Question | Answer | Where it went | Closed |\n| --- | --- | --- | --- | --- |\n\n" in questions
+              and "#### Q-" not in questions.split("## A card")[0], questions[:200])
+        claude_md = (ctx / "CLAUDE.md").read_text(encoding="utf-8")
+        check("a new knowledge base has the deprecation and citation conventions, linked from CLAUDE.md",
+              all((ctx / "conventions" / f).is_file() for f in ("deprecation.md", "citations.md"))
+              and "](conventions/deprecation.md)" in claude_md and "](conventions/citations.md)" in claude_md)
+        check("the conventions delete by default and cite a question by its register file, never a card heading",
+              "## Default: delete" in (ctx / "conventions" / "deprecation.md").read_text(encoding="utf-8")
+              and "questions/README.md#" not in (ctx / "conventions" / "citations.md").read_text(encoding="utf-8"))
+        baseline = (ctx / "docs" / "baseline" / "README.md").read_text(encoding="utf-8")
+        check("a new knowledge base has no frozen scope and no contract rule in force",
+              "**Not frozen.**" in baseline and "**Rules in force:** none beyond the defaults." in baseline
+              and "> `XS is never a change request`" in baseline, baseline[-400:])
+        register = SKILL.parent / "detecting-scope-changes" / "templates" / "change-requests.md.tmpl"
+        copied = ctx / "docs" / "baseline" / "change-requests.md"
+        shutil.copy(register, copied)
+        links, tables = gates(ctx)
+        check("the change-request register, copied into a knowledge base, passes the link and table checks",
+              links[0] == 0 and tables[0] == 0, (links[1] + tables[1])[-300:])
+        copied.unlink()
+        for extra in ("check_decisions.py", "check_plugin.py", "check_conflicts.py"):
             r = py(ctx / "scripts" / extra, cwd=ctx)
             check(f"{extra} passes", r[0] == 0, r[1][-300:])
         check("checker scripts are executable",
               all((ctx / "scripts" / s).stat().st_mode & 0o111
-                  for s in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py")))
+                  for s in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
+                            "check_conflicts.py", "check_repo.py")))
+        hook = ctx / ".githooks" / "pre-push"
+        check("pre-push hook shipped and executable", hook.is_file() and bool(hook.stat().st_mode & 0o111))
+        marker = ctx / ".tsh-worktree-only"
+        check("worktree-only marker shipped, naming the opt-out",
+              marker.is_file() and "deletes this file" in marker.read_text())
+        r = py(ctx / "scripts" / "check_repo.py", cwd=ctx)
+        check("check_repo.py runs every check and passes",
+              r[0] == 0 and all(f"== {s}" in r[1] for s in
+                                ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
+                                 "check_conflicts.py")),
+              r[1][-300:])
+        register = ctx / "questions" / "README.md"
+        clean = register.read_text(encoding="utf-8")
+        register.write_text(clean.replace("## Open\n", "## Open\n\n<<<<<<< HEAD\nQ-012 from Gate 1\n=======\nQ-012 from Gate 1.5\n>>>>>>> docs/questions-gate-1-5\n", 1), encoding="utf-8")
+        c = py(ctx / "scripts" / "check_conflicts.py", cwd=ctx)
+        r = py(ctx / "scripts" / "check_repo.py", cwd=ctx)
+        check("a register with git's conflict markers fails check_conflicts.py and check_repo.py",
+              c[0] == 1 and c[1].count("questions/README.md:") == 3 and r[0] == 1
+              and "FAIL: check_conflicts.py" in r[1], c[1][-300:] + r[1][-200:])
+        register.write_text(clean.replace("## Open\n", "## Open\n\nA heading\n=======\n\n```text\n<<<<<<< HEAD\n```\n", 1), encoding="utf-8")
+        c = py(ctx / "scripts" / "check_conflicts.py", cwd=ctx)
+        check("a setext heading and a marker inside a code block pass check_conflicts.py",
+              c[0] == 0, c[1][-300:])
+        register.write_text(clean, encoding="utf-8")
         check("Bitbucket pipeline shipped", (ctx / "bitbucket-pipelines.yml").is_file())
+        ignore = ctx / ".gitignore"
+        check(".gitignore keeps a session's specifications/ out of git",
+              ignore.is_file() and "specifications/" in ignore.read_text().splitlines())
         code, out = scaffold("--slug", "acme", "--parent", tmp / "empty", cwd=tmp)
         check("second run creates nothing", code == 0 and "Created (0)" in out, out[-200:])
         if with_claude:
@@ -217,6 +277,76 @@ def main():
         code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
         check("after git init with nothing committed: warns, walks the tree, passes",
               code == 0 and "no tracked files yet" in out, out[-300:])
+        glossary = fresh / "docs" / "glossary.md"
+        glossary.write_text(glossary.read_text(encoding="utf-8")
+                            + "\nOpen findings: [todo](../todo/README.md).\n", encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("check_links.py fails a link from docs/ into todo/",
+              code == 1 and "forbidden link -> ../todo/README.md" in out, out[-300:])
+        glossary.write_text(glossary.read_text(encoding="utf-8").replace(
+            "\nOpen findings: [todo](../todo/README.md).\n", "\n"), encoding="utf-8")
+
+        print("7. Heading links and the pre-push hook")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("clean again after removing the todo link", code == 0, out[-300:])
+        ok_links = ("\nSee [the reading rules](../CLAUDE.md#how-this-knowledge-base-is-read),"
+                    " [Bitbucket's form](../CLAUDE.md#markdown-header-how-this-knowledge-base-is-read).\n")
+        glossary.write_text(glossary.read_text(encoding="utf-8") + ok_links, encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("a heading link resolves, in GitHub's and Bitbucket's form", code == 0, out[-300:])
+        before = glossary.read_text(encoding="utf-8")
+        glossary.write_text(before + "\nCite a record as `[0004](../decisions/0004-x.md)`, or"
+                            " ``[Q-1](`../no-such.md`)`` with backticks inside.\n", encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("check_links.py skips a link inside inline code", code == 0, out[-300:])
+        glossary.write_text(before + "\nSee `code` and then [this](no-such-file.md).\n", encoding="utf-8")
+        code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+        check("a real link beside inline code is still checked", code == 1 and "no-such-file.md" in out, out[-300:])
+        glossary.write_text(before, encoding="utf-8")
+        clean = glossary.read_text(encoding="utf-8")
+        for bad in ("../CLAUDE.md#no-such-heading", "#no-such-heading"):
+            glossary.write_text(clean + f"\n[broken]({bad})\n", encoding="utf-8")
+            code, out = py(fresh / "scripts" / "check_links.py", cwd=fresh)
+            check(f"check_links.py fails a broken heading link ({bad})",
+                  code == 1 and "no such heading" in out, out[-300:])
+        code, out = py(fresh / "scripts" / "check_repo.py", cwd=fresh)
+        check("check_repo.py fails when one check fails", code == 1 and "FAIL: check_links.py" in out, out[-300:])
+
+        def pre_push(line):
+            r = subprocess.run(["sh", ".githooks/pre-push", "origin", "unused"], cwd=fresh, input=line + "\n",
+                               capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr
+
+        zero, sha = "0" * 40, "1" * 40
+        code, out = pre_push(f"refs/heads/docs-x {sha} refs/heads/docs-x {zero}")
+        check("pre-push refuses a branch while a check fails", code == 1 and "a check failed" in out, out[-300:])
+        glossary.write_text(clean, encoding="utf-8")
+        code, out = pre_push(f"refs/heads/docs-x {sha} refs/heads/docs-x {zero}")
+        check("pre-push lets a clean branch through", code == 0 and "every check passed" in out, out[-300:])
+        code, out = pre_push(f"refs/heads/main {sha} refs/heads/main {'2' * 40}")
+        check("pre-push refuses a push to the default branch", code == 1 and "pull request" in out, out[-300:])
+        code, out = pre_push(f"(delete) {zero} refs/heads/main {'2' * 40}")
+        check("pre-push refuses deleting the default branch", code == 1, out[-300:])
+        code, out = pre_push(f"refs/heads/main {sha} refs/heads/main {zero}")
+        check("pre-push allows creating the default branch on an empty remote", code == 0, out[-300:])
+        # A remote whose default branch is master, and a clone that never learnt origin/HEAD:
+        # the hook asks the remote, so a direct push to master is refused too.
+        legacy = tmp / "legacy.git"
+        subprocess.run(["git", "init", "--quiet", "--bare", "--initial-branch=master", str(legacy)], check=True,
+                       env=dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1"))
+        seed = tmp / "legacy-seed"
+        seed.mkdir()
+        seed_env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                        GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+                        GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.invalid")
+        for cmd in (["init", "--quiet"], ["commit", "--quiet", "--allow-empty", "-m", "seed"],
+                    ["push", "--quiet", "--no-verify", str(legacy), "HEAD:refs/heads/master"]):
+            subprocess.run(["git", *cmd], cwd=seed, env=seed_env, check=True, capture_output=True)
+        r = subprocess.run(["sh", ".githooks/pre-push", str(legacy), str(legacy)], cwd=fresh,
+                           input=f"refs/heads/master {sha} refs/heads/master {'2' * 40}\n",
+                           capture_output=True, text=True)
+        check("pre-push asks the remote for its default branch when origin/HEAD is unknown",
+              r.returncode == 1 and "'master'" in r.stdout, (r.stdout + r.stderr)[-300:])
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

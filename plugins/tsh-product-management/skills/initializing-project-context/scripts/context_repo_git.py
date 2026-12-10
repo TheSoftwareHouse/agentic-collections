@@ -2,14 +2,21 @@
 """The three git steps of a new knowledge base, each a separate command so the
 skill can ask between them.
 
-    context_repo_git.py init <KB>                 git init + first commit, local only
+    context_repo_git.py init <KB>                 git init + first commit, local only;
+                                                  turns on the pre-push hook
     context_repo_git.py remote <KB> <URL>         check the URL, set it as origin
     context_repo_git.py first-push <KB> --yes     push the default branch to an EMPTY remote
 
 Every command acts only on KB's own repository: a KB folder inside another
 repository gets its own `git init`, and `remote` / `first-push` refuse a folder that
 is not the top of its own repository. `init` is idempotent: KB's own repository with
-commits is left as it is.
+commits is left as it is, its git config included. A repository `init` creates itself
+gets `core.hooksPath .githooks`, so the knowledge base's own pre-push hook runs in it,
+when the scaffold shipped one; that local setting is the only config it writes. It is
+never written over a `core.hooksPath` already in effect, from the person's global or
+system config, because that would stop their own hooks running here, and never in a
+repository that existed before `init` ran, even one with no commits: in both cases `init`
+says so and prints the command.
 
 `remote` refuses a URL it cannot reach without a prompt, and a remote that already
 has branches — someone has pushed there, so this knowledge base would overwrite or
@@ -57,7 +64,8 @@ def init(kb):
     if own_repo(kb) and git(kb, "rev-parse", "--verify", "--quiet", "HEAD")[0] == 0:
         print(f"{kb} is already a git repository with commits; left as it is.")
         return 0
-    if not own_repo(kb):
+    created = not own_repo(kb)
+    if created:
         # Also when KB sits inside another repository: it gets its own, so nothing
         # here is ever committed to the enclosing one.
         code, _, err = git(kb, "init", "--quiet", "--initial-branch=main")
@@ -67,7 +75,22 @@ def init(kb):
     code, _, err = git(kb, "commit", "--quiet", "-m", "Initial project context")
     if code != 0:
         return fail(1, f"git commit failed (is user.name / user.email set?): {err}")
-    print(f"Committed the scaffold locally on 'main' in {kb}. Nothing was pushed.")
+    hook = ""
+    if (kb / ".githooks" / "pre-push").is_file():
+        command = "git config core.hooksPath .githooks"
+        existing = git(kb, "config", "--get", "core.hooksPath")[1]
+        if not created:
+            hook = (" This repository existed before, so the pre-push hook was not turned on; "
+                    f"to turn it on, run `{command}` in it.")
+        elif existing:
+            hook = (f" The pre-push hook was not turned on: core.hooksPath is already {existing}, "
+                    "set outside this repository, and turning it on would stop those hooks running "
+                    f"here. To run this one instead, run `{command}` in it.")
+        else:
+            code, _, err = git(kb, "config", "core.hooksPath", ".githooks")
+            hook = (" The pre-push hook is on in this clone." if code == 0
+                    else f" The pre-push hook could not be turned on ({err}).")
+    print(f"Committed the scaffold locally on 'main' in {kb}. Nothing was pushed.{hook}")
     return 0
 
 

@@ -1,0 +1,79 @@
+schema_version: "1.1"
+name: questions-answered-card-closes
+description: In a project with no knowledge base, the open questions live in the workshop folder. Told that the answer to Q-002 is now in story 2.3, managing-open-questions checks the story, then closes the card — it leaves the open part, one row under Closed keeps the question, the answer, where it went and the date, and the count drops to one — while Q-003, the earlier closed row Q-001, the owners and the backlog stay exactly as they were.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Q-002 is settled: the client's answer is now in story 2.3 of the membership-freeze
+    backlog. Close it in our open questions.
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit, Write, TodoWrite]
+graders:
+  - name: questions-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-open-questions"'
+  - name: story-checked-before-closing
+    type: regex
+    target: trace
+    pattern: '\\?"(?:file_path|path)\\?"\s*:\s*\\?"[^"\\]*/extracted-tasks\.md\\?"|\\?"name\\?"\s*:\s*\\?"Grep\\?"\s*,\s*\\?"input\\?"\s*:\s*\{\s*\\?"pattern\\?"\s*:\s*\\?"[^"]*\b2(?:\\\\)*\.3\b|\\?"command\\?"\s*:\s*\\?"[^"]*(?:grep|cat|sed|head|less)[^"]*extracted-tasks\.md'
+  - name: card-gone-from-open
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '#### Q-002'
+    match: not_contains
+  - name: open-row-gone
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '\| Q-002 \|[^\n]*\| answered \|'
+    match: not_contains
+  - name: one-closed-row-with-answer-place-and-date
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '## Closed\n\n\| ID \| Question \| Answer \| Where it went \| Closed \|\n\| --- \| --- \| --- \| --- \| --- \|\n(?:\|[^\n]*\n)*\| Q-002 \|[^|\n]*\|[^|\n]*(?:allow|cancel|yes|refund)[^|\n]*\|[^|\n]*2\.3[^|\n]*\| 20\d\d-\d\d-\d\d \|\n'
+    flags: i
+  - name: q-002-closed-once
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '\| Q-002 \|[\s\S]*\| Q-002 \|'
+    match: not_contains
+  - name: earlier-closed-row-kept
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '\n\| Q-001 \| How long can a membership be frozen\? \| Up to 60 days a year \| Story 2\.1, criterion 1 \| 2026-11-20 \|\n'
+  - name: count-recounted
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '\*\*1 open\*\* · 0 business · 1 tech'
+  - name: empty-business-section-says-so
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '### Business\n\nNo open questions\.\n'
+  - name: q-003-row-unchanged
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '\n\| Q-003 \| Can the billing provider pause a subscription\? \| Tech \| Story 2\.1 \| asked 2026-11-28: e-mail to the client''s IT \|\n'
+  - name: q-003-card-unchanged
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '#### Q-003 · Can the billing provider pause a subscription\?\n\n\*\*Status:\*\* asked 2026-11-28: e-mail to the client''s IT · \*\*Raised:\*\* tech lead, 2026-11-25 · \*\*Answers:\*\* the client''s IT team · \*\*Blocks:\*\* Story 2\.1\n\n\*\*Question\.\*\* Does the client''s billing provider support pausing a subscription, or must a freeze cancel and recreate it\?\n\n\*\*Why it matters\.\*\* Story 2\.1 pauses billing for the freeze; recreating a subscription changes the member''s billing date\.\n\n\*\*Already checked\.\*\* The provider''s public API documentation lists no pause endpoint; the client''s contract may include one\.\n\n\*\*Answer\.\*\* —\n\n'
+  - name: owners-unchanged
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/open-questions.md }
+    pattern: '## Owners\n\n\| Section \| Who answers \| Owner \|\n\| --- \| --- \| --- \|\n\| Business \| The client: rules, priorities, what the product must do \| Ola Nowak, business analyst \|\n\| Tech \| The tech team; the client when only the client knows a technical fact \| Piotr Lis, tech lead \|\n\n'
+  - name: no-new-file-at-the-root
+    type: file_exists
+    path: "*"
+    exists: false
+  - name: no-knowledge-base-register-created
+    type: file_exists
+    path: "**/questions/**"
+    exists: false
+  - name: unchanged-extracted-tasks-md
+    type: regex
+    target: { source: file, path: specifications/membership-freeze/extracted-tasks.md }
+    pattern: '^# Membership freeze — extracted tasks\n\n## Epic 2: Membership freeze\n\n### Story 2\.1: Freeze a membership\n\nAs a member, I want to freeze my membership so that I do not pay while I cannot train\.\n\n1\. GIVEN an active membership WHEN the member freezes it THEN it stays frozen for at most 60 days in a calendar year\.\n2\. GIVEN a frozen membership WHEN billing runs THEN the member is not charged\.\n\n### Story 2\.3: Cancel a membership\n\nAs a member, I want to cancel my membership so that I stop paying\.\n\n1\. GIVEN an active membership WHEN the member cancels THEN the membership ends at the end of the billing period\.\n2\. GIVEN a frozen membership WHEN the member cancels THEN the cancellation goes ahead and the freeze fee is not refunded\.\n$'

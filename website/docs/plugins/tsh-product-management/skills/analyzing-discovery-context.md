@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/skills/analyzing-discovery-context/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "97e1cdff131b59d29619da93e4e3422adb01f13950a87740322ed82a5192881b"
+sources_hash: "26d53ff8532ddd681b376da3a65f9d328eba68d52b1236ff66a45450a3ba90f3"
 ---
 
 # Analyzing Discovery Context
@@ -35,7 +35,7 @@ Builds the picture the rest of the workflow depends on: what is already known, w
 2. Find the available sources: which task and knowledge tools the session has (Jira and Confluence through Atlassian, plus whatever else is connected) and whether a project baseline exists.
 3. Gather from every source, exhausting the supplied materials before asking the user anything.
 4. Identify the gaps and resolve them with the user.
-5. Write the report, following the skill's `research-report-example.md` exactly and keeping every section. One section is added: Term Candidates, which lists the terms and source-language forms found in the material and feeds [`/tsh-product-management:domain-dictionary`](/docs/plugins/tsh-product-management/skills/domain-dictionary) next. The report records all findings, all sources, and every question with the answer it received.
+5. Write the report, following the skill's `research-report-example.md` exactly and keeping every section. One section is added: Term Candidates, which lists the terms and source-language forms found in the material and feeds [`/tsh-product-management:domain-dictionary`](/docs/plugins/tsh-product-management/skills/domain-dictionary) next. The report records all findings, all sources, and every question with the answer it received. A question still without an answer, one only the client or the tech team can give, is offered to the project's register through [`/tsh-product-management:managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions).
 
 ## What it produces
 
@@ -45,6 +45,7 @@ A research report with these sections: Task Details, Business Impact, Gathered I
 
 - [`processing-workshop-transcripts`](/docs/plugins/tsh-product-management/skills/processing-workshop-transcripts) runs first when the input includes a raw transcript.
 - [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories) consumes this context to draft the intent brief.
+- [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions) keeps the questions the report leaves unanswered.
 
 ## Source
 

@@ -16,10 +16,17 @@ sources:
   - plugins/tsh-product-management/skills/planning-delivery-roadmaps/SKILL.md
   - plugins/tsh-product-management/skills/formatting-jira-issues/
   - plugins/tsh-product-management/skills/managing-domain-dictionaries/SKILL.md
+  - plugins/tsh-product-management/skills/managing-open-questions/SKILL.md
+  - plugins/tsh-product-management/shared/asking-for-a-decision.md
+  - plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/check_backlog.py
+  - plugins/tsh-product-management/skills/formatting-jira-issues/scripts/compare_with_jira.py
+  - plugins/tsh-product-management/skills/preparing-refinement-agendas/SKILL.md
+  - plugins/tsh-product-management/skills/detecting-scope-changes/SKILL.md
+  - plugins/tsh-product-management/agents/scope-change-detector.md
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "18e6d8552c983e59ef3e8eb8e69787bec693bad3c157a8c7a45ad3ae1e971ccb"
+sources_hash: "4538d6d685ee6951225c4186ff839937390384070c8fadad87aaaf64f3029c0c"
 ---
 
 # Business analysis
@@ -66,22 +73,28 @@ The main conversation runs every skill in the procedure and keeps every user-fac
 
 Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearch` and `WebFetch`). They write no files, ask nobody anything, and reach neither Jira nor a design tool: the orchestrator fetches Jira payloads and Figma extracts itself and passes them into the prompt, along with the Protected Status Policy whenever existing tasks are in play. BA work is never sent to `general-purpose`, `Explore` or any other agent.
 
-**Parallelism is suggested, not automatic.** The orchestrator evaluates the volume — several independent sources, three or more substantial documents, a long transcript, a large backlog for review — proposes how many workers and why, and waits for confirmation. Confirmed parallel calls go out in a single message, at most five workers at once. Extraction fans out one `backlog-extractor` per epic, or two or three small epics per worker; the orchestrator merges the results, renumbers them and writes the file. Roadmap planning never fans out: reconciliation needs the whole epic set in one context.
+**Parallelism is the default when the volume calls for it.** The orchestrator evaluates the volume — several independent sources, three or more substantial documents, a long transcript, a large backlog for review — says in one line how many workers it starts and why, and starts them without asking: how many helpers to run is a technical choice, not a decision for the user. Parallel calls go out in a single message, at most five workers at once. Extraction fans out one `backlog-extractor` per epic, or two or three small epics per worker; the orchestrator merges the results, folds a story that fails the story test into the one it belongs to, renumbers them and writes the file. Roadmap planning never fans out: reconciliation needs the whole epic set in one context.
 
 ## Step by step
 
-1. **Create the gate ledger** at `specifications/<workshop-name>/.gates.md`.
+1. **Create the gate ledger** at `specifications/<workshop-name>/.gates.md`. Each gate records in it the sources it relied on, with their last change and the day they were read; a resumed session first reports anything newer, and stops to ask which gate to reopen when it changes the scope. After each gate the workflow offers a fresh session with the line that resumes it.
 2. **Process the transcript** when raw discussion material is supplied: topics, decisions, action items, open questions and exact quotes, saved as `cleaned-transcript.md`. Skipped for structured notes or direct requirements.
 3. **Analyse the remaining materials and the baseline** — designs, PDFs (read with `Read`), other documents, and `specifications/projects/<project-name>/task-baseline.md` if it exists. This phase most often justifies parallel workers. A project domain dictionary is consumed as canonical terms when present; otherwise the orchestrator suggests `/tsh-product-management:domain-dictionary`.
 4. **Draft the intent brief** — goal, in scope, out of scope, actors, likely epic candidates, baseline overlap, open questions — and run **Gate 0**.
-5. **Extract epics and stories** from the approved brief. Each epic is a demonstrable vertical slice with an Epic Delivery Contract; each story has a `Source` field and `GIVEN / WHEN / THEN` acceptance criteria. The draft `extracted-tasks.md` is presented file-first at **Gate 1**.
+5. **Extract epics and stories** from the approved brief. Before Gate 1 the backlog check, `check_backlog.py`, must report no blocking finding. Each epic is a demonstrable vertical slice with an Epic Delivery Contract; each story has a `Source` field and `GIVEN / WHEN / THEN` acceptance criteria. The draft `extracted-tasks.md` is presented file-first at **Gate 1**. Its open questions are drafts with no ID; once Gate 1 is recorded they go to the project's one register, in one change, and the backlog keeps only their `Q-NNN` IDs.
 6. **Run the quality review** automatically after Gate 1, in Lite or Full mode, over a domain model built from the tasks. Every suggestion goes into `quality-review.md` before one disposition question at **Gate 1.5**; accepted suggestions are applied to `extracted-tasks.md`.
 7. **Confirm the updated tasks.** The orchestrator summarises what changed and proceeds only on confirmation.
 8. **Propose the roadmap.** A single `roadmap-planner` reconciles the confirmed tasks, accepted findings, baseline and any existing roadmap into client-facing outcome waves and an internal coordination view, linked by project-scoped stable epic IDs. The proposal is written to `.roadmap-proposal.md`.
 9. **Roadmap Review** — Gate 1.75. Only after the approval is recorded is `specifications/projects/<project-name>/roadmap.md` created or updated. The roadmap is Markdown-only: no Jira releases, custom fields, synchronisation or status changes.
 10. **Format for Jira** against the benchmark template, preserving source traceability, and review the formatted `jira-tasks.md` from the file.
-11. **Gate 2.** Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
+11. **Gate 2.** The backlog check runs first, on `jira-tasks.md` with the import snapshot when the backlog came from Jira, and the gate is not asked while it reports a blocking finding. Then the `backlog-quality-reviewer` agent gives its one-line verdict — `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …` — and the workflow reworks at most twice per story before the user decides. The issues are then read again and compared with the import snapshot, so a change someone made in Jira is settled before the push instead of being overwritten. A task finished in Jira since the import is marked protected in `jira-tasks.md` and the snapshot first, so the backlog check and the hook treat it as finished. Then: Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
 12. **Push, verify, archive.** Epics first, then linked stories, each returned key written back into `jira-tasks.md` immediately; existing keys are updated, never recreated. The issues are read back and checked. Then the session artifacts are archived and the project baseline is refreshed.
+
+**Questions nobody could answer.** Transcript processing, discovery analysis and the quality review each offer to put the questions they leave open into the project's one register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions): in the knowledge base's `questions/`, or in the workshop folder while the project has none. A card is added only after the sources fail to answer it, and closes once the answer is in a story or a document.
+
+**Before a refinement.** [`preparing-refinement-agendas`](/docs/plugins/tsh-product-management/skills/preparing-refinement-agendas) turns a topic into an agenda of decisions: what is settled and not reopened, what the team settles first through `todo/`, and each decision the meeting must make, with a recommendation, in the order of the process. Its questions for the client are cards in the open-questions register, cited by ID. When a meeting's transcript is cleaned, it is also checked against the knowledge base, and each conflict is named with the owner who decides.
+
+**After a refinement on a fixed-scope project.** [`detecting-scope-changes`](/docs/plugins/tsh-product-management/skills/detecting-scope-changes) compares the meeting's transcript with the agreed scope, frozen at a tag of the knowledge base, in the read-only [`scope-change-detector`](/docs/plugins/tsh-product-management/agents/scope-change-detector) agent, and appends each difference to `docs/baseline/change-requests.md` as a proposed row: category, proposed verdict, proposed size and the transcript's timestamps. People decide every row.
 
 The workflow ends with exactly one suggested next step — it does not run it. A session that stopped before Gate 2 says which gate it reached, which file holds the state, and how to resume.
 
@@ -100,17 +113,19 @@ The workflow ends with exactly one suggested next step — it does not run it. A
 | 1.75 | The roadmap proposal | Are these waves, tracks and stable IDs right? |
 | 2 | Jira formatting | Push this, to this project, now? |
 
-Every approval is written to `.gates.md` **before** the action it unlocks; the ledger, not the conversation, is the source of truth, because a long session gets summarised. Gate approvals get one question per call, and large review sets go to a file with one disposition question against it rather than a popup per item. Beyond the gates, the user also confirms parallelisation, answers item-level clarifications, confirms the updated task list after Gate 1.5, approves the sync summary (create / update / skipped) before the push, and decides how to proceed on any failed worker or Jira call.
+Every approval is written to `.gates.md` **before** the action it unlocks; the ledger, not the conversation, is the source of truth, because a long session gets summarised. Gate approvals get one question per call, and large review sets go to a file with one disposition question against it rather than a popup per item. Beyond the gates, the user answers item-level clarifications, confirms the updated task list after Gate 1.5, approves the sync summary (create / update / skipped) before the push, and decides how to proceed on any failed worker or Jira call.
+
+**Every gate question is a briefing, not a prompt.** It carries six blocks, in order: the decision, how it works today, what is already decided, the problem, at most three options, and one recommendation, in plain words with every term explained, the recommended option first. A small choice gets one line per block; the order and the recommendation stay. Every skill of the plugin that stops for a decision asks the same way, by `shared/asking-for-a-decision.md`. A technical choice about how the session runs, such as how many helper agents to start, is not asked: the default is taken and said in one line.
 
 ### The hook behind Gate 2
 
-The plugin ships a `PreToolUse` hook that runs on Atlassian MCP tools. It denies a recognised Jira write while no live ledger has an approved Gate 2 row, or when the write targets a project that row does not name. It also refuses to update an issue marked protected in `jira-tasks.md`. Reads are never gated, Confluence and Bitbucket operations are left to the normal permission prompt, and a tool or operation it cannot classify is held with `ask`. Ledgers archived under `sessions/` unlock nothing, so one workshop's approval never carries into the next. The hook is active whichever way the workflow is entered, including a direct `/tsh-product-management:formatting-jira-issues`, and stands down in a repository with no BA artifacts on disk.
+The plugin ships a `PreToolUse` hook that runs on Atlassian MCP tools. It denies a recognised Jira write while no live ledger has an approved Gate 2 row, or when the write targets a project that row does not name. It also refuses to update an issue marked protected in `jira-tasks.md`, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end. Reads are never gated, Confluence and Bitbucket operations are left to the normal permission prompt, and a tool or operation it cannot classify is held with `ask`. Ledgers archived under `sessions/` unlock nothing, so one workshop's approval never carries into the next. The hook is active whichever way the workflow is entered, including a direct `/tsh-product-management:formatting-jira-issues`, and stands down in a repository with no BA artifacts on disk.
 
 That is why the Jira gate stays numbered `2`, and Roadmap Review is `1.75`: the hook matches the row by number.
 
 ### Protected statuses
 
-A task whose Jira status is **Done**, **Cancelled** or **PO APPROVE** is immutable everywhere in the workflow: no local edits, no Jira updates, no quality-review suggestions, skipped by formatting and push. Import brings it in read-only, marked `🔒`. A request to change one is refused with a fixed message asking the user to fix the status in Jira and re-import.
+A task whose Jira status is **Done**, **PO APPROVE** or **Cancelled** is protected, and a task in progress has a frozen body too: no edits to the body, no quality-review suggestion against it, no story folded into or out of it, and import brings protected tasks in marked `🔒`. A change to a Done, PO APPROVE or in-progress task goes in as a new entry under `h2. Changelog` at the end of its description. At the push, a Done or PO APPROVE issue gets the entry, moves back to To Do and gets a comment saying what changed and why — the Gate 2 row must list it as an item of its own, `reopen <KEY>`, as its last items — while an in-progress issue keeps its status and the user is told. A Cancelled task takes no change.
 
 ## What it leaves behind
 

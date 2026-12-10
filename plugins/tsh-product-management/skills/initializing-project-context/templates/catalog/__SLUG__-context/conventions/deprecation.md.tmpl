@@ -1,0 +1,51 @@
+# Retiring a document
+
+This repository holds the state of today. A document not marked otherwise describes
+the current state; history lives in git and in [decision records](decisions.md), not in
+old copies of documents. Every reader and every tool treats a document marked
+`DEPRECATED` as history, never as current state.
+
+## Default: delete
+
+An outdated document is deleted in the same change that makes it outdated, and every
+link to it is changed in that change. Git keeps it. Keeping it is the exception, and
+only for a reason listed here:
+
+- It is material the client supplied, or part of the contract: evidence, not our
+  document.
+- It is cited outside this repository, for example sent to the client or named in a
+  sign-off.
+
+This project may add reasons to this list. "Someone might want to read it" is not one:
+that is what git history is for.
+
+## The banner
+
+Each kept file carries this banner directly under its title, as the first thing in it:
+
+```markdown
+> **DEPRECATED (YYYY-MM-DD).** <Why this no longer describes the current state, in one or two sentences.>
+> Current state: [<successor document or decision record>](path). Retained because: <a reason from the list above>.
+```
+
+- **Current state** always points somewhere: the successor document, the decision
+  record that made this one obsolete, or the workspace `README.md` when the successor
+  is a whole area.
+- Every kept file carries its own banner. A banner in a folder's `README.md` never
+  stands in for the files under it.
+- An index that lists the file — a workspace `README.md`, the decisions index — marks
+  the entry as deprecated.
+
+## Where a kept file lives
+
+In place, beside the documents it belonged with: the banner marks it, not the folder.
+No `archive/` folder under `docs/`. Originals that are not text, such as a `.docx` or a
+PDF from the client, belong in the project's document store; this repository keeps at
+most a Markdown rendering, and only while something cites it.
+
+## What is never deprecated
+
+- **A decision record.** A replaced decision is `Superseded`: a status, recorded with
+  `/tsh-core:managing-decision-records`, not a banner. Records are history by design.
+- **A document about a system that still runs**, however old the system: it is a
+  current document about an old system, not an old document.

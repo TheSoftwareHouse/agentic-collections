@@ -1,0 +1,117 @@
+# Open questions
+
+Questions the project cannot settle from what it already has: the client or the tech
+team must answer them before something can be built. This is the project's one
+register. A question lives here, and nowhere else, until its answer is where the work
+reads it: a story, a document under `docs/`, a decision record. Then its card closes
+and one row under [Closed](#closed) keeps what was asked and what came back.
+
+`todo/` is different: it holds findings the owner of a topic decides alone, such as two
+documents that disagree. A question here needs someone else's answer.
+
+## Owners
+
+| Section | Who answers | Owner |
+| --- | --- | --- |
+| Business | The client: rules, priorities, what the product must do | not named yet |
+| Tech | The tech team; the client when only the client knows a technical fact | not named yet |
+
+The owner of a section asks its questions, records the answers and closes the cards.
+
+## Open
+
+**0 open** · 0 business · 0 tech
+
+| ID | Question | Section | Blocks | Status |
+| --- | --- | --- | --- | --- |
+
+### Business
+
+No open questions.
+
+### Tech
+
+No open questions.
+
+## Closed
+
+| ID | Question | Answer | Where it went | Closed |
+| --- | --- | --- | --- | --- |
+
+## A card
+
+Copy this under its section, replacing `No open questions.`, and add its row to the
+table under [Open](#open).
+
+```markdown
+#### Q-001 · <the question in at most ten words>
+
+**Status:** open · **Raised:** <role>, YYYY-MM-DD · **Answers:** <person and role> · **Blocks:** <what waits for it>
+
+**Question.** <One or two sentences a reader understands without anything else.>
+
+**Why it matters.** <What goes wrong, or cannot be built, without the answer.>
+
+**Already checked.** <What the documents, the workshop material and the code settle, and where the search stopped.>
+
+**Options.**
+- **A. <name>**: <what it means and what it rules out>.
+- **B. <name>**: <...>.
+
+**Recommendation.** <One option and why, or `none`.>
+
+**Answer.** —
+```
+
+A backlog question that blocks one story of its epic, or none, gets no card of its own:
+it is a point on its epic's **collective card**, one per epic, in the section of whoever
+answers most of its points, and the point names the story it blocks. A question that
+blocks two or more stories, a change-request row, a document or an agenda decision keeps
+a card of its own.
+
+```markdown
+#### Q-014 · Open points — Epic 2: <epic title>
+
+**Status:** open · **Raised:** <role>, YYYY-MM-DD · **Answers:** <person and role> · **Blocks:** the stories its points name; Epic 2
+
+1. <A question, in one sentence.> **Blocks:** Story 2.3 **Answer.** —
+2. <...> **Blocks:** — **Answers:** <only when someone else answers this point> **Answer.** —
+```
+
+A story or a document cites the card, `Q-014`. The card closes when every point has
+its answer where the work reads it; a point answered earlier keeps its answer on the
+card until then.
+
+| Field | Rule |
+| --- | --- |
+| ID | `Q-` and a three-digit number, one above the highest in any file of this folder, open or closed. Never reused. A project may pick another prefix before the first question, never after it. |
+| Section | By who can answer, not by topic. A question that needs a technical fact and then a business choice is two cards, the fact first. |
+| Answers | Who is asked. On a tech card, the client when only the client knows. |
+| Blocks | The story and criterion, epic, or document that waits for the answer, with a tracker key where the project uses one. A backlog question that blocks one story of its epic, or none, is a point on its epic's collective card. |
+| Options, Recommendation | Only when the answer is a choice; a question about a fact leaves both out. A question with one possible answer is a requirement, not a question. |
+| Answer | What came back, who said it, when, and where: a meeting, an e-mail, a call. |
+
+## Life cycle
+
+| Status | Meaning |
+| --- | --- |
+| `open` | Nobody has asked yet. |
+| `asked YYYY-MM-DD: <where>` | Put to the person who answers, at a meeting, by e-mail or in a channel. |
+| `answered` | The answer is on the card, but the work does not carry it yet. |
+
+**Closing.** Once the answer is where the work reads it, delete the card and its row
+under [Open](#open), add one row under [Closed](#closed) — the ID, the question in
+short, the answer in short, where it went, the date — and recount the line under
+[Open](#open), all in one change. A closed row is never deleted and an ID is never
+reused, so the highest ID is visible here without git history, and anyone can see
+what was already asked.
+
+`/tsh-product-management:managing-open-questions` adds, answers, closes and lists
+questions, writing on a branch like any other change to this knowledge base.
+
+## When one register is not enough
+
+One file suits most projects. When it grows hard to read, split it, for example one
+file per epic such as `questions/payments.md`, each with the same sections. List the
+files here in a table of file, scope and owner, and keep the IDs running across all
+files.

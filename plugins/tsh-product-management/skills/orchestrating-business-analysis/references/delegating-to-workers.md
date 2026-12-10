@@ -1,8 +1,12 @@
 # Delegating to the BA workers
 
-Seven read-only workers ship with this plugin. They keep their file reads, document
-parsing and analysis traffic out of the main conversation and return structured
-content you merge, validate and write.
+Nine read-only workers ship with this plugin; the six below are this workflow's. The
+other three serve other skills: `terminology-extractor` works for
+`managing-domain-dictionaries`, `project-context-librarian` for
+`navigating-project-context`, and `scope-change-detector` for
+`detecting-scope-changes`. The workers keep their file reads, document parsing and
+analysis traffic out of the main conversation and return structured content you merge,
+validate and write.
 
 | Work | Worker | Model |
 | --- | --- | --- |
@@ -22,10 +26,12 @@ tool access. You keep every user-facing interaction, every gate, every persisten
 write, every Jira mutation, and every call to an external system — including
 fetching designs.
 
-## When to suggest parallelization
+## When to parallelize
 
-Do **not** auto-parallelize. Evaluate the volume, then *suggest* it and let the
-user confirm. Conditions worth suggesting on:
+Parallelize by default when the volume calls for it, **without asking**: how many
+workers to run is a technical choice, not a decision for the user, and asking it in
+the decision format spent two of ten interactions in a real session. Conditions that
+call for it:
 
 - several independent input sources (transcript + Figma + codebase),
 - 3+ substantial documents — multi-page PDFs, policy documents, requirement specs,
@@ -33,8 +39,8 @@ user confirm. Conditions worth suggesting on:
 - a transcript over ~3000 words or with 5+ distinct topics,
 - 4+ epics with 15+ total stories, for quality review.
 
-When you suggest it, say what will be parallelized, how many workers that means,
-and the expected benefit.
+Say in one line what runs in parallel and how many workers that is, then start
+them. The user can still say "one at a time"; never wait for a yes.
 
 **Issue every parallel `Agent` call in a single message.** Calls in separate
 messages run sequentially and give up the entire benefit. This is the most common
@@ -77,7 +83,10 @@ for that epic only, following the story template. Each returns stories with
 acceptance criteria, technical notes and priority for its epics.
 
 Merge sequentially afterwards: consistent numbering, duplicates resolved,
-cross-epic dependencies mapped. Then write `extracted-tasks.md` yourself.
+cross-epic dependencies mapped. A worker that owns one epic tends to cut it finer than
+one context would: apply the story test of `extracting-epics-and-stories` step 5 across
+each epic's returned stories, and fold a story that fails it into the one it belongs
+to, as criteria, before numbering. Then write `extracted-tasks.md` yourself.
 
 ## Scenario 3 — quality review (pass level)
 

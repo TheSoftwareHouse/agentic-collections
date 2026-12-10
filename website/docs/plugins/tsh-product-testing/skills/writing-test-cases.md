@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "2ae18ecf48ea71e6c25275b021de38975411dac2a465d5b020a35dfe19892d4a"
+sources_hash: "48b881a9c378c07ae12eb8adfcc1214e458a43b459d4676ed0b8471b0796e00d"
 ---
 
 # Writing Test Cases

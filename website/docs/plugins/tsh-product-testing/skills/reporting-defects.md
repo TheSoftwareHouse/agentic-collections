@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/references/
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "a252c7d51756a9db670efeb69ad6fe781d12e9d119fa0b671b9064f2a8a5d19e"
+sources_hash: "c817767024778b8952b7f2b4051cac754e7a824186177945bec406cb2685c80c"
 ---
 
 # Reporting Defects

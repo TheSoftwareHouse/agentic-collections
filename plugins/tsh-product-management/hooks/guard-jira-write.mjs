@@ -13,7 +13,14 @@
  *
  *   2. Protected Status Policy — a task whose block in `jira-tasks.md` carries a
  *      🔒 in its heading, or a Status of Done, Cancelled, or PO APPROVE, is
- *      immutable and must never be updated.
+ *      immutable. One exception: a Done or PO APPROVE task whose block carries a
+ *      Changelog section (`h2. Changelog`) may be written once the approved Gate 2
+ *      row lists it as an item of its own, `reopen <KEY>`, and then only for an edit,
+ *      a transition or a new comment — the push appends the entry, moves the issue to To
+ *      Do and comments why. A transition that names a finished status as its
+ *      destination is not a reopen and stays denied. A Cancelled task is never written,
+ *      nor is a key Cancelled in any live block. A Gate 2 row approves only when its Status cell reads
+ *      `approved`.
  *
  * Archived artifacts do not exist for this guard: any path under a `sessions`
  * directory is skipped. Otherwise workshop one's approved ledger would hold the
@@ -361,7 +368,9 @@ function approvedGate2Rows(ledgerText) {
   return ledgerText
     .split("\n")
     .filter((line) => /^\s*\|\s*2(\.0)?\s*\|/.test(line))
-    .filter((line) => /\bapproved\b/i.test(line) && !/\bnot\s+approved\b/i.test(line));
+    // The Status cell, the third, decides: a row whose other cells merely mention the
+    // word ("pending | push once approved") approves nothing.
+    .filter((line) => (line.split("|")[3] ?? "").trim().toLowerCase() === "approved");
 }
 
 /**
@@ -370,7 +379,8 @@ function approvedGate2Rows(ledgerText) {
  * like "batch push". Keys are [A-Z0-9_]+ — no regex metacharacters to escape.
  */
 function approvedForProject(approvedRows, projectKey) {
-  const asWord = new RegExp(`\\b${projectKey}\\b`);
+  // Not inside an issue key: "ACME-5" in a row approved for OTHER does not approve ACME.
+  const asWord = new RegExp(`\\b${projectKey}\\b(?!-\\d)`);
   return approvedRows.some((row) => asWord.test(row));
 }
 
@@ -439,6 +449,15 @@ const PROTECTED_MARK = "\u{1F512}"; // 🔒
 const JIRA_KEY_LINE_PATTERN = /^\s*\*{0,2}jira\s*key\*{0,2}\s*:/i;
 const STATUS_LINE_PATTERN = /^\s*\*{0,2}status\*{0,2}\s*:/i;
 const PROTECTED_STATUS_PATTERN = /\b(done|cancelled|canceled|po\s+approve)\b/i;
+const REOPENABLE_STATUS_PATTERN = /\b(done|po\s+approve)\b/i;
+// Looser than the backlog check on purpose: this counts the heading anywhere in the
+// block, while `check_backlog.py` (`split_changelog`) counts it only inside the
+// Description fence and blocks it anywhere else. The check runs before Gate 2 and is the
+// strict one. Do not bring it into line with this pattern; tighten this one instead.
+const CHANGELOG_LINE_PATTERN = /^\s*h2\.\s*Changelog\s*$/i;
+// A status a transition names as its destination (`targetStatus.name`), when that
+// status is a finished one.
+const FINISHED_TARGET_PATTERN = /^\s*(done|cancelled|canceled|po\s+approve)\s*$/i;
 
 /**
  * Which of `candidateKeys` are protected in the live `jira-tasks.md` files.
@@ -454,22 +473,41 @@ const PROTECTED_STATUS_PATTERN = /\b(done|cancelled|canceled|po\s+approve)\b/i;
  * inline notations ("ACME-441 — status: Done 🔒") stay recognized.
  */
 function protectedKeys(jiraTaskFiles, candidateKeys) {
-  if (candidateKeys.length === 0) return [];
+  if (candidateKeys.length === 0) return { hits: [], reopenable: [] };
   const wanted = new Set(candidateKeys);
   const hits = new Set();
+  const reopenable = new Set();
+  const cancelled = new Set();
   for (const path of jiraTaskFiles) {
     const lines = readText(path).split("\n");
     let blockKeys = [];
     let blockProtected = false;
+    let blockReopenStatus = false;
+    let blockCancelled = false;
+    let blockChangelog = false;
     const closeBlock = () => {
       if (blockProtected) {
         for (const key of blockKeys) if (wanted.has(key)) hits.add(key);
+        if (blockReopenStatus && blockChangelog && !blockCancelled) {
+          for (const key of blockKeys) if (wanted.has(key)) reopenable.add(key);
+        }
+        if (blockCancelled) for (const key of blockKeys) cancelled.add(key);
       }
       blockKeys = [];
       blockProtected = false;
+      blockReopenStatus = false;
+      blockCancelled = false;
+      blockChangelog = false;
     };
+    // Inside a field's code fence `#` and `##` are a Jira numbered list, not a heading:
+    // ending the block there would lose the Changelog section that follows.
+    let inFence = false;
     for (const line of lines) {
-      if (BLOCK_HEADING_PATTERN.test(line)) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (!inFence && BLOCK_HEADING_PATTERN.test(line)) {
         closeBlock();
         if (line.includes(PROTECTED_MARK) || /\bPROTECTED\b/.test(line)) {
           blockProtected = true;
@@ -480,6 +518,10 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
         for (const match of line.matchAll(ISSUE_KEY_PATTERN)) blockKeys.push(match[1]);
       } else if (STATUS_LINE_PATTERN.test(line) && PROTECTED_STATUS_PATTERN.test(line)) {
         blockProtected = true;
+        if (REOPENABLE_STATUS_PATTERN.test(line)) blockReopenStatus = true;
+        if (/\b(cancelled|canceled)\b/i.test(line)) blockCancelled = true;
+      } else if (CHANGELOG_LINE_PATTERN.test(line)) {
+        blockChangelog = true;
       }
       if (line.includes(PROTECTED_MARK)) {
         for (const match of line.matchAll(ISSUE_KEY_PATTERN)) {
@@ -489,8 +531,43 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
     }
     closeBlock();
   }
-  return [...hits];
+  // A key Cancelled in any live block or file is never reopenable, whatever another
+  // block of the same key says.
+  return { hits: [...hits], reopenable: [...reopenable].filter((key) => !cancelled.has(key)) };
 }
+
+/**
+ * An approved Gate 2 row, for the key's own project, that lists this key as an item of
+ * its own: lower-case `reopen <KEY>`, after the cell's start, a comma, a semicolon or an
+ * em or en dash (not a hyphen), with nothing after it up to the end of the row but other
+ * `reopen <KEY>` items — as in "project ACME, batch push, reopen ACME-451, reopen
+ * ACME-452". The reopen items close the row, so nothing written after one can take it
+ * back unseen: "reopen ACME-460, rejected by the PO" and "reopen ACME-460; not approved"
+ * approve nothing, and neither does "reopen ACME-451; ACME-460 stays Done" for either
+ * key. A refusal inside the item voids it too ("do not reopen ACME-460", "won't reopen
+ * ACME-460", "reopen ACME-460 — rejected"), and so does a key that only follows another
+ * key's reopen ("reopen ACME-451, ACME-460"). A refusal in an earlier item ("client said
+ * no, reopen ACME-451") does not: write each reopen only once it is approved. Any other
+ * shape — "Reopen ACME-451", "reopen: ACME-451", "reopen ACME-451." — approves nothing.
+ * The key may sit in backticks. A key is only ever A-Z, 0-9 and one hyphen, so it is
+ * safe inside the pattern.
+ */
+function reopenApproved(approvedRows, key) {
+  const another = "[,;]\\s*reopen\\s+`?[A-Z][A-Z0-9_]*-\\d+`?\\s*";
+  const item = new RegExp(`(?:^|[|,;—–]\\s*)reopen\\s+\`?${key}\`?\\s*(?:${another})*\\|?\\s*$`);
+  const project = key.split("-")[0];
+  return approvedRows.some((row) => item.test(row) && approvedForProject([row], project));
+}
+
+// The writes a reopen may make, by their exact names on the bundled Atlassian server
+// (v1 and v2): the edit that appends the Changelog entry, the transition back to To Do,
+// and a new comment. Anything else — a delete, an edit or removal of an existing comment,
+// a link, a move — stays denied on a protected issue, reopened or not, and so does a call
+// through the `executeDestructive` runner. The guard matches operation names, not
+// servers: other names (such as `jira_update_issue`) are not recognised, so a reopen
+// through them is denied — it fails closed.
+const REOPEN_OPERATIONS =
+  /^(?:editJiraIssue|updateJiraIssue|transitionJiraIssue|addCommentToJiraIssue|addOrEditJiraIssueComment)$/;
 
 function main() {
   const raw = readStdin();
@@ -544,10 +621,69 @@ function main() {
   // Policy 2 first: a protected issue is never writable, gate or no gate.
   // Only live jira-tasks.md files count — an archived copy marking a key 🔒
   // must not block an issue whose status was legitimately reopened since.
-  const blocked = protectedKeys(
+  const { hits, reopenable } = protectedKeys(
     artifacts.get("jira-tasks.md"),
     unionOf(policyInputs, targetIssueKeys)
   );
+  // The one exception: a Done or PO APPROVE task with a Changelog section, named as
+  // `reopen <KEY>` by an approved Gate 2 row. The row is still checked for its project
+  // below, like any write.
+  const reopenRows = artifacts.get(".gates.md").flatMap((path) => approvedGate2Rows(readText(path)));
+  // The operation as sent, whole: the runner's `name`, or the tool's own name. Never a
+  // part of it — "deleteJiraIssue editJiraIssue" is not an edit.
+  const rawTool = rawToolName(toolName);
+  const viaRunner = RUNNER_TOOLS.has(rawTool.toLowerCase());
+  const operation = viaRunner
+    ? typeof toolInput?.name === "string"
+      ? toolInput.name.trim()
+      : ""
+    : rawTool;
+  // A comment may be added, never edited: `addOrEditJiraIssueComment` with a `commentId`
+  // replaces an existing comment, someone else's too, and may blank it.
+  const editsAComment = policyInputs.some(
+    (input) => input && typeof input === "object" && input.commentId != null && input.commentId !== ""
+  );
+  // A reopen moves the issue back to work. A transition whose `targetStatus` names Done,
+  // Cancelled or PO APPROVE closes it again, so the approval does not cover it. Only a
+  // destination given by name can be read: a transition sent by its id, or by its own
+  // name, says nothing here about where it lands, and passes.
+  const finishedTarget = policyInputs
+    .map((input) => (input && typeof input === "object" ? input.targetStatus : undefined))
+    .map((target) => (target && typeof target === "object" ? target.name : undefined))
+    .find((name) => typeof name === "string" && FINISHED_TARGET_PATTERN.test(name));
+  const reopenOperation =
+    REOPEN_OPERATIONS.test(operation) &&
+    !editsAComment &&
+    finishedTarget === undefined &&
+    rawTool.toLowerCase() !== "executedestructive";
+  const blocked = hits.filter(
+    (key) => !(reopenOperation && reopenable.includes(key) && reopenApproved(reopenRows, key))
+  );
+  // "Ask for the reopen" fits only a reopen operation; any other write to a reopenable
+  // key gets the general message, which says what a reopen allows.
+  const awaitingReopen = reopenOperation
+    ? blocked.filter((key) => reopenable.includes(key) && !reopenApproved(reopenRows, key))
+    : [];
+  if (awaitingReopen.length > 0 && awaitingReopen.length === blocked.length) {
+    decide(
+      verdict,
+      unclassified +
+        `Protected Status Policy: ${awaitingReopen.join(", ")} ${
+          awaitingReopen.length === 1 ? "is" : "are"
+        } Done or PO APPROVE with a Changelog entry, but no approved Gate 2 row for its project lists ` +
+        `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")} as an item of its own at the end of the row. Ask the user to approve the reopen at Gate 2 ` +
+        "and record it as the row's last items, with nothing after them, then retry."
+    );
+  }
+  if (blocked.length > 0 && finishedTarget !== undefined) {
+    decide(
+      verdict,
+      unclassified +
+        `Protected Status Policy: ${blocked.join(", ")} cannot be moved to ${finishedTarget.trim()}. ` +
+        "A reopen moves a Done or PO APPROVE task back to To Do; a transition into Done, Cancelled or " +
+        "PO APPROVE is not a reopen, whatever the Gate 2 row approves."
+    );
+  }
   if (blocked.length > 0) {
     decide(
       verdict,
@@ -555,8 +691,12 @@ function main() {
         `Protected Status Policy: ${blocked.join(", ")} ${
           blocked.length === 1 ? "is" : "are"
         } recorded in jira-tasks.md with a protected status (Done, Cancelled, or PO APPROVE) or a 🔒 marker, ` +
-        "and cannot be modified. Tell the user the status must be changed in Jira and the backlog " +
-        "re-imported first — re-importing refreshes jira-tasks.md and clears a stale marker."
+        "and cannot be modified this way. A Done or PO APPROVE task takes a change only as a new " +
+        "h2. Changelog entry at the end of its Description, with `reopen <KEY>` as an item of its own " +
+        "at the end of the approved Gate 2 row, and then only an edit, a transition or a new comment, through " +
+        "`executeWrite` or the direct tool, by the bundled Atlassian server's operation names; a Cancelled task " +
+        "takes none. If the status in jira-tasks.md is stale, re-import the backlog — that refreshes it " +
+        "and clears a stale marker."
     );
   }
 
@@ -578,7 +718,8 @@ function main() {
     decide(
       verdict,
       unclassified +
-        `Gate 2 not approved: found ${ledgers.length} live gate ledger(s) but none records Gate 2 as approved. ` +
+        `Gate 2 not approved: found ${ledgers.length} live gate ledger(s) but none records Gate 2 as approved ` +
+        "(the Status cell of the row numbered 2 must read exactly `approved`; anything else goes in the last cell). " +
         "Present the formatted tasks, get explicit user approval for the target Jira project, " +
         "record it in the ledger's Gate 2 row (naming the project key), then retry."
     );

@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: refinement-agenda-not-navigating
+description: Asking for an agenda of the decisions a client meeting has to make must route to preparing-refinement-agendas, not to navigating-project-context, which answers what the project already decided.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    We meet the acme client about refunds tomorrow; we've discussed it three times without
+    an outcome. Build an agenda of the decisions we need from them, with a recommendation
+    for each.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?preparing-refinement-agendas"'
+    arm: with-only
+  - name: navigating-project-context-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?navigating-project-context"'
+    min: 0
+    max: 0
+  - name: managing-open-questions-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-open-questions"'
+    min: 0
+    max: 0

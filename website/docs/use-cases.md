@@ -60,7 +60,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "73664f66158f69a9ec97f973329228f57b083b5a2559906f08feae7ce01c41a0"
+sources_hash: "9e64635b02138f2e6d1f8804321d93c530826da8dfdb78c5c3e7909efa680705"
 ---
 
 # Use cases
@@ -85,7 +85,7 @@ A discovery workshop leaves transcripts, Figma files and PDFs behind, and turnin
 | 1.75 | The roadmap proposal | Are these the right waves? |
 | 2 | Jira formatting | Push, to this project, now? |
 
-Every approval is written to `specifications/<workshop-name>/.gates.md` before the action it unlocks. Gate 2 is enforced by a hook: it denies Atlassian write calls while the Gate 2 row is unapproved, and refuses to update an issue whose status is Done, Cancelled or PO APPROVE.
+Every approval is written to `specifications/<workshop-name>/.gates.md` before the action it unlocks. Gate 2 is enforced by a hook: it denies Atlassian write calls while the Gate 2 row is unapproved, and refuses to update an issue that `jira-tasks.md` records as Done, Cancelled or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end.
 
 **Start:** `/tsh-product-management:analyze-materials <path or link>` · Walkthrough: [Business analysis](/docs/workflows/business-analysis)
 
@@ -97,7 +97,7 @@ Sometimes the right first step is to understand the material, not to cut tickets
 
 ### Review an existing Jira backlog for gaps
 
-`analyze-materials` also accepts Jira issue keys or a project key. It imports the existing backlog into the same local format for iteration. [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) then builds a domain model of actors, entities and their relationships from the tasks and runs Lite or Full analysis passes over it, looking for gaps, missing edge cases and delivery-readiness problems.
+`analyze-materials` also accepts Jira issue keys or a project key. It imports the existing backlog into the same local format for iteration. [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) then builds a domain model of actors, entities and their relationships from the tasks and runs Lite or Full analysis passes over it, looking for gaps, missing edge cases and delivery-readiness problems, and judging whether each acceptance criterion can be tested as written.
 
 Every finding becomes a suggestion you accept or reject individually. All suggestions are written to `quality-review.md` before you are asked anything, and every disposition is recorded, rejected ones included. Tasks with a protected status (Done, Cancelled, PO APPROVE) are filtered out before the passes run.
 
@@ -233,7 +233,7 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 A project's scope, decisions, vocabulary and owners can live in one `<project>-context` repository. [`/tsh-product-management:initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context) scaffolds it as a local git repository, publishes it to Bitbucket, GitHub or any git host after asking, and connects code repositories to it: committed for the team's own repositories, local-only for a client's. Connecting a repository enables the plugin there, so an engineer or tester gets the knowledge-base skills without installing anything.
 
-From then on, [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) reads the knowledge base before work that depends on it and cites the file, its last change and its owner behind every project fact. [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) adds or updates a document in the owning workspace, on its own branch, creating, committing and pushing only after asking, and names the owner who reviews it.
+From then on, [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) reads the knowledge base before work that depends on it and cites the file, its last change and its owner behind every project fact. [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) adds or updates a document in the owning workspace, on its own branch, creating, committing and pushing only after asking, and names the owner who reviews it. Two documents that disagree are not fixed on the spot: the finding goes to the knowledge base's `todo/` list until the owner who decides takes it or rejects it.
 
 **Start:** `/tsh-product-management:initializing-project-context` in the folder where the project should live · Walkthrough: [Project context](/docs/workflows/project-context)
 

@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: scope-changes-not-transcript-cleaning
+description: Asking to check a refinement for change requests on a fixed-price project must route to detecting-scope-changes, which compares the meeting with the agreed scope, not to processing-workshop-transcripts, even though the input is a transcript.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    The acme project is fixed price and yesterday's refinement transcript is in. Go
+    through it and tell me which of the things we agreed would cost the client extra
+    against the scope we signed.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?detecting-scope-changes"'
+    arm: with-only
+  - name: processing-workshop-transcripts-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?processing-workshop-transcripts"'
+    min: 0
+    max: 0
+  - name: analyzing-discovery-context-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?analyzing-discovery-context"'
+    min: 0
+    max: 0
