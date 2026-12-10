@@ -37,6 +37,10 @@ const JIRA_TASKS = `# Jira Tasks — w1
 **Status**: To Do
 `;
 
+// ACME-5 as `compare_with_jira.py protect` leaves it when Jira closed it after the import.
+const JIRA_TASKS_CLOSED_SINCE = JIRA_TASKS.replace("### Story 1.5: Export invoices", "### Story 1.5: Export invoices \u{1F512}")
+  .replace("**Jira Key**: ACME-5\n**Status**: To Do", "**Jira Key**: ACME-5\n**Status**: Done");
+
 const gateLedger = (gate2) => `# Gate Ledger — w1
 
 | Gate | Artifact | Status | Approved at |
@@ -264,6 +268,7 @@ before(() => {
   make("L", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_IN_OTHER_ROW });
   make("E", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REFUSED_AFTER });
   make("F", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_LIST_BEFORE_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_470 });
+  make("T", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CLOSED_SINCE, [`${w1}/.gates.md`]: GATES_APPROVED });
   make("M", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_SAME_KEY_CANCELLED, [`${w1}/.gates.md`]: GATES_REOPEN_460 });
 });
 
@@ -520,3 +525,14 @@ row(118, "Q", "executeWrite → \"deleteJiraIssue editJiraIssue\" on a reopened 
 row(119, "Q", "executeWrite → \"deleteJiraIssue→editJiraIssue\" on a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue→editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
 row(120, "Q", "executeWrite → \"deleteJiraIssue__editJiraIssue\" on a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue__editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
 row(121, "F", "executeWrite → editJiraIssue a reopen with a numbered list before the Changelog", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-470" }), silent);
+// A reopen moves the issue back to work: a transition that names a finished status as its
+// destination is not one. A transition by id says nothing about where it lands (row 85).
+row(122, "Q", "executeWrite → transitionJiraIssue a reopened task to Cancelled", atlassian("executeWrite"), exec("transitionJiraIssue", { issueIdOrKey: "ACME-451", targetStatus: { name: "Cancelled" } }), deny(PROTECTED("ACME-451"), "cannot be moved to Cancelled"));
+row(123, "Q", "transitionJiraIssue a reopened task to PO APPROVE, direct tool", atlassian("transitionJiraIssue"), { issueIdOrKey: "ACME-451", targetStatus: { name: "po approve" } }, deny(PROTECTED("ACME-451"), "cannot be moved to po approve"));
+row(124, "Q", "executeWrite → transitionJiraIssue a reopened task to To Do by name", atlassian("executeWrite"), exec("transitionJiraIssue", { issueIdOrKey: "ACME-451", targetStatus: { name: "To Do" } }), silent);
+// An open task is not this policy's business, whatever status it moves to.
+row(125, "D", "executeWrite → transitionJiraIssue an open task to Done", atlassian("executeWrite"), exec("transitionJiraIssue", { issueIdOrKey: "ACME-5", targetStatus: { name: "Done" } }), silent);
+// A task Jira closed after the import, once `compare_with_jira.py protect` has written the
+// status and the lock into its block: no write passes without a Changelog and a reopen.
+row(126, "T", "executeWrite → editJiraIssue a task marked Done after the import", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-5", fields: { description: "overwritten" } }), deny(PROTECTED("ACME-5")));
+row(127, "T", "executeWrite → transitionJiraIssue a task marked Done after the import", atlassian("executeWrite"), exec("transitionJiraIssue", { issueIdOrKey: "ACME-5", transition: { id: "11" } }), deny(PROTECTED("ACME-5")));

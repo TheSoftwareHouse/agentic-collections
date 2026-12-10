@@ -41,6 +41,9 @@ Rules:
   The hook reads the Status cell: it must say `approved` and nothing else, and a
   pending row is not unlocked by the word anywhere else in it. Each Done or PO APPROVE
   task the push reopens ends the same row: `project ACME, reopen ACME-12, reopen ACME-13`.
+  **Record `reopen <KEY>` only once that reopen is approved, and put no refusal in the
+  row.** The hook reads the item, not the sentence around it: a refusal written before
+  it, as in "PO said no — reopen ACME-12", approves the reopen.
 - Record Roadmap Review in the `1.75` row **before** writing
   `specifications/projects/<project-name>/roadmap.md`. The draft at
   `.roadmap-proposal.md` may be written and revised freely; the project roadmap may

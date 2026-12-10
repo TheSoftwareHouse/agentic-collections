@@ -17,8 +17,9 @@
  *      Changelog section (`h2. Changelog`) may be written once the approved Gate 2
  *      row lists it as an item of its own, `reopen <KEY>`, and then only for an edit,
  *      a transition or a new comment — the push appends the entry, moves the issue to To
- *      Do and comments why. A Cancelled task is never written, nor is a key Cancelled
- *      in any live block. A Gate 2 row approves only when its Status cell reads
+ *      Do and comments why. A transition that names a finished status as its
+ *      destination is not a reopen and stays denied. A Cancelled task is never written,
+ *      nor is a key Cancelled in any live block. A Gate 2 row approves only when its Status cell reads
  *      `approved`.
  *
  * Archived artifacts do not exist for this guard: any path under a `sessions`
@@ -449,7 +450,14 @@ const JIRA_KEY_LINE_PATTERN = /^\s*\*{0,2}jira\s*key\*{0,2}\s*:/i;
 const STATUS_LINE_PATTERN = /^\s*\*{0,2}status\*{0,2}\s*:/i;
 const PROTECTED_STATUS_PATTERN = /\b(done|cancelled|canceled|po\s+approve)\b/i;
 const REOPENABLE_STATUS_PATTERN = /\b(done|po\s+approve)\b/i;
+// Looser than the backlog check on purpose: this counts the heading anywhere in the
+// block, while `check_backlog.py` (`split_changelog`) counts it only inside the
+// Description fence and blocks it anywhere else. The check runs before Gate 2 and is the
+// strict one. Do not bring it into line with this pattern; tighten this one instead.
 const CHANGELOG_LINE_PATTERN = /^\s*h2\.\s*Changelog\s*$/i;
+// A status a transition names as its destination (`targetStatus.name`), when that
+// status is a finished one.
+const FINISHED_TARGET_PATTERN = /^\s*(done|cancelled|canceled|po\s+approve)\s*$/i;
 
 /**
  * Which of `candidateKeys` are protected in the live `jira-tasks.md` files.
@@ -635,9 +643,18 @@ function main() {
   const editsAComment = policyInputs.some(
     (input) => input && typeof input === "object" && input.commentId != null && input.commentId !== ""
   );
+  // A reopen moves the issue back to work. A transition whose `targetStatus` names Done,
+  // Cancelled or PO APPROVE closes it again, so the approval does not cover it. Only a
+  // destination given by name can be read: a transition sent by its id, or by its own
+  // name, says nothing here about where it lands, and passes.
+  const finishedTarget = policyInputs
+    .map((input) => (input && typeof input === "object" ? input.targetStatus : undefined))
+    .map((target) => (target && typeof target === "object" ? target.name : undefined))
+    .find((name) => typeof name === "string" && FINISHED_TARGET_PATTERN.test(name));
   const reopenOperation =
     REOPEN_OPERATIONS.test(operation) &&
     !editsAComment &&
+    finishedTarget === undefined &&
     rawTool.toLowerCase() !== "executedestructive";
   const blocked = hits.filter(
     (key) => !(reopenOperation && reopenable.includes(key) && reopenApproved(reopenRows, key))
@@ -656,6 +673,15 @@ function main() {
         } Done or PO APPROVE with a Changelog entry, but no approved Gate 2 row for its project lists ` +
         `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")} as an item of its own at the end of the row. Ask the user to approve the reopen at Gate 2 ` +
         "and record it as the row's last items, with nothing after them, then retry."
+    );
+  }
+  if (blocked.length > 0 && finishedTarget !== undefined) {
+    decide(
+      verdict,
+      unclassified +
+        `Protected Status Policy: ${blocked.join(", ")} cannot be moved to ${finishedTarget.trim()}. ` +
+        "A reopen moves a Done or PO APPROVE task back to To Do; a transition into Done, Cancelled or " +
+        "PO APPROVE is not a reopen, whatever the Gate 2 row approves."
     );
   }
   if (blocked.length > 0) {

@@ -3,6 +3,7 @@
 edit someone made in Jira since the import or the last push.
 
     compare_with_jira.py compare <jira-tasks.md> <.jira-current.json> [--snapshot <.jira-snapshot.json>]
+    compare_with_jira.py protect <jira-tasks.md> <.jira-current.json> [--snapshot <.jira-snapshot.json>]
     compare_with_jira.py refresh <jira-tasks.md> <.jira-snapshot.json> <read-back.json>
 
 `.jira-current.json` is what Jira holds now, written by the conversation from the
@@ -26,9 +27,22 @@ difference with its side unknown. It prints JSON with these groups:
   skipped_protected    Jira's status is now Done, Cancelled or PO APPROVE: the body is
                        never pushed. A local change is named, never dropped silently:
                        on Done or PO APPROVE it goes as a Changelog entry, on
-                       Cancelled it is not sent
+                       Cancelled it is not sent. `marked_locally` is false while
+                       jira-tasks.md or the snapshot still holds the status from
+                       before: run `protect`, or neither the backlog check nor the
+                       Jira write guard sees the task as protected. `jira_fields`
+                       lists what else changed in Jira since the snapshot
   differs              no snapshot: Jira and the block disagree, side unknown
   in_sync              count of tasks equal on both sides
+
+`protect` writes into jira-tasks.md what Jira says now about every task it holds in a
+protected status: the status on the task's Status line and the lock in its heading. It
+makes the same two changes to the task's block in the snapshot and sets the snapshot's
+status, and nothing else: the block the snapshot holds stays the one from the import or
+the last push, so an edit made locally since then still shows as a change, and the
+backlog check blocks it. Run it before the backlog check whenever `skipped_protected`
+has an entry with `marked_locally` false. It prints what it marked, and under
+`body_changed_in_jira` the keys whose text also changed in Jira: import those again.
 
 `refresh` runs after a verified push: for each issue of the read-back it writes Jira's
 fields and the task's current block into the snapshot, creating it when there is none,
@@ -57,6 +71,10 @@ FIELDS = ("summary", "description", "acceptance_criteria", "priority", "labels",
 # can be compared on without a snapshot: parent and type are never in the block's view.
 LOCAL_FIELDS = ("summary", "description", "acceptance_criteria", "priority", "labels")
 TITLE_PREFIX = re.compile(r"^(?:Story \d+\.\d+:|Epic:)\s*")
+LOCK = "\U0001F512"
+HEADING_RE = re.compile(r"^#{2,4}\s")
+KEY_LINE_RE = re.compile(r"^\*\*Jira Key\*\*:\s*([A-Z][A-Z0-9]+-\d+)\s*$")
+STATUS_LINE_RE = re.compile(r"^\*\*Status\*\*:")
 
 
 def norm(value):
@@ -125,7 +143,12 @@ def compare(backlog, current_path, snapshot_path):
         if status_now.lower() in PROTECTED:
             changed = local_changed if local_changed is not None else bool(
                 [f for f in LOCAL_FIELDS if norm(local_view(t).get(f)) != norm(now.get(f))])
-            entry = {"key": key, "title": title, "status": status_now, "local_change": bool(changed)}
+            entry = {"key": key, "title": title, "status": status_now, "local_change": bool(changed),
+                     "marked_locally": marked_locally(t, before, status_now)}
+            if before is not None:
+                also = [f for f in jira_changes(before, now) if f != "status"]
+                if also:
+                    entry["jira_fields"] = also
             if changed:
                 cancelled = status_now.lower() in ("cancelled", "canceled")
                 entry["route"] = "refused" if cancelled else "changelog"
@@ -161,9 +184,102 @@ def compare(backlog, current_path, snapshot_path):
 
     needs = any(out[g] for g in ("changed_in_jira", "conflicts", "only_in_jira", "differs")) or \
         any(e.get("reason", "").startswith("Jira no longer") for e in out["only_local"]) or \
-        any(e["local_change"] for e in out["skipped_protected"])
+        any(e["local_change"] or not e["marked_locally"] for e in out["skipped_protected"])
     return {"backlog": str(backlog), "snapshot": snap is not None, "groups": out,
             "in_sync": in_sync, "needs_decision": needs}
+
+
+def marked_locally(task, before, status_now):
+    """True when the file and the snapshot both hold Jira's protected status for the task,
+    which is what the Jira write guard and the backlog check read."""
+    same = str(task.fields.get("status", "")).strip().lower() == status_now.lower()
+    in_snapshot = before is None or str(before.get("status", "")).strip().lower() == status_now.lower()
+    # parse() drops the lock from the title, so it is read from the heading line.
+    return same and bool(task.lines) and LOCK in task.lines[0] and in_snapshot
+
+
+def mark_block(lines, status):
+    """One task's block, heading first, with `status` on its Status line and the lock in
+    its heading. Lines inside a code fence are never touched."""
+    out, fence, done = list(lines), False, False
+    key_at = None
+    if out and HEADING_RE.match(out[0]) and LOCK not in out[0]:
+        out[0] = out[0].rstrip() + " " + LOCK
+    for i, line in enumerate(out):
+        if line.strip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        if KEY_LINE_RE.match(line) and key_at is None:
+            key_at = i
+        if STATUS_LINE_RE.match(line) and not done:
+            out[i], done = f"**Status**: {status}", True
+    if not done and key_at is not None:
+        out.insert(key_at + 1, f"**Status**: {status}")
+    return out
+
+
+def protect(backlog, current_path, snapshot_path):
+    path = Path(backlog)
+    text = path.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    current = json.loads(Path(current_path).read_text(encoding="utf-8"))
+    now = {i["key"]: i for i in current.get("issues", [])
+           if str(i.get("status", "")).strip().lower() in PROTECTED}
+    # The file's blocks, split as blocks_by_key splits them: a heading or a `---` outside
+    # a code fence starts a new one.
+    spans, start, key, fence = [], 0, None, False
+    for i, line in enumerate(lines):
+        if line.strip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        if HEADING_RE.match(line) or line.strip() == "---":
+            spans.append((start, i, key))
+            start, key = (i + 1 if line.strip() == "---" else i), None
+            continue
+        m = KEY_LINE_RE.match(line)
+        if m:
+            key = m.group(1)
+    spans.append((start, len(lines), key))
+
+    # Last block first: marking may add a Status line, which moves every line after it.
+    marked = []
+    for start, end, key in reversed(spans):
+        if key not in now:
+            continue
+        status = str(now[key]["status"]).strip()
+        new = mark_block(lines[start:end], status)
+        if new != lines[start:end]:
+            lines[start:end] = new
+            marked.insert(0, {"key": key, "status": status})
+    if marked:
+        path.write_text("\n".join(lines) + ("\n" if text.endswith("\n") else ""), encoding="utf-8")
+
+    in_snapshot, also_in_jira = [], []
+    sp = Path(snapshot_path) if snapshot_path else None
+    if sp is not None and sp.exists():
+        snap = json.loads(sp.read_text(encoding="utf-8"))
+        for issue in snap.get("issues", []):
+            key = issue.get("key")
+            if key not in now:
+                continue
+            status = str(now[key]["status"]).strip()
+            if [f for f in jira_changes(issue, now[key]) if f != "status"]:
+                also_in_jira.append(key)
+            block = issue.get("local_block")
+            new_block = None if block is None else normalise("\n".join(mark_block(block.splitlines(), status)))
+            if issue.get("status") != status or new_block != block:
+                issue["status"], issue["local_block"] = status, new_block
+                in_snapshot.append(key)
+        if in_snapshot:
+            sp.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {"marked": marked, "marked_in_snapshot": in_snapshot,
+            "snapshot": sp is not None and sp.exists(),
+            "not_in_backlog": sorted(k for k in now if k not in {s[2] for s in spans}),
+            "body_changed_in_jira": also_in_jira}
 
 
 def refresh(backlog, snapshot_path, readback_path):
@@ -201,11 +317,20 @@ def main(argv):
             if report.get("not_recognised"):
                 return 3
             return 1 if report["needs_decision"] else 0
+        if len(argv) in (3, 5) and argv[0] == "protect":
+            snapshot = None
+            if len(argv) == 5:
+                if argv[3] != "--snapshot":
+                    raise ValueError(f"unknown argument {argv[3]}")
+                snapshot = argv[4]
+            print(json.dumps(protect(argv[1], argv[2], snapshot), indent=2, ensure_ascii=False))
+            return 0
         if len(argv) == 4 and argv[0] == "refresh":
             out = refresh(argv[1], argv[2], argv[3])
             print(json.dumps(out, indent=2))
             return 1 if out["without_block"] else 0
         raise ValueError("usage: compare_with_jira.py compare <jira-tasks.md> <.jira-current.json> "
+                         "[--snapshot <.jira-snapshot.json>] | protect <jira-tasks.md> <.jira-current.json> "
                          "[--snapshot <.jira-snapshot.json>] | refresh <jira-tasks.md> "
                          "<.jira-snapshot.json> <read-back.json>")
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:

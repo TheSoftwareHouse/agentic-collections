@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "f0e6260a85b8c7e13905c1dd6361eb5491c84678fbc408ee2821f92a9e282df5"
+sources_hash: "8c9574485984714fc35902ffe03d5eb9fed685cfa76553d91a3db66ddd028979"
 ---
 
 # Orchestrating Business Analysis
@@ -56,7 +56,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 8. Send the confirmed tasks, accepted findings, baseline and any existing roadmap to a single [`roadmap-planner`](/docs/plugins/tsh-product-management/agents/roadmap-planner), which applies [`planning-delivery-roadmaps`](/docs/plugins/tsh-product-management/skills/planning-delivery-roadmaps) and returns an in-memory proposal. Write it to `.roadmap-proposal.md`. The orchestrator may instead apply `planning-delivery-roadmaps` inline, and says that it did and why.
 9. Run Roadmap Review from the file and record the approval in the `1.75` row. Only then create or update `specifications/projects/<project-name>/roadmap.md`.
 10. Format for Jira with [`formatting-jira-issues`](/docs/plugins/tsh-product-management/skills/formatting-jira-issues) and save `jira-tasks.md`.
-11. Run Gate 2: first the backlog check on `jira-tasks.md`, with the import snapshot when the backlog came from Jira, until it reports no blocking finding; the reviewer's verdict, until its last line reads `Verdict: READY FOR REFINEMENT`, at most two rework rounds per story before the user decides; and the comparison with Jira, so nothing edited in Jira since the import or the last push is overwritten without a yes; then confirm the target project and push scope, and record the approval before any write call.
+11. Run Gate 2: first the backlog check on `jira-tasks.md`, with the import snapshot when the backlog came from Jira, until it reports no blocking finding; the reviewer's verdict, until its last line reads `Verdict: READY FOR REFINEMENT`, at most two rework rounds per story before the user decides; and the comparison with Jira, so nothing edited in Jira since the import or the last push is overwritten without a yes, and a task finished there since is marked protected locally before the gate; then confirm the target project and push scope, and record the approval before any write call.
 12. Push, read the issues back to verify, archive the session artifacts and refresh the project baseline.
 
 The skill ends with exactly one suggested next step and the command to run, without running it. If the session ended before Gate 2, it names the gate it stopped at, the file that holds the current state, and how to resume.

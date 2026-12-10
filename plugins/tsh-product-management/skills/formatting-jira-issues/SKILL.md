@@ -30,7 +30,7 @@ No roadmap content reaches Jira.
 | MUST | Give every epic and story a `Jira Key` field — the real key, or `—` when it has never been pushed. |
 | MUST | Record Gate 2 approval in `.gates.md` **before** the first Jira write call. A `PreToolUse` hook enforces this. |
 | MUST | Present the sync summary — create / update / skipped, with counts — and get approval before pushing. |
-| MUST | Compare with Jira before Gate 2 (`scripts/compare_with_jira.py`) and settle every change made in Jira since the import or the last push: nothing edited there is overwritten without the user's yes, and a task now protected in Jira is named, never dropped silently. |
+| MUST | Compare with Jira before Gate 2 (`scripts/compare_with_jira.py`) and settle every change made in Jira since the import or the last push: nothing edited there is overwritten without the user's yes, and a task now protected in Jira is named, never dropped silently. A task Jira finished since the import is marked in `jira-tasks.md` and the snapshot with the script's `protect` before Gate 2: until then the backlog check and the Jira write guard still read it as To Do. |
 | MUST | Write each returned Jira key back into `jira-tasks.md` immediately after that issue is created, not in a batch at the end. |
 | MUST | Review formatted output from the file with one disposition question, never a popup per task. |
 | MUST | Use the project's canonical terms in issue titles and descriptions when a domain dictionary exists — the `UI label` column is not the identifier and must never replace it in a title. |

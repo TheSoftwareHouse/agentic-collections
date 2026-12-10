@@ -76,8 +76,9 @@ Save to `specifications/<workshop-name>/jira-tasks.md`. Then write the **import
 snapshot**, `specifications/<workshop-name>/.jira-snapshot.json`: every imported issue
 as Jira returned it, so later steps can tell what changed locally and what changed in
 Jira since. Never edit it by hand: only the scripts change it — the comparison's
-`refresh` after a verified push or after taking Jira's version — and a new import of the
-same scope replaces it, after the user agrees.
+`refresh` after a verified push or after taking Jira's version, and its `protect` for a
+task Jira finished since the import — and a new import of the same scope replaces it,
+after the user agrees.
 
 ```json
 {

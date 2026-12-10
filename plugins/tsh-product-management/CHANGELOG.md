@@ -39,6 +39,21 @@ alone reaches nobody.
   Changelog entry". The Jira write guard checks that a reopen is approved, not what the
   edit sends: the frozen body rests on the backlog check. `formatting-jira-issues` gives
   the entry's form where it asks for one, since a bullet under the heading is blocked.
+- **A task finished in Jira after the import is protected before the push.** The
+  backlog check and the Jira write guard read the status `jira-tasks.md` and the
+  snapshot hold, so a task closed in Jira since the import still read as To Do: its
+  description could be overwritten and the issue moved back to To Do with no
+  `reopen <KEY>`. The comparison now reports such a task with `marked_locally: false`
+  and exits 1, and its new `protect` command writes Jira's status and the `🔒` into the
+  file and the snapshot. After it the check blocks an edited body, on Cancelled too, and
+  the guard asks for the reopen. `formatting-jira-issues` runs it before Gate 2, and in
+  the single-task push.
+- **A reopen cannot close the task again.** The guard refuses a transition of a reopened
+  task whose named destination (`targetStatus`) is Done, Cancelled or PO APPROVE. A
+  transition sent by its id says nothing about where it lands, and still passes.
+- **A `reopen <KEY>` item is written only once that reopen is approved.** The guard reads
+  the item, not the sentence before it, so "PO said no — reopen ACME-12" approves the
+  reopen; the ledger rules and the push steps now say to keep a refusal out of the row.
 - **The quality review and the fold rule follow the same policy.** The body of a Done,
   PO APPROVE, Cancelled or in-progress task takes no suggestion, and no story is folded
   into or out of one; a new Changelog entry is the one part the verdict judges. The
