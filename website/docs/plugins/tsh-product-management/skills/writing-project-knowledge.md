@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-management/shared/write_worktree.py
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "836013a41882064751250d3abacd07eede3704131c94a9f91bf63de8c64d07d3"
+sources_hash: "3b439a2dd7b9c0f2c5872bb66dc1d08267773de623938ef64f28a434e9a2f41f"
 ---
 
 # Writing Project Knowledge

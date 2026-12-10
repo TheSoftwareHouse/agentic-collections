@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/references/
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "bead5a61d20df63e94aef2cf8f373ab2ee82ca24b88994f69d1e121557b10316"
+sources_hash: "a85df409eb0a88643397e8c71c8624c77d3f79d69d7333a9f93bb4337e5b3fcd"
 ---
 
 # Reporting Defects
@@ -27,7 +27,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 
 | Area | Coverage |
 | :-- | :-- |
-| **Triage** | Before writing, the failure is sorted into one of five outcomes. Only a product defect becomes a report; a test case error goes to a fix of the case, an environment or test data problem to the team and a retry, and intended or unclear behaviour to the project's register of open questions |
+| **Triage** | Before writing, the failure is sorted into one of five outcomes. Only a product defect becomes a report; a test case error goes to a fix of the case, an environment or test data problem to the team and a retry, and intended or unclear behaviour to the project's register of open questions. In a project knowledge base, a fix to a case goes through `writing-project-knowledge` and a question through `managing-open-questions` |
 | **Expected and Actual** | Expected is quoted from its source: the acceptance criterion (`PROJ-123#4`), the test case, or a named document. When an entry under `h2. Changelog` at the end of the story's description changes the criterion, the entry is quoted instead; the issue's history in Jira is not such an entry. Actual holds only what was seen or pasted, copied rather than paraphrased |
 | **Severity** | Critical, High, Medium or Low from a matrix by impact, argued in a one-sentence Impact line. When it sits between two levels, both are shown and the person chooses. Priority stays the team's decision |
 | **Evidence** | Paths or links only, with tokens, passwords, cookies and personal data removed |

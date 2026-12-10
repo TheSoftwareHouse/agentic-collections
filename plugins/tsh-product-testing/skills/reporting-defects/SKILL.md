@@ -87,8 +87,8 @@ Defect report:
 
    Only a product defect continues. When the evidence does not separate two
    outcomes, say so and ask; do not file on a guess. In a project knowledge base, a
-   fix to a case or a question goes through `writing-project-knowledge`, as
-   `writing-test-cases` step 0 says.
+   fix to a case goes through `writing-project-knowledge` and a question through
+   `managing-open-questions`, as `writing-test-cases` step 0 says.
 4. **Severity and impact.** Read the matrix in
    [defect-report-template.md](./references/defect-report-template.md) and pick the
    level its impact sentence supports. When it sits between two levels, show both

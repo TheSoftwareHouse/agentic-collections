@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "53d90670d9a202845f53827cbc448e62348ce33a9c079cef77d4f63e3557c411"
+sources_hash: "33e7eacc6ec61bf20595d8e249abf88fd9381331c6a06bb27cf406252bcba55e"
 ---
 
 # Writing Test Cases
@@ -54,7 +54,7 @@ The skill writes the cases and decides their level, and the file is the input fo
 
 1. Find where the cases live, or agree it and record it. When the requested stories already have cases, review them instead of writing them again (below).
 2. Read the stories from the backlog file the person names or the project's docs record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis session left under `specifications/`, or from Jira through an Atlassian MCP server, read-only, and number each story's criteria. An entry under `h2. Changelog` at the end of a story's description overrides the criterion it changes; the issue's history in Jira does not.
-3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions, the one its docs name for the story, raised through `managing-open-questions` from `tsh-product-management` when it is installed. Before the backlog passes Gate 1, or with no register, it is a `Not covered:` note holding the question in full. In a project knowledge base the questions go in the same change as the case file.
+3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions, the one its docs name for the story, raised through `managing-open-questions` from `tsh-product-management` when it is installed. Before the backlog passes Gate 1, or with no register, it is a `Not covered:` note holding the question in full. In a project knowledge base that skill keeps the register on a branch of its own; without it, the questions join the change that writes the case file.
 4. Write the cases criterion by criterion, with the case-type checklist and the level from the decision tree.
 5. Search the code repositories the session can read for tests that already cover a case, and mark each case tested, a gap, not built or contradicted in the code.
 6. Check coverage: every criterion has a case or a note, no case cites a criterion the story lacks, no case number repeats.

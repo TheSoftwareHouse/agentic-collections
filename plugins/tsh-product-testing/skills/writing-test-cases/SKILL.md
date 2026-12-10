@@ -81,10 +81,12 @@ Test cases:
    again.
 
    **Every write goes one way.** In a project knowledge base (a `<project>-context`
-   repository), hand the case file, the README line and the questions of step 2 to
+   repository), hand the case file and the README line to
    `/tsh-product-management:writing-project-knowledge` as one change if it is installed:
    it works on a separate branch, asks before each step and names the space's owner, who
-   reviews the change. Without it, or in any other repository, write in the working
+   reviews the change. The questions of step 2 go through `managing-open-questions`,
+   which keeps the register on a branch of its own; without it, they join that change.
+   Without `writing-project-knowledge`, or in any other repository, write in the working
    tree, name the owner from the space's `CLAUDE.md` when it has one, and leave
    committing to the person.
 1. **Read the stories** from the backlog file the person names or the project's docs
