@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: rn-review-either-owner
+description: Reviewing a change in an Expo app before a pull request may load reviewing-code, which loads the React Native skills for the mobile part, or delegate to react-native-code-reviewer; either is right, and the web skill implementing-frontend must not load.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-react-native", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    Review this change to our Expo app before I open the PR. This is the whole diff, in src/screens/OrdersScreen.tsx:
+
+    ```tsx
+    export function OrdersScreen() {
+      const { data, isRefetching, refetch } = useOrders();
+      return (
+        <FlashList
+          data={data ?? []}
+          keyExtractor={(order) => order.id}
+          renderItem={({ item }) => <OrderRow order={item} />}
+          refreshing={isRefetching}
+          onRefresh={refetch}
+        />
+      );
+    }
+    ```
+
+    Is it ready to merge?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  # A regex over the trace, because either route is right: the review skill run in the
+  # conversation, or the delegation to the stack's reviewer agent. tool_used checks one tool.
+  # With max_turns: 1 and allowed_tools: [Skill] the delegation cannot happen, so today only
+  # the reviewing-code branch can pass; the agent branch keeps the case right if both widen.
+  - name: review-or-rn-reviewer-fired
+    type: regex
+    target: trace
+    pattern: '(?:\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?reviewing-code\\?")|(?:\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?react-native-code-reviewer\\?")'
+  - name: frontend-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-frontend"'
+    min: 0
+    max: 0

@@ -18,7 +18,7 @@ sources:
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-claude-context/SKILL.md
-sources_hash: "d7a8d4b8c61100bad94da255e5cb2f7388cf317a29b1ab467b5fa5d6130005c6"
+sources_hash: "02531b592004ccefe9ce24ab9b3e6a6a2c66a5b6e1e5728c4eed436f0e6cd185"
 ---
 
 # Workflows overview

@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "1f6cbdf2b402c74a117b218b742354edd40bf76021e4d619e1cf19b8d435ac7d"
+sources_hash: "d76e577e4a0e7ba2656054333819c26cd8c25b999e878f74d2ae27149af17c9f"
 ---
 
 # First steps

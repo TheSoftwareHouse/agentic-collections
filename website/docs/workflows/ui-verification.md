@@ -12,14 +12,14 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "1836ea34987cdfc1ae8d6d37e2ec14e68d9f0da5c9ccd12f9d2f196ba54fcaf1"
+sources_hash: "be7d056600526c4773f75b635be9618af3611c3ee392e3b64e0378c998d59e0c"
 ---
 
 # UI verification
 
 **Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:reviewing-ui` for one standalone pass ("does this page match the design?"), or let [feature implementation](./feature-implementation) run it as the UI verification gate for every Figma-backed UI task.
 
-UI verification compares the running application against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a UI item.
+UI verification compares the running application against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a UI item. The capture drives a browser, so a React Native screen is outside this workflow: in feature implementation it closes as `VERIFICATION NOT RUN` once the user acknowledges it.
 
 ## At a glance
 
