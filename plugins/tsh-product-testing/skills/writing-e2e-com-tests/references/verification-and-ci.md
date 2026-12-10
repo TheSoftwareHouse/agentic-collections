@@ -166,7 +166,7 @@ engine: web({ connect: { cdpEndpoint: async () => 'http://127.0.0.1:9222' } }),
 ```
 
 `cdpEndpoint` must be a function; a string fails at config load. Return the HTTP
-address: `ws://127.0.0.1:9222` fails with `404 Not Found`, because
+address: against Chromium, `ws://127.0.0.1:9222` fails with `404 Not Found`, because
 Chromium serves its WebSocket only at `/devtools/browser/<id>` and Playwright looks
 that up from the HTTP address. The `ws://` example in e2e.com's web reference works only
 where the server accepts a WebSocket at the root, such as Lightpanda. Prefer trusting the

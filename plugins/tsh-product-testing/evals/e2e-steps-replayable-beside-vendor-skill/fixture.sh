@@ -6,6 +6,6 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bash "$here/../e2e-steps-replayable/fixture.sh"
-npx --yes e2e@0.26.1 init --yes --engine web --gateway none --skills .claude/skills \
+E2E_TELEMETRY_DISABLED=1 npx --yes e2e@0.26.1 init --yes --engine web --gateway none --skills .claude/skills \
   --mcp none --ci none --no-install >/dev/null
 test -f .claude/skills/e2e/SKILL.md
