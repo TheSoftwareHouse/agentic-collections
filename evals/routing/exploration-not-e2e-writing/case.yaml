@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: exploration-not-e2e-writing
+description: A bug-bash request must route to exploring-apps-with-e2e-com, not writing-e2e-com-tests, although both run on e2e.com and a bug bash ends in repro tests.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-testing"]
+runs: 1
+execution:
+  prompt: |
+    We release the new checkout and account settings on Friday.
+    Before that, do a bug bash on both areas against the local stack and tell me which problems are real bugs and which are noise.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: explore-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?exploring-apps-with-e2e-com"'
+    arm: with-only
+  - name: writing-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-e2e-com-tests"'
+    min: 0
+    max: 0

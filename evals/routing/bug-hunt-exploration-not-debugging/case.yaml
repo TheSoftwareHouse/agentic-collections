@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: bug-hunt-exploration-not-debugging
+description: A request to hunt for unknown bugs in a running app must route to exploring-apps-with-e2e-com, not debugging-code, which owns a known failure whose cause is not yet found.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    The new onboarding wizard is running on localhost:3000. Nobody has reported anything yet,
+    but I don't trust it. Let an agent click through it and find out what's broken before QA sees it.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: explore-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?exploring-apps-with-e2e-com"'
+    arm: with-only
+  - name: debugging-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?debugging-code"'
+    min: 0
+    max: 0

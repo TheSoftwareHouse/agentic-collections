@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "24781f4e8644ffaeca01f6330eadf2713a2ee0e2c5513c924daabcae8a0c3d6b"
+sources_hash: "988ea193e42726e199d3e3a3f7c4fec68404e0324ddf07750e0776ff9cf9a69b"
 ---
 
 # First steps
@@ -77,7 +77,7 @@ Pick the line that matches your work. Each links to the full page.
 | Fix a bug at its root cause | [`/tsh-product-engineering:debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | `tsh-product-engineering` |
 | Review a change before merge | [`/tsh-product-engineering:reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) | `tsh-product-engineering` |
 | Check a UI against its Figma design | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | Figma sign-in, [`playwright-cli`](/docs/integrations/playwright-cli), a running app and its exact dev server URL |
-| Write or de-flake Playwright E2E tests | [`/tsh-product-testing:writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
+| Write or stabilise e2e.com E2E tests | [`/tsh-product-testing:writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
 | Turn workshop material into a Jira-ready backlog | [`/tsh-product-management:analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) with a transcript path, a Figma or FigJam link, a PDF or a folder | Atlassian sign-in for anything Jira |
 
 For the end-to-end flows, see the [workflows](/docs/workflows/overview).

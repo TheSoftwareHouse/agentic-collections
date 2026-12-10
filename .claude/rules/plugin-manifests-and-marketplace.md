@@ -73,7 +73,7 @@ instead of asking whose job it is:
 Atlassian is the first case: engineering, product management and testing all read
 Jira. So is Figma: product engineering judges UI against it, product design works in
 it, product management reads flows out of it during discovery. So is `context7`:
-testing looks up the Playwright API, platform engineering reads provider and
+testing looks up the e2e.com API when the docs shipped in its package fall short, platform engineering reads provider and
 Kubernetes documentation, and product engineering checks framework APIs while
 implementing. Five plugins bundled their own copy until the third discipline arrived
 and it moved to `tsh-core`. `aws-documentation` in `tsh-stack-aws` is the second

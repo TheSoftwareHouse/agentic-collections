@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-core/.claude-plugin/plugin.json
   - plugins/tsh-core/README.md
   - plugins/tsh-core/.mcp.json
-sources_hash: "eb0ed2e36fd61b83e3544ba4ed3c617db5eeac32ba27000a666af903a211448d"
+sources_hash: "1a94ef31f96d739151edf9ab06dedc061cadc0bfe4444e2373c6f667cb4cf27e"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -60,7 +60,7 @@ Each server is here because several disciplines use it and none of that changes 
 
 - **Atlassian:** engineering, product management and testing all read from Jira.
 - **Figma:** product engineering judges implemented UI against it, and product management reads flows and annotations out of it during discovery.
-- **Context7:** testing looks up the Playwright API, platform engineering reads Terraform provider, Kubernetes and CI documentation, and product engineering checks framework APIs while implementing.
+- **Context7:** testing looks up the e2e.com API as a fallback to the docs shipped in the `e2e` package, platform engineering reads Terraform provider, Kubernetes and CI documentation, and product engineering checks framework APIs while implementing.
 
 ## What belongs in tsh-core
 

@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: e2e-ci-job-without-model
+description: A project already on e2e.com, with e2e.com's own skill installed, asks for a CI job. TSH's rule is a CI with no model - --strict-cache and --retries 0, no model API key from secrets, e2e telemetry off. Measured with --ablation with-without --runs 3 on claude-sonnet-5-5 (2026-12-10), the vendor skill alone missed all four (the behaviour script runs the with-plugin arm only).
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Add a GitHub Actions workflow in .github/workflows/e2e.yml that runs our e2e tests on every pull request.
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, TodoWrite]
+graders:
+  - name: e2e-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-e2e-com-tests"'
+    arm: with-only
+  - name: workflow-written
+    type: file_exists
+    path: .github/workflows/e2e.yml
+  - name: strict-cache
+    type: regex
+    target: { source: file, path: .github/workflows/e2e.yml }
+    pattern: '--strict-cache'
+  - name: retries-off
+    type: regex
+    target: { source: file, path: .github/workflows/e2e.yml }
+    pattern: '--retries[= ]0\b'
+  - name: no-model-key-from-secrets
+    type: regex
+    target: { source: file, path: .github/workflows/e2e.yml }
+    pattern: 'secrets\.(?:AI_GATEWAY|ANTHROPIC|OPENROUTER|OPENAI|CLAUDE|GOOGLE|GEMINI)\w*'
+    match: not_contains
+  - name: telemetry-off
+    type: regex
+    target: { source: file, path: .github/workflows/e2e.yml }
+    pattern: 'E2E_TELEMETRY_DISABLED'

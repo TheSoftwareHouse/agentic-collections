@@ -35,7 +35,8 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-testing/README.md
-  - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-platform-engineering/README.md
@@ -58,7 +59,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "d71c74c60754223c425d4f1c0076c254ffa4942d44c9e4e2578edf4cf0de563c"
+sources_hash: "01a59737ed1174bda50c8739171b163f298e29e2d60a503116be733da7e54308"
 ---
 
 # Use cases
@@ -159,15 +160,21 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ### End-to-end tests from acceptance criteria
 
-[`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) writes Playwright tests from acceptance criteria or a plan task. Given only a Jira issue key, it reads the criteria through the Atlassian MCP tools that `tsh-core` bundles. It confirms locators against the running app with the Playwright CLI before the first test run, and says so in the report when it could not because the dev server was unreachable. It reports a test done only after three or more consecutive headless passes. When the application itself is broken, the test is marked `test.fixme('BUG: …')` and the bug is reported; the agent never modifies application code and never weakens an assertion to go green.
+[`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) writes e2e.com tests for web, iOS and Android from acceptance criteria or a plan task. Given only a Jira issue key, it reads the criteria through the Atlassian MCP tools that `tsh-core` bundles. It walks the flow in the running app, drives the UI with agent steps that replay from the committed cache, and reports a test done only after 3 consecutive `--strict-cache` runs with no model available, in which every step replayed from the cache. When the application itself is broken, the test is marked `test.fixme` with a `BUG:` reason and the bug is reported; the agent never modifies application code and never weakens a check to go green. In a repository whose suite already uses another runner, it follows that runner.
 
 **Start:** `@tsh-product-testing:e2e-engineer` with a Jira issue key, a plan task or the acceptance criteria
 
-### A suite that stops flaking
+### A suite that replays without a model
 
-[`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) holds the rules that keep a test reliable: user-visible locators (`getByRole`, `getByLabel`, `getByText`), auto-waiting assertions instead of `waitForTimeout()` or `networkidle`, unique test data per run so tests are parallel-safe, and mocks only at genuinely external boundaries. A bounded debug loop with explicit iteration limits and flake detection handles a test that fails sometimes. The same `e2e-engineer` agent diagnoses a flaky suite.
+[`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) adds to e2e.com's own skill the rules that keep a test reliable and free to replay: UI only through `agent.act`, every run-unique value passed as a `unique()` param, checks with `expect` and never a model's judgment, and test data created in fixtures through the app's API. CI replays the committed recordings with no model, so a test never heals or retries itself there: a step that does not replay fails the job and is re-recorded locally. A bounded debug loop with explicit iteration limits and flake detection handles a test that fails sometimes. In a suite that already runs on Playwright, it writes the test there under TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data. The same `e2e-engineer` agent diagnoses a failing, flaky or non-replaying suite.
 
-**Start:** describe the flaky test, or run `/tsh-product-testing:writing-playwright-e2e-tests`
+**Start:** describe the failing test, or run `/tsh-product-testing:writing-e2e-com-tests`
+
+### Exploratory testing and bug bashes
+
+[`exploring-apps-with-e2e-com`](/docs/plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com) adds TSH's rules to e2e.com's own explore guide: a safe environment, one small explorer run unless you ask for more, and triage of every finding. It reports as a bug only what a failing repro test or a manual reproduction confirms, and lists every other finding with its verdict.
+
+**Start:** ask for a bug bash or a QA pass, or run `/tsh-product-testing:exploring-apps-with-e2e-com`
 
 ### An accessibility audit a developer can act on
 

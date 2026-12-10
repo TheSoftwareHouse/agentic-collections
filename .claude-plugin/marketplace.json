@@ -36,14 +36,14 @@
       "name": "tsh-product-testing",
       "source": "./plugins/tsh-product-testing",
       "displayName": "TSH Product Testing",
-      "description": "Quality assurance: Playwright end-to-end tests proven stable by repeated headless runs, and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding.",
+      "description": "Quality assurance: e2e.com end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding.",
       "category": "quality",
       "license": "MIT",
       "author": {
         "name": "The Software House",
         "url": "https://tsh.io"
       },
-      "keywords": ["tsh", "testing", "qa", "e2e", "playwright", "accessibility", "a11y", "wcag", "axe", "flaky-tests"]
+      "keywords": ["tsh", "testing", "qa", "e2e", "e2e.com", "exploratory-testing", "bug-bash", "mobile-testing", "accessibility", "a11y", "wcag", "axe", "flaky-tests"]
     },
     {
       "name": "tsh-product-management",

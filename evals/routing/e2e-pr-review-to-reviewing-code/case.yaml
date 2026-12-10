@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: e2e-pr-review-to-reviewing-code
+description: A request to review a pull request that adds end-to-end tests must route to reviewing-code, which owns the merge review, even though writing-e2e-com-tests claims judging whether E2E tests will replay or stay stable.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    Review this PR before we merge it. It adds the invoice export button and two Playwright tests for it in e2e/invoices.spec.ts: an admin exports last month's invoices as CSV, and a user without the billing role sees no export button.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  # The skill, or the code-reviewer agent that runs it: delegation is a right answer.
+  - name: review-fired
+    type: regex
+    target: trace
+    pattern: '(?:\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?reviewing-code\\?")|(?:\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?code-reviewer\\?")'
+    arm: with-only
+  - name: e2e-writing-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-e2e-com-tests"'
+    min: 0
+    max: 0

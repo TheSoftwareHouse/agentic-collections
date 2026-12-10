@@ -33,8 +33,8 @@
       "label": "Answers project questions with the file, date and owner behind each fact"
     },
     {
-      "component": "tsh-product-testing/skills/writing-playwright-e2e-tests",
-      "label": "Writes E2E tests and proves them in three or more consecutive headless runs"
+      "component": "tsh-product-testing/skills/writing-e2e-com-tests",
+      "label": "Writes e2e.com tests and proves them with 3 consecutive strict-cache runs with no model"
     },
     {
       "component": "tsh-platform-engineering/agents/infrastructure-auditor",

@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-gcp/.mcp.json
-sources_hash: "6998a805ee10e3680c8f5b1aabbc7b87792db203b6f114ca982ea2f6973f1dc6"
+sources_hash: "e21c95cfc36a056c0eec0ac944951b91421b132dce004bc453a1d8c1e3588d45"
 ---
 
 # Prerequisites
@@ -50,7 +50,7 @@ feature that uses it fails.
 
 | Tool | Needed for | What the source says |
 | :-- | :-- | :-- |
-| `playwright-cli` (Node.js required) | UI evidence in `tsh-product-engineering`, locator exploration in `tsh-product-testing` | Workflows check for it before first use and ask whether to install it for you. See [Playwright CLI](/docs/integrations/playwright-cli). |
+| `playwright-cli` (Node.js required) | UI evidence in `tsh-product-engineering`; locator checks in an existing Playwright suite in `tsh-product-testing` | Workflows check for it before first use and ask whether to install it for you. See [Playwright CLI](/docs/integrations/playwright-cli). |
 | `uv` | The `aws-documentation` server in `tsh-stack-aws` | Without it that one server fails to start and everything else works. See [AWS Documentation](/docs/integrations/aws-documentation). |
 | Node.js 20+ (`npx`) and the gcloud CLI, signed in | The three Google Cloud servers in `tsh-stack-gcp` | `npx` is declared in the plugin's `.mcp.json`; the servers' own READMEs add Node.js 20+ and a signed-in gcloud CLI. See [GCP](/docs/integrations/gcp). |
 

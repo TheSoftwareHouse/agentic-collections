@@ -14,6 +14,15 @@ describes.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.14.1] - 2026-12-09
+
+### Changed
+
+- **The README names e2e.com, not Playwright, as the API testing looks up through
+  Context7.** `tsh-product-testing` 1.0.0 writes E2E tests on e2e.com, so the old
+  example no longer described what testing uses the server for. Nothing in the plugin
+  itself changed.
+
 ## [0.14.0] - 2026-11-16
 
 ### Changed
