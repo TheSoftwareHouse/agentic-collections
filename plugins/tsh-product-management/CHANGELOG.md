@@ -49,8 +49,9 @@ alone reaches nobody.
   the guard asks for the reopen. `formatting-jira-issues` runs it before Gate 2, and in
   the single-task push.
 - **A reopen cannot close the task again.** The guard refuses a transition of a reopened
-  task whose named destination (`targetStatus`) is Done, Cancelled or PO APPROVE. A
-  transition sent by its id says nothing about where it lands, and still passes.
+  task whose destination, named in `targetStatus`, is exactly Done, Cancelled or PO
+  APPROVE. It reads nothing else: a transition sent by its id or by the transition's
+  own name, or into a status with another name, still passes.
 - **A `reopen <KEY>` item is written only once that reopen is approved.** The guard reads
   the item, not the sentence before it, so "PO said no — reopen ACME-12" approves the
   reopen; the ledger rules and the push steps now say to keep a refusal out of the row.

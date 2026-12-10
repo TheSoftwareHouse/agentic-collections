@@ -74,9 +74,11 @@ It writes Jira's status and the `🔒` into the task's block, and the same two c
 into the snapshot. The block the snapshot holds stays the one from the import, so a
 local edit still counts as a change. Then settle each entry:
 
-1. **Text also changed in Jira** (`jira_fields` on the entry, `body_changed_in_jira`
-   from `protect`): note the local change, import that issue again by the import
-   mapping, and refresh its snapshot entry as for `changed_in_jira`. Do this **before**
+1. **Text also changed in Jira, or the snapshot holds no block for the task**
+   (`jira_fields` on the entry; `body_changed_in_jira` or `not_in_snapshot` from
+   `protect`): note the local change, import that issue again by the import mapping,
+   and refresh its snapshot entry as for `changed_in_jira`. Without a block in the
+   snapshot the backlog check cannot tell an edit of the body at all. Do this **before**
    writing any Changelog entry: a refresh run while the local edit is still in the
    block records the edit as the starting point, and the check then passes it.
 2. **A local change, on Done or PO APPROVE**: write it as a new Changelog entry and put
@@ -161,8 +163,8 @@ Present a **sync summary** first and get explicit approval:
    guard refuses a reopen whose named destination is Done, Cancelled or PO APPROVE,
    and cannot read where a transition sent by id lands. Write the new status back into
    `jira-tasks.md` straight after the transition, and take the `🔒` off a reopened
-   task's heading: the Jira write guard reads the marker alone as protected, and a
-   `reopen <KEY>` item keeps allowing writes for as long as the file still says Done.
+   task's heading: the Jira write guard reads the marker alone as protected, and the
+   file must say what Jira now says.
 3. Otherwise update Summary, Description, Acceptance Criteria, Priority and Labels.
 4. Do **not** change Issue Type or the parent link unless the user explicitly asks
    for re-linking.
@@ -232,9 +234,13 @@ to Story 2.3", "change the priority of Epic 1"):
 3. **On "push now"** — first read that issue from Jira and compare it, as Step 8
    does, with only its key in `.jira-current.json`. A change made in Jira since the
    import or the last push is settled before the push, never overwritten. A status
-   that is now protected is marked with `protect` first, as Step 8 describes, and the
-   change then follows step 0 for that status: a Changelog entry with `reopen <KEY>`
-   on Done or PO APPROVE, nothing on Cancelled. Then update that issue by its key. A single-task push still
+   that is now protected is marked with `protect` first and settled as Step 8
+   describes: the block goes back to what the snapshot's `local_block` holds, and the
+   change stays only as a Changelog entry with `reopen <KEY>` on Done or PO APPROVE,
+   or not at all on Cancelled. Then run the backlog check with `--snapshot`: nothing
+   is sent while it reports `protected-task-changed`. This check is the only thing
+   that stops an edited body, since the guard does not read what an approved reopen
+   sends. Then update that issue by its key. A single-task push still
    requires Gate 2 in `.gates.md`, naming the task's project key; if it is not
    there, record the user's explicit approval for this task before the call, in the
    same row shape: `| 2 | jira-tasks.md | approved | <date> — project ACME, single task ACME-12 |`. If the task has no key yet (`—`), say so and offer to create

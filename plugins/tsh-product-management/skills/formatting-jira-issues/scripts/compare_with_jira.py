@@ -41,8 +41,10 @@ makes the same two changes to the task's block in the snapshot and sets the snap
 status, and nothing else: the block the snapshot holds stays the one from the import or
 the last push, so an edit made locally since then still shows as a change, and the
 backlog check blocks it. Run it before the backlog check whenever `skipped_protected`
-has an entry with `marked_locally` false. It prints what it marked, and under
-`body_changed_in_jira` the keys whose text also changed in Jira: import those again.
+has an entry with `marked_locally` false. It prints what it marked, under
+`body_changed_in_jira` the keys whose text also changed in Jira, and under
+`not_in_snapshot` the keys the snapshot holds no block for, so the backlog check cannot
+tell an edit of theirs: import both kinds again and refresh their snapshot entries.
 
 `refresh` runs after a verified push: for each issue of the read-back it writes Jira's
 fields and the task's current block into the snapshot, creating it when there is none,
@@ -74,7 +76,8 @@ TITLE_PREFIX = re.compile(r"^(?:Story \d+\.\d+:|Epic:)\s*")
 LOCK = "\U0001F512"
 HEADING_RE = re.compile(r"^#{2,4}\s")
 KEY_LINE_RE = re.compile(r"^\*\*Jira Key\*\*:\s*([A-Z][A-Z0-9]+-\d+)\s*$")
-STATUS_LINE_RE = re.compile(r"^\*\*Status\*\*:")
+# Any case, as parse() reads field names: a second Status line would never settle.
+STATUS_LINE_RE = re.compile(r"^\*\*Status\*\*:", re.I)
 
 
 def norm(value):
@@ -222,7 +225,9 @@ def mark_block(lines, status):
 
 def protect(backlog, current_path, snapshot_path):
     path = Path(backlog)
-    text = path.read_text(encoding="utf-8")
+    with path.open(encoding="utf-8", newline="") as f:
+        text = f.read()
+    eol = "\r\n" if "\r\n" in text else "\n"   # the file keeps its own line ending
     lines = text.splitlines()
     current = json.loads(Path(current_path).read_text(encoding="utf-8"))
     now = {i["key"]: i for i in current.get("issues", [])
@@ -254,14 +259,19 @@ def protect(backlog, current_path, snapshot_path):
         new = mark_block(lines[start:end], status)
         if new != lines[start:end]:
             lines[start:end] = new
-            marked.insert(0, {"key": key, "status": status})
+            if key not in [m["key"] for m in marked]:
+                marked.insert(0, {"key": key, "status": status})
     if marked:
-        path.write_text("\n".join(lines) + ("\n" if text.endswith("\n") else ""), encoding="utf-8")
+        with path.open("w", encoding="utf-8", newline="") as f:
+            f.write(eol.join(lines) + (eol if text.endswith(("\n", "\r")) else ""))
 
-    in_snapshot, also_in_jira = [], []
+    in_file = {s[2] for s in spans}
+    in_snapshot, also_in_jira, no_block = [], [], []
     sp = Path(snapshot_path) if snapshot_path else None
     if sp is not None and sp.exists():
         snap = json.loads(sp.read_text(encoding="utf-8"))
+        with_block = {i.get("key") for i in snap.get("issues", []) if i.get("local_block") is not None}
+        no_block = sorted(k for k in now if k in in_file and k not in with_block)
         for issue in snap.get("issues", []):
             key = issue.get("key")
             if key not in now:
@@ -278,8 +288,8 @@ def protect(backlog, current_path, snapshot_path):
             sp.write_text(json.dumps(snap, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return {"marked": marked, "marked_in_snapshot": in_snapshot,
             "snapshot": sp is not None and sp.exists(),
-            "not_in_backlog": sorted(k for k in now if k not in {s[2] for s in spans}),
-            "body_changed_in_jira": also_in_jira}
+            "not_in_backlog": sorted(k for k in now if k not in in_file),
+            "body_changed_in_jira": also_in_jira, "not_in_snapshot": no_block}
 
 
 def refresh(backlog, snapshot_path, readback_path):

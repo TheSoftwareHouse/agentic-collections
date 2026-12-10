@@ -296,13 +296,41 @@ class Compare(unittest.TestCase):
         self.assertEqual((again["marked"], again["marked_in_snapshot"]), ([], []), "a second run changes nothing")
         self.assertEqual(self.backlog.read_text(encoding="utf-8"), expected)
 
+    def test_protect_keeps_crlf_and_reads_the_status_field_in_any_case(self):
+        text = self.backlog.read_text(encoding="utf-8")
+        at = text.index("**Status**: To Do", text.index("ACME-16"))
+        text = (text[:at] + "**status**: To Do" + text[at + len("**Status**: To Do"):]).replace("\n", "\r\n")
+        self.backlog.write_bytes(text.encode("utf-8"))
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Done"
+        self.run_compare(now)
+        self.run_protect()
+        after = self.backlog.read_bytes().decode("utf-8")
+        self.assertEqual(after.count("\r\n"), after.count("\n"), "every line still ends in CRLF")
+        block = self.block_of("ACME-16").replace("\r\n", "\n") if "\n---\n" in after else \
+            next(b for b in after.split("\r\n---\r\n") if "**Jira Key**: ACME-16" in b)
+        self.assertEqual(block.lower().count("**status**:"), 1, "one Status line, not two")
+        code, report, _ = self.run_compare(now)
+        self.assertEqual((code, report["groups"]["skipped_protected"][0]["marked_locally"]), (0, True))
+
+    def test_protect_names_a_task_the_snapshot_holds_no_block_for(self):
+        snap = json.loads(self.snapshot.read_text(encoding="utf-8"))
+        snap["issues"] = [i for i in snap["issues"] if i["key"] != "ACME-16"]
+        self.snapshot.write_text(json.dumps(snap), encoding="utf-8")
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Done"
+        self.run_compare(now)
+        out = self.run_protect()
+        self.assertEqual((out["marked"], out["not_in_snapshot"]), ([{"key": "ACME-16", "status": "Done"}], ["ACME-16"]))
+
     def test_text_changed_in_jira_on_a_task_now_protected_is_named(self):
         now = copy.deepcopy(self.imported)
         now[4]["status"] = "Done"
         now[4]["description"] = "As the client, I want the terms published in two languages."
         code, report, _ = self.run_compare(now)
         self.assertEqual(report["groups"]["skipped_protected"][0]["jira_fields"], ["description"])
-        self.assertEqual(self.run_protect()["body_changed_in_jira"], ["ACME-16"])
+        out = self.run_protect()
+        self.assertEqual((out["body_changed_in_jira"], out["not_in_snapshot"]), (["ACME-16"], []))
 
     def test_without_a_snapshot_every_difference_has_an_unknown_side(self):
         now = copy.deepcopy(self.imported)

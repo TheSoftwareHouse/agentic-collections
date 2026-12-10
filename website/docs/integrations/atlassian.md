@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/working-with-jira.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-engineering/README.md
-sources_hash: "2742fa2aad34d6c2f08719634280467caf602925508f90a916bd8098df8ca14e"
+sources_hash: "646366e473004bbe1b5a04561800b06bdc4d9ad37f43b2030bd039c5ce8976d5"
 ---
 
 # Atlassian
@@ -65,7 +65,7 @@ sign-in does not carry over.
 The worker agents of `tsh-product-management` deliberately have no Atlassian access.
 Any Jira context they need reaches them inline in the delegation. `tsh-product-management`
 also ships a `PreToolUse` hook that denies Atlassian write calls until the Gate 2
-approval is recorded, and refuses to update an issue whose status is Done, Cancelled
+approval is recorded, and refuses to update an issue that `jira-tasks.md` records as Done, Cancelled
 or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end. It leaves Confluence and Bitbucket operations to the normal permission
 prompt.
 
