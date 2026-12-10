@@ -196,6 +196,34 @@ const JIRA_TASKS_POLICY = `# Jira Tasks — w1
 `;
 
 let root;
+// A refusal written as the next item, after a comma or a semicolon; none approves ACME-460.
+const GATES_REFUSED_AFTER = gateLedger([
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-451, reopen ACME-460, rejected by the PO |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-460; not approved |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-460 , declined |",
+  "| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-460 | rejected |",
+].join("\n"));
+// A Jira numbered list in the Description, before the Changelog: "## sub-rule" is not a heading.
+const JIRA_TASKS_LIST_BEFORE_CHANGELOG = `# Jira Tasks — w1
+
+### Story 3.6: Refund rules 🔒
+
+**Jira Key**: ACME-470
+**Status**: Done
+
+**Description**:
+\`\`\`
+h2. Rules
+
+# A refund within 30 days
+## sub-rule: the card must be unused
+
+h2. Changelog
+
+h3. 2026-12-01 — the window is 60 days
+\`\`\`
+`;
+const GATES_REOPEN_470 = gateLedger("| 2 | jira-tasks.md | approved | 2026-12-01 10:00 — project ACME, reopen ACME-470 |");
 const fixtures = {};
 
 function write(dir, relativePath, content) {
@@ -234,6 +262,8 @@ before(() => {
   make("O", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_OTHER_PROJECT_REOPEN });
   make("K", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_BACKTICKS });
   make("L", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_IN_OTHER_ROW });
+  make("E", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_CHANGELOG, [`${w1}/.gates.md`]: GATES_REFUSED_AFTER });
+  make("F", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_LIST_BEFORE_CHANGELOG, [`${w1}/.gates.md`]: GATES_REOPEN_470 });
   make("M", { [`${w1}/jira-tasks.md`]: JIRA_TASKS_SAME_KEY_CANCELLED, [`${w1}/.gates.md`]: GATES_REOPEN_460 });
 });
 
@@ -460,10 +490,11 @@ row(89, "Q", "executeWrite → editJiraIssue reopen for another project", atlass
 // any key anywhere after the word "reopen" in the cell counted, and a full body overwrite
 // of a Done story went through.
 row(90, "W", "executeWrite → editJiraIssue key mentioned after another key's reopen", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460"), "reopen ACME-460"));
-row(91, "W", "executeWrite → editJiraIssue the key that row does reopen", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
+// The reopen items close the row: a note after one may take it back, so it approves nothing.
+row(91, "W", "executeWrite → editJiraIssue a reopen with a note after it", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "reopen ACME-451"));
 row(92, "X", "executeWrite → editJiraIssue \"do not reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
 row(93, "Y", "executeWrite → editJiraIssue second key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
-row(94, "Y", "executeWrite → editJiraIssue first key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), silent);
+row(94, "Y", "executeWrite → editJiraIssue first key of a bare list", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "reopen ACME-451"));
 row(95, "Z", "executeWrite → editJiraIssue \"don't reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
 row(96, "Z", "executeWrite → editJiraIssue \"never reopen\" the key", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
 row(97, "N", "executeWrite → editJiraIssue seven refusals that mention reopen ACME-460", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460")));
@@ -482,3 +513,10 @@ row(112, "L", "executeWrite → editJiraIssue reopen named in another project's 
 row(113, "Q", "executeWrite → addOrEditJiraIssueComment editing an existing comment", atlassian("executeWrite"), exec("addOrEditJiraIssueComment", { issueIdOrKey: "ACME-451", commentId: "10001", commentBody: "" }), deny(PROTECTED("ACME-451"), "new comment"));
 row(114, "Q", "executeWrite → addOrEditJiraIssueComment adding a new comment", atlassian("executeWrite"), exec("addOrEditJiraIssueComment", { issueIdOrKey: "ACME-451", commentBody: "Reopened: the terms change, see the Changelog." }), silent);
 row(115, "Q", "ExecuteDestructive → editJiraIssue, any case", atlassian("ExecuteDestructive"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(116, "E", "executeWrite → editJiraIssue a reopen refused in the next item or cell", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-460" }), deny(PROTECTED("ACME-460"), "reopen ACME-460"));
+row(117, "E", "executeWrite → editJiraIssue a reopen with another item after it", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451"), "reopen ACME-451"));
+// The operation is matched whole, never by its last word.
+row(118, "Q", "executeWrite → \"deleteJiraIssue editJiraIssue\" on a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(119, "Q", "executeWrite → \"deleteJiraIssue→editJiraIssue\" on a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue→editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(120, "Q", "executeWrite → \"deleteJiraIssue__editJiraIssue\" on a reopened task", atlassian("executeWrite"), exec("deleteJiraIssue__editJiraIssue", { issueIdOrKey: "ACME-451" }), deny(PROTECTED("ACME-451")));
+row(121, "F", "executeWrite → editJiraIssue a reopen with a numbered list before the Changelog", atlassian("executeWrite"), exec("editJiraIssue", { issueIdOrKey: "ACME-470" }), silent);

@@ -10,7 +10,8 @@ mandatory **Pass R**.
 
 Before running any pass, filter out every task whose status is Done, Cancelled or
 PO APPROVE. Those tasks may still be referenced as dependencies, but they generate
-no findings.
+no findings. A task in progress stays in the passes, but its body takes no suggestion:
+a finding there is told to the user, who may ask for a Changelog entry.
 
 **A gap is a new story only when it passes the story test** of
 `extracting-epics-and-stories`, step 5: it is a goal of its own — something its actor
@@ -169,7 +170,8 @@ advisory findings are leads here: judge each, never accept one unread.
 - Is a story only an error path, a validation, a variant, a screen detail or a limit of
   its sibling — a step towards the sibling's outcome or the system's answer to it, not
   a goal of its own? Then `MODIFY_STORY` on the sibling, with the criteria folded in,
-  naming the story that goes. Never fold in a story with a protected status. And the
+  naming the story that goes. Never fold in, or fold into, a story that is Done,
+  Cancelled, PO APPROVE or in progress. And the
   other way: a story whose criteria describe two things its actor sets out to do, or
   groups for roles that do different things, is `MODIFY_STORY` plus `NEW_STORY`.
 

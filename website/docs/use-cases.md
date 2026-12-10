@@ -58,7 +58,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "b4a77a4b75c3abc5775f8c85f7d405988f75c8687e66cd6b56bec706cd5f5dbd"
+sources_hash: "fd88eafaad7a6fdd91c684a30ca35429e0f976e506117634e05d6981006e9f1c"
 ---
 
 # Use cases
@@ -83,7 +83,7 @@ A discovery workshop leaves transcripts, Figma files and PDFs behind, and turnin
 | 1.75 | The roadmap proposal | Are these the right waves? |
 | 2 | Jira formatting | Push, to this project, now? |
 
-Every approval is written to `specifications/<workshop-name>/.gates.md` before the action it unlocks. Gate 2 is enforced by a hook: it denies Atlassian write calls while the Gate 2 row is unapproved, and refuses to update an issue whose status is Done, Cancelled or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`.
+Every approval is written to `specifications/<workshop-name>/.gates.md` before the action it unlocks. Gate 2 is enforced by a hook: it denies Atlassian write calls while the Gate 2 row is unapproved, and refuses to update an issue whose status is Done, Cancelled or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end.
 
 **Start:** `/tsh-product-management:analyze-materials <path or link>` · Walkthrough: [Business analysis](/docs/workflows/business-analysis)
 

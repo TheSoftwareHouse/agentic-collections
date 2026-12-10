@@ -40,7 +40,9 @@ session.
 
 - Any write before Gate 2 is recorded in `.gates.md`.
 - Creating a duplicate when `jira-tasks.md` already holds a key for that task.
-- Updating an issue whose status is protected (Done, Cancelled, PO APPROVE).
+- Changing the body of a Done, PO APPROVE, Cancelled or in-progress issue. A change
+  there goes as a Changelog entry, by `./protected-status-policy.md`; a Cancelled issue
+  takes none.
 - Searching for technical documentation or code.
 - Replacing Jira as the source of truth for backlog status or ownership.
 
@@ -49,16 +51,19 @@ session.
 1. List the accessible Atlassian resources first. If more than one is accessible,
    ask the user which to use.
 2. Check every task's `Jira Key` field, and present the sync summary — **created**
-   (no key), **updated** (key, unprotected), **skipped** (key, protected status),
-   with counts. Get approval.
+   (no key), **updated** (key, To Do or Backlog), **reopened** (Done or PO APPROVE with
+   a new Changelog entry), **Changelog, in progress** (a new entry, the status
+   unchanged), **skipped** (Cancelled, or protected with nothing to send) — with
+   counts. Get approval.
 3. Record Gate 2 in `.gates.md` **before** the first write call, naming the target
-   project key in the row (`project ACME`). A `PreToolUse` hook enforces this and
-   denies the call otherwise — including a write aimed at a project the approved
-   row does not name.
+   project key in the row and each reopened key as the row's last items (`project
+   ACME, reopen ACME-451`). A `PreToolUse` hook enforces this and denies the call
+   otherwise — including a write aimed at a project the approved row does not name.
 4. Create epics first to obtain their IDs, then stories linked to them, writing each
    returned key back into `jira-tasks.md` immediately.
-5. Check an issue's current status before updating it; skip and report anything
-   protected.
+5. Check an issue's current status before updating it. A frozen body — Done, PO
+   APPROVE or in progress — sends only its new Changelog entry, by
+   `./protected-status-policy.md`; skip and report a Cancelled one.
 6. Read the issues back and verify summary, parent linkage, acceptance criteria,
    description sections and current status before declaring the push successful.
 7. On any failure, tell the user immediately and ask how to proceed.

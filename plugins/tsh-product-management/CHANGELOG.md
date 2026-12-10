@@ -19,24 +19,31 @@ alone reaches nobody.
 - **A finished story takes a change through a Changelog, instead of being refused.**
   Until now every change to a Done, Cancelled or PO APPROVE task was refused, which
   pushed people to edit Jira by hand. A Done or PO APPROVE task keeps its body frozen:
-  a change goes in as a new `h2. Changelog` entry at the end of its Description, and the
+  a change goes in as a new entry under `h2. Changelog` at the end of its Description, and the
   push appends it, moves the issue back to To Do and comments what changed and why. A
   task in progress takes an entry too, keeps its status, and the user is told. A
   Cancelled task takes no change.
 - **The Jira write guard lets such a task be written only when the approved Gate 2 row
-  lists it as an item of its own**, `reopen <KEY>`, between commas or semicolons:
-  `project ACME, reopen ACME-451, reopen ACME-452`. Any other wording approves nothing —
-  "do not reopen ACME-460", "won't reopen ACME-460", "reopen ACME-460 — rejected", or the
-  second key of `reopen ACME-451, ACME-460`. The item counts only in a row approved for
+  lists it as an item of its own, at the row's end**: `project ACME, reopen ACME-451,
+  reopen ACME-452`. Nothing follows the reopen items, so a refusal can never trail an
+  approval. Any other wording approves nothing — "do not reopen ACME-460", "won't reopen
+  ACME-460", "reopen ACME-460 — rejected", "reopen ACME-460, rejected by the PO", or
+  either key of `reopen ACME-451, ACME-460`. The item counts only in a row approved for
   the key's own project. A reopen allows only an edit, a transition or a new comment, by
-  their names on the bundled Atlassian server — never a delete, an edit or removal of an
+  their whole names on the bundled Atlassian server — never a delete, an edit or removal of an
   existing comment, or a call through `executeDestructive` — and a key Cancelled in any
   live block stays closed.
 - **The backlog check allows a new Changelog entry on such a task** — a new `h3.` entry
   at the end of the Description — and blocks any other change to it, an edit of an
-  earlier entry included; the comparison with Jira says a local change "will go as a
+  earlier entry and a second block with the same Jira key included; the comparison with Jira says a local change "will go as a
   Changelog entry". The Jira write guard checks that a reopen is approved, not what the
-  edit sends: the frozen body rests on the backlog check.
+  edit sends: the frozen body rests on the backlog check. `formatting-jira-issues` gives
+  the entry's form where it asks for one, since a bullet under the heading is blocked.
+- **The quality review and the fold rule follow the same policy.** The body of a Done,
+  PO APPROVE, Cancelled or in-progress task takes no suggestion, and no story is folded
+  into or out of one; a new Changelog entry is the one part the verdict judges. The
+  orchestrator's push sequence, import mode and the worked Jira example used to say a
+  protected task is always skipped; they now name the Changelog exception.
 
 ## [0.7.0] - 2026-12-09
 

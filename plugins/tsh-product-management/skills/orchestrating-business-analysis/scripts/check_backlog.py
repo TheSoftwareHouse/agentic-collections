@@ -195,7 +195,9 @@ def split_changelog(block):
     inside the Description field's code fence, from its heading to the fence's end, so it
     is always the last part of the Description. An `h2. Changelog` line anywhere else — in
     the Acceptance Criteria, after a fence — stays part of the body, and a change there
-    blocks like any other."""
+    blocks like any other. Blank lines just before the Description's closing fence are
+    dropped on both sides, so a delivered Description that ends with one still takes an
+    entry."""
     lines = block.splitlines()
     desc = next((i for i, l in enumerate(lines) if re.match(r"^\*\*Description\*\*:", l)), None)
     open_at = next((i for i in range(desc + 1, len(lines)) if lines[i].strip().startswith("```")), None) \
@@ -205,14 +207,11 @@ def split_changelog(block):
     if close_at is None:
         return normalise(block), ""
     start = next((i for i in range(open_at + 1, close_at) if CHANGELOG_RE.match(lines[i])), None)
-    if start is None:
-        return normalise(block), ""
-    end = close_at
-    head = lines[:start]
+    head = lines[:close_at if start is None else start]
     while head and not head[-1].strip():
         head.pop()
-    body = head + lines[end:]
-    return normalise("\n".join(body)), normalise("\n".join(lines[start:end]))
+    body = normalise("\n".join(head + lines[close_at:]))
+    return body, ("" if start is None else normalise("\n".join(lines[start:close_at])))
 
 
 def new_entries(log_then, log_now):
@@ -236,15 +235,20 @@ def normalise(block):
     return "\n".join(l.rstrip() for l in block.strip("\n").splitlines()).strip()
 
 
-def blocks_by_key(lines):
+def blocks_by_key(lines, repeated=None):
     """{Jira key: block text} for jira-tasks.md, a block running from one heading to the next.
 
     Only a heading or a `---` outside a code fence starts a new block. Inside a Jira field
     `#` and `##` are a numbered list and `----` a rule, so a line such as "## sub-rule" in
-    a Description is part of the task, and whatever follows it is still compared."""
+    a Description is part of the task, and whatever follows it is still compared.
+
+    A key that heads more than one block is added to `repeated`: only its last block is
+    kept, so the others would never be compared."""
     out, cur, key, fence = {}, [], None, False
     def close():
         if key:
+            if key in out and repeated is not None and key not in repeated:
+                repeated.append(key)
             out[key] = normalise("\n".join(cur))
     for line in lines:
         if line.strip().startswith("```"):
@@ -399,12 +403,17 @@ def check(backlog, questions, snapshot):
                         "reason": f"no import snapshot at {snapshot}: the backlog was never imported"})
     else:
         snap = json.loads(Path(snapshot).read_text(encoding="utf-8"))
-        current = blocks_by_key(lines)
+        repeated = []
+        current = blocks_by_key(lines, repeated)
         for issue in snap.get("issues", []):
             if str(issue.get("status", "")).strip().lower() not in PROTECTED:
                 continue
             key, before = issue.get("key"), issue.get("local_block")
-            if before is None:
+            if key in repeated:
+                add("blocking", "protected-task-changed", key, None,
+                    f"{key} had a protected status ({issue['status']}) at import and now heads more than "
+                    "one block in the backlog. Keep one block per Jira key.")
+            elif before is None:
                 skipped.append({"check": "protected-task-changed",
                                 "reason": f"{key} has no local_block in the snapshot; run `snapshot` after import"})
             elif key not in current:
@@ -417,7 +426,7 @@ def check(backlog, questions, snapshot):
                 if status in REOPENABLE and body_now == body_then and new_entries(log_then, log_now):
                     add("advisory", "reopen-by-changelog", key, None,
                         f"{key} ({issue['status']}) has a new Changelog entry: the push moves it to To Do "
-                        f"with a comment, and the Gate 2 row must list `reopen {key}` as an item of its own.")
+                        f"with a comment, and the Gate 2 row must end with `reopen {key}` as an item of its own.")
                 else:
                     add("blocking", "protected-task-changed", key, None,
                         f"{key} had a protected status ({issue['status']}) at import and has been changed "

@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-management/skills/analyze-materials/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "b9a5434f50be16d0182f7069fb4b94ddbdcb756f6394cb52b78bc3382c73e13b"
+sources_hash: "f0e6260a85b8c7e13905c1dd6361eb5491c84678fbc408ee2821f92a9e282df5"
 ---
 
 # Orchestrating Business Analysis
@@ -40,7 +40,7 @@ Runs the business-analysis workflow from the main conversation. The main convers
 - Keep every user-facing question, persistent write and Jira mutation in the main conversation. Workers write nothing and speak to nobody.
 - Never fan out roadmap planning.
 - Never guess where you could ask: exhaust the materials first, then ask.
-- Run the backlog check, `scripts/check_backlog.py`, before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding: a story with no acceptance criteria, broken criterion numbering or a repeated criterion, a question ID no register holds, a reference to nothing, a Jira field over 32,767 characters, or a change to a task protected at import. Its advisory findings — vague words, no error path, open markers, closed questions still cited — are listed at the gate, a check it could not run is named as skipped, and its JSON goes to the quality reviewer verbatim. A backlog with no story heading it can read, or question IDs in another form than `Q-NNN` such as `OQ-3`, are reported as "format not recognised" (exit 3): never a pass, and a block only when a check that needs no story heading finds something, such as a protected task changed since the import. The gate asks the person, and the answer is recorded under **Checks not run** in the ledger.
+- Run the backlog check, `scripts/check_backlog.py`, before Gate 1 and Gate 2, and never ask either gate while it reports a blocking finding: a story with no acceptance criteria, broken criterion numbering or a repeated criterion, a question ID no register holds, a reference to nothing, a Jira field over 32,767 characters, or a change to a task protected at import other than a new Changelog entry. Its advisory findings — vague words, no error path, open markers, closed questions still cited — are listed at the gate, a check it could not run is named as skipped, and its JSON goes to the quality reviewer verbatim. A backlog with no story heading it can read, or question IDs in another form than `Q-NNN` such as `OQ-3`, are reported as "format not recognised" (exit 3): never a pass, and a block only when a check that needs no story heading finds something, such as a protected task changed since the import. The gate asks the person, and the answer is recorded under **Checks not run** in the ledger.
 - Ask Gate 2 only after the `backlog-quality-reviewer` agent's `Verdict: READY FOR REFINEMENT`, routing on that last line and never giving the verdict itself. Each story gets at most two rework rounds, counted in a _Rework rounds_ table of `.gates.md` keyed by story, never by a number the Jira hook could read as Gate 2; then the user decides. A change the user asks for is not a round.
 - Ask every gate question as a briefing, by the plugin's `shared/asking-for-a-decision.md`: the decision, how it works today, what is already decided, the problem, at most three options and one recommendation, in that order, with the recommended option first. A small choice gets one line per block; the order and the recommendation stay. A technical choice about how the session runs, such as how many workers, is not asked at all.
 

@@ -491,8 +491,15 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
       blockCancelled = false;
       blockChangelog = false;
     };
+    // Inside a field's code fence `#` and `##` are a Jira numbered list, not a heading:
+    // ending the block there would lose the Changelog section that follows.
+    let inFence = false;
     for (const line of lines) {
-      if (BLOCK_HEADING_PATTERN.test(line)) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (!inFence && BLOCK_HEADING_PATTERN.test(line)) {
         closeBlock();
         if (line.includes(PROTECTED_MARK) || /\bPROTECTED\b/.test(line)) {
           blockProtected = true;
@@ -524,18 +531,22 @@ function protectedKeys(jiraTaskFiles, candidateKeys) {
 /**
  * An approved Gate 2 row, for the key's own project, that lists this key as an item of
  * its own: lower-case `reopen <KEY>`, after the cell's start, a comma, a semicolon or an
- * em or en dash (not a hyphen), and before a comma, a semicolon or the cell's end — as in
- * "project ACME, batch push, reopen ACME-451, reopen ACME-452". The row is read as a
- * list of approvals: a refusal inside the item voids it ("do not reopen ACME-460",
- * "won't reopen ACME-460", "reopen ACME-460 — rejected"), and so does a key that only
- * follows another key's reopen ("reopen ACME-451, ACME-460"). A refusal in an earlier
- * item ("client said no, reopen ACME-451") does not: write each reopen only once it is
- * approved. Any other shape — "Reopen ACME-451", "reopen: ACME-451", "reopen ACME-451."
- * — approves nothing. The key may sit in backticks. A key is only ever A-Z, 0-9 and one
- * hyphen, so it is safe inside the pattern.
+ * em or en dash (not a hyphen), with nothing after it up to the end of the row but other
+ * `reopen <KEY>` items — as in "project ACME, batch push, reopen ACME-451, reopen
+ * ACME-452". The reopen items close the row, so nothing written after one can take it
+ * back unseen: "reopen ACME-460, rejected by the PO" and "reopen ACME-460; not approved"
+ * approve nothing, and neither does "reopen ACME-451; ACME-460 stays Done" for either
+ * key. A refusal inside the item voids it too ("do not reopen ACME-460", "won't reopen
+ * ACME-460", "reopen ACME-460 — rejected"), and so does a key that only follows another
+ * key's reopen ("reopen ACME-451, ACME-460"). A refusal in an earlier item ("client said
+ * no, reopen ACME-451") does not: write each reopen only once it is approved. Any other
+ * shape — "Reopen ACME-451", "reopen: ACME-451", "reopen ACME-451." — approves nothing.
+ * The key may sit in backticks. A key is only ever A-Z, 0-9 and one hyphen, so it is
+ * safe inside the pattern.
  */
 function reopenApproved(approvedRows, key) {
-  const item = new RegExp(`(?:^|[|,;—–]\\s*)reopen\\s+\`?${key}\`?\\s*(?=[,;|]|$)`);
+  const another = "[,;]\\s*reopen\\s+`?[A-Z][A-Z0-9_]*-\\d+`?\\s*";
+  const item = new RegExp(`(?:^|[|,;—–]\\s*)reopen\\s+\`?${key}\`?\\s*(?:${another})*\\|?\\s*$`);
   const project = key.split("-")[0];
   return approvedRows.some((row) => item.test(row) && approvedForProject([row], project));
 }
@@ -610,8 +621,15 @@ function main() {
   // `reopen <KEY>` by an approved Gate 2 row. The row is still checked for its project
   // below, like any write.
   const reopenRows = artifacts.get(".gates.md").flatMap((path) => approvedGate2Rows(readText(path)));
-  // The label is "executeWrite → editJiraIssue" for a runner, the bare tool name otherwise.
-  const operation = String(label).split(/→|__|\s/).filter(Boolean).pop() ?? "";
+  // The operation as sent, whole: the runner's `name`, or the tool's own name. Never a
+  // part of it — "deleteJiraIssue editJiraIssue" is not an edit.
+  const rawTool = rawToolName(toolName);
+  const viaRunner = RUNNER_TOOLS.has(rawTool.toLowerCase());
+  const operation = viaRunner
+    ? typeof toolInput?.name === "string"
+      ? toolInput.name.trim()
+      : ""
+    : rawTool;
   // A comment may be added, never edited: `addOrEditJiraIssueComment` with a `commentId`
   // replaces an existing comment, someone else's too, and may blank it.
   const editsAComment = policyInputs.some(
@@ -620,7 +638,7 @@ function main() {
   const reopenOperation =
     REOPEN_OPERATIONS.test(operation) &&
     !editsAComment &&
-    !String(label).toLowerCase().startsWith("executedestructive");
+    rawTool.toLowerCase() !== "executedestructive";
   const blocked = hits.filter(
     (key) => !(reopenOperation && reopenable.includes(key) && reopenApproved(reopenRows, key))
   );
@@ -636,8 +654,8 @@ function main() {
         `Protected Status Policy: ${awaitingReopen.join(", ")} ${
           awaitingReopen.length === 1 ? "is" : "are"
         } Done or PO APPROVE with a Changelog entry, but no approved Gate 2 row for its project lists ` +
-        `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")} as an item of its own. Ask the user to approve the reopen at Gate 2 ` +
-        "and record it in the Gate 2 row, then retry."
+        `${awaitingReopen.map((k) => `reopen ${k}`).join(", ")} as an item of its own at the end of the row. Ask the user to approve the reopen at Gate 2 ` +
+        "and record it as the row's last items, with nothing after them, then retry."
     );
   }
   if (blocked.length > 0) {
@@ -649,7 +667,7 @@ function main() {
         } recorded in jira-tasks.md with a protected status (Done, Cancelled, or PO APPROVE) or a 🔒 marker, ` +
         "and cannot be modified this way. A Done or PO APPROVE task takes a change only as a new " +
         "h2. Changelog entry at the end of its Description, with `reopen <KEY>` as an item of its own " +
-        "in the approved Gate 2 row, and then only an edit, a transition or a new comment, through " +
+        "at the end of the approved Gate 2 row, and then only an edit, a transition or a new comment, through " +
         "`executeWrite` or the direct tool, by the bundled Atlassian server's operation names; a Cancelled task " +
         "takes none. If the status in jira-tasks.md is stale, re-import the backlog — that refreshes it " +
         "and clears a stale marker."

@@ -39,9 +39,8 @@ Rules:
   machine-read: the hook matches every write's target project against the
   approved row, so a row without the key does not unlock that project's writes.
   The hook reads the Status cell: it must say `approved` and nothing else, and a
-  pending row is not unlocked by the word anywhere else in it. A Done or PO APPROVE task
-  the push reopens is listed in the same row, each as an item of its own:
-  `project ACME, batch push, reopen ACME-12, reopen ACME-13`.
+  pending row is not unlocked by the word anywhere else in it. Each Done or PO APPROVE
+  task the push reopens ends the same row: `project ACME, reopen ACME-12, reopen ACME-13`.
 - Record Roadmap Review in the `1.75` row **before** writing
   `specifications/projects/<project-name>/roadmap.md`. The draft at
   `.roadmap-proposal.md` may be written and revised freely; the project roadmap may
@@ -204,8 +203,8 @@ worktree while its branch is not merged — or the workshop folder's `open-quest
 Blocking: a story with no acceptance criteria; numbered criteria with a gap or a
 repeat, or one criterion written twice; a question ID no register holds; a reference
 to nothing (a missing file, a story or epic not in the backlog, a parent naming no
-epic); a Jira field over 32,767 characters; a change to a task that was protected at
-import. Advisory: a vague word where a number belongs, a story with no error path, an
+epic); a Jira field over 32,767 characters; a change to a task protected at import,
+but for a new Changelog entry. Advisory: a vague word where a number belongs, a story with no error path, an
 open marker with no question ID, a closed question still cited, a field close to the
 limit. Whether a criterion carries one behaviour is the quality reviewer's call.
 

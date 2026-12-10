@@ -56,7 +56,7 @@ person the same way as for the backlog check. Every question follows
 | `conflicts` | Each one asked on its own, at most four per question, with what changed on each side. No option is a default overwrite. |
 | `only_in_jira` | Import it into `jira-tasks.md`, or leave it out of this push untouched. |
 | `only_local`, gone from Jira | Create it again, drop it from the file, or leave it out of this push. A task not created yet is a normal create. |
-| `skipped_protected` | The body is never pushed. Each one with a local change is named in the report and at the gate in the script's words: on Done or PO APPROVE, "In Jira it is now <status>; your local change will go as a Changelog entry." — and it goes as one, as Step 9 says: a change made in the body itself is first turned into an entry, the body restored from the snapshot; on Cancelled, "Skipped: in Jira it is now Cancelled; your local change will not be sent." Never left out silently. |
+| `skipped_protected` | The body is never pushed. Each one with a local change is named in the report and at the gate in the script's words: on Done or PO APPROVE, "In Jira it is now <status>; your local change will go as a Changelog entry." — and it goes as one, by Step 9. A change made in the body itself is first turned into an entry, and the body restored from the snapshot. On Cancelled, "Skipped: in Jira it is now Cancelled; your local change will not be sent." Never left out silently. |
 
 **No snapshot** — a backlog from an older session — and the script cannot tell who
 changed what: everything is under `differs`. List the differences, then ask **one**
@@ -100,8 +100,8 @@ Present a **sync summary** first and get explicit approval:
 - **(b) UPDATE** — tasks with a key in To Do or Backlog: titles, keys, count.
 - **(c) REOPEN** — Done or PO APPROVE tasks with a new Changelog entry: the entry is
   appended, the issue moves to To Do, a comment says what changed and why. Titles,
-  keys, count. The Gate 2 row must list each as an item of its own,
-  `reopen <KEY>`: `project ACME, reopen ACME-451, reopen ACME-452`.
+  keys, count. The Gate 2 row must list each as an item of its own, `reopen <KEY>`,
+  with nothing after them: `project ACME, reopen ACME-451, reopen ACME-452`.
 - **(d) CHANGELOG, IN PROGRESS** — tasks being built or tested with a new Changelog
   entry: the entry and the comment, the status unchanged. Titles, keys, statuses —
   tell the user these teams are mid-work.
@@ -181,10 +181,12 @@ to Story 2.3", "change the priority of Epic 1"):
 0. **Check the status**, by the orchestrator's `protected-status-policy.md`.
    - **Cancelled** → refuse with the policy's wording; change nothing locally. Stop.
    - **Done or PO APPROVE** → do not touch the body. Write the change as a new
-     Changelog entry at the end of the task's Description fence — what changes, for
-     which criterion, and why — and tell the user that the push will move the issue
-     back to To Do with a comment, and that the Gate 2 row must list `reopen <KEY>` as an
-     item of its own.
+     Changelog entry at the end of the task's Description fence: under `h2. Changelog`,
+     a line `h3. <date> — <what changed, in one line>`, and below it what changes, for
+     which criterion, and why. Every entry opens with `h3.`; a bullet or bare text
+     under the heading is blocked by the backlog check. Tell the user that the push will move the issue
+     back to To Do with a comment, and that the Gate 2 row must end with `reopen <KEY>` as
+     an item of its own.
    - **In progress** → the same entry; tell the user the issue is being built or
      tested now and keeps its status.
 1. **Update `jira-tasks.md` first** — the body for a To Do task, the Changelog for a

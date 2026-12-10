@@ -42,12 +42,14 @@ an in-progress task from any other change, so the skills keep to it themselves.
 ## The rules
 
 1. **No edits to a frozen body.** A Done, PO APPROVE or in-progress task is never
-   edited in `jira-tasks.md` or `extracted-tasks.md` outside its Changelog section.
+   edited in `jira-tasks.md` or `extracted-tasks.md` outside its Changelog section. It
+   is never folded into another story, and no story is folded into it.
 2. **Done and PO APPROVE reopen through the Changelog.** The push appends the entry to
    the issue's description, moves the issue to To Do and adds a comment: what changed
    and why, in plain words. The Gate 2 row must list each one as an item of its own,
-   `reopen <KEY>`, between commas: `project ACME, reopen ACME-451, reopen ACME-452`.
-   Any other wording approves nothing, and a reopen allows only an edit, a transition
+   `reopen <KEY>`, as the row's last items: `project ACME, reopen ACME-451, reopen
+   ACME-452`. Nothing follows them: a note after a reopen voids it, so a refusal can
+   never trail an approval. Any other wording approves nothing, and a reopen allows only an edit, a transition
    or a new comment — never an edit of an existing one — in a row approved for the
    task's own project. The Jira write guard refuses the write otherwise, and any
    operation not named as on the bundled Atlassian server.
@@ -59,10 +61,12 @@ an in-progress task from any other change, so the skills keep to it themselves.
    > This task is Cancelled. A cancelled task takes no change. If it should come
    > back, reopen it in Jira first, then re-import.
 
-5. **No quality-review suggestions on a frozen task.** Analysis passes exclude
-   Done, PO APPROVE and Cancelled tasks, and any suggestion against one is dropped
+5. **A frozen body takes no quality-review suggestion; a new Changelog entry is
+   reviewed.** Analysis passes exclude Done, PO APPROVE and Cancelled tasks and never
+   propose a change to the body of a task in progress; any such suggestion is dropped
    before presentation. A finding that matters is told to the user, who may ask for a
-   Changelog entry.
+   Changelog entry. The entry itself is new text: the verdict before the push judges
+   it, and a blocking finding is fixed in the entry.
 6. **Formatting and push list them.** The sync summary lists every reopen, every
    in-progress entry, and every task skipped with its status, so the user sees what
    happens to each.
@@ -77,9 +81,11 @@ an in-progress task from any other change, so the skills keep to it themselves.
 ```text
 Protected Status Policy — tasks with Jira status Done, PO APPROVE or Cancelled are
 protected, and tasks in progress (after To Do, before Done) have a frozen body too.
-Exclude protected tasks from all analysis, never target any of these tasks with a
-suggestion, never propose an edit to their content, and list any you encountered with
-their status under "Protected Tasks Excluded". A change to a Done, PO APPROVE or
-in-progress task goes only as a Changelog entry, which the user asks for; a Cancelled
-task takes none. If you generated a suggestion against one, drop it before returning.
+Leave the body of every such task out of your analysis: never target it with a
+suggestion, never propose an edit to it, never fold a story into it or it into another,
+and list any you encountered with their status under "Protected Tasks Excluded". A
+change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry, which
+the user asks for; a Cancelled task takes none. A new Changelog entry is the one part
+of such a task you judge, and only when your task is the verdict. If you generated a
+suggestion against a frozen body, drop it before returning.
 ```

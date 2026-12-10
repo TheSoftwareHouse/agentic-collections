@@ -26,7 +26,7 @@ No roadmap content reaches Jira.
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Preserve a protected task (Done, Cancelled, PO APPROVE) exactly as imported, mark it `🔒` in its `###` heading, and skip every formatting and validation step for it. A change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry, which the push sends and — for Done or PO APPROVE — follows by moving the issue to To Do with a comment; a Cancelled task takes none. |
+| MUST | Preserve a protected task (Done, Cancelled, PO APPROVE) exactly as imported, mark it `🔒` in its `###` heading, and skip every formatting and validation step for it. A change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry — under `h2. Changelog`, the last section of the Description, a line `h3. <date> — <what changed>` and below it what changes and why; a bullet or bare text there is blocked by the backlog check — which the push sends and — for Done or PO APPROVE — follows by moving the issue to To Do with a comment; a Cancelled task takes none. |
 | MUST | Give every epic and story a `Jira Key` field — the real key, or `—` when it has never been pushed. |
 | MUST | Record Gate 2 approval in `.gates.md` **before** the first Jira write call. A `PreToolUse` hook enforces this. |
 | MUST | Present the sync summary — create / update / skipped, with counts — and get approval before pushing. |
