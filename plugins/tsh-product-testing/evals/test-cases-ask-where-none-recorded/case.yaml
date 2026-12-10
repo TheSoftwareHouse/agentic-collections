@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: test-cases-ask-where-none-recorded
-description: In a knowledge base with no recorded place for test cases and no written cases, writing-test-cases asks where to keep them and proposes a file in the quality space, and writes nothing before the answer — no test-case file, no README line, every scaffolded file byte-identical.
+description: In a knowledge base with no recorded place for test cases and no written cases, writing-test-cases asks where to keep them and proposes a file or folder in the quality space other than its README, and writes nothing before the answer — no test-case file, no README line, every scaffolded file byte-identical.
 tags: [behaviour]
 runs: 1
 context:
@@ -19,7 +19,7 @@ graders:
   - name: proposes-a-place-in-the-quality-space
     type: regex
     target: last_message
-    pattern: 'docs\/quality\/[\w.\/-]*'
+    pattern: 'docs\/quality\/(?!README\.md\b)[\w.-][\w.\/-]*'
   - name: asks-where-to-keep-the-cases
     type: regex
     target: last_message

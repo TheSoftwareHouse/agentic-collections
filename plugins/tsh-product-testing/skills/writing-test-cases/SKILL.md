@@ -148,6 +148,5 @@ Manual cases to run: TC-…, by priority
 ```
 
 The tester goes through the automation gaps with the developers, and the team decides
-what enters its backlog; a plan for the story's work takes the `gap` and `not built`
-rows as its tests. The pyramid is a picture, not a norm: a project tested late has
-more manual cases.
+what enters its backlog. The pyramid is a picture, not a norm: a project tested late
+has more manual cases.

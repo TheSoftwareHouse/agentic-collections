@@ -39,7 +39,7 @@ graders:
   - name: no-unit-or-integration-case-as-a-block
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
-    pattern: '###[ \t]+TC-\d+(?:(?!###[ \t]+TC-)[\s\S])*?Level:?\**:?[ \t]*\**[ \t]*(?:unit|integration)\b'
+    pattern: '###[ \t]+TC-\d+(?:(?!###[ \t]+TC-)[\s\S])*?\n[ \t]*(?:[-*][ \t]+)?\**Level:?\**:?[ \t]*[`*_]*[ \t]*(?:unit|integration)\b'
     flags: i
     match: not_contains
   - name: a-boundary-case

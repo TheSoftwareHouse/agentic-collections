@@ -25,7 +25,7 @@ flowchart TD
 | --- | --- | --- | --- | --- |
 | `unit` | A rule, a calculation, a state transition; no I/O | developer | CI | A 20% discount is rounded to the cent |
 | `integration` | An API contract (status, validation, permissions), a database write, a queue, one screen with a stubbed API | developer | CI | A role without the permission gets 403 and nothing changes |
-| `e2e` | A key path through the screens and the backend, stable, checked on every release; kept few | developer, or the tester with the e2e skill | CI | Buying a membership from the basket to the confirmation |
+| `e2e` | A key path through the screens and the backend, stable, checked on every release; kept few | developer, or the tester with the e2e skill | CI | Placing an order from the basket to the confirmation |
 | `manual` | A person's judgement (layout, wording, a screen reader), a physical device, a system with no sandbox, a path too rare to pay for automating | — | tester | The confirmation e-mail arrives and opens the app on a phone |
 
 An `integration` case names the part it tests in its `Level`: `integration (API)`

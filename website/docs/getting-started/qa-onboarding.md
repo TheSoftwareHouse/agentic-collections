@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "aaae494b41498552c6190f4d905f394f91838a98f4d4044d07f476a76aab5299"
+sources_hash: "b77df9b69cc1e321a5416a0dada27b9b7a8a76b6c5f3a98e9b721ee986a0eb47"
 ---
 
 # QA onboarding
@@ -35,7 +35,7 @@ All of them are in the `tsh-product-testing` plugin.
 
 | Tool | What it is for |
 | :-- | :-- |
-| `/tsh-product-testing:writing-test-cases` | Turns a story's acceptance criteria into test cases. Each case says which criterion it checks and at which **test level** it belongs: `unit`, `integration` or `e2e` (checked automatically by code the developers write) or `manual` (checked by a person). Use it when a story needs test cases, or to check existing cases against the story. |
+| `/tsh-product-testing:writing-test-cases` | Turns a story's acceptance criteria into test cases. Each case says which criterion it checks and at which **test level** it belongs: `unit`, `integration` or `e2e` (checked automatically by test code: developers write it, and a tester with the e2e skill can write e2e tests too) or `manual` (checked by a person). Use it when a story needs test cases, or to check existing cases against the story. |
 | `/tsh-product-testing:reporting-defects` | Turns something that went wrong (a failed test case, wrong behaviour you saw) into a bug report a developer can act on. It first checks whether it really is a product bug, and creates the Bug in Jira only after you say yes. |
 | `@tsh-product-testing:e2e-engineer` | Writes automated end-to-end tests with Playwright (a tool that clicks through the app in a browser), and fixes tests that fail only sometimes. A test counts as done after three passes in a row. |
 | `/tsh-product-testing:auditing-accessibility` | Checks a page or flow against the WCAG 2.1 AA accessibility standard. Every finding names the rule it breaks. |

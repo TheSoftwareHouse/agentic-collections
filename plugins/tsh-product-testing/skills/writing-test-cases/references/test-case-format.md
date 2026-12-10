@@ -68,9 +68,9 @@ and ask in the handover which one.
 One line per criterion, after the story's cases:
 
 - No case: `- **Not covered:** PROJ-123#6 — <why; who covers it instead, or the
-  question in full>`.
+  question: its register ID once raised, in full before that>`.
 - Cases for a part only: `- **Not covered:** PROJ-123#4, in part — <the part left
-  out>: <why, or the question in full>`.
+  out>: <why, or the question, as above>`.
 
 ## The three thresholds
 

@@ -38,8 +38,8 @@ All notable changes to `tsh-product-testing` are documented here, following
   and `e2e-engineer` take a story's written `e2e` cases as their scenarios, one test
   per case with its ID in the test name, and map the criteria themselves only for a
   story with none. `writing-test-cases` names who takes each part of its file: the
-  `gap` and `not built` rows are the tests a developer, or a plan for the story's
-  work, automates; it looks for a case's ID in test names first.
+  `gap` and `not built` rows are the tests a developer automates; it looks for a
+  case's ID in test names first.
 - **`reporting-defects`: a defect report a developer can act on.** Describe what you
   saw (a failed test case, or wrong behaviour on a test environment) and the skill
   sorts out first whether it is a product defect at all, or a wrong test case, an
@@ -53,10 +53,11 @@ All notable changes to `tsh-product-testing` are documented here, following
   creates one Bug and reads it back. It never edits, transitions, comments on or links
   an existing issue, and when a hook refuses the write it hands the report over as
   text. The Jira write guard from `tsh-product-management` refuses it while a
-  `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` lies in the working folder
-  outside `sessions/`, even when it is only where the stories come from, and with no
-  `.gates.md` there is no Gate 2 to wait for; the skill says so and offers the report
-  to file by hand.
+  `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` lies in the working folder or
+  up to six folders below it, outside `sessions/`, unless an approved Gate 2 row names
+  the project; this holds even when the file is only where the stories come from, and
+  with no `.gates.md` there is no Gate 2 to wait for. The skill says so and offers the
+  report to file by hand.
 
 ## [0.3.2] - 2026-11-04
 
