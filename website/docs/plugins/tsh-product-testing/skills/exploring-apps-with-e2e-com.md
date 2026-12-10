@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Exploratory testing and bug bashes with e2e.com's explore command, with a safe environment, an agreed budget and triage that reports as a bug only what a repro test or manual reproduction confirms.
 sources:
   - plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com/SKILL.md
-sources_hash: "355d8a835116c73a795b69b9e40671a805c9821edf02ba11fc82f81235866c6f"
+sources_hash: "de9079bc672d6080ea31ad5cd1665f76088a0f93431731f662e27e27931c47ac"
 ---
 
 # Exploring Apps with e2e.com
@@ -14,7 +14,7 @@ sources_hash: "355d8a835116c73a795b69b9e40671a805c9821edf02ba11fc82f81235866c6f"
 **Invoke:** `/tsh-product-testing:exploring-apps-with-e2e-com` (Claude also loads it when the work matches its description)  
 **Used by:** no agent preloads it and no skill delegates to it. [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) points to it as a related skill.
 
-TSH's rules for exploratory testing with e2e.com's `e2e explore`, on top of e2e.com's own explore and bug-bash guides: a safe environment, a small announced scope, and triage that reports as a bug only what a failing repro test or a manual reproduction confirms. The skill's premise is that an explorer's finding is a lead, not a bug. In the December 2026 benchmark it cites, fewer than half of one exploration's findings were real bugs, and the findings the explorer rated highest were not bugs.
+TSH's rules for exploratory testing with e2e.com's `e2e explore`, on top of e2e.com's own explore and bug-bash guides: a safe environment, a small announced scope, and triage that reports as a bug only what a failing repro test or a manual reproduction confirms. The skill's premise is that an explorer's finding is a lead, not a bug: many findings turn out to be intended behavior or do not reproduce, so every finding goes through the same triage whatever severity the explorer gave it.
 
 ## Applicability and precedence
 

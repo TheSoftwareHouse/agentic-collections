@@ -6,8 +6,8 @@ when_to_use: "Trigger on: writing E2E or end-to-end tests for a feature or accep
 
 # Writing e2e.com Tests
 
-This skill holds only what TSH decided and what a December 2026 benchmark showed
-agents get wrong. e2e.com's own skill carries the framework: config, locators, the
+This skill holds only what TSH decided and the mistakes agents make with
+e2e.com. e2e.com's own skill carries the framework: config, locators, the
 `agent.*` API, the replay cache, the CLI, mobile setup. The rules below aim at a
 suite that replays with no model, checked by a CI that has none.
 
@@ -73,7 +73,7 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 | MUST | Treat a test as done only after 3 consecutive passes with retries off. On e2e.com these are 3 `--strict-cache` runs with no model available, each replaying every `agent.act`: `report.json` shows every step's `cache.mode` as `self-finalized`. |
 | MUST | After a red strict run, read the trace before re-recording. Re-record only a UI change the branch made on purpose; anything else is a bug. |
 | MUST | Commit `.e2e/cache/` after reading its diff: typed values are stored verbatim, and a deleted entry means a local run evicted it. |
-| MUST | Keep e2e's telemetry off in the project: it is on by default, and no config key turns it off. Set `E2E_TELEMETRY_DISABLED=1` under `env` in `.claude/settings.json`, in the `e2e` server's `env` in `.mcp.json`, and in the CI job's `env`. |
+| MUST | Keep e2e's telemetry off: it is on by default, and `e2e.config.ts` has no key for it. Set `E2E_TELEMETRY_DISABLED=1` under `env` in `.claude/settings.json`, in the `e2e` server's `env` in `.mcp.json`, and in the CI job's `env`. These cover Claude's runs and CI only, so tell each developer to run `npx e2e telemetry disable` once on their machine. |
 | MUST | Pass passwords and keys only through `credentials` or `secrets` handles, with their values in `E2E_USER_*` or `E2E_SECRET_*` variables: the agent's process gets every other variable. Never write or print them. |
 | MUST | When a test fails because the **application** is broken, report the bug and call `test.fixme('BUG: <what is wrong>')` at the top of the test body; a bug-bash repro test carries the `bugbash` tag instead, so it still runs and fails. Never reword a goal or weaken a check to reach green. |
 | NEVER | Mock the application's own API. Mock only third-party services, such as payments, maps or SMS. |
@@ -83,10 +83,10 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Replayable agent steps](./references/replayable-agent-steps.md) | Writing or reviewing any test that uses `agent.act` | The traps the benchmark hit, with code: locator guards, `unique()` collisions, steps that never record, what replaces `agent.assert`, a deterministic environment |
+| [Replayable agent steps](./references/replayable-agent-steps.md) | Writing or reviewing any test that uses `agent.act` | The traps agents fall into, with code: locator guards, `unique()` collisions, steps that never record, what replaces `agent.assert`, a deterministic environment |
 | [Done gate and CI](./references/verification-and-ci.md) | A test is new, red or flaky, or the suite goes to CI | Iteration limits, the gate script and its proof, triage after a red run, the CI job, the cache in git, cost |
 | [Existing Playwright suites](./references/playwright-suites.md) | The suite already runs on Playwright | Locator priority, a `playwright-cli` locator check, Page Objects, waiting, parallel-safe data, what to do when a test fails, the done checklist |
-| [Mobile targets](./references/mobile-targets.md) | The target is iOS or Android | What the benchmark found beyond e2e.com's docs: what its app needed before it passed, why mobile recordings missed and the fix for each, Expo development builds |
+| [Mobile targets](./references/mobile-targets.md) | The target is iOS or Android | What mobile needs beyond e2e.com's docs: an app ready for replay, why mobile recordings miss and the fix for each, Expo development builds |
 
 ## Procedure
 

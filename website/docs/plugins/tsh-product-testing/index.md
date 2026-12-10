@@ -7,14 +7,14 @@ sources:
   - plugins/tsh-product-testing/.claude-plugin/plugin.json
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
-sources_hash: "b8aa8fa4106f00bfe9d3d76f17f46777b2ba735ccd9e8e7397ac82fdad9ebe4d"
+sources_hash: "9143e4466202ff62ea2ced68350412a6d0726d66bd64140a5754afacf89922c3"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
 
 # TSH Product Testing
 
-Quality assurance: [e2e.com](https://e2e.com/docs) end-to-end tests for web, iOS and Android that replay with no model in CI, proven by 3 consecutive strict-cache runs; exploratory testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding. The plugin covers QA, meaning does the software work and can everyone use it.
+Quality assurance: [e2e.com](https://e2e.com/docs) end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding. The plugin covers QA, meaning does the software work and can everyone use it.
 
 ## Who installs it and where
 
@@ -52,8 +52,8 @@ Verifying that implemented UI matches its design is a separate concern and does 
 ## Prerequisites and dependencies
 
 - **e2e.com in the project.** The skills write tests for [e2e.com](https://e2e.com/docs), an open-source TypeScript runner whose `agent.act` steps run on a model the first time and replay from a committed cache after that. A project with no E2E suite gets it through `npx e2e init`, which the skill proposes and runs only with your agreement, because it edits `CLAUDE.md`, `.gitignore` and `.mcp.json`. The skills were checked against `e2e` 0.26.1, `@e2e-dev/web` 0.17.2, `@e2e-dev/mobile` 0.13.1 and `@e2e-dev/acp` 0.1.5, and stop below `e2e` 0.26.
-- **A model for agent steps, on developer machines only.** A Claude Code login through `@e2e-dev/acp`, on the developer's subscription, which is how the TSH benchmark ran. CI needs no model and no API key: it replays the committed recordings with `--strict-cache`, and a step that does not replay fails the job.
-- **Mobile tools.** Mobile tests need Xcode with a simulator runtime, or the Android SDK with an emulator; `npx e2e doctor` checks both. Mobile replays without a model only once the app is ready for it: in the benchmark every failure traced to the app's test environment, and in the benchmark's later runs, not published, iOS and Android passed the strict-cache gate after the changes the skill's mobile reference lists.
+- **A model for agent steps, on developer machines only.** A Claude Code login through `@e2e-dev/acp`, on the developer's subscription. CI needs no model and no API key: it replays the committed recordings with `--strict-cache`, and a step that does not replay fails the job.
+- **Mobile tools.** Mobile tests need Xcode with a simulator runtime, or the Android SDK with an emulator; `npx e2e doctor` checks both. Mobile replays without a model only once the app is ready for it, as the skill's mobile reference describes. Mobile is not proven yet: keep each platform out of the required checks until it passes the done gate in your project.
 - **MCP servers.** The plugin ships no `.mcp.json` and no `hooks/hooks.json`. e2e.com's own `e2e mcp` server, which gives the agent a live session on the app, is registered per project by `npx e2e init`.
 - **e2e.com's own skill.** The skills here hold only TSH's rules. The framework (config, locators, the `agent.*` API, the cache, the CLI, mobile setup) comes from e2e.com's own skill, which ships in the `e2e` package for the installed version: `npx e2e guide` prints it, and `e2e init` copies it to `.claude/skills/e2e/`. Nothing extra to install. The fallback is `context7`, which [`tsh-core`](/docs/plugins/tsh-core/) bundles, under the library ID `/e2e-inc/e2e`.
 - **`tsh-core`.** `e2e-engineer` reads acceptance criteria from a Jira issue key using the Atlassian MCP tools that `tsh-core` bundles, and reports written for people outside the team go through `/tsh-core:writing-technical-documents`. Without `tsh-core`, supply acceptance criteria directly instead of by issue key.

@@ -1,9 +1,9 @@
 # Replayable agent steps
 
-The traps below are the ones TSH's December 2026 benchmark hit, where agent sessions
-wrote the same web and mobile scenarios and each suite ran repeatedly. How the cache records
-and replays a step is in e2e.com's own skill (`npx e2e guide agent`); this file covers
-only what went wrong anyway. The examples use a neutral product list.
+The traps below are the ones agents fall into when they write e2e.com tests on web and
+mobile and the suite runs repeatedly. How the cache records and replays a step is in
+e2e.com's own skill (`npx e2e guide agent`); this file covers only what goes wrong
+anyway. The examples use a neutral product list.
 
 ## A locator guard stops healing
 
@@ -11,9 +11,8 @@ An `agent.act` step heals a renamed control only if it reaches it first. A `scre
 action or a `locator.waitFor()` on the same control fails before the agent runs, with
 `LOCATOR_NOT_FOUND`, and the step can no longer re-record without a code edit.
 
-In the benchmark a renamed create button failed every e2e.com suite whose author had
-put a `.tap()` or a `.waitFor()` on it next to the agent step. The suite written under
-these rules re-recorded in one local run.
+So a renamed create button fails every suite that puts a `.tap()` or a `.waitFor()` on
+it next to the agent step. Without that guard, the step re-records in one local run.
 
 ```ts
 // Wrong: the guard fails on a rename, so the step never re-records.
@@ -38,18 +37,17 @@ await expect(screen.getByRole('button', 'Delete account')).toBeVisible();
 
 ## `unique()` traps
 
-- **One value in two params, or inside another.** A step passed one value as both a
-  name and its translation: `param-collision`, never recorded, a model call on every
-  run. A second value built from the first (`${name} (copy)`) contains it and is not
+- **One value in two params, or inside another.** One value passed as two params
+  (say, a name and a label) is a `param-collision`: never recorded, a model call on
+  every run. A second value built from the first (`${name} (copy)`) contains it and is not
   recorded either. Give each param its own independent value.
 - **A run-unique value inside a recorded control name.** A row button labelled
-  "Edit <name> <run id>" stopped replay on the next run (`target-not-found`). Pass the
+  "Edit <name> <run id>" stops replay on the next run (`target-not-found`). Pass the
   value as a `unique()` param and let the step find the row.
-- **A run-unique value on the screen where a later step ends.** A record's
-  description was a `unique()` param of the step that created it. The next step,
-  "open the record", recorded that description as its proof of being done. Every
-  later run had a new description, so replay stopped with `end-mismatch` on every
-  later Android run; iOS passed only because its recording picked a different proof. Keep
+- **A run-unique value on the screen where a later step ends.** When a record's
+  description is a `unique()` param of the step that creates it, the next step,
+  "open the record", can record that description as its proof of being done. Every
+  later run has a new description, so replay stops with `end-mismatch`. Keep
   one run-unique value per record, the one the test checks, and make the rest fixed.
 
 ## A step that is never recorded
@@ -74,9 +72,8 @@ What counts as a check: locator matchers, engine matchers such as `toHaveURL`,
 
 ## What replaces `agent.assert`, `agent.waitFor` and `agent.extract`
 
-In the benchmark one session used `agent.waitFor` for intermediate states and agent
-steps for cleanup: those steps called the model on every run, and the session
-reported success. CI has no model, so each of these fails there.
+A session that uses `agent.waitFor` for intermediate states, or agent steps for
+cleanup, calls the model on every run and can still report success. CI has no model, so each of these fails there.
 
 | Need | Use |
 | --- | --- |
@@ -94,8 +91,8 @@ A recorded step replays one path. Anything that changes between runs breaks it.
   `request` fixture against the app's API; teardown after `await use()` runs even when
   the test fails. Never clean up at the end of a test body: a failed check skips it,
   and leftovers stop the next replay with `end-mismatch` or `target-ambiguous`.
-- **No date or time of day.** A mobile test picked an item tied to a fixed hour and
-  failed after that hour on both platforms. Compute dates in code and pass them in
+- **No date or time of day.** A step that picks an item tied to a fixed hour fails
+  once that hour passes. Compute dates in code and pass them in
   `params`; for a date picker, pass the computed date, never "tomorrow".
 - **No dialog that shows only sometimes.** A promo popup or a cookie banner that
   appears on some runs cannot be recorded. Switch it off, or on for good, in the test

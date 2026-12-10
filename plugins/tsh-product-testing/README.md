@@ -1,7 +1,7 @@
 # TSH Product Testing
 
 Quality assurance: [e2e.com](https://e2e.com/docs) end-to-end tests for web, iOS and
-Android that replay with no model in CI, proven by 3 consecutive strict-cache runs; exploratory
+Android, each done only after 3 consecutive strict-cache runs with no model; exploratory
 testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA
 accessibility audits that report the success criterion behind every finding.
 
@@ -18,7 +18,7 @@ accessibility audits that report the success criterion behind every finding.
 
 | Skill | Use for |
 | :-- | :-- |
-| `writing-e2e-com-tests` | TSH's standard for E2E tests in any runner, with e2e.com the default for a new suite. On e2e.com, the rules on top of its own skill: acceptance criteria to scenarios, agent steps that replay from the committed cache, checks with `expect`, a done gate of 3 strict runs with no model, CI with no model credentials, mobile findings |
+| `writing-e2e-com-tests` | TSH's standard for E2E tests in any runner, with e2e.com the default for a new suite. On e2e.com, the rules on top of its own skill: acceptance criteria to scenarios, agent steps that replay from the committed cache, checks with `expect`, a done gate of 3 strict runs with no model, CI with no model credentials, mobile targets |
 | `exploring-apps-with-e2e-com` | TSH's rules for `e2e explore` and bug bashes: a safe environment, a small announced scope, and triage that reports as a bug only what a repro test or a manual reproduction confirms |
 | `auditing-accessibility` | WCAG 2.1 AA audits — semantics, keyboard and focus, ARIA correctness, contrast, reflow, axe-core triage — and the same criteria when building |
 
@@ -51,8 +51,8 @@ agent a live session on the app, is registered per project by `npx e2e init`.
 
 ### e2e.com's own skill does the rest
 
-The skills here hold only what TSH decided and what its benchmark showed agents get
-wrong. The framework itself (config, locators, the `agent.*` API, the cache, the CLI,
+The skills here hold only what TSH decided and the mistakes agents make with
+e2e.com. The framework itself (config, locators, the `agent.*` API, the cache, the CLI,
 mobile setup) comes from e2e.com's own skill, which ships in the `e2e` package and
 matches the installed version: `npx e2e guide` prints it, `npx e2e guide <topic>` one
 part of it, and `e2e init` copies it to `.claude/skills/e2e/`. Nothing extra to
@@ -71,15 +71,16 @@ tests in that runner and never migrates a suite unasked. On Playwright it also l
 TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data.
 
 Agent steps need a model only on developer machines: a Claude Code login through
-`@e2e-dev/acp`, on the developer's subscription, which is how the TSH benchmark ran.
+`@e2e-dev/acp`, on the developer's subscription.
 CI needs no model and no API key: it replays the committed recordings with
 `--strict-cache`, and a step that does not replay fails the job. Mobile tests need
 Xcode with a simulator runtime, or the Android SDK with an emulator; `npx e2e doctor`
 checks both. Adding tests to an existing Playwright suite uses
 [`playwright-cli`](https://www.npmjs.com/package/@playwright/cli) to check locators;
 the skill asks before installing it. Mobile replays without a model only once the app
-is ready for it: the mobile reference lists what the benchmark's app needed before iOS
-and Android passed the strict-cache gate in runs that are not published.
+is ready for it, and the mobile reference lists what that takes. Mobile is not proven
+yet: keep each platform out of the required checks until it passes the done gate in
+your project.
 
 The skills were checked against `e2e` 0.26.1, `@e2e-dev/web` 0.17.2,
 `@e2e-dev/mobile` 0.13.1 and `@e2e-dev/acp` 0.1.5.

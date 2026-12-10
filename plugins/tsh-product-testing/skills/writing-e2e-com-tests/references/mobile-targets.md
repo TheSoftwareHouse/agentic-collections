@@ -2,9 +2,7 @@
 
 Device setup, targets, workers, builds and CI jobs are in `npx e2e guide setup` and
 the mobile and CI pages of https://e2e.com/docs ("Mobile jobs" for runners, runtimes
-and caching). This file holds what TSH's December 2026 benchmark found beyond them:
-three tests for a React Native (Expo) app on an iOS simulator and an Android emulator.
-The same test files ran on both; Android needed config only.
+and caching). This file holds what mobile needs beyond them.
 
 ## An app ready for replay
 
@@ -24,36 +22,20 @@ existing app, plan it before promising a mobile suite in CI. A test build has:
 - **a release build for CI** (a simulator `.app` without signing, a release `.apk`):
   a debug build opens on an error screen when no dev server is running.
 
-## What the benchmark's app needed before it passed
+Mobile replay without a model is not proven yet. Keep each platform out of the required
+checks until it passes the done gate's 3 strict runs in your project.
 
-The benchmark's app had none of the above when testing started. Run as CI does
-(`--strict-cache --retries 0`, Claude Code signed out), no run passed all its tests,
-though none called a model, so every failure was visible and cost nothing. Each cause
-traced to the app's test environment or the device's state, not to e2e.com; the table
-below lists them. In the benchmark's later runs, not published, both iOS and Android
-passed the done gate after these changes:
+## Why mobile recordings miss, and the fix for each
 
-- The test code, not an agent step, dismisses system alerts, opens the screen under
-  test with `device.openLink` once the first screen shows, and taps the iOS "Open"
-  prompt when it appears.
-- Android gets the notification permission up front through `app.permissions`.
-- A test that needs a time-dependent item opens it by a fixed id, not by time of day.
-- The test build switches off the sometimes-shown prompt and the simulated messages.
-
-Keep each platform out of the required checks until it passes the done gate's 3
-strict runs in your project.
-
-## Why recordings missed, and the fix for each
-
-| Cause | What the strict run showed | Fix |
+| Cause | What the strict run shows | Fix |
 | :-- | :-- | :-- |
-| A screen left underneath stays in the accessibility tree | The list under a form made a recorded tap on a form field match two controls: `target-ambiguous` in every run | Start the test on the screen under test with `device.openLink` |
-| A dialog that shows only sometimes | A prompt covered the screen in some runs: `end-mismatch` | Switch it off in the test build |
-| The iOS "Open in …?" prompt | The simulator stopped the first custom-scheme link at this prompt; the recording tapped "Open", later runs had no prompt: `target-not-found` | Handle it outside `agent.act`, as e2e.com's docs say: tap `screen.getByRole('button', 'Open')` when it shows. Never write "dismiss any alert" into a goal: the agent records the tap |
-| Mock data tied to the clock | The recorded step picked an item tied to a fixed hour; after that hour the item had no button: `target-not-found` once the hour passed | A fixed clock, or times relative to now |
-| A mock that answers on a timer | A simulated message arrived while the step ended: `end-mismatch` in some runs | Switch simulated events off in the test build |
-| A deep link sent too early (Android development build) | The app stayed on its home screen, the recording scrolled it, and the scroll ended elsewhere on every later run: `target-not-found` | Wait for the app's first screen (`locator.waitFor()`) before `device.openLink`, or run a release build |
-| A home screen whose content varies (first round) | Scroll targets and list positions moved between runs | The deep link above; target list items by a stable name in `params`, never by position |
+| A screen left underneath stays in the accessibility tree | A recorded tap on a form field also matches a control on the screen underneath: `target-ambiguous` | Start the test on the screen under test with `device.openLink` |
+| A dialog that shows only sometimes | It covers the screen in some runs: `end-mismatch` | Switch it off in the test build |
+| The iOS "Open in …?" prompt | The simulator stops the first custom-scheme link at this prompt; the recording taps "Open", later runs have no prompt: `target-not-found` | Handle it outside `agent.act`, as e2e.com's docs say: tap `screen.getByRole('button', 'Open')` when it shows. Never write "dismiss any alert" into a goal: the agent records the tap |
+| Mock data tied to the clock | A recorded step picks an item tied to a fixed hour; after that hour the item changes: `target-not-found` | A fixed clock, or times relative to now |
+| A mock that answers on a timer | A simulated event arrives while the step ends: `end-mismatch` in some runs | Switch simulated events off in the test build |
+| A deep link sent too early (Android development build) | The app stays on its home screen, the recording scrolls it, and the scroll ends elsewhere on later runs: `target-not-found` | Wait for the app's first screen (`locator.waitFor()`) before `device.openLink`, or run a release build |
+| A home screen whose content varies | Scroll targets and list positions move between runs | The deep link above; target list items by a stable name in `params`, never by position |
 
 ## Device state
 
@@ -80,9 +62,9 @@ test. e2e.com's calls for this, from its mobile docs:
 - **Budget the first build.** An Android build from scratch takes minutes, not seconds.
 - **Give each gate run its own command** with a 10-minute timeout (600000 ms in a tool
   call): a mobile run takes minutes.
-- **Leave the app's dependency resolution alone.** In a pnpm monorepo, adding the e2e
-  packages to the app changed peer resolution, loaded a styling library twice and
-  crashed the app at start. Review the lockfile change, or install them outside the
+- **Leave the app's dependency resolution alone.** In a monorepo, adding the e2e packages
+  to the app can change peer resolution, load a library twice and crash the app at
+  start. Review the lockfile change, or install them outside the
   app's workspace.
 
 ## Expo development builds
@@ -95,10 +77,10 @@ A development build (`expo-dev-client`) loads its JavaScript from the dev server
   first launch waits for the bundle: give the first check a longer timeout.
 - **Android.** The dev launcher ignores `--initialUrl`. e2e.com's docs open the server
   with `device.openLink` and the build's link,
-  `exp+<slug>://expo-development-client/?url=<encoded server URL>`. In the benchmark,
-  on `@e2e-dev/mobile` 0.13.1, the launcher crashed (`NullPointerException`,
-  `DevLauncherErrorActivity`) when that link rode in the launch arguments; opening it
-  once before the run worked: `adb shell am start -a android.intent.action.VIEW -d
+  `exp+<slug>://expo-development-client/?url=<encoded server URL>`. Observed on
+  `@e2e-dev/mobile` 0.13.1: the launcher can crash (`NullPointerException`,
+  `DevLauncherErrorActivity`) when that link rides in the launch arguments; opening it
+  once before the run works around it: `adb shell am start -a android.intent.action.VIEW -d
   "'<link>'"`, after `adb reverse tcp:<port> tcp:<port>`.
 - **The dev server as the target's command.** Under `CI=1` the runner starts it and
   ignores `reuseExisting`, so stop a dev server you started before a gate run or the

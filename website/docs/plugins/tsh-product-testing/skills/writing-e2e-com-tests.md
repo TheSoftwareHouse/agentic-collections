@@ -6,7 +6,7 @@ description: TSH's standard for end-to-end tests in any runner, with e2e.com the
 sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/references/
-sources_hash: "016bc4bd154db350cccd1b6dea4f425326ce5bf75c6a827354aac3db53d5098e"
+sources_hash: "ab17f814b70f1afb33118eb45c96315f1febea8b4a313b6921fd5baceb0c2b5b"
 ---
 
 # Writing e2e.com Tests
@@ -15,7 +15,7 @@ sources_hash: "016bc4bd154db350cccd1b6dea4f425326ce5bf75c6a827354aac3db53d5098e"
 **Invoke:** `/tsh-product-testing:writing-e2e-com-tests` (Claude also loads it when the work matches its description)  
 **Used by:** [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer), which lists it in its `skills` frontmatter
 
-TSH's standard for end-to-end tests in any runner: Playwright, Cypress, Maestro, Detox, or [e2e.com](https://e2e.com/docs) (the `e2e` runner, `*.e2e.ts`), the default for a new suite on web, iOS and Android. On e2e.com it sits on top of e2e.com's own skill: acceptance criteria mapped to scenarios, UI driven by `agent.act` steps that replay from the committed cache, exact checks with `expect`, run-unique data through `unique()`, a `--strict-cache` CI with no model, and honest bug reporting. The skill holds only what TSH decided and what a December 2026 benchmark showed agents get wrong; the framework itself comes from e2e.com's skill.
+TSH's standard for end-to-end tests in any runner: Playwright, Cypress, Maestro, Detox, or [e2e.com](https://e2e.com/docs) (the `e2e` runner, `*.e2e.ts`), the default for a new suite on web, iOS and Android. On e2e.com it sits on top of e2e.com's own skill: acceptance criteria mapped to scenarios, UI driven by `agent.act` steps that replay from the committed cache, exact checks with `expect`, run-unique data through `unique()`, a `--strict-cache` CI with no model, and honest bug reporting. The skill holds only what TSH decided and the mistakes agents make with e2e.com; the framework itself comes from e2e.com's skill.
 
 ## e2e.com's own skill comes first
 
@@ -47,7 +47,7 @@ When a `*.plan.md` exists, its Technical Context is the primary source.
 | MUST | Treat a test as done only after 3 consecutive passes with retries off. On e2e.com these are 3 `--strict-cache` runs with no model available, in which `report.json` shows every agent step replayed (`self-finalized`) |
 | MUST | After a red strict run, read the trace before re-recording. Re-record only a UI change the branch made on purpose; anything else is a bug |
 | MUST | Commit `.e2e/cache/` after reading its diff: typed values are stored verbatim, and a deleted entry means a local run evicted it |
-| MUST | Keep e2e's telemetry off in the project, because it is on by default and no config key turns it off: `E2E_TELEMETRY_DISABLED=1` under `env` in `.claude/settings.json`, in the `e2e` server's `env` in `.mcp.json`, and in the CI job's `env` |
+| MUST | Keep e2e's telemetry off, because it is on by default and `e2e.config.ts` has no key for it: `E2E_TELEMETRY_DISABLED=1` under `env` in `.claude/settings.json`, in the `e2e` server's `env` in `.mcp.json`, and in the CI job's `env`. These cover Claude's runs and CI only, so each developer also runs `npx e2e telemetry disable` once |
 | MUST | Pass passwords and keys only through `credentials` or `secrets` handles, with their values in `E2E_USER_*` or `E2E_SECRET_*` variables, because the agent's process gets every other variable |
 | MUST | When a test fails because the application is broken, report the bug and call `test.fixme('BUG: …')` at the top of the test body; a bug-bash repro test carries the `bugbash` tag instead, so it still runs and fails. Never reword a goal or weaken a check to reach green |
 | NEVER | Mock the application's own API. Only third-party services, such as payments, maps or SMS |
@@ -75,10 +75,10 @@ The report is an `E2E Test Summary` with a coverage table and results per file, 
 
 | Reference | Loaded when |
 | :-- | :-- |
-| Replayable agent steps | Writing or reviewing any test that uses `agent.act`: the benchmark's traps, from locator guards to steps that never record |
+| Replayable agent steps | Writing or reviewing any test that uses `agent.act`: the traps agents fall into, from locator guards to steps that never record |
 | Done gate and CI | A test is new, red or flaky, or the suite goes to CI |
 | Existing Playwright suites | The suite already runs on Playwright: locator priority, a `playwright-cli` locator check, Page Objects, waiting, parallel-safe data, what to do when a test fails, the done checklist |
-| Mobile targets | The target is iOS or Android: what the benchmark's app needed before it passed, why mobile recordings missed and the fix for each, Expo development builds |
+| Mobile targets | The target is iOS or Android: an app ready for replay, why mobile recordings miss and the fix for each, Expo development builds |
 
 ## Related skills
 

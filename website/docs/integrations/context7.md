@@ -17,7 +17,7 @@ sources:
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-azure/README.md
   - plugins/tsh-stack-gcp/README.md
-sources_hash: "d7563e72e341ba0f582fdc16a0f7cd9ef9e26cbe3479c7bab57035d0246a3615"
+sources_hash: "423e7dfededcd36760e5812a64a070bd78b652ff59bd71773d2ddac7a4b7e977"
 ---
 
 # Context7

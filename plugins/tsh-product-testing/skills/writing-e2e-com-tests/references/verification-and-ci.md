@@ -154,8 +154,8 @@ For iOS and Android jobs, see [mobile-targets.md](./mobile-targets.md).
 
 ## Web: an app on a self-signed certificate
 
-`@e2e-dev/web` 0.17.2 has no option to ignore certificate errors. In the benchmark a
-local identity provider on a self-signed certificate worked by starting Chromium with
+`@e2e-dev/web` 0.17.2 has no option to ignore certificate errors. A local service on a
+self-signed certificate works by starting Chromium with
 `--ignore-certificate-errors --remote-debugging-port=9222` and connecting to it:
 
 ```ts
@@ -163,7 +163,7 @@ engine: web({ connect: { cdpEndpoint: async () => 'http://127.0.0.1:9222' } }),
 ```
 
 `cdpEndpoint` must be a function; a string fails at config load. Return the HTTP
-address: in the benchmark, `ws://127.0.0.1:9222` failed with `404 Not Found`, because
+address: `ws://127.0.0.1:9222` fails with `404 Not Found`, because
 Chromium serves its WebSocket only at `/devtools/browser/<id>` and Playwright looks
 that up from the HTTP address. The `ws://` example in e2e.com's web reference works only
 where the server accepts a WebSocket at the root, such as Lightpanda. Prefer trusting the

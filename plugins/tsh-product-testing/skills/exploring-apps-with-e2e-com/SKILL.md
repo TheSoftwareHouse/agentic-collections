@@ -6,10 +6,9 @@ when_to_use: "Trigger on: exploratory testing, a bug bash, 'find bugs in', 'poke
 
 # Exploring Apps with e2e.com
 
-An explorer's finding is a lead, not a bug. In TSH's December 2026 benchmark fewer than
-half of one exploration's findings were real bugs; the rest were intended behavior the
-app's tests or conventions pinned, or did not reproduce, and the findings the explorer
-rated highest were not bugs.
+An explorer's finding is a lead, not a bug. Many findings turn out to be intended
+behavior the app's tests or conventions pin, or do not reproduce, so every finding goes
+through the same triage whatever severity the explorer gave it.
 e2e.com's own model benchmark (https://e2e.com/bench, December 2026) points the same
 way: Claude Sonnet 5.5 failed 22–34% of its decoy runs, on screens that only looked
 broken, depending on effort.

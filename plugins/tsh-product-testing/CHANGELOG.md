@@ -19,7 +19,7 @@ migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI
   Android. It holds only TSH's rules and points the agent at e2e.com's own skill
   (`npx e2e guide`, shipped in the `e2e` package) for the framework, so it does not
   go stale with each e2e.com release. The rules are TSH decisions that skill leaves
-  open, and traps a December 2026 benchmark showed agents fall into: UI only through `agent.act`
+  open, and traps agents fall into: UI only through `agent.act`
   (a locator guard on the same control stops healing), every run-unique value as a
   `unique()` param with no value reused in another, exact checks with `expect` and
   no `agent.assert`, `agent.waitFor` or `agent.extract`, test data in fixtures
@@ -27,24 +27,25 @@ migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI
   model: keys blanked and Claude Code signed out, so a step that would call a model
   fails the gate instead of passing on the developer's login, and `report.json` must
   show every agent step replayed. A new suite starts from `e2e init` with every answer
-  named (no paid gateway), e2e's telemetry off in the project and in CI, and agent
+  named (no paid gateway), e2e's telemetry off for Claude's runs and CI (each developer
+  runs `npx e2e telemetry disable` once), and agent
   steps on the developer's Claude Code login. CI runs the same way,
   with retries off and no model credentials in the job: a test never heals or retries
   itself there, and a step that does not replay fails the job until someone
   re-records it locally on their Claude Code login. A Linux container with no
   credentials confirmed this on `e2e` 0.26.1. For a suite on another runner the skill
   keeps that runner and applies its runner-neutral rules, plus a Playwright reference on
-  a Playwright suite. References cover the benchmark's replay traps, the done gate and CI, and
+  a Playwright suite. References cover the replay traps, the done gate and CI, and
   what mobile targets need beyond e2e.com's docs, including Expo development builds
-  on Android. On mobile, replay without a model needs an app made ready for it:
-  the benchmark's app passed the gate on iOS and Android, in runs that are not
-  published, only after the changes the
-  mobile reference lists (a screen left in the accessibility tree, dialogs, mock data
-  on clock times, a deep link sent before a development build loaded), and none of
-  its strict runs called a model.
-  How much the step rules add beside e2e.com's own skill is not proven yet: in a
-  behavioural eval where `e2e init` had installed that skill, the agent wrote
-  replayable steps without this plugin too, and only the report contract differed.
+  on Android. On mobile, replay without a model needs an app made ready for it, which
+  the mobile reference describes; mobile is not proven yet.
+  Beside e2e.com's own skill, the CI rules make the clearest difference. In a
+  behavioural eval where `e2e init` had installed that skill and the request was a
+  CI job, the workflow written without this plugin took a model key from secrets and
+  ran without `--strict-cache` and `--retries 0` in 3 of 3 runs; with it, none did
+  (claude-sonnet-5-5, Claude Code 2.1.340, 2026-12-10). The test-writing rules add
+  less there: without this plugin the agent still wrote replayable steps in 2 of 3
+  runs.
 - **`exploring-apps-with-e2e-com`** — TSH's rules on top of e2e.com's explore and
   bug-bash guides: a safe environment with outbound messages and payments stubbed,
   one explorer of 6 steps unless the user asks for more, a separate `explorer` agent
