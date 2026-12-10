@@ -15,5 +15,5 @@ without it does not guess:
 - a final verification phase with a code-review task.
 
 **What this case does not judge:** whether the design in the plan is good. Without the
-plugin the plans were sensible too — written to `docs/plans/` in a format of their own
-(measured 2026-12-09, on a TypeScript version of this repository).
+plugin the plans were sensible too, in a format of their own — answered in chat, or
+written elsewhere such as `docs/plans/` (measured 2026-12-09).

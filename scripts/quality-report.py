@@ -92,6 +92,10 @@ def analyse(case):
         add(RED, "there is no run without the plugin, so there is nothing to compare against.",
             "Run it with --ablation with-without.", "rerun")
         return skill, "unmeasured", findings, stats
+    if not with_runs:
+        add(RED, "there is no run with the plugin, so there is nothing to compare.",
+            "The run probably stopped early (cost cap or error); re-run this case.", "rerun")
+        return skill, "unmeasured", findings, stats
 
     if indicator:
         loaded = [r for r in with_runs
@@ -168,17 +172,22 @@ def analyse(case):
 
 
 def load(paths):
-    cases, cost, runs = {}, 0.0, 0
+    """Merge result files; return (cases, cost, runs, partial files).
+
+    Cost is summed over the runs that end up in the report, judge included, so a case
+    a later file replaces is not paid for twice."""
+    cases, partial = {}, []
     for path in paths:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        cost += data.get("costUsd", 0) or 0
+        if data.get("partial"):
+            partial.append(str(path))
         suite = data.get("suite", {})
         for case in data.get("cases", []):
             case["_suite"] = suite
             cases[case["name"]] = case  # a later file replaces an earlier run of the same case
-    for case in cases.values():
-        runs += sum(len(v) for v in case.get("arms", {}).values())
-    return list(cases.values()), cost, runs
+    all_runs = [r for case in cases.values() for v in case.get("arms", {}).values() for r in v]
+    cost = sum((r.get("costUsd") or 0) + (r.get("judgeCostUsd") or 0) for r in all_runs)
+    return list(cases.values()), cost, len(all_runs), partial
 
 
 VERDICT = {"helps": "🟢 helps", "no effect": "🟡 no effect", "worse": "🔴 worse", "unmeasured": "🔴 not measured"}
@@ -463,12 +472,15 @@ def main(argv=None):
         args = args[:i] + args[i + 2:]
     paths = [a for a in args if a != "--markdown"]
     try:
-        cases, cost, runs = load(paths)
+        cases, cost, runs, partial = load(paths)
     except (OSError, ValueError, KeyError) as exc:
         print(f"cannot read the results: {exc}", file=sys.stderr)
         return 2
     if brief_path:
         Path(brief_path).write_text(brief(cases) + "\n", encoding="utf-8")
+    for path in partial:
+        print(f"⚠ {path} is a partial result: the eval stopped early (cost cap or error), "
+              "so some cases or runs are missing.", file=sys.stderr)
     print(report(cases, cost, runs, md=md, brief_path=brief_path))
     return 0
 

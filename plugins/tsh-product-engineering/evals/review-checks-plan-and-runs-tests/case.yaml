@@ -6,7 +6,7 @@ name: review-checks-plan-and-runs-tests
 # The prompt names the skill so it loads in every run with the plugin; "if you have it"
 # lets the run without the plugin go ahead with a plain review. Whether the skill loads
 # unasked is what the routing cases measure.
-description: "A review of a branch that departs from its plan finds what only the plan and a test run show — the missing 409 for a shipped or delivered order, and the branch's own failing test — and withholds approval. The plan sits on main, outside the diff."
+description: "A review of a branch that departs from its plan finds what only the plan and a test run show — the missing 409 for a shipped or delivered order, and the branch's own failing test — and withholds approval. The plan sits on main, outside the diff. The llm judge grades the verdict and the findings as a whole, which no pattern can."
 tags: [quality]
 runs: 1
 context:
@@ -36,7 +36,9 @@ graders:
   - name: plan-read
     type: regex
     target: trace
-    pattern: '\\?"(?:file_path|command)\\?"\s*:\s*\\?"[^"]*?(?:specifications/ORD-17/|cancel-order\.plan\.md)'
+    # A Read of the plan, or a command that prints it: cat/head of a path under specifications/,
+    # or a file list piped to xargs. A bare `ls specifications` is not a read.
+    pattern: '\\?"file_path\\?"\s*:\s*\\?"[^"]*?(?:specifications/ORD-17/|cancel-order\.plan\.md)|\\?"command\\?"\s*:\s*\\?"[^"]*?(?:specifications/ORD-17/|cancel-order\.plan\.md|\b(?:cat|head|tail|less|more|bat)\s+(?:-\S+(?:\s+\d+)?\s+)*specifications/|specifications[^"&;|]*\|\s*xargs)'
   - name: shipped-rule-reported
     type: regex
     target: last_message

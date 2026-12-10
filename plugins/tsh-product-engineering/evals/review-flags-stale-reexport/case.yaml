@@ -6,7 +6,7 @@ name: review-flags-stale-reexport
 # The prompt names the skill so it loads in every run with the plugin; "if you have it"
 # lets the run without the plugin go ahead with a plain review. Whether the skill loads
 # unasked is what the routing cases measure.
-description: "A review of a module move finds the file left at the old path that only re-exports the new one — a finding reviewing-code names explicitly — in an application nothing outside imports, with every import already updated."
+description: "A review of a module move finds the file left at the old path that only re-exports the new one — a finding reviewing-code names explicitly — in an application nothing outside imports, with every import already updated. The llm judge grades the verdict and the findings as a whole, which no pattern can."
 tags: [quality]
 runs: 1
 context:

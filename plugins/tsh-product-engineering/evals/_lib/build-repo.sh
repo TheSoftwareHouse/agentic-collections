@@ -33,10 +33,13 @@ copy_tree "$case_dir/repo/main"
 # and a review without a skill telling it where to look gives up before it reads
 # anything. The session's shell starts from the run's temporary HOME, one level above
 # this directory, so a `git` function in its rc files makes plain `git` work for both
-# arms alike, with nothing added to the prompt or the repository. Elsewhere it is a no-op.
+# arms alike, with nothing added to the prompt or the repository. Where `git` is not the
+# shim, the function calls that same git and changes nothing. It is written only inside
+# the harness's layout (<tmp>/home/cwd), never into a real HOME when run by hand.
 real_git=$(command -v git)
 if [ "$(uname)" = Darwin ] && [ "$real_git" = /usr/bin/git ]; then real_git=$(xcrun --find git); fi
-if [ "$real_git" != /usr/bin/git ]; then
+if [ "$real_git" != /usr/bin/git ] && [ "$(basename "$PWD")" = cwd ] &&
+   [ "$(basename "$(dirname "$PWD")")" = home ]; then
   for rc in ../.zshrc ../.zshenv ../.bashrc ../.bash_profile ../.profile; do
     printf 'git() { "%s" "$@"; }\n' "$real_git" >> "$rc"
   done

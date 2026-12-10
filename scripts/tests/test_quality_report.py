@@ -14,11 +14,11 @@ SKILL_GRADER = {
 }
 
 
-def run(score, loaded=True, passes=None, cost=0.1, error=None):
+def run(score, loaded=True, passes=None, cost=0.1, error=None, judge=0):
     graders = [{"name": "skill-fired", "passed": loaded, "scored": False}]
     for name, ok in (passes or {}).items():
         graders.append({"name": name, "passed": ok, "scored": True})
-    return {"score": score, "costUsd": cost, "error": error, "graders": graders}
+    return {"score": score, "costUsd": cost, "judgeCostUsd": judge, "error": error, "graders": graders}
 
 
 def case(with_runs, without_runs, name="c"):
@@ -26,10 +26,6 @@ def case(with_runs, without_runs, name="c"):
     if without_runs is not None:
         arms["without"] = without_runs
     return {"name": name, "graders": [SKILL_GRADER], "arms": arms}
-
-
-def levels(c):
-    return [level for level, _, _ in qr.analyse(c)[2]]
 
 
 class AnalyseTest(unittest.TestCase):
@@ -86,23 +82,52 @@ class AnalyseTest(unittest.TestCase):
         self.assertEqual(verdict, "unmeasured")
         self.assertIn("--ablation with-without", findings[0][2])
 
+    def test_no_run_with_the_plugin_is_unmeasured(self):
+        _, verdict, findings, _ = qr.analyse(case([], [run(0.5, passes={"a": True})] * 3))
+        self.assertEqual(verdict, "unmeasured")
+        self.assertIn("no run with the plugin", findings[0][1])
+
     def test_a_wide_spread_is_unstable(self):
         c = case([run(1), run(0.2), run(1)], [run(0.5)] * 3)
         self.assertTrue(any("unstable with the skill" in f[1] for f in qr.analyse(c)[2]))
 
 
 class MainTest(unittest.TestCase):
+    def test_brief_lists_what_to_act_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result, brief = Path(tmp, "r.json"), Path(tmp, "findings.md")
+            result.write_text(json.dumps({"cases": [case([run(1, loaded=False)] * 2, [run(1)] * 2, name="y")]}))
+            code, out, _ = run_main(qr, ["--brief", str(brief), str(result)])
+            text = brief.read_text()
+        self.assertEqual(code, 0)
+        self.assertIn("# Quality eval findings", text)
+        self.assertIn("never loaded", text)
+        self.assertIn("--case y", text)
+        self.assertIn("Findings for Claude (1 to act on)", out)
+
+    def test_markdown_renders_pipe_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = Path(tmp, "r.json")
+            result.write_text(json.dumps({"cases": [case([run(1)], [run(1)], name="z")]}))
+            code, out, _ = run_main(qr, ["--markdown", str(result)])
+        self.assertEqual(code, 0)
+        self.assertIn("# Quality report", out)
+        self.assertIn("| z |", out)
+
+
     def test_report_groups_by_skill_and_a_later_file_replaces_a_case(self):
         with tempfile.TemporaryDirectory() as tmp:
             first, second = Path(tmp, "a.json"), Path(tmp, "b.json")
-            first.write_text(json.dumps({"costUsd": 1, "cases": [case([run(0)], [run(1)], name="x")]}))
-            second.write_text(json.dumps({"costUsd": 2, "cases": [case([run(1, passes={"a": True})], [run(0, passes={"a": False})], name="x")]}))
-            code, out, _ = run_main(qr, [str(first), str(second)])
+            first.write_text(json.dumps({"cases": [case([run(0, cost=5)], [run(1, cost=5)], name="x")]}))
+            second.write_text(json.dumps({"partial": True, "cases": [
+                case([run(1, passes={"a": True}, cost=1, judge=0.5)], [run(0, passes={"a": False}, cost=1)], name="x")]}))
+            code, out, err = run_main(qr, [str(first), str(second)])
         self.assertEqual(code, 0)
         self.assertIn("━━ reviewing-code", out)
         self.assertIn("helps 1 · no effect 0", out)
         self.assertIn("│ x    │ 1/1", out)
-        self.assertIn("$3.00", out)
+        self.assertIn("$2.50", out)  # only the runs in the report, judge included
+        self.assertIn("partial result", err)
 
     def test_unreadable_input_exits_2(self):
         code, _, err = run_main(qr, ["/nonexistent.json"])

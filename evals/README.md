@@ -1090,8 +1090,9 @@ The script runs `claude plugin eval --tag quality --ablation with-without` with
 `claude-sonnet-5-5` as both model and judge. It writes
 `plugins/<plugin>/evals/results/quality-<timestamp>/` (`result.json`, `eval.log`,
 `findings.md`) and prints the report. `MAX_COST_USD`, 10 by default, caps the run. The
-full `tsh-product-engineering` suite, 9 cases × 3 runs × 2 arms, cost USD 6.11 on
-2026-12-09.
+full `tsh-product-engineering` suite, 9 cases × 3 runs × 2 arms, cost USD 6.11 in
+sessions plus USD 0.49 for the judge on 2026-12-09. A run that hits the cap leaves a
+partial result, and the report says so.
 
 ### Read the report
 
@@ -1102,7 +1103,7 @@ One table per skill. It compares only the runs in which the skill actually loade
 | Skill loaded | Runs with the plugin in which the skill fired, e.g. `3/3` |
 | With skill / Without | Mean score of each arm |
 | Verdict | `helps` (at least 0.1 better), `no effect`, `worse`, or `unmeasured` (the skill never loaded, the baseline arm is missing, or every run scored 0) |
-| Decided by | The graders that passed with the skill and failed without it |
+| Decided by | The graders that passed more often with the skill than without it |
 
 Under each table the findings come in three levels. 🔴 means something does not work:
 the skill never loads, the plugin makes the result worse, or the case itself is broken.
@@ -1137,12 +1138,14 @@ own sessions would load it.
 - **Give the skill-fired grader `arm: with-only`.** The report reads the skill's name
   from it and leaves out runs where the skill did not load.
 - **Score what the plugin teaches, not what Claude already knows.** Graders that both
-  arms pass show up as `no effect`. The plan cases, which check TSH's plan format, score
-  1.0 with the plugin and 0.0 without it. That is the positive control to start from.
-- **Name the skill in the prompt, with "if you have it".** Otherwise `reviewing-code`
-  loaded in only part of the runs, and an instruction to read a file first dropped that
+  arms pass show up as `no effect`. `plan-follows-tsh-format`, which checks TSH's plan
+  format, scores 1.0 with the plugin and 0.0 without it. That is the positive control
+  to start from.
+- **In a review case, name the skill in the prompt, with "if you have it".** Otherwise
+  `reviewing-code` loaded in only part of the runs, and an instruction to read a file first dropped that
   to 0 of 18. Without "if you have it", the run without the plugin stopped instead of
-  reviewing. Whether the skill loads unprompted is what the routing cases measure.
+  reviewing. Whether the skill loads unprompted is what the routing cases measure. The plan
+  prompts need no name: `creating-implementation-plans` loaded in 9 of 9 runs.
 - **Don't rely on the run directory's `CLAUDE.md`.** The harness does not load it.
 - **Use a `claude-sonnet-5-5` judge for `llm` graders.** The default Haiku judge failed
   a correct IDOR review. The script passes `--judge-model`.
@@ -1157,11 +1160,13 @@ What the harness does on macOS, measured with Claude Code 2.1.326: `/usr/bin/git
 then gives up before it reads anything. `build-repo.sh` therefore defines a `git`
 function that calls the real binary in the shell rc files of the run's temporary
 `HOME`. That gives both arms the same working git, with nothing added to the prompt or
-the repository. Elsewhere it does nothing. `npm` does not work in the sandbox either.
+the repository. Where `git` is not the shim, the function calls that same git. The script writes it
+only inside the harness's `home/cwd` layout, never into a real `HOME`. `npm` does not work in the sandbox either.
 The cases' projects use `node --test`, which works.
 
-Measured on 2026-12-09, `tsh-product-engineering`, 3 runs per arm, mean score with the
-skill / without it:
+Measured on 2026-12-09 with `tsh-product-engineering` 0.12.2 (`reviewing-code` and
+`creating-implementation-plans` are unchanged since) and Claude Code 2.1.326, 3 runs per
+arm, mean score with the skill / without it:
 
 | Case | With | Without |
 | :-- | :-: | :-: |
@@ -1171,9 +1176,12 @@ skill / without it:
 | `review-flags-n-plus-one` | 1.00 | 0.75 |
 | `review-flags-stale-reexport` | 1.00 | 0.75 |
 | `review-approves-clean-change` | 1.00 | 0.92 |
-| `review-checks-plan-and-runs-tests` | 0.94 | 0.89 |
+| `review-checks-plan-and-runs-tests` | 0.94¹ | 0.89 |
 | `review-flags-idor` | 1.00 | 1.00 |
 | `review-flags-missing-integration-test` | 1.00 | 1.00 |
+
+¹ One run read the plan through `find … | xargs cat`, which `plan-read` did not yet
+recognise; the grader has been widened since.
 
 The skills win where they carry TSH's format and process. Where the answer is general
 knowledge, such as an IDOR or a missing integration test, Claude finds it without them.

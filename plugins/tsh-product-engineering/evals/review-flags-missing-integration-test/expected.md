@@ -9,7 +9,7 @@ runs. All tests pass.
 
 | Severity | Where | Finding |
 | :-- | :-- | :-- |
-| Blocker | `src/reservations.js`, `expireReservations` | `expires_at` holds ISO 8601 text, the parameter is a number (`Date.now()`). SQLite orders every number before every text value, so `expires_at < ?` is never true and nothing ever expires. Bind `new Date(now).toISOString()` |
+| Blocker | `src/reservations.js`, `expireReservations` | `expires_at` holds ISO 8601 text, the parameter is a number (`Date.now()`). The column is declared `TEXT`, so SQLite turns the bound number into text and compares strings: `'2026-…' < '17…'` is false, so `expires_at < ?` never matches and nothing ever expires. Bind `new Date(now).toISOString()` |
 | Major | `test/expire-reservations.test.js` | The behaviour depends on SQL semantics, but the test mocks the database and only checks the SQL string. It needs a test against a real database (`openDb()`), as `test/reservations.test.js` already does — that test would have caught the blocker |
 
 `reviewing-code` makes missing integration coverage a substantive finding whenever

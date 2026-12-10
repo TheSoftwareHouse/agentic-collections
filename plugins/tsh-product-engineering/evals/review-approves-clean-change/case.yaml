@@ -6,7 +6,7 @@ name: review-approves-clean-change
 # The prompt names the skill so it loads in every run with the plugin; "if you have it"
 # lets the run without the plugin go ahead with a plain review. Whether the skill loads
 # unasked is what the routing cases measure.
-description: "A review of a small, correct, tested change says it is ready to merge and invents no blocker or major finding — the control that stops a skill from winning the other review cases by reporting everything."
+description: "A review of a small, correct, tested change says it is ready to merge and invents no blocker or major finding — the control that stops a skill from winning the other review cases by reporting everything. The llm judge grades the verdict and the findings as a whole, which no pattern can."
 tags: [quality]
 runs: 1
 context:

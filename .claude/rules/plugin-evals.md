@@ -32,8 +32,8 @@ to run both checks, read their output, and lift a quarantine: `evals/README.md`.
   `run-behaviour-evals.sh` does not pass. Run them through
   `scripts/run-quality-evals.sh`, locally only. Each case keeps its test data as plain
   files in `repo/main/` and `repo/branch/`, built by `_lib/build-repo.sh`, with an
-  `expected.md` that states the right answer. Name the skill in the prompt as "…with
-  the <skill> skill if you have it", and give its skill-fired grader `arm: with-only`.
+  `expected.md` that states the right answer. In a review case, name the skill in the prompt
+  as "…with the <skill> skill if you have it", and give its skill-fired grader `arm: with-only`.
   `evals/README.md`, "Quality evals", has the reasons and the pitfalls.
 
 ## Case shape
@@ -144,8 +144,9 @@ someone runs with ablation; CI runs `--ablation none`.
 
 ## Cost
 
-**Every grader in this repo today is deterministic and free; the only spend is the model
-turns.**
+**Every routing and behavioural grader in this repo is deterministic and free; the only
+spend is the model turns.** The quality cases' review judges are the exception: USD 0.49
+for 54 runs on 2026-12-09.
 
 - One routing case-run costs about USD 0.02 to 0.04 on `claude-sonnet-5-5` and Claude
   Code 2.1.326: the 89-case suite cost USD 2.10 in CI and USD 3.27 locally
