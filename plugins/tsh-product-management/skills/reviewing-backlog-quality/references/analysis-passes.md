@@ -12,6 +12,14 @@ Before running any pass, filter out every task whose status is Done, Cancelled o
 PO APPROVE. Those tasks may still be referenced as dependencies, but they generate
 no findings.
 
+**A gap is a new story only when it passes the story test** of
+`extracting-epics-and-stories`, step 5: it is a goal of its own — something its actor
+sets out to do, not a step towards an existing story's outcome or the system's answer to
+it — and the product owner would accept that story while sending the gap back. A
+missing edit or delete of an entity passes. An error path, a validation, a variant, a notification of an action a story
+already holds, a limit: `ADD_ACCEPTANCE_CRITERION` on that story, whatever the pass's
+typical action says. Otherwise the review adds back what the extraction folded in.
+
 ## Pass A — Entity Lifecycle Completeness
 
 For each entity in the domain model, verify the full lifecycle: **creation**,
@@ -107,7 +115,7 @@ the project with `WebSearch` and `WebFetch`, and check them against the task lis
 
 Findings from this pass are **Medium** or **Low** confidence — never High — and
 must cite what was found so the user can judge the source. If neither research
-tool is available, run the other ten passes and state that Pass J was skipped
+tool is available, run the other passes and state that Pass J was skipped
 rather than speculating.
 
 *Example patterns*: a financial application with no audit logging; a healthcare
@@ -158,6 +166,12 @@ advisory findings are leads here: judge each, never accept one unread.
 - Did removing an approval, suspension or waiting step expose a race it used to hide?
   Ask what the step held that nothing holds now.
 - Does a new mandatory field skip the records loaded before launch?
+- Is a story only an error path, a validation, a variant, a screen detail or a limit of
+  its sibling — a step towards the sibling's outcome or the system's answer to it, not
+  a goal of its own? Then `MODIFY_STORY` on the sibling, with the criteria folded in,
+  naming the story that goes. Never fold in a story with a protected status. And the
+  other way: a story whose criteria describe two things its actor sets out to do, or
+  groups for roles that do different things, is `MODIFY_STORY` plus `NEW_STORY`.
 
 **Every finding comes with the rewrite**, not a comment: `MODIFY_STORY` with the
 criterion as it should read, or `ADD_ACCEPTANCE_CRITERION` for the criterion that is

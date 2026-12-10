@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.8.0] - 2026-12-08
+## [0.8.0] - 2026-12-10
 
 ### Changed
 
@@ -38,7 +38,7 @@ alone reaches nobody.
   Changelog entry". The Jira write guard checks that a reopen is approved, not what the
   edit sends: the frozen body rests on the backlog check.
 
-## [0.7.0] - 2026-12-07
+## [0.7.0] - 2026-12-09
 
 ### Added
 
@@ -59,6 +59,10 @@ alone reaches nobody.
   command.
 - **A link to a heading that does not exist fails** in `check_links.py`. A link inside
   code is not checked.
+- **A merge conflict left in a file fails** in a new `check_conflicts.py`, which
+  `check_repo.py` runs: a line starting with `<<<<<<<` or `>>>>>>>`, outside a markdown
+  code block. A register with git's markers used to pass every check, the pre-push hook
+  included.
 - **What a skill says about the server is current.** Before it says that a branch is
   merged or how far a clone is behind, or writes that into a file, it syncs again.
 - **An agent's Edit or Write lands in a knowledge base only in a write worktree.** A hook
@@ -67,16 +71,19 @@ alone reaches nobody.
   a business-analysis session's `specifications/`, may stay in the clone, and a new
   knowledge base's `.gitignore` ignores that folder.
 - **A change after a push goes onto a new branch.** `commit` refuses a branch that was
-  pushed, unless the person names it and confirms its pull request is still open
-  (`--append`); `push` never brings back a branch deleted from origin.
+  pushed, unless the person names it, or accepts a register branch the skill proposes,
+  and confirms its pull request is still open (`--append`); `push` never brings back a branch deleted from origin.
 - **`managing-open-questions` keeps one register of questions** for the client or the
   tech team, `questions/README.md`, or the workshop folder's until the project has a
-  knowledge base, which it then moves to with the same IDs. A question lives only
-  there: the backlog's open questions go to it at Gate 1, and the backlog keeps only
-  their IDs. A small backlog question that blocks no story is a point on its epic's
-  collective card; one that blocks a story, a change request, a document or an agenda
-  decision has a card of its own. Closing a question rewrites every document in
-  `docs/` that cites it; a decision record is left as it is.
+  knowledge base, which it then moves to with the same IDs. A question lives only there:
+  the backlog's open questions go to it at Gate 1, and the backlog keeps only their IDs.
+  A backlog question that blocks one story of its epic, or none, is a point on that
+  epic's collective card; one that blocks two or more stories, a change request, a
+  document or an agenda decision has a card of its own. A question has no ID until the
+  register gives it one: no draft numbering such as `N-01`, and no "provisional" `Q-`
+  number. While a register branch on this machine is not merged, new questions go onto it,
+  so Gate 1's and Gate 1.5's questions share one pull request. Closing a question rewrites every
+  document in `docs/` that cites it; a decision record is left as it is.
 - **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
   frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
   difference. No contract rule, such as "XS is never a change request", is on by default.
@@ -125,6 +132,16 @@ alone reaches nobody.
 
 ### Changed
 
+- **A story has a definition**, applied by every extractor, at the merge before Gate 1
+  and by the quality review. A story is one thing its actor sets out to do, with an
+  outcome the product owner can accept on its own; a second piece is a second story
+  only when it is a goal of its own and the product owner would accept the first
+  without it. An error path, a validation, a variant, a screen detail or a limit is a
+  criterion. The rule replaces "small enough for a single sprint". The review folds
+  such a story into its sibling and adds a gap as a new story only when it passes the
+  same test. On one three-epic fixture the count went from 14 stories in one context
+  and 16 to 18 with a worker per epic to 8 either way, three runs each;
+  `evals/README.md` has the runs.
 - **A Gate 2 row approves only when its Status cell reads `approved`.** The Jira write
   guard used to take any row numbered 2 with the word anywhere in it, so a pending row
   saying "push once approved" opened Jira writes. A project key inside an issue key,
@@ -137,6 +154,17 @@ alone reaches nobody.
   <reason>`.
 - **The pipeline of a new knowledge base runs `check_repo.py`**, so the pipeline, the hook
   and a person run the same checks.
+
+## [0.6.1] - 2026-12-09
+
+### Fixed
+
+- **A backlog drafted from processed workshop notes, with no Jira step, now loads
+  `extracting-epics-and-stories`.** `orchestrating-business-analysis` claimed any
+  workshop-to-backlog work and won that request in 6 of 6 runs. It now claims taking
+  the material all the way to Jira or a delivery roadmap, and names the extraction
+  skill for a backlog alone. Measured 6 of 6 after the change; a full run through to
+  Jira still loads the orchestrator 6 of 6.
 
 ## [0.6.0] - 2026-11-13
 

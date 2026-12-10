@@ -191,7 +191,7 @@ Add new epic:
 | QR-03 | <brief summary> | MODIFY_STORY | Story 2.1 |
 | QR-04 | <brief summary> | NEW_EPIC | Epic N (new) |
 
-**Updated Totals**: <X> epics (+<N> new), <Y> stories (+<M> new, <K> modified)
+**Updated Totals**: <X> epics (+<N> new), <Y> stories (+<M> new, <K> modified, <R> folded into a sibling)
 
 ## Rejected Suggestions
 

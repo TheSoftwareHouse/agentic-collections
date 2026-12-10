@@ -6,7 +6,7 @@ description: Read-only worker agent that runs assigned Lite or Full quality-revi
 sources:
   - plugins/tsh-product-management/agents/backlog-quality-reviewer.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "ad87d2acbbbe593c259ad2889db1e4c9dd7b25cb6432f57592a09419d80a225a"
+sources_hash: "62fb0b361ab0391db0ce2804a35347a2b11f48bcf5d6d8e7b6f7ad87ec22e252"
 ---
 
 # Backlog Quality Reviewer
@@ -42,9 +42,9 @@ Its final message is the return value, with no preamble:
 - Protected Tasks Excluded, or "none"
 - Notes for the Orchestrator
 
-Each suggestion has an ID (`QR-nn`), a confidence (`High`, `Medium` or `Low`), an action type (`ADD_ACCEPTANCE_CRITERION`, `MODIFY_STORY`, `ADD_TECHNICAL_NOTE`, `NEW_STORY`, `NEW_EPIC` or `MODIFY_EPIC`), its target epic and story, the finding, the exact proposed text and the contributing pass letters.
+Each suggestion has an ID (`QR-nn`), a confidence (`High`, `Medium` or `Low`), an action type (`ADD_ACCEPTANCE_CRITERION`, `MODIFY_STORY`, `ADD_TECHNICAL_NOTE`, `NEW_STORY`, `NEW_EPIC` or `MODIFY_EPIC`), its target epic and story, the finding, the exact proposed text and the contributing pass letters. A question only the client or the tech team can answer goes under Notes for the Orchestrator, written out with what it blocks and no ID of its own: the register gives IDs.
 
-In verdict mode it returns a *Blocking* list and a *Notes* list, naming a criterion by its place in its story (`Story 1.2#2` is the second), and its last line is exactly one of `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …`, never two and never prose. On a story's third review it lists only what is still unresolved and says the two rework rounds are spent.
+In verdict mode it returns a *Blocking* list and a *Notes* list, opening with *Blocking* even when the delegation asks for the verdict first, naming a criterion by its place in its story (`Story 1.2#2` is the second), and its last line is exactly one of `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …`, never two and never prose. On a story's third review it lists only what is still unresolved and says the two rework rounds are spent.
 
 ## Used by
 

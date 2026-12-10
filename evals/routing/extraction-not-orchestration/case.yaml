@@ -1,10 +1,7 @@
 schema_version: "1.1"
 name: extraction-not-orchestration
 description: Turning already-processed workshop notes into a backlog, with no Jira step, must route to extracting-epics-and-stories, not to the end-to-end orchestrator or Jira formatting.
-# Quarantined 2026-12-07: on main, before the branch that quarantined it, it passed 1 of 6 —
-# orchestrating-business-analysis takes "turn the cleaned notes into a backlog, nothing goes
-# into Jira yet". A routing problem for the plugin owner; the prompt stays as it is.
-tags: [known-failure]
+tags: [routing]
 plugins: ["../../../plugins/tsh-product-management"]
 runs: 1
 execution:

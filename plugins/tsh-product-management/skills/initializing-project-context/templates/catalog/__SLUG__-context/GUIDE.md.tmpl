@@ -132,9 +132,9 @@ and needed by more than one role or repository — a release checklist, a domain
 guide. No hooks, servers or scripts; every change bumps `version`. Rule and procedure:
 [plugins/{{PROJECT_SLUG}}-shared/README.md](plugins/{{PROJECT_SLUG}}-shared/README.md).
 
-**The quality gate.** Four checks in `scripts/` — links, heading links and kebab-case
+**The quality gate.** Five checks in `scripts/` — links, heading links and kebab-case
 names, tables that render, unique decision numbers, a Markdown-only and versioned
-plugin — and one command that runs them all, `python3 scripts/check_repo.py`.
+plugin, no merge conflict left in a file — and one command that runs them all, `python3 scripts/check_repo.py`.
 `bitbucket-pipelines.yml` runs it on every pull request; on another host, run it in its
 pipeline. The pre-push hook in `.githooks/` runs it before every push and refuses a push
 to the default branch. It is on in the clone that created the knowledge base; everyone

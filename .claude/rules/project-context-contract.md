@@ -51,7 +51,7 @@ behaviour is meant to change — change the test in the same change and say what
 | Never | Only |
 | --- | --- |
 | merge, rebase, stash, reset or switch branch in a person's clone | `pull --ff-only` of a clean default branch, through `sync_project_context.py` |
-| create a branch or worktree, commit, or push without that step's own yes | `write_worktree.py start --yes --at <sha>`, `commit --yes`, `push --yes`, each after its own answer; `commit --append` on a pushed branch only after the person named it and said its pull request is still open; the first push of a new knowledge base after `--yes`, to an empty remote |
+| create a branch or worktree, commit, or push without that step's own yes | `write_worktree.py start --yes --at <sha>`, `commit --yes`, `push --yes`, each after its own answer; `commit --append` on a pushed branch only after the person named it, or accepted a register branch `managing-open-questions` proposed, and said its pull request is still open; the first push of a new knowledge base after `--yes`, to an empty remote |
 | push the default branch, force-push, delete a branch or a worktree | — |
 | commit in a person's clone | only a write worktree; the knowledge base itself only while it has no remote |
 | let an agent edit the main checkout of a knowledge base that has a remote | a write worktree. `guard-project-context-write.mjs` denies an Edit or Write there, only in a repository with `.tsh-worktree-only` at its root; a repository without it is never touched. A file git ignores in the clone — its `.gitignore` or the person's own excludes — such as a business-analysis session's `specifications/`, is allowed, as `git check-ignore` says; when git cannot answer, the edit is denied |

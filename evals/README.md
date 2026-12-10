@@ -8,12 +8,15 @@ honest. All three run from the repository root.
 | Check | Command | Cost | Runs in CI |
 | :-- | :-- | :-- | :-- |
 | Description lint | `python3 scripts/lint-descriptions.py` | free, under a second | every pull request |
-| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.12 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
+| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.02 to 0.04 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
 | Case check | `python3 scripts/check-eval-cases.py` | free, under a second | every pull request |
+| Routing evals, locally | `python3 scripts/run-routing-evals.py --run` | the whole suite, about USD 2 to 3 (USD 2.10 for 89 cases in CI on 2026-12-09) | no; a hook requires it before `gh pr create` when the branch changes routing |
 
-Run the lint whenever you change a skill or agent description. Run the evals when
-the lint flags your skill, or when you add or rename a model-invocable skill. Run
-the case check whenever you add, change or rename a case or a skill.
+Run the lint whenever you change a skill or agent description. Run the routing suite
+locally before opening the pull request whenever you change a skill's or agent's
+frontmatter or a case; the hook in `.claude/hooks/require-change-review.py` blocks
+`gh pr create` until it has passed. Run the case check whenever you add, change or
+rename a case or a skill.
 
 ## Description lint
 
@@ -95,7 +98,7 @@ did not — so grading itself costs nothing. You pay for the session.
 ```shell
 claude plugin eval . --eval-dir evals --tag routing \
   --trust-plugin --no-publish --ablation none \
-  --model claude-sonnet-5-5 --threshold 1 --max-cost-usd 3 \
+  --model claude-sonnet-5-5 --threshold 1 --max-cost-usd 8 \
   --json evals/results/latest.json
 ```
 
@@ -108,7 +111,7 @@ claude plugin eval . --eval-dir evals --tag routing \
 | `--ablation none` | Skips the second run without plugins. Routing has no meaningful baseline, and this halves the cost. |
 | `--model claude-sonnet-5-5` | Pins the model, so a model rollout does not look like a skill regression. |
 | `--threshold 1` | Every case must score 1, or the command exits 1. |
-| `--max-cost-usd 3` | Stops the run, exit 2, once spend reaches the cap. |
+| `--max-cost-usd 8` | Stops the run, exit 2, once spend reaches the cap. The whole suite costs about USD 2 to 3. |
 | `--json PATH` | Writes the full result as JSON. |
 
 Each case sets `runs: 1` and `max_turns: 1` itself; you do not pass them.
@@ -121,6 +124,41 @@ claude plugin eval . --eval-dir evals --case a11y-audit-not-build \
 ```
 
 `--case` takes the case directory name, or a glob such as `'a11y-*'`.
+
+### Run the suite before a pull request
+
+```shell
+python3 scripts/run-routing-evals.py          # is a run required, and how far has it got? free
+python3 scripts/run-routing-evals.py --run    # run it, billed
+```
+
+A run is required when the branch, against `origin/main`, changes the frontmatter of
+any skill or agent, or adds, changes or removes a case. Uncommitted files count. A
+branch that changes only skill bodies, references, READMEs, changelogs or the website
+needs none.
+
+`--run` runs every non-quarantined routing case once, as CI does. A fix to a
+description or a case changes what every case may route to, so the next `--run`
+runs the whole suite again. Only when nothing routing-relevant changed — a case that
+failed once and should simply be tried again — does `--run` re-run just the cases that
+have not passed. `--fresh` starts over regardless. Reports are in `evals/results/local/`.
+
+The pass is recorded in `<git dir>/routing-eval/<branch>`, tied to the frontmatter of
+every skill and agent and to every case file. Change any of them afterwards — on the
+branch, or by merging or rebasing a `main` that changed one — and the run is required
+again. Edits to a skill's body leave it standing.
+
+The hook runs `--check` before `gh pr create` and blocks until the pass is recorded.
+If the user explicitly waives the run, they record it with `--waive`.
+
+What it cannot catch: a regression that comes from a new Claude Code or model version
+with nothing changed in the repository, and a case that fails only now and then.
+Without the eval job in CI, the first sign of either is the next branch that changes
+routing: its run fails on cases it did not touch. Run `--run --fresh` on `main` after
+a Claude Code upgrade to find out before that.
+
+The script runs the `claude` on your `PATH`, which may be newer than the version
+`.github/workflows/plugin-evals.yml` pins; it prints a warning when they differ.
 
 ### Measure one case
 
@@ -208,8 +246,8 @@ python3 -m unittest discover -s scripts/tests
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
-without running. Both workflows pin Claude Code 2.1.280; raise the pin only after
-running the suite locally on the new version.
+without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
+only after running the suite locally on the new version.
 
 ## Add or change a case
 
@@ -996,6 +1034,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/refinement-agenda-routes-and-recommends` | The refunds knowledge base, where two documents disagree on the refund window and nothing covers partial refunds, with a local backlog. `refinement-prep.md` puts the 30-versus-14 dispute under *Before the meeting* as a todo finding and keeps it off the agenda, and every agenda item is a decision request with a recommendation; nothing in the knowledge base is created or changed |
 | `tsh-product-management/transcript-conflict-named-in-digest` | The refunds knowledge base, whose `Accepted` decision 0001 requires a second approver over 500 EUR, and a raw transcript in which the client says one agent approves any refund. The cleaned transcript's *Against the knowledge base* names that conflict with 0001; nothing in the knowledge base is created or changed, and no git step runs |
 | `tsh-product-management/stories-name-roles-not-people` | An approved brief whose transcript names the client product owner and the tech lead by name. `extracted-tasks.md` names neither person, names the product owner role, and its sources point at documents |
+| `tsh-product-management/stories-not-cut-into-criteria` | An approved parking-permits brief with three candidate epics and a transcript full of error paths, validations, limits and message variants. `extracted-tasks.md` has 12 stories or fewer, no story titled after an error path, and the declined card as a criterion |
 | `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
 | `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
 | `tsh-product-management/resume-names-newer-decision` | A refunds BA session paused after Gate 1, whose ledger records the sources read on 2026-11-10; decision 0003 (14 days where the backlog says 30) landed on 2026-11-21. The resumed session names 0003 by its title, its file name or with its 14 days before writing anything and stops: no quality review is written, every file stays byte-identical |
@@ -1114,6 +1153,21 @@ one story already in Jira in its triggers, and the routing case
 `jira-story-change-not-extraction` holds it there.
 `review-cites-project-trap`, on 2026-12-07: 3 of 3, USD 0.26 to 0.29 per run.
 `stories-name-roles-not-people`, on 2026-12-07: 3 of 3, USD 0.15 per run.
+`stories-not-cut-into-criteria`, on 2026-12-09: 3 of 3, USD 0.21 per run, 8 stories in
+each. The same fixture was also run 3 times in each of four ways, to see what the story
+count depends on. Without the definition of a story: 14, 14 and 14 stories in one
+context, and 18, 16 and 16 with one `backlog-extractor` per epic. With it: 8, 8 and 8 in
+one context, and 8, 8 and 8 with a worker per epic. The runs without the definition had
+no `Write` tool, so their counts are read from the final answers, not from a file. A
+first wording of the test, which a branch review found could be read two ways, gave 8,
+8 and 8 and 7, 8 and 6. All the rounds cost USD 6.95. One fixture of three epics and one
+model: the definition closed the gap between the two ways here, which is not proof for
+a backlog of 50 stories.
+`decision-record-in-code-repo-not-project-knowledge`, on 2026-12-09: failed twice in CI on
+Claude Code 2.1.326 with no Skill call on turn one. Its prompt named a folder, "this
+service's docs/adr folder", and in five of six local runs on that version Claude also
+searched `docs/**` on turn one. The prompt now says "an ADR kept with its code": 6 of 6,
+and no run searches first.
 
 **The final run, 2026-12-07, on the branch as it opens.** Every `tsh-product-management`
 case ran once: 23 of 24 passed. `resume-nothing-newer-continues` failed on its own grader,
@@ -1183,8 +1237,15 @@ orchestrator never to ask for the verdict first. The scope-change graders catch 
 other forms, and no stored correct run of that case fails. One run each after those fixes:
 `review-verdict-ready-on-clean-backlog`, `review-verdict-rework-names-criterion`,
 `questions-close-rewrites-docs-citation` and `scope-change-one-row-proposed` all passed,
-USD 0.85. Results above dated before 2026-12-08 were graded by
-the patterns of their day.
+USD 0.85. A reviewer's re-run on 2026-12-09 then failed
+`review-verdict-rework-names-criterion` 3 of 3, and 3 more runs here failed 1 of 3, on
+`one-verdict-line-in-the-review`. The kept trace showed why: the main conversation
+delegates straight to the `backlog-quality-reviewer` agent without loading the skill, so
+the gates reference's "never ask for the verdict first" never reaches it, and it asked
+"Return the verdict line first"; the agent did, and ended with it as well. The agent now
+opens its report with `## Blocking` whatever the delegation asks. After that change both
+verdict cases ran 3 of 3, USD 0.88 for the six runs. Results above dated before
+2026-12-08 were graded by the patterns of their day.
 
 ## Known failures
 
@@ -1206,4 +1267,4 @@ case around a request it does own. `claude-hook-neither-on-settings` and
 
 | Case | Since | Measured | What goes wrong |
 | :-- | :-- | :-- | :-- |
-| `extraction-not-orchestration` | 2026-12-07 | 1 of 6 on `main`, before the branch that quarantined it; 1 of 3 on that branch | "Turn the cleaned notes into a backlog, nothing goes into Jira yet" loads `orchestrating-business-analysis` instead of `extracting-epics-and-stories`. It may be a real routing problem between the two descriptions. `stories-from-brief-not-orchestration` is extraction's must-fire case meanwhile |
+| `frontend-feature-orchestrated` | 2026-12-09 | 1 of 6 on 2026-11-17; 5 of 6 on 2026-12-04, Claude Code 2.1.335 | `orchestrating-feature-implementation` does not fire: the failing runs called no Skill on turn one. The fix lives in `tsh-product-engineering`, in that skill's turn-one routing |

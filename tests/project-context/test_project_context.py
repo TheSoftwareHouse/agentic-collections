@@ -298,7 +298,8 @@ class InitHelpers(Base):
         return Path(out.split("CONTEXT_DIR=")[1].splitlines()[0])
 
     def checkers_pass(self, kb):
-        for script in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py"):
+        for script in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
+                       "check_conflicts.py"):
             code, out, err = self.py(kb / "scripts" / script, cwd=kb)
             self.assertEqual(code, 0, f"{script}: {out}{err}")
 

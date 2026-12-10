@@ -21,7 +21,7 @@ the sources are exhausted, and closed only once the work carries the answer.**
 | --- | --- |
 | MUST | One register per project, and a question lives only there: the knowledge base's `questions/` when the project has one, otherwise the workshop folder's local register. Never in both, and never as a list of a backlog's own — a backlog cites the ID. A local register moves into the knowledge base with its IDs unchanged. Never start a second one. |
 | MUST | Search the knowledge base and the workshop material before adding a card, and record what they settle under *Already checked*. A question the sources answer gets no card. |
-| MUST | One question per card, and a card only for a question the sources do not settle. A technical fact and the business choice it forces are two cards, the fact first. The one exception: a small backlog question from a workshop that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`. A question that blocks a story, a change-request row, a document or an agenda decision has a card of its own. |
+| MUST | One question per card, and a card only for a question the sources do not settle. A technical fact and the business choice it forces are two cards, the fact first. The one exception: a backlog question from a workshop that blocks one story of its epic, or none, is a point on that epic's one collective card, `Open points — Epic <n>`, and the point names the story it blocks. A question that blocks two or more stories, a change-request row, a document or an agenda decision has a card of its own. |
 | MUST | Read the register's own rules — its `README.md`, or the local file's header — before writing; they outrank this skill. |
 | NEVER | Delete a closed row, reuse an ID, or add a card for a question the register already holds, open or closed. |
 | NEVER | Close a card before the answer is where the work reads it: a story, a document, a decision record. Closing rewrites every citation of its ID under `docs/` in the same change. |
@@ -65,6 +65,16 @@ citation you will rewrite — and show it. Then propose the branch
 worktree **W**. Several cards added or changed in one run are one change. A local
 register is edited in place.
 
+**A register branch not merged yet comes first.** Every change touches
+`questions/README.md`, so a second branch cut from the default branch conflicts with the
+first, and numbers its IDs without the first one's. Before proposing a branch, look for
+a `docs-questions-*` worktree under `<KB parent>/<KB name>-worktrees/` and run `status`
+on it. With several, take the newest whose `status` says `PUSHED=no` or `ON_ORIGIN=yes`.
+`PUSHED=no`: write under that W. Otherwise propose adding to it by the shared
+guide's *A branch the person names to add to* — Gate 1.5's questions go onto Gate 1's
+branch. Only on `New branch` or `ON_ORIGIN=no` start a new one; while the old pull
+request is open, say that the two will conflict in `questions/README.md`.
+
 ## Step 2 — Do what the mode asks
 
 ### Add
@@ -84,14 +94,15 @@ register is edited in place.
 3. **Fill the card** from the register's template: the section by who can answer; who
    answers, by name only when the person gives it; what it blocks; *Already checked*
    with what step 2 settled and where it stopped; for a choice, two or three options
-   that genuinely differ and a recommendation. **A backlog question that blocks no
-   story** is the next point on its epic's collective card instead, created by the
-   template the first time; a story cites the card's ID.
+   that genuinely differ and a recommendation. **A backlog question that blocks one
+   story of its epic, or none,** is the next point on its epic's collective card instead,
+   naming that story, created by the template the first time; the story cites the card's
+   ID.
 4. **Name the section owner** when the register says `not named yet`: ask the person,
    and write the answer into **Owners** in the same change.
 5. **Write**: the next ID, one above the highest in every file of the register, open
-   or closed, and in a local register not moved yet, so that its IDs never collide
-   when it moves; the card under its section; its row in the table under **Open**,
+   or closed, in a local register not moved yet and on a register branch not merged
+   yet, so that its IDs never collide; the card under its section; its row in the table under **Open**,
    status `open`; and the recounted line above the table.
 
 **Several questions at once**, such as the backlog's at Gate 1: steps 1 to 4 for each,

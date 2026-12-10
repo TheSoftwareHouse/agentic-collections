@@ -1,7 +1,7 @@
 ---
 name: extracting-epics-and-stories
 description: "Turns processed workshop materials into a business-oriented backlog: an approved intent brief first, then epics as independently demonstrable vertical slices with a delivery contract, and user stories with source traceability and GIVEN/WHEN/THEN acceptance criteria. Use after transcripts and materials are processed, before any Jira formatting."
-when_to_use: "Trigger on: 'turn this into epics and stories', drafting an intent brief, breaking a workshop into a backlog, writing user stories from discovery material, or defining epic scope boundaries and dependencies."
+when_to_use: "Trigger on: 'turn this into epics and stories', drafting an intent brief, breaking a workshop into a backlog, a backlog from processed workshop notes that is not going into Jira yet, writing user stories from discovery material, or defining epic scope boundaries and dependencies."
 ---
 
 # Extracting Epics and Stories
@@ -35,6 +35,7 @@ invent one.
 | MUST | Write acceptance criteria primarily as concise `GIVEN / WHEN / THEN` scenarios. |
 | MUST | Present a 15-story breakdown as a file plus one disposition question — never one popup per story. |
 | NEVER | Use implementation jargon. A stakeholder must understand what will be delivered without technical knowledge. |
+| NEVER | Write an error path, a validation, a variant, a screen detail or a limit as a story of its own. It is a criterion of the story it belongs to — the test in step 5. |
 | NEVER | Treat a story as the primary delivery unit. Stories are implementation detail beneath a contracted epic. |
 | NEVER | Give a question an ID of your own (`OQ-1`, `Q1`, `#3`). A question gets its `Q-NNN` only in the project's register, at Gate 1; until then it is a draft that names what it blocks. |
 | NEVER | Mint a canonical term here. A term the project's domain dictionary does not contain goes to its unresolved-terms inbox, not into the backlog as a new canonical form. |
@@ -43,7 +44,7 @@ invent one.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Story writing rules](./references/story-writing-rules.md) | Before writing the first story — always | Roles not people, sources as documents, grouped criteria counted straight through, lists as bullets, references at the end, no commentary |
+| [Story writing rules](./references/story-writing-rules.md) | Before writing the first story — always | What one story is, with a calibration example; roles not people, sources as documents, grouped criteria counted straight through, lists as bullets, references at the end, no commentary |
 | `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Intent brief example](./references/intent-brief-example.md) | Before drafting the brief in step 2 | Section order and the scope fields the brief carries |
 | [Extracted tasks example](./references/extracted-tasks-example.md) | Before writing `extracted-tasks.md` in step 9 | Epic and story shape, numbering, dependency and assumption sections |
@@ -91,11 +92,17 @@ would have asked under `## Open Questions`.
 
    Also draft a business-oriented title, a 2–3 sentence value description, and
    high-level success criteria.
-5. **Break each contracted epic into stories** — one deliverable piece of
-   user-facing functionality each, small enough for a single sprint as a guideline.
-   Look in feature descriptions, user workflows, business rules, data requirements
-   and integration points. Include non-functional stories only where explicitly
-   discussed.
+5. **Break each contracted epic into stories.** A story is one thing its actor sets out
+   to do, with an outcome the product owner can accept on its own. Before a second
+   story, ask: is the second piece a goal of its own, not a step towards the first's
+   outcome or the system's answer to it; and would the product owner accept the first
+   while sending the second back, with the first still of use? Two yeses: two stories.
+   Anything else is a criterion. The count is an outcome, never a target: a worker
+   that owns one epic cuts it no finer than one context that sees them all.
+   [The writing rules](./references/story-writing-rules.md) carry what splits, what
+   never does and a calibration example. Look in feature descriptions, user workflows,
+   business rules, data requirements and integration points. Include non-functional
+   stories only where explicitly discussed.
 6. **Write each story** by [the writing rules](./references/story-writing-rules.md),
    with: title (short, action-oriented), "As a [role], I want
    [capability] so that [benefit]", `Source`, acceptance criteria as
@@ -107,7 +114,9 @@ would have asked under `## Open Questions`.
 8. **Record assumptions and out-of-scope items.** Label every interpretation you
    made where intent was not fully clear, so stakeholders can correct it, and state
    what was explicitly excluded.
-9. **Run Gate 1 file-first.** Write the draft `extracted-tasks.md`, present a compact
+9. **Run Gate 1 file-first.** First apply step 5's test across each epic's stories,
+   whoever extracted them, and fold a story that fails it into the one it belongs to,
+   as criteria. Then write the draft `extracted-tasks.md`, present a compact
    summary in chat (epics with story counts, plus any story you are less than
    confident about, flagged), then ask **one** `AskUserQuestion`:
    `Approve as-is` / `I'll edit the file` / `Walk me through the flagged stories` /

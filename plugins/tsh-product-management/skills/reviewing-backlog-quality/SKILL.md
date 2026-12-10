@@ -120,7 +120,11 @@ and record the skip in the review output.
    ("QR-01, QR-04–QR-09", "accept all high") without re-asking per item. Record each
    decision back into the file.
 8. **Apply accepted suggestions** to `extracted-tasks.md`, re-checking protected
-   status first: add criteria to the named story; update scope for `MODIFY_STORY`;
+   status first: add criteria to the named story; update scope for `MODIFY_STORY`,
+   and when it folds a sibling in — never a protected one — append the sibling's
+   criteria after the story's own, remove the sibling, keep every other story's number,
+   never reuse the removed one, and point each reference to the removed story or its
+   criteria, a register card's `Blocks` included, at the story that stays;
    append notes for `ADD_TECHNICAL_NOTE`; add a new story under its epic following
    the existing numbering; add a `NEW_EPIC` at the end with a complete Epic Delivery
    Contract, its stories, the overview table and any dependencies; change only the
@@ -130,8 +134,10 @@ and record the skip in the review output.
    the domain model, every suggestion generated, each disposition, and a summary of
    what was applied. A finding nobody could accept or reject because only the client
    or the tech team can settle it is a question: offer to add it to the project's
-   register with `/tsh-product-management:managing-open-questions`, which puts a
-   small one that blocks no story on its epic's collective card.
+   register with `/tsh-product-management:managing-open-questions`, which puts one
+   that blocks one story of its epic, or none, on that epic's collective card. Until
+   the register gives it an ID it has none: the report writes the question out, never
+   `N-01` or a "provisional" `Q-` number, and cites the register's ID once it exists.
 
 ## Related Skills
 

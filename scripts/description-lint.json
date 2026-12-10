@@ -28,6 +28,11 @@
       "a": "tsh-stack-mysql:designing-mysql-schemas",
       "b": "tsh-stack-mysql:migrating-mysql-schemas",
       "reason": "New tables against changing populated ones; mysql-schema-design-not-planning and mysql-migration-not-schema-design prove they route apart."
+    },
+    {
+      "a": "tsh-product-management:formatting-jira-issues",
+      "b": "tsh-product-management:orchestrating-business-analysis",
+      "reason": "Formatting for Jira vs the whole workflow to Jira; jira-formatting-not-orchestration measured 6 of 6 on 2026-12-09."
     }
   ]
 }

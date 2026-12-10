@@ -15,6 +15,19 @@ Teammates receive these updates by running `/plugin update` — a change to this
 alone reaches nobody. This plugin is new, so the first install needs
 `/plugin marketplace update tsh-agentic-collections` before it appears.
 
+## [0.1.1] - 2026-12-09
+
+### Fixed
+
+- **`implementing-symfony-applications` and `architecting-php-code` now load before
+  Claude reads the code.** Given a repository with the files a request names, Claude
+  searched and read them first and often never loaded the skill: within four turns the
+  Symfony skill loaded in 0 of 4 runs on a Messenger change in a Symfony 6.4 app, and
+  the PHP skill in 3 of 4 on a refactor of a framework-free library. Both descriptions
+  now say to load the skill before reading or editing the files, as `debugging-code` in
+  `tsh-product-engineering` does. Measured afterwards in the same scaffolded
+  repositories: the skill was the first tool call in 4 of 4 runs each, and each skill's
+  routing case passes 6 of 6.
 ## [0.1.0] - 2026-10-27
 
 Initial release.

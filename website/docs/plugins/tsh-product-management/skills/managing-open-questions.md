@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/review-gates-and-ledger.md
   - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/shared/before-creating-a-list.md
-sources_hash: "4aa41e7bc0d6384a24b12d61c99592f6a74d8c8dd65ba8292b70f27d3068d07d"
+sources_hash: "10375b0dd84e546a4e4e2d1cf0fd02f2a73c1ecb5d1e446a995f2687ffadc5d0"
 ---
 
 # Managing Open Questions
@@ -29,7 +29,7 @@ Keeps one register per project of the questions only the client or the tech team
 
 | Project                  | Register                                                                                                                                                                                                                                                                                       |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| With a knowledge base    | `questions/README.md` in the `<project>-context` repository, and any file it lists. A new knowledge base gets it from the scaffold; an existing one gets it with its first question. Every change goes through the shared write flow: a branch `docs/questions-<topic>` in a worktree, and its own yes for each git step |
+| With a knowledge base    | `questions/README.md` in the `<project>-context` repository, and any file it lists. A new knowledge base gets it from the scaffold; an existing one gets it with its first question. Every change goes through the shared write flow: a branch `docs/questions-<topic>` in a worktree, and its own yes for each git step. While a register branch on this machine is not merged, new questions — Gate 1.5's after Gate 1's — go onto it once the person confirms its pull request is still open, and take IDs above both, because a second branch would conflict in `questions/README.md` |
 | Without a knowledge base | `specifications/<workshop-name>/open-questions.md`, copied from the same template, with a line saying it is on this machine only. An existing `open-questions.md` in any workshop folder is used first, so a project keeps one. Before either register is created, the skill searches for one the project already keeps under another name or shape, such as a `faq.md` or a "Questions for the client" heading, shows what it found and asks; it never creates a second one silently                                                                    |
 | Both                     | When a knowledge base exists and a workshop folder still holds a register, the skill offers to move it into `questions/`. The IDs stay as they are: a card added to the knowledge base's register meanwhile takes an ID above both on that machine; when the same ID is in both anyway — a teammate's card, or a register edited by hand — the skill shows both and asks. Until the move, nothing is written to either register. The local file then keeps only a note saying where the questions went; it is never deleted |
 
@@ -57,7 +57,7 @@ Statuses are `open`, `asked` with the date and where, and `answered` while the w
 | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | MUST | One register per project, and a question lives only there, never also as a list in a backlog; a register in a workshop folder moves into the knowledge base with its IDs unchanged |
 | MUST     | Search the knowledge base and the workshop material before adding a card                                                    |
-| MUST | One question per card, and a card only for a question the sources do not settle; a technical fact and the business choice it forces are two cards, the fact first. The one exception: a small backlog question from a workshop that blocks no story is a point on its epic's one collective card, `Open points — Epic <n>`, which a story cites by its ID. A question that blocks a story, a change-request row, a document or an agenda decision has a card of its own |
+| MUST | One question per card, and a card only for a question the sources do not settle; a technical fact and the business choice it forces are two cards, the fact first. The one exception: a backlog question from a workshop that blocks one story of its epic, or none, is a point on that epic's one collective card, `Open points — Epic <n>`; the point names the story it blocks, and the story cites the card by its ID. A question that blocks two or more stories, a change-request row, a document or an agenda decision has a card of its own |
 | NEVER    | Delete a closed row, reuse an ID, or add a card for a question the register already holds                                    |
 | NEVER    | Close a card before the answer is where the work reads it                                                                    |
 | NEVER    | Invent an answer, an owner, or who said something                                                                            |
