@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/references/
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "c817767024778b8952b7f2b4051cac754e7a824186177945bec406cb2685c80c"
+sources_hash: "bead5a61d20df63e94aef2cf8f373ab2ee82ca24b88994f69d1e121557b10316"
 ---
 
 # Reporting Defects
@@ -28,7 +28,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 | Area | Coverage |
 | :-- | :-- |
 | **Triage** | Before writing, the failure is sorted into one of five outcomes. Only a product defect becomes a report; a test case error goes to a fix of the case, an environment or test data problem to the team and a retry, and intended or unclear behaviour to the project's register of open questions |
-| **Expected and Actual** | Expected is quoted from its source: the acceptance criterion (`PROJ-123#4`), the test case, or a named document. Actual holds only what was seen or pasted, copied rather than paraphrased |
+| **Expected and Actual** | Expected is quoted from its source: the acceptance criterion (`PROJ-123#4`), the test case, or a named document. When an entry under `h2. Changelog` at the end of the story's description changes the criterion, the entry is quoted instead; the issue's history in Jira is not such an entry. Actual holds only what was seen or pasted, copied rather than paraphrased |
 | **Severity** | Critical, High, Medium or Low from a matrix by impact, argued in a one-sentence Impact line. When it sits between two levels, both are shown and the person chooses. Priority stays the team's decision |
 | **Evidence** | Paths or links only, with tokens, passwords, cookies and personal data removed |
 | **Regression test** | A suggestion of the lowest test level, unit, integration or e2e, that would have caught the defect |
@@ -58,7 +58,7 @@ The skill writes the report and, after a yes, files it. Finding the cause and fi
 6. Search the knowledge base for the same deviation already recorded, such as a known-discrepancy note on the test case, an open question or a to-do list, and, when an Atlassian MCP server is in the session, Jira. Show anything found and ask whether to file anyway.
 7. With no Atlassian server, or while a gap is still to confirm, hand the report over as text. Otherwise show the whole report and ask whether to create a Bug in the project. On a yes, create one issue, read it back and give its key and link. On a no, or when a write is refused, hand the report over as text.
 
-The skill ends with one line per report, its title, severity and Jira key, why it was not filed, or what the draft waits on, and lists separately what the triage sent elsewhere. The Jira write guard in `tsh-product-management` may refuse the create: it reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the working folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only the backlog the stories come from. The skill then quotes the refusal, names the ways out (archive the session's files, wait until its Gate 2 is approved, or file by hand) and hands the report over as text.
+The skill ends with one line per report, its title, severity and Jira key, why it was not filed, or what the draft waits on, and lists separately what the triage sent elsewhere. The Jira write guard in `tsh-product-management` may refuse the create: it reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the working folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only the backlog the stories come from. With no `.gates.md` beside the backlog there is no Gate 2 to wait for. The skill then quotes the refusal, names the ways out (file the Bug by hand, or the business analyst archives the session's files once no session is running) and hands the report over as text.
 
 ## References
 

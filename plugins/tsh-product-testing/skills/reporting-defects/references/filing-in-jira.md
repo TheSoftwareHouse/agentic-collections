@@ -44,7 +44,7 @@ not.
 - **Description**: the rest of the report, in the format the tool accepts. Keep the
   section headings; put the story and criterion in the description as text
   (`Related: PROJ-124#2`) rather than as an issue link.
-- **Priority or severity field**: only when the project has a field for severity and
+- **Severity field**: only when the project has a field for severity and
   its values map one to one; otherwise severity stays in the description.
 - **Attachments**: this skill does not upload files. Leave the evidence paths or links
   in the description and tell the person which files to attach by hand.
@@ -66,8 +66,8 @@ A `PreToolUse` hook or a permission rule may refuse the create. One example:
 not under a `sessions/` folder, as a business-analysis session in progress, and then
 allows Jira writes only for a project whose push was approved at that session's
 Gate 2. The backlog file the stories were read from is enough to set it off, even
-when no one is running a session. Do not work around a refusal: quote what refused
-it, explain that the guard read the backlog files as a session in progress, name the
-ways out (the business analyst archives the session's files under `sessions/`, the
-person waits until that session's Gate 2 is approved, or files the Bug by hand), and
-hand the report over as text.
+when no one is running a session, and with no `.gates.md` beside it there is no
+Gate 2 to wait for. Do not work around a refusal: quote what refused it, explain that the
+guard read the backlog files as a session in progress, name the ways out (the person
+files the Bug by hand, or the business analyst archives the session's files under
+`sessions/` once no session is running), and hand the report over as text.

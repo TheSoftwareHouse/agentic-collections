@@ -28,6 +28,12 @@ All notable changes to `tsh-product-testing` are documented here, following
   knowledge base it is designed to hand its writes to `writing-project-knowledge`
   from `tsh-product-management` when that is installed, so the change lands on a
   branch for the space's owner to review; no eval has run this route yet.
+- **A story's `h2. Changelog` is read with its criteria.** An entry under
+  `h2. Changelog` at the end of a story's description, the way a finished story takes
+  a change in `tsh-product-management`, overrides the criterion it changes: the cases
+  test it and a defect report quotes it as Expected. A question raised for an
+  untestable criterion goes to the project's register through `managing-open-questions`
+  once the backlog has passed Gate 1, and stays a `Not covered:` note before that.
 - **Written test cases feed the automated tests.** `writing-playwright-e2e-tests`
   and `e2e-engineer` take a story's written `e2e` cases as their scenarios, one test
   per case with its ID in the test name, and map the criteria themselves only for a
@@ -48,8 +54,9 @@ All notable changes to `tsh-product-testing` are documented here, following
   an existing issue, and when a hook refuses the write it hands the report over as
   text. The Jira write guard from `tsh-product-management` refuses it while a
   `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` lies in the working folder
-  outside `sessions/`, even when it is only where the stories come from; the skill
-  says so and names the ways out.
+  outside `sessions/`, even when it is only where the stories come from, and with no
+  `.gates.md` there is no Gate 2 to wait for; the skill says so and offers the report
+  to file by hand.
 
 ## [0.3.2] - 2026-11-04
 

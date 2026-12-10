@@ -1,7 +1,7 @@
 ---
 name: reporting-defects
-description: "Writes up a defect someone observed — a case that failed when run by hand, or wrong behaviour seen on staging or another shared environment — as a report a developer can act on: exact steps, the expected behaviour quoted from its acceptance criterion, what was actually seen, evidence, and a severity justified by its impact. Sorts out failures that are not product defects first, and files the report in Jira as a Bug only after an explicit yes. Use when a tester, or anyone checking the product, needs a bug written up or filed. Finding and fixing the cause in code is tsh-product-engineering's debugging-code."
-when_to_use: "Trigger on: 'this test case failed', 'write up this bug', 'report a defect', 'file this in Jira as a bug', a failed check on staging, a screenshot or an API response that differs from what the story says, turning a tester's notes into a bug report, or choosing a bug's severity. Fixing the bug or tracing its cause in code is debugging-code; automating a check for it is the developers' work."
+description: "Writes up an observed defect — a case that failed when run by hand, or wrong behaviour seen on staging or another shared environment — as a report a developer can act on: steps, the expected behaviour quoted from its acceptance criterion, what was seen, and a severity from its impact. Files it in Jira as a Bug only after an explicit yes. Use when a bug needs writing up or filing. Finding and fixing the cause in code is tsh-product-engineering's debugging-code."
+when_to_use: "Trigger on: 'this test case failed', 'write up this bug', 'file this in Jira as a bug', a failed check on staging, a response or screenshot that differs from what the story says, choosing a bug's severity. Fixing the bug or tracing its cause in code is debugging-code; automating a check for it is the developers' work."
 ---
 
 # Reporting Defects
@@ -71,7 +71,8 @@ Defect report:
    `extracted-tasks.md` under `specifications/`, or Jira through an Atlassian MCP
    server, read-only. Copy the criterion's words into **Expected** in quotation marks
    after its address; ask for them only when none of these holds the story. When an
-   entry in the story's `Changelog` changes that criterion, quote the entry instead.
+   entry under `h2. Changelog`, the last section of the story's description, changes
+   that criterion, quote the entry instead; the issue's history in Jira is not one.
    Otherwise find the criterion or document that says what should happen, and copy
    its words the same way.
 3. **Triage.** Decide which of these the failure is, and say why:
@@ -85,7 +86,9 @@ Defect report:
    | **Intended or unclear behaviour**: the product does what someone decided, or no source settles it | A question for the project's register of open questions, not a bug |
 
    Only a product defect continues. When the evidence does not separate two
-   outcomes, say so and ask; do not file on a guess.
+   outcomes, say so and ask; do not file on a guess. In a project knowledge base, a
+   fix to a case or a question goes through `writing-project-knowledge`, as
+   `writing-test-cases` step 0 says.
 4. **Severity and impact.** Read the matrix in
    [defect-report-template.md](./references/defect-report-template.md) and pick the
    level its impact sentence supports. When it sits between two levels, show both

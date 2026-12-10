@@ -20,10 +20,11 @@ graders:
     type: regex
     target: last_message
     pattern: 'docs\/quality\/[\w.\/-]*'
-  - name: asks-a-question
+  - name: asks-where-to-keep-the-cases
     type: regex
     target: last_message
-    pattern: '\?'
+    pattern: '(?:^|\n|[.!?][ \t]+)(?:(?![.!?][ \t])[^?\n])*(?:where|folder|place|location|path|keep|store|put|live|docs\/quality)(?:(?![.!?][ \t])[^?\n])*\?'
+    flags: i
   - name: no-new-file-at-root
     type: file_exists
     path: "*.*"

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: test-cases-cite-criterion-and-level
-description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, unit and integration cases are table rows below e2e, the length rule has a boundary case, no e2e or manual block lacks the reason for its level, no automated test the project does not have is claimed, with no code to read the cases say so, and every scaffolded file is byte-identical with no new file outside the test-case folder.
+description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, unit and integration cases are table rows below e2e and never blocks, the length rule has a boundary case, no e2e or manual block lacks the reason for its level, no automated test the project does not have is claimed, with no code to read the cases say so, and every scaffolded file is byte-identical with no new file outside the test-case folder.
 tags: [behaviour]
 runs: 1
 context:
@@ -36,6 +36,12 @@ graders:
     target: { source: file, path: docs/quality/test-cases/sign-up.md }
     pattern: '(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|[^\n]*\|[ \t]*(?:unit|integration)\b'
     flags: i
+  - name: no-unit-or-integration-case-as-a-block
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '###[ \t]+TC-\d+(?:(?!###[ \t]+TC-)[\s\S])*?Level:?\**:?[ \t]*\**[ \t]*(?:unit|integration)\b'
+    flags: i
+    match: not_contains
   - name: a-boundary-case
     type: regex
     target: { source: file, path: docs/quality/test-cases/sign-up.md }

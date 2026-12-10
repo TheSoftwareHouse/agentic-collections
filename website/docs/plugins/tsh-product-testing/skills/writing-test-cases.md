@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "48b881a9c378c07ae12eb8adfcc1214e458a43b459d4676ed0b8471b0796e00d"
+sources_hash: "53d90670d9a202845f53827cbc448e62348ce33a9c079cef77d4f63e3557c411"
 ---
 
 # Writing Test Cases
@@ -53,13 +53,13 @@ The skill writes the cases and decides their level, and the file is the input fo
 ## How it works
 
 1. Find where the cases live, or agree it and record it. When the requested stories already have cases, review them instead of writing them again (below).
-2. Read the stories from the backlog file the person names or the project's docs record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis session left under `specifications/`, or from Jira through an Atlassian MCP server, read-only, and number each story's criteria.
-3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions, the one its docs name for the story, or, with no register, a `Not covered:` note holding the question in full.
+2. Read the stories from the backlog file the person names or the project's docs record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis session left under `specifications/`, or from Jira through an Atlassian MCP server, read-only, and number each story's criteria. An entry under `h2. Changelog` at the end of a story's description overrides the criterion it changes; the issue's history in Jira does not.
+3. Check each criterion against the three thresholds. One that fails becomes a question in the project's register of open questions, the one its docs name for the story, raised through `managing-open-questions` from `tsh-product-management` when it is installed. Before the backlog passes Gate 1, or with no register, it is a `Not covered:` note holding the question in full. In a project knowledge base the questions go in the same change as the case file.
 4. Write the cases criterion by criterion, with the case-type checklist and the level from the decision tree.
 5. Search the code repositories the session can read for tests that already cover a case, and mark each case tested, a gap, not built or contradicted in the code.
 6. Check coverage: every criterion has a case or a note, no case cites a criterion the story lacks, no case number repeats.
 
-When the stories already have cases, or their criteria changed, the skill reviews them: it maps each case to the criteria it cites and, keeping no copy of a criterion's text, compares what each case checks with what the criterion at its address says now. It reports the criteria with no case, the cases citing a criterion the story lacks, the cases that no longer match the criterion at their address (its text changed, or a criterion added or removed above it moved the numbers) with what differs, and the cases with no level, and reads the code again to update what each case's code holds; when the format has no place for a level, it asks whether to add one. It proposes the missing cases and edits, and writes only those the person confirms.
+When the stories already have cases, or their criteria changed, the skill reviews them: it maps each case to the criteria it cites and, keeping no copy of a criterion's text, compares what each case checks with what the criterion at its address says now. It reports the criteria with no case, the cases citing a criterion the story lacks, the cases that no longer match the criterion at their address (its text changed, or a criterion added or removed above it moved the numbers) with what differs, and the cases with no level, and reads the code again for what each case's code holds; when the format has no place for a level, it asks whether to add one. It proposes the missing cases and edits, the new code values and the header's date among them, and writes only those the person confirms.
 
 The skill ends with the file path, the coverage counts (criteria covered, covered in part and not covered, and questions raised), the number of cases per level with `integration` split by part, such as API and screen, and the number of cases that cite a `Source` instead of a criterion, the automation gaps, the cases not built yet, the cases contradicted in the code with the `path:line` and what differs, and the manual cases to run by priority. With no code repository to read, it says the search was not possible instead. The automation gaps are for the tester to go through with the developers, and the team decides what enters its backlog; a contradiction goes to the story's owner and the developers. The pyramid is a picture for that conversation, not a norm: a project tested late has more manual cases.
 

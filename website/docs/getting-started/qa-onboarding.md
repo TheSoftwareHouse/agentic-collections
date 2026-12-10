@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "7fde9ed8b9cb6b62f018cbfee46efde8cc111ed94c75b5549a91d160536affc3"
+sources_hash: "f16daf7a34a22d7ac1ddeaf92fe5413f8c327e83980beb1925f88565ffa86162"
 ---
 
 # QA onboarding
@@ -141,7 +141,7 @@ The file never records whether a case passed. Results go in your tracker or rele
 | Claude answers without using the skill | Call it by name: `/tsh-product-testing:writing-test-cases` followed by your request |
 | It cannot read the story from Jira | Run `/mcp` and sign in to `atlassian`. Until then, put the story in a file in the project, as in section 3 |
 | It asks where to keep the cases every time | Check that `docs/quality/README.md` holds the line with your answer, and that you start Claude Code in the same project folder |
-| The Bug was not created | Read the reason it gives. A write can be refused: the Jira guard from `tsh-product-management` reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only where the stories come from. The report is then given as text to paste into Jira; for the next time, ask the business analyst to archive the session's files under `sessions/`, or wait until its Gate 2 is approved |
+| The Bug was not created | Read the reason it gives. A write can be refused: the Jira guard from `tsh-product-management` reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only where the stories come from. The report is then given as text: paste it into Jira by hand, and for the next time ask the business analyst whether the session's files can be archived under `sessions/` |
 | The project already has its own test-case format | The skill keeps your format and IDs, and asks before adding a field such as `Level` |
 | `playwright-cli` is missing | `e2e-engineer` reports it; install it as the [Playwright CLI](/docs/integrations/playwright-cli) page says |
 

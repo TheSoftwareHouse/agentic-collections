@@ -1,7 +1,7 @@
 ---
 name: writing-test-cases
-description: "Writes test cases from a story's acceptance criteria into the project's knowledge base: each case cites the criterion it checks (PROJ-123#2), is positive, negative or boundary, and carries the lowest test level that shows the behaviour — unit, integration, e2e or manual — so developers automate most of them and a tester runs only the manual ones. Ends with coverage per criterion, the test pyramid and the automation gaps for developers. Use when test cases or test coverage for stories are asked for, by a tester or anyone on the team. Writing the automated test code is writing-playwright-e2e-tests."
-when_to_use: "Trigger on: 'write test cases for PROJ-123', 'which test cases does this story need', 'what should be tested and at which level', test scenarios from acceptance criteria, the test cases of a feature or an epic, checking that every acceptance criterion has a case, deciding which checks stay manual and which get automated, updating cases after a story's criteria changed. Writing Playwright or unit test code is a test-code skill; an implementation plan with tasks is creating-implementation-plans; a failed case to write up is reporting-defects."
+description: "Writes test cases from a story's acceptance criteria: each case cites the criterion it checks (PROJ-123#2) and carries the lowest test level that shows the behaviour — unit, integration, e2e or manual — so developers automate most of them and a tester runs the manual ones. Use when test cases or test coverage for stories are asked for, or existing cases are checked against changed criteria. Writing the automated test code is writing-playwright-e2e-tests."
+when_to_use: "Trigger on: 'write test cases for PROJ-123', 'which test cases does this story need', 'what should be tested and at which level', test scenarios from acceptance criteria, checking that every criterion has a case, updating cases after a story's criteria changed. Test code is a test-code skill; an implementation plan is creating-implementation-plans; a failed case to write up is reporting-defects."
 ---
 
 # Writing Test Cases
@@ -81,27 +81,29 @@ Test cases:
    again.
 
    **Every write goes one way.** In a project knowledge base (a `<project>-context`
-   repository), hand the case file and the README line to
-   `/tsh-product-management:writing-project-knowledge` as one change if it is
-   installed: it works on a separate branch, asks before each step and names the
-   space's owner, who reviews the change. Without it, or in any other repository,
-   write in the working tree, name the owner from the space's `CLAUDE.md` when it has
-   one, and leave committing to the person.
+   repository), hand the case file, the README line and the questions of step 2 to
+   `/tsh-product-management:writing-project-knowledge` as one change if it is installed:
+   it works on a separate branch, asks before each step and names the space's owner, who
+   reviews the change. Without it, or in any other repository, write in the working
+   tree, name the owner from the space's `CLAUDE.md` when it has one, and leave
+   committing to the person.
 1. **Read the stories** from the backlog file the person names or the project's docs
    record, such as the `extracted-tasks.md` or `jira-tasks.md` a business-analysis
-   session left under `specifications/`, or from Jira through an Atlassian MCP
-   server, read-only. Number each story's criteria top to bottom, as written: the
-   third is `PROJ-123#3`, or `Story 1.1#3` before the story has a key; a lettered
-   part, `PROJ-123#1c`, is an address inside criterion 1, which counts once. A
-   criterion marked as replaced no longer counts; one replaced in part counts for the
-   part still in force. A `Changelog` entry that changes a criterion overrides it.
-2. **Check each criterion against the three thresholds** before writing a case for
-   it. One that fails is a question: raise it in the project's register of open
-   questions, the one its docs name for the story, following that register's rules
-   and with QA as who raised it; with no register, write the question in full in a
-   `Not covered:` note. A criterion testable only in part gets cases for that part
-   and a `Not covered:` note for the rest. In the handover, give the number of
-   questions, and list them only when asked.
+   session left under `specifications/`, or from Jira through an Atlassian MCP server,
+   read-only. Number each story's criteria top to bottom, as written: the third is
+   `PROJ-123#3`, or `Story 1.1#3` before the story has a key; a lettered part,
+   `PROJ-123#1c`, is an address inside criterion 1, which counts once. A criterion
+   marked as replaced no longer counts; one replaced in part counts for the part still
+   in force. An `h2. Changelog` entry at the end of the story's description overrides
+   the criterion it changes; the issue's Jira history does not.
+2. **Check each criterion against the three thresholds** before writing a case for it.
+   One that fails is a question for the project's register of open questions, the one
+   its docs name for the story: raise it through
+   `/tsh-product-management:managing-open-questions` when installed, by the register's
+   rules, with QA as who raised it. Before the backlog passes Gate 1, or with no
+   register, write it in full in a `Not covered:` note. A criterion testable only in
+   part gets cases for that part and a `Not covered:` note for the rest. The handover
+   gives the number of questions.
 3. **Write the cases**, criterion by criterion, with the checklist in
    [case-types.md](./references/case-types.md) and the level from
    [choosing-test-level.md](./references/choosing-test-level.md): a `unit` or
@@ -121,16 +123,15 @@ Test cases:
 
 **Review existing cases** when the stories already have cases, or their criteria
 changed. Read the stories and their cases, and map each case to the criteria it cites.
-No copy of a criterion's text is kept, so compare what each case checks with what
-the criterion at its address says now. Report the criteria with no case, the cases
-citing a criterion the story does not have, the cases that no longer match the
-criterion at their address (its text changed, or a criterion added or removed above
-it moved the numbers) with what differs, and the cases with no level. Read the code
-again and update each `In code` value and the date in the file's header. When the
-format has no place for a level, say so and ask whether to add one, and leave the
-pyramid and the automation gaps out until it has. Propose the missing cases and the
-edits; write only the ones the person confirms. Never conclude "nothing changed"
-silently.
+No copy of a criterion's text is kept, so compare what each case checks with what the
+criterion at its address says now. Report the criteria with no case, the cases citing a
+criterion the story does not have, the cases that no longer match the criterion at their
+address (its text changed, or a criterion added or removed above it moved the numbers)
+with what differs, and the cases with no level. Read the code again for each `In code`
+value. When the format has no place for a level, say so and ask whether to add one, and
+leave the pyramid and the automation gaps out until it has. Propose the missing cases
+and the edits, new `In code` values and the header's date among them; write only the
+ones the person confirms. Never conclude "nothing changed" silently.
 
 ## Reporting
 
@@ -144,7 +145,7 @@ Contradicted in the code: TC-… (<path:line>, what differs) -> for the story's 
 Manual cases to run: TC-…, by priority
 ```
 
-The automation gaps are for the tester to go through with the developers; the team
-decides what enters its backlog, and a plan for the story's work takes the `gap` and
-`not built` rows as the tests of its tasks. The pyramid is a picture for that
-conversation, not a norm: a project tested late has more manual cases.
+The tester goes through the automation gaps with the developers, and the team decides
+what enters its backlog; a plan for the story's work takes the `gap` and `not built`
+rows as its tests. The pyramid is a picture, not a norm: a project tested late has
+more manual cases.
