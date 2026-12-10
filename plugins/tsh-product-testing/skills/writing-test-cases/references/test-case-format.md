@@ -89,51 +89,51 @@ account was created, needs a sharper expected result.
 ## Worked example
 
 ```markdown
-# Test cases — Class booking
+# Test cases — Discount codes
 
-Stories: Jira GYM, read 2026-12-08 · Code: api, web, read 2026-12-08
+Stories: Jira SHOP, read 2026-12-08 · Code: api, web, read 2026-12-08
 
-## GYM-31 Member books a class
+## SHOP-31 Customer applies a discount code at checkout
 
 Priority: high
 
 | ID | Criterion | Type | Level | Check | In code |
 | --- | --- | --- | --- | --- | --- |
-| TC-004 | GYM-31#2 | negative | integration (API) | GIVEN a class with 0 free places WHEN a member books it THEN the booking is refused with "This class is full" and the class still has 0 free places | tested: api/test/booking.spec.ts:41 "refuses a full class" |
-| TC-005 | GYM-31#3 | boundary | unit | GIVEN a class starting at 18:00 WHEN a booking is checked at 15:59 and at 16:00 THEN the first is allowed and the second is refused as closed | contradicted: api/src/booking/window.ts:12, closes 1 hour before the start |
-| TC-006 | GYM-31#2 | negative | integration (screen) | GIVEN the API refuses a booking as full WHEN the member chooses "Book" THEN the screen shows "This class is full" and the class stays out of "My bookings" | gap |
+| TC-004 | SHOP-31#2 | negative | integration (API) | GIVEN a code with no uses left WHEN a customer applies it THEN it is refused with "This code is no longer valid" and the order total is unchanged | tested: api/test/discounts.spec.ts:41 "refuses a used-up code" |
+| TC-005 | SHOP-31#3 | boundary | unit | GIVEN a code ending on 31 December WHEN it is checked at 23:59 that day and at 00:00 the next THEN the first is accepted and the second is refused as expired | contradicted: api/src/discounts/validity.ts:12, expires at 00:00 on its end date |
+| TC-006 | SHOP-31#2 | negative | integration (screen) | GIVEN the API refuses a code as used up WHEN the customer applies it THEN the screen shows "This code is no longer valid" and the total stays as it was | gap |
 
-### TC-007 Shows the class in My bookings when a member books it from the schedule
+### TC-007 Lowers the total when a customer applies a valid code at checkout
 
-- **Criterion:** GYM-31#1
+- **Criterion:** SHOP-31#1
 - **Type:** positive
 - **Level:** e2e
 - **Why this level:** The key path through the screens and the API, checked on every release.
 - **In code:** not built
 - **Priority:** critical
 - **Preconditions:**
-  - Staging, a member with no booking, a class tomorrow with free places
+  - Staging, a cart with one product at 100.00, the code SPRING10 valid for 10% off
 - **Steps:**
 
 | # | Action | Data | Expected result |
 | --- | --- | --- | --- |
-| 1 | Open the schedule and choose tomorrow's class | — | The class shows its free places and a "Book" button |
-| 2 | Choose "Book" | — | The class appears in "My bookings" and its free places drop by one |
+| 1 | Open checkout and apply the code | SPRING10 | The total shows 90.00 and a discount line "SPRING10 −10.00" |
+| 2 | Place the order | — | The order summary shows 90.00 |
 
-### TC-008 Sends a confirmation SMS to the member's phone when a booking succeeds
+### TC-008 Shows the code and the amount it took off in the order confirmation e-mail
 
-- **Criterion:** GYM-31#4
+- **Criterion:** SHOP-31#4
 - **Type:** positive
 - **Level:** manual
-- **Why this level:** The SMS provider has no test sandbox, so only a real phone shows it.
+- **Why this level:** The e-mail provider has no test sandbox, so only a real inbox shows it.
 - **Preconditions:**
-  - Staging, a member whose profile holds a phone number the tester can read
+  - Staging, a customer whose e-mail inbox the tester can read
 - **Steps:**
 
 | # | Action | Data | Expected result |
 | --- | --- | --- | --- |
-| 1 | Book any class tomorrow as that member | — | The booking succeeds |
-| 2 | Read the phone's messages | — | An SMS names the class, its date and its start time |
+| 1 | Place an order with the code as that customer | SPRING10 | The order is placed |
+| 2 | Read the inbox | — | The confirmation e-mail shows SPRING10 and −10.00 |
 
-- **Not covered:** GYM-31#5 — "a member can cancel shortly before the class" names no limit. Question: until how many hours before the start can a member cancel a booking?
+- **Not covered:** SHOP-31#5 — "a customer cannot use the same code too often" names no limit. Question: how many times can one customer use the same code?
 ```
