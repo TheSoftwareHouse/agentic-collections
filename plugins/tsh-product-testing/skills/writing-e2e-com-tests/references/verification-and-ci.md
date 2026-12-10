@@ -131,7 +131,10 @@ and CI pays for it on every run until someone updates the cache. TSH opts out wi
   on `localhost:3000` in CI after recording on `localhost:5173` fails every step with
   `REPLAY_STALE`. Keep the URL identical, or set a fixed `app.identity` and
   `app.environment: 'test'` in the config: a host other than loopback, `.localhost` or
-  `.test` defaults to `production`, which changes the key too, and needs `https://`.
+  `.test` defaults to `production`, which changes the key too.
+- **`https://` off loopback.** Plain `http://` loads only on `localhost`, `*.localhost`,
+  `127.x.x.x` and `::1`. Any other host, `.test` and a compose service name like `web`
+  included, needs `https://`, or the config fails to load with `INVALID_APP_URL`.
 - **Retries off.** CI defaults to one retry, which turns a random failure into a pass.
 - **Install devDependencies.** The config loads the executor's adapter
   (`@agentclientprotocol/claude-agent-acp`) even when no step needs it, and fails with

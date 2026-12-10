@@ -6,7 +6,7 @@ description: TSH's standard for end-to-end tests in any runner, with e2e.com the
 sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/references/
-sources_hash: "ab17f814b70f1afb33118eb45c96315f1febea8b4a313b6921fd5baceb0c2b5b"
+sources_hash: "68dc2116f483973eaee567f8c91dd43ccf1ce5203b8fdb9b812272ab69af393c"
 ---
 
 # Writing e2e.com Tests
