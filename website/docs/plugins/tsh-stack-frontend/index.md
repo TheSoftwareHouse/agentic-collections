@@ -6,7 +6,7 @@ description: TSH conventions for browser-targeted frontend code, covering TypeSc
 sources:
   - plugins/tsh-stack-frontend/.claude-plugin/plugin.json
   - plugins/tsh-stack-frontend/README.md
-sources_hash: "08d8610e2a3667459c9757cfd22c47fcceccc06e820641d586e6fe687ea277be"
+sources_hash: "68b4ee3523e0ec61cfd8c1b612412cfe0e107bc8229f380ffafe752f9a00a8e3"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';

@@ -6,7 +6,7 @@ description: TSH conventions for any change to frontend application code, from n
 sources:
   - plugins/tsh-stack-frontend/skills/implementing-frontend/SKILL.md
   - plugins/tsh-stack-frontend/skills/implementing-frontend/references/
-sources_hash: "4785d73dc2828ba65c4a4b216d5bb30ef33bb63ac4e5f41346847dc6870780db"
+sources_hash: "8b06db02b76e057b4fa52a68ec17f8fee5dcddff5e708c5634d8ec82f9be2ddb"
 ---
 
 # Implementing Frontend
@@ -26,7 +26,7 @@ The project's existing component patterns, design system and styling approach ou
 | **Figma-first** | For a Figma-backed task, the design is fetched and studied through the Figma MCP before any markup, layout or styling is written. This pre-implementation read is a hard gate, distinct from any post-implementation verification loop |
 | **No assumptions** | Missing or unclear design context, tokens or specs stop the work: a subagent reports the blocker to the caller, the main conversation asks the user |
 | **Design tokens** | Every visual value comes from the project's tokens. No exact match means the closest token plus a documented deviation; a genuinely new value is flagged and asked about before a token is created |
-| **Components** | Single responsibility, typed props, no `export default`, no `any` props, no component with more than about 7 props where composition would do, declarative UI from state |
+| **Components** | Single responsibility, typed props, no `export default` (except files a framework or tool loads by their default export, listed in the project's lint config), no `any` props, no component with more than about 7 props where composition would do, declarative UI from state |
 | **React imports** | Named imports from `react`, for example `import { useState, type ReactNode } from 'react'`. Never `import * as React`, `import React`, `React.useState`, `React.memo` or `React.FC`. A project that already uses the namespace style consistently keeps it |
 | **UI states** | Loading, error (a meaningful message plus a recovery action) and empty, in every data-dependent component |
 | **Modules** | A barrel `index.ts` only at a public API boundary, with named re-exports. After a move or rename, every importer is updated and the old file is deleted; a pass-through file is not a barrel |
@@ -51,7 +51,7 @@ The React rules target **React 19** with the automatic JSX runtime (`jsx: react-
 | MUST | For a Figma-backed task, fetch and study the design through the Figma MCP before writing or editing any markup, layout or styling |
 | NEVER | Implement from assumptions |
 | MUST | Take every visual value from the design system tokens |
-| NEVER | Use `export default`, untyped or `any` props, or a component with more than about 7 props where composition would do |
+| NEVER | Use `export default`, untyped or `any` props, or a component with more than about 7 props where composition would do. Files a framework or tool loads by their default export are the exception; the project lists them in its lint config |
 | MUST | Handle loading, error and empty states in every data-dependent component |
 | MUST | Declare the UI from state; never manipulate the DOM imperatively |
 | MUST | Import what you use from `react` by name |

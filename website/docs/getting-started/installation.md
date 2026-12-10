@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Add the TSH marketplace to Claude Code, install the plugins you want at the right scope, activate them and sign in to Jira and Figma.
 sources:
   - README.md
-sources_hash: "0e54c4544604d464e3eeb4818641171c81f2c93ff802a8cd2e17fb3796761e6c"
+sources_hash: "d0aa39f3f5972e474a2467b406953b9900f270478a09982ea36932dfb8f7eee9"
 ---
 
 import Install from './_install.generated.md';
