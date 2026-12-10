@@ -6,7 +6,7 @@ description: TSH practices for MySQL 8.0, 8.4 and 9.7 with InnoDB, beneath whate
 sources:
   - plugins/tsh-stack-mysql/.claude-plugin/plugin.json
   - plugins/tsh-stack-mysql/README.md
-sources_hash: "f8d82ec93cf97b7a4273b3256f20de0ce1d970106185a13e7012e3bb0c052655"
+sources_hash: "9096bbe3bec1982e088f27a4137b922cd5dc806fc825ae594cd36d122b3efd8a"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';

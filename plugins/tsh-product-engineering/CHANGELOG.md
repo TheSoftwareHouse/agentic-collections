@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.12.3] - 2026-12-04
+## [0.12.4] - 2026-12-10
 
 ### Fixed
 
@@ -27,6 +27,21 @@ alone reaches nobody.
   `VERIFICATION NOT RUN` once the user acknowledges it instead of capturing it. It
   counts as React Native any app whose `package.json` depends on `react-native`, Expo
   included, even when the app also builds for the web.
+
+## [0.12.3] - 2026-12-09
+
+### Fixed
+
+- **A question about which of two conflicting conventions a repository follows now
+  loads `discovering-technical-context` before Claude searches the code.** Asked
+  whether a new endpoint should copy the orders module's error shape or the payments
+  module's, Claude sometimes searched the modules and never loaded the skill: 5 of 6
+  runs locally, and it failed in CI on both Claude Code 2.1.280 and 2.1.326. The
+  description now says to load it before searching, because the skill reads the
+  project's instructions before its code. `convention-discovery-not-plan` passes 6 of
+  6, and the skill was the first tool call in every run;
+  `project-knowledge-not-technical-context` and `decision-record-not-claude-context`
+  still pass 6 of 6.
 
 ## [0.12.2] - 2026-11-24
 

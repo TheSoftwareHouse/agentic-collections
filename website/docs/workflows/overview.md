@@ -18,7 +18,7 @@ sources:
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-claude-context/SKILL.md
-sources_hash: "ee0ae304b7f9d8589036d2f30f2f61be41c007c2916bc557767dc067ed4f7dea"
+sources_hash: "735a02cf4e35ee13e8b1b913138c5504ca6d8665e755589d87c211c5685ddca4"
 ---
 
 # Workflows overview
@@ -44,5 +44,5 @@ How to install each plugin, and at which scope, is on the [installation page](/d
 - **The main conversation orchestrates.** In feature implementation and business analysis it owns the plan or the gate ledger, the delegation and every question to the user. Subagents do the reading and the implementation work, and start with no conversation history, so every delegation carries the file paths they need.
 - **State lives in files, not in the conversation.** Feature implementation works from a plan file at `specifications/<task-id>/<task-name>.plan.md`. Business analysis records each gate approval in `specifications/<workshop-name>/.gates.md` before the action it unlocks.
 - **People decide at named points.** A plan is executed only after the user has read it. Nothing reaches Jira before Gate 2 is recorded. A project-context skill creates a branch, commits or pushes only after its own yes for that step.
-- **Workflows hand over to each other.** A bug whose fix outgrows a minimal change leaves [debugging](./debugging) for a plan. Every Figma-backed web UI task in [feature implementation](./feature-implementation) closes through [UI verification](./ui-verification). The domain dictionary that [business analysis](./business-analysis) produces is wired into a repository by `managing-claude-context`, part of [project context](./project-context).
+- **Workflows hand over to each other.** A bug whose fix outgrows a minimal change leaves [debugging](./debugging) for a plan. Every Figma-backed UI task in [feature implementation](./feature-implementation) closes through [UI verification](./ui-verification). The domain dictionary that [business analysis](./business-analysis) produces is wired into a repository by `managing-claude-context`, part of [project context](./project-context).
 - **Missing plugins are named, not worked around.** A skill that needs another plugin's work — E2E suites, infrastructure, implementation — names the gap to the user instead of improvising it.

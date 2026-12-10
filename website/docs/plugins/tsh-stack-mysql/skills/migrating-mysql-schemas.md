@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Writes and reviews MySQL schema migrations that run against a live InnoDB table without blocking writes or stalling replicas.
 sources:
   - plugins/tsh-stack-mysql/skills/migrating-mysql-schemas/
-sources_hash: "0983429fa3be6985e1f39f71626578d3a5c6ea4230539e205912a69ec0eb3339"
+sources_hash: "65559042e258896b826bc2cd99daca573930b52dc30603c36859b32bdee3ac8e"
 ---
 
 # Migrating MySQL Schemas
