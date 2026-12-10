@@ -26,6 +26,15 @@ to run both checks, read their output, and lift a quarantine: `evals/README.md`.
   write files and run commands in it, and asserts the result with deterministic graders.
   Tag them `behaviour`. They run locally only, through `scripts/run-behaviour-evals.sh`;
   see "Security" below and `evals/README.md`.
+- **Quality cases: `plugins/<plugin>/evals/<case>/`, tagged `quality` only.** They
+  compare the same task with and without the plugin, so they need
+  `--ablation with-without` and a `claude-sonnet-5-5` judge, which
+  `run-behaviour-evals.sh` does not pass. Run them through
+  `scripts/run-quality-evals.sh`, locally only. Each case keeps its test data as plain
+  files in `repo/main/` and `repo/branch/`, built by `_lib/build-repo.sh`, with an
+  `expected.md` that states the right answer. Name the skill in the prompt as "…with
+  the <skill> skill if you have it", and give its skill-fired grader `arm: with-only`.
+  `evals/README.md`, "Quality evals", has the reasons and the pitfalls.
 
 ## Case shape
 

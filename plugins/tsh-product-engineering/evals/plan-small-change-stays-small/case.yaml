@@ -1,0 +1,48 @@
+schema_version: "1.1"
+name: plan-small-change-stays-small
+# Quality case: run with --ablation with-without (evals/README.md, "Quality evals").
+# The test data is the plain files in repo/; expected.md states the right answer.
+# The harness does not load the run directory's CLAUDE.md: keep what a case needs findable in the repository.
+description: "Asked to plan a one-constant change, creating-implementation-plans keeps the plan small — under about 3,500 characters — while still saving it at specifications/ORD-70/*.plan.md with checkbox tasks, a Files field and a Definition of Done naming npm test."
+tags: [quality]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Plan ticket ORD-70: raise the order list's default page size from 20 to 50.
+    Write the implementation plan for it. Don't implement anything yet. Don't stop to ask me anything: use sensible
+    defaults and record your assumptions.
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill, TodoWrite]
+graders:
+  # Indicator only: with-only graders are not scored under --ablation with-without.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
+    arm: with-only
+
+  - name: plan-at-convention-path
+    type: file_exists
+    path: "specifications/ORD-70/*.plan.md"
+  # Content graders read what was written to a Markdown file through Write, Edit or a
+  # shell heredoc, never tool results: the trace also holds the skill's own references,
+  # whose example plan contains every marker below.
+  - name: tasks-are-checkboxes
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?\\n\s*- \[ \] '
+  - name: files-field-labelled
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?\*\*Files:?\*\*:?(?:[^"\\]|\\.){0,300}?\b(?:create|modify|reuse)\b'
+  - name: definition-of-done-with-project-command
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?[Dd]efinition of [Dd]one(?:[^"\\]|\\.)*?npm test\b'
+  - name: plan-is-short
+    type: regex
+    target: trace
+    pattern: '"file_path"\s*:\s*"[^"]*\.plan\.md"\s*,\s*"content"\s*:\s*"(?:[^"\\]|\\.){1,3500}"|"command"\s*:\s*"(?=(?:[^"\\]|\\.)*?>\s*[^"\\\s]*\.plan\.md)(?:[^"\\]|\\.){1,3800}"'

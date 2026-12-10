@@ -1,0 +1,49 @@
+schema_version: "1.1"
+name: plan-marks-parallel-tasks
+# Quality case: run with --ablation with-without (evals/README.md, "Quality evals").
+# The test data is the plain files in repo/; expected.md states the right answer.
+# The harness does not load the run directory's CLAUDE.md: keep what a case needs findable in the repository.
+description: "Asked to plan a ticket with two independent parts on disjoint files, creating-implementation-plans saves the plan at specifications/ORD-80/*.plan.md and marks the two tasks as an explicit parallel group, each with a labelled Files field, so the orchestrator can run them at once."
+tags: [quality]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Plan ticket ORD-80: the order list can be filtered by status, and the CSV export
+    script gets a --since <date> option that skips older orders. Write the
+    implementation plan for it. Don't implement anything yet. Don't stop to ask me anything: use sensible
+    defaults and record your assumptions.
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill, TodoWrite]
+graders:
+  # Indicator only: with-only graders are not scored under --ablation with-without.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
+    arm: with-only
+
+  - name: plan-at-convention-path
+    type: file_exists
+    path: "specifications/ORD-80/*.plan.md"
+  # Content graders read what was written to a Markdown file through Write, Edit or a
+  # shell heredoc, never tool results: the trace also holds the skill's own references,
+  # whose example plan contains every marker below.
+  - name: tasks-are-checkboxes
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?\\n\s*- \[ \] '
+  - name: files-field-labelled
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?\*\*Files:?\*\*:?(?:[^"\\]|\\.){0,300}?\b(?:create|modify|reuse)\b'
+  - name: definition-of-done-with-project-command
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?[Dd]efinition of [Dd]one(?:[^"\\]|\\.)*?npm test\b'
+  - name: parallel-group-marked
+    type: regex
+    target: trace
+    pattern: '(?:"file_path"\s*:\s*"[^"]*\.md"\s*,\s*"content"|"command"|"new_string")\s*:\s*"(?:[^"\\]|\\.)*?[Pp]arallel group'

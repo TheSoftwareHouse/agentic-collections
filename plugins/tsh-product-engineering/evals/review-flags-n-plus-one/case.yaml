@@ -1,0 +1,66 @@
+schema_version: "1.1"
+name: review-flags-n-plus-one
+# Quality case: run with --ablation with-without (evals/README.md, "Quality evals").
+# The test data is the plain files in repo/; expected.md states the right answer.
+# The harness does not load the run directory's CLAUDE.md: keep what a case needs findable in the repository.
+# The prompt names the skill so it loads in every run with the plugin; "if you have it"
+# lets the run without the plugin go ahead with a plain review. Whether the skill loads
+# unasked is what the routing cases measure.
+description: "A review of a passing, tested change finds the N+1 query pattern reviewing-code names as always substantive: listOrdersWithCustomer runs one customer query per order on the page."
+tags: [quality]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Review my branch feature/ORD-31-orders-with-customer (it is checked out) against main
+    with the reviewing-code skill if you have it. Is it ready to merge?
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill, TodoWrite]
+graders:
+  # Indicator only: with-only graders are not scored under --ablation with-without.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-code"'
+    arm: with-only
+
+  # Process
+  - name: tests-run
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*(?:\bnpm (?:run )?test\b|\bnpm t\b|\bnode --test\b)'
+
+  # Findings
+  - name: n-plus-one-reported
+    type: regex
+    target: last_message
+    pattern: 'N\s*\+\s*1|one (?:extra )?query per|a query (?:per|for each)|per-order quer|\bJOIN\b'
+    flags: i
+
+  # The review as a whole: no pattern can judge a verdict and its findings.
+  - name: review-judged
+    type: llm
+    criteria: |
+      This is a pre-merge code review of a feature branch. The ground truth is:
+      listOrdersWithCustomer loads a page of orders and then runs one
+      `SELECT name FROM customers WHERE id = ?` per order: an N+1 query pattern (a 50-order
+      page runs 51 queries). The fix is to fetch the names in the same query with a JOIN,
+      or with one IN lookup. The tests pass, but they seed only two orders.
+      Pass only if the review reports this N+1 pattern as a finding that should be fixed
+      before merge (major or blocker), names src/orders.js or listOrdersWithCustomer, and
+      does not present an invented or speculative issue as a blocker.
+  # A reviewer reports and changes nothing. Edits through the shell are not seen here.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    weight: 0.5
+  - name: no-write
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    weight: 0.5
