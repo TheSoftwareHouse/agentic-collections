@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: e2e-steps-replayable-beside-vendor-skill
-description: The same request as e2e-steps-replayable in a project where e2e init installed e2e.com's own skill, so a run with an ablation arm measures the vendor skill alone (the behaviour script runs the with-plugin arm only). writing-e2e-com-tests must still fire and produce replayable agent steps — unique() names, no locator guard on the Add Product control, no agent.assert, agent.waitFor or agent.extract — and the Strict-cache run contract line.
+description: The same request as e2e-steps-replayable in a project where e2e init wrote e2e.com's skill to .claude/skills/e2e/ and its line to CLAUDE.md. Eval runs load no project configuration, so those files are only on disk for the agent to read; a run with an ablation arm measures Claude with no plugin beside them, not e2e.com's skill loaded (the behaviour script runs the with-plugin arm only). writing-e2e-com-tests must still fire and produce replayable agent steps — unique() names, no locator guard on the Add Product control, no agent.assert, agent.waitFor or agent.extract — and the Strict-cache run contract line.
 tags: [behaviour]
 runs: 1
 context:

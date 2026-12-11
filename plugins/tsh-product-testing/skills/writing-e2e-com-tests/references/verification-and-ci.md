@@ -151,9 +151,57 @@ and CI pays for it on every run until someone updates the cache. TSH opts out wi
   on `pull_request_target`.
 - **Pipeline.** `npx e2e init --ci github-actions` or `--ci gitlab` writes a job per
   platform: add `--strict-cache --retries 0`, blank the model keys, and remove any
-  model secret it asks for. Upload `.e2e/` even when tests fail.
+  model secret it asks for. Upload `.e2e/` even when tests fail. Bitbucket has no
+  `--ci` option: write the step below by hand.
 
 For iOS and Android jobs, see [mobile-targets.md](./mobile-targets.md).
+
+### Bitbucket Pipelines
+
+A web step built from e2e.com's GitLab job with the rules above. It assumes a config
+`command` that starts the app, and the same app URL the cache was recorded on.
+Built from both vendors' docs and valid against Bitbucket's schema; not yet run on
+Bitbucket.
+
+```yaml
+image: node:24   # the project's Node version
+
+definitions:
+  caches:
+    browsers:
+      key:
+        files:
+          - package-lock.json
+      path: .cache/ms-playwright
+
+pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: e2e
+          max-time: 30
+          caches:
+            - browsers
+          script:
+            - export CI=1 E2E_TELEMETRY_DISABLED=1 PLAYWRIGHT_BROWSERS_PATH="$BITBUCKET_CLONE_DIR/.cache/ms-playwright"
+            - npm ci
+            - npx @e2e-dev/web install chromium --with-deps
+            - ANTHROPIC_API_KEY= ANTHROPIC_AUTH_TOKEN= AI_GATEWAY_API_KEY= CLAUDE_CODE_OAUTH_TOKEN= npx e2e run --strict-cache --retries 0 --exclude-tag bugbash --reporter list,junit
+          artifacts:
+            upload:
+              - name: e2e-results
+                paths:
+                  - .e2e/report.json
+                  - .e2e/results/**
+                capture-on: always
+              - name: e2e-junit
+                type: test-reports
+                paths:
+                  - .e2e/junit.xml
+```
+
+Define no model key among the repository or workspace variables. With
+`type: test-reports`, failed tests appear on the pipeline's **Tests** tab.
 
 ## Web: an app on a self-signed certificate
 

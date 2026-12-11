@@ -1,7 +1,7 @@
 ---
 name: writing-e2e-com-tests
-description: "TSH's standard for end-to-end tests in any runner: Playwright, Cypress, Maestro, Detox, or e2e.com (`e2e` 0.26+, `*.e2e.ts`), the default for a new suite on web, iOS and Android. Covers acceptance criteria mapped to scenarios, a pinned language, honest bug reporting and 3 consecutive passes with retries off; on Playwright also locator priority, Page Objects and a playwright-cli locator check; on e2e.com also `agent.act` steps that replay from the committed cache, checks with `expect`, `unique()` data and a `--strict-cache` CI with no model. Use when writing, fixing or making CI-ready E2E tests in an existing suite, which keeps its runner, or when a project with no E2E suite needs one."
-when_to_use: "Trigger on: writing E2E or end-to-end tests for a feature or acceptance criteria, adding tests to an existing Playwright, Cypress, Maestro or Detox suite (the skill keeps that runner), Page Objects or a Playwright locator that cannot be found, a failing or flaky e2e test, `agent.act`, `agent.assert`, `unique()`, `.e2e/cache` or `--strict-cache` questions, a step that never replays or keeps calling the model, adding e2e to a web or React Native/Expo app, running e2e tests in CI, judging whether E2E tests will replay or stay stable, or a plan task whose Definition of Done includes end-to-end coverage. Exploratory testing and bug bashes are exploring-apps-with-e2e-com; reviewing a pull request is tsh-product-engineering's reviewing-code."
+description: "TSH's standard for end-to-end tests: e2e.com (`e2e` 0.26+, `*.e2e.ts`), the default for a new suite on web, iOS and Android, or the runner a suite already uses (Playwright, Cypress, Maestro, Detox). Covers criteria mapped to scenarios, `agent.act` steps that replay from the committed cache, `unique()` data, a done gate of 3 `--strict-cache` runs and a CI with no model. Use when writing, fixing or making CI-ready E2E tests."
+when_to_use: "Trigger on: E2E or end-to-end tests for a feature or acceptance criteria, adding tests to an existing Playwright, Cypress, Maestro or Detox suite (the skill keeps that runner), Page Objects or a Playwright locator, a failing or flaky e2e test, `agent.act`, `agent.assert`, `.e2e/cache` or `--strict-cache` questions, a step that never replays or keeps calling the model, judging whether E2E tests will replay or stay stable, adding e2e to a web or React Native app, a CI job or pipeline that runs the e2e suite (GitHub Actions, GitLab CI, Bitbucket Pipelines), a plan task whose Definition of Done includes E2E coverage. Exploratory testing and bug bashes are exploring-apps-with-e2e-com; reviewing a pull request is reviewing-code."
 ---
 
 # Writing e2e.com Tests
@@ -13,21 +13,23 @@ suite that replays with no model, checked by a CI that has none.
 
 ## Version Baseline
 
-Checked against `e2e` 0.26.1, the latest stable release on 2026-12-07 (0.27.0 was
-nightly only). Read the installed version from the lockfile. Below 0.26, stop and
-tell the user these rules were not checked against that version. The online docs at
-https://e2e.com/docs can describe unreleased features, marked "from `e2e` 0.27.0".
+Checked against `e2e` 0.26.1, the latest stable release on 2026-12-07. Read the
+installed version from the lockfile; below 0.26, stop and tell the user these rules
+were not checked against it. https://e2e.com/docs also describes unreleased features,
+marked "from `e2e` 0.27.0".
 
 ## e2e.com's Own Skill Comes First
 
-Before writing or fixing a test, read e2e.com's skill for the installed version:
-`npx e2e guide` prints its entry page and `npx e2e guide <topic>` one reference
-(`setup`, `writing-tests`, `agent`, `running`, `debugging`, `mcp`, `explore`,
-`bug-bash`). A project copy in `.claude/skills/e2e/`, written by `e2e init`, is the
-same text. It is the source for API detail; where it allows something the rules
-below forbid, these rules win. Use `context7` with the library ID `/e2e-inc/e2e` only
-when the guide does not answer, and check the feature exists in the installed
-version.
+Before writing or fixing a test, read e2e.com's skill for the installed version with
+`npx e2e guide`, or `npx e2e guide <topic>` for one reference (`setup`,
+`writing-tests`, `agent`, `running`, `debugging`, `mcp`, `explore`, `bug-bash`). It is
+the source for API detail; where it allows what the rules below forbid, such as
+`agent.assert` or a model key in CI, these rules win. A project copy in
+`.claude/skills/e2e/` or `.agents/skills/e2e/` competes with this skill for every e2e
+request: follow these rules anyway, and remove it, with its line in `CLAUDE.md` and
+`AGENTS.md`, only with the user's agreement.
+Use `context7` with the library ID `/e2e-inc/e2e` only when the guide does not
+answer, and check the feature exists in the installed version.
 
 ## Applicability and Precedence
 
@@ -43,16 +45,21 @@ what the repository uses: `e2e.config.ts` and `*.e2e.ts`, or another runner's co
   app's own API, no auth bypass, and 3 consecutive passes with retries off. On
   Playwright, also load [playwright-suites.md](./references/playwright-suites.md).
 - **There is no E2E suite.** e2e.com is the TSH default. Get the user's agreement
-  before `npx e2e init`: it writes `e2e.config.ts`, an example test and
-  `package.json` entries, adds the skill line to `CLAUDE.md`, the skill to
-  `.claude/skills/e2e/`, the MCP server to `.mcp.json` and `.e2e/` paths to
-  `.gitignore`. In an agent's shell it needs `--yes`, which defaults to the Vercel AI
-  Gateway, so name every answer: `E2E_TELEMETRY_DISABLED=1 npx e2e init --yes
-  --engine web --gateway none --skills .claude/skills --mcp .mcp.json` (`--engine mobile` or `web,mobile` as
-  needed). Then remove `.e2e/cache/` from `.gitignore` and run agent steps on the
-  developer's Claude Code login, as e2e.com's docs describe under "Use your coding
-  agent": `npm install -D @e2e-dev/acp @agentclientprotocol/claude-agent-acp`, and
-  `agents: { default: { executor: claudeCode({ model: 'sonnet' }) } }` in the config.
+  before `npx e2e init`, which writes `e2e.config.ts`, an example test, `package.json`
+  entries, `.mcp.json` and `.gitignore` paths. With `--yes` it picks the Vercel AI
+  Gateway and installs e2e.com's skill with a line in `CLAUDE.md` and `AGENTS.md`, so
+  name every answer:
+  `E2E_TELEMETRY_DISABLED=1 npx e2e init --yes --engine web --gateway none
+  --skills none --mcp .mcp.json` (`--engine mobile` or `web,mobile` as needed).
+  `init` points `app.url` at `localhost:3000`, on Next.js at the dev script's port
+  with `reuseExisting: true`, so a first run drives whatever answers there, a
+  developer's dev server and its database included. Before anything runs, decide the
+  app under test, by URL or by a start command of its own, and fix it before the
+  first recording: the URL is part of the cache key. Then remove `.e2e/cache/` from
+  `.gitignore` and run agent steps on the developer's Claude Code login ("Use your
+  coding agent" in e2e.com's docs): `npm install -D @e2e-dev/acp
+  @agentclientprotocol/claude-agent-acp` and, in the config,
+  `agents: { default: { executor: claudeCode({ model: 'sonnet' }) } }`.
   From `e2e` 0.27.0, `--gateway claude-code` writes this.
 
 When a `*.plan.md` exists, its Technical Context section is the primary source.
@@ -62,7 +69,7 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 | Severity | Rule |
 | --- | --- |
 | MUST | Map every acceptance criterion to a scenario before writing a test, and name any criterion you cannot cover. |
-| MUST | Pin the language and time zone, the same locally and in CI: `locale` and `timezoneId` on web, `AppleLanguages` and `AppleLocale` in `app.launchArguments` on iOS, the device language set before the run on Android. Steps and locators read on-screen text. When nothing says which language, ask. |
+| MUST | Pin the language and time zone, the same locally and in CI: `web({ locale, timezoneId })` on web, plus the cookie or storage entry when the app reads its language from one (`initScripts` in `web()`, or `browser.setCookies` in a fixture); `AppleLanguages` and `AppleLocale` in `app.launchArguments` on iOS, the device language set before the run on Android. Steps and locators read on-screen text. When nothing says which language, ask. |
 | MUST | Drive UI interactions with `agent.act`. Use `screen` actions only for mechanics under test (a keyboard shortcut, an empty submit) and for sign-in setup. |
 | NEVER | Put a `screen` action or `locator.waitFor()` on a control that the next `agent.act` uses. On a rename it fails first, and the step can no longer be re-recorded without a code edit. |
 | MUST | Pass every run-unique value as a `unique()` param of the step that types or shows it. Never the same value in two params or inside another param: the step is then never recorded. |
@@ -83,8 +90,8 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Replayable agent steps](./references/replayable-agent-steps.md) | Writing or reviewing any test that uses `agent.act` | The traps agents fall into, with code: locator guards, `unique()` collisions, steps that never record, what replaces `agent.assert`, a deterministic environment |
-| [Done gate and CI](./references/verification-and-ci.md) | A test is new, red or flaky, or the suite goes to CI | Iteration limits, the gate script and its proof, triage after a red run, the CI job, the cache in git, cost |
+| [Replayable agent steps](./references/replayable-agent-steps.md) | Writing or reviewing any test that uses `agent.act` | The traps agents fall into, with code: locator guards, `unique()` collisions, steps that never record, what replaces `agent.assert`, a deterministic environment, a database per run through `services` |
+| [Done gate and CI](./references/verification-and-ci.md) | A test is new, red or flaky, or the suite goes to CI | Iteration limits, the gate script and its proof, triage after a red run, the CI job (GitHub Actions, GitLab, a Bitbucket Pipelines step), the cache in git, cost |
 | [Existing Playwright suites](./references/playwright-suites.md) | The suite already runs on Playwright | Locator priority, a `playwright-cli` locator check, Page Objects, waiting, parallel-safe data, what to do when a test fails, the done checklist |
 | [Mobile targets](./references/mobile-targets.md) | The target is iOS or Android | What mobile needs beyond e2e.com's docs: an app ready for replay, why mobile recordings miss and the fix for each, Expo development builds |
 

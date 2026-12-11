@@ -55,8 +55,9 @@ The skills here hold only what TSH decided and the mistakes agents make with
 e2e.com. The framework itself (config, locators, the `agent.*` API, the cache, the CLI,
 mobile setup) comes from e2e.com's own skill, which ships in the `e2e` package and
 matches the installed version: `npx e2e guide` prints it, `npx e2e guide <topic>` one
-part of it, and `e2e init` copies it to `.claude/skills/e2e/`. Nothing extra to
-install. `context7`, which `tsh-core` bundles, is the fallback under the library ID
+part of it. Nothing extra to install. The skill runs `e2e init` with `--skills none`:
+a copy in `.claude/skills/e2e/` would be a second skill competing for every e2e
+request, with rules that contradict TSH's. `context7`, which `tsh-core` bundles, is the fallback under the library ID
 `/e2e-inc/e2e`.
 
 ### Prerequisite: e2e.com in the project
@@ -65,7 +66,7 @@ The skills write tests for [e2e.com](https://e2e.com/docs), an open-source
 TypeScript runner whose `agent.act` steps run on a model the first time and replay
 from a committed cache after that. A project with no E2E suite gets it through
 `npx e2e init`, which the skill proposes and runs only with your agreement, because
-it edits `CLAUDE.md`, `.gitignore` and `.mcp.json`. A project whose suite already
+it edits `package.json`, `.gitignore` and `.mcp.json`. A project whose suite already
 uses another runner (Playwright, Cypress, Maestro, Detox) keeps it: the skill writes
 tests in that runner and never migrates a suite unasked. On Playwright it also loads
 TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data.

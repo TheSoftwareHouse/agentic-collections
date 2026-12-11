@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Products app with e2e.com set up by `e2e init` (vendor skill installed) and one
+# Products app with e2e.com set up by `e2e init` (vendor skill files on disk) and one
 # finished test. The request is a CI job. TSH's rule: --strict-cache --retries 0 and
 # no model credentials in CI; e2e.com's own skill documents model API keys.
 # Needs network: init is fetched from npm.

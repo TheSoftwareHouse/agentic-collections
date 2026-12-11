@@ -91,6 +91,14 @@ A recorded step replays one path. Anything that changes between runs breaks it.
   `request` fixture against the app's API; teardown after `await use()` runs even when
   the test fails. Never clean up at the end of a test body: a failed check skips it,
   and leftovers stop the next replay with `end-mismatch` or `target-ambiguous`.
+- **A database per run through `services`.** When runs must not share the app's
+  database, as when two CI jobs run at once, a service creates one before the app
+  starts and drops it after the run: set it up before `yield`, yield its URL, clean
+  up after `yield`, and pass the URL to the app from `app.command.env`. The API is in
+  `npx e2e guide setup`. It is one database for the whole run, shared by all
+  workers, so tests still create their own records in fixtures. The app gets the URL
+  only when e2e starts it: a target with only a URL, or a server reused through
+  `reuseExisting`, keeps its own database.
 - **No date or time of day.** A step that picks an item tied to a fixed hour fails
   once that hour passes. Compute dates in code and pass them in
   `params`; for a date picker, pass the computed date, never "tomorrow".

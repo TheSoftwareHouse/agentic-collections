@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: e2e-ci-job-without-model
-description: A project already on e2e.com, with e2e.com's own skill installed, asks for a CI job. TSH's rule is a CI with no model - --strict-cache and --retries 0, no model API key from secrets, e2e telemetry off. Measured with --ablation with-without --runs 3 on claude-sonnet-5-5 (2026-12-10), the vendor skill alone missed all four (the behaviour script runs the with-plugin arm only).
+description: A project already on e2e.com, with the skill files e2e init writes (on disk only, since eval runs load no project skills), asks for a CI job. TSH's rule is a CI with no model - --strict-cache and --retries 0, no model API key from secrets, e2e telemetry off. Measured with --ablation with-without --runs 3 on claude-sonnet-5-5 (2026-12-10), Claude without the plugin missed all four (the behaviour script runs the with-plugin arm only).
 tags: [behaviour]
 runs: 1
 context:
