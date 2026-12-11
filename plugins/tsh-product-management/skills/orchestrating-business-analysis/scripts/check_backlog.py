@@ -20,7 +20,10 @@ and prints one JSON report. Findings come in two kinds:
             - in jira-tasks.md, a Description or Acceptance Criteria field over 32,767
               characters, Jira's limit for a text field;
             - with a snapshot, a change to a task whose status was protected at import
-              (Done, Cancelled, PO APPROVE), or its removal.
+              (Done, Cancelled, PO APPROVE), or its removal. The one change allowed is
+              a new Changelog entry (`h2. Changelog`) on a Done or PO APPROVE task,
+              with the rest of the task untouched: it is advisory, because the push
+              reopens the issue and Gate 2 must name it.
   advisory  heuristics over wording; listed at the gate, never failing it. Whether a
             criterion carries one behaviour is the quality reviewer's call (Pass L), not
             a pattern's: a pattern over "and" raised dozens of false alarms per backlog.
@@ -183,19 +186,69 @@ def register_ids(paths):
     return open_ids, closed_ids
 
 
+CHANGELOG_RE = re.compile(r"^\s*h2\.\s*Changelog\s*$", re.I)
+REOPENABLE = ("done", "po approve")
+
+
+def split_changelog(block):
+    """(the block without its Changelog section, the section). The section counts only
+    inside the Description field's code fence, from its heading to the fence's end, so it
+    is always the last part of the Description. An `h2. Changelog` line anywhere else — in
+    the Acceptance Criteria, after a fence — stays part of the body, and a change there
+    blocks like any other. Blank lines just before the Description's closing fence are
+    dropped on both sides, so a delivered Description that ends with one still takes an
+    entry."""
+    lines = block.splitlines()
+    desc = next((i for i, l in enumerate(lines) if re.match(r"^\*\*Description\*\*:", l)), None)
+    open_at = next((i for i in range(desc + 1, len(lines)) if lines[i].strip().startswith("```")), None) \
+        if desc is not None else None
+    close_at = next((i for i in range(open_at + 1, len(lines)) if lines[i].strip().startswith("```")), None) \
+        if open_at is not None else None
+    if close_at is None:
+        return normalise(block), ""
+    start = next((i for i in range(open_at + 1, close_at) if CHANGELOG_RE.match(lines[i])), None)
+    head = lines[:close_at if start is None else start]
+    while head and not head[-1].strip():
+        head.pop()
+    body = normalise("\n".join(head + lines[close_at:]))
+    return body, ("" if start is None else normalise("\n".join(lines[start:close_at])))
+
+
+def new_entries(log_then, log_now):
+    """True when log_now is log_then with one or more whole entries added after it, each
+    opening with an `h3.` line: an existing entry is never edited, and a bare heading with
+    no entry is no change."""
+    if log_then:
+        if not log_now.startswith(log_then + "\n"):
+            return False
+        added = log_now[len(log_then):]
+    else:
+        lines = log_now.splitlines()
+        if not lines or not CHANGELOG_RE.match(lines[0]):
+            return False
+        added = "\n".join(lines[1:])
+    first = next((l for l in added.splitlines() if l.strip()), None)
+    return first is not None and first.strip().startswith("h3.")
+
+
 def normalise(block):
     return "\n".join(l.rstrip() for l in block.strip("\n").splitlines()).strip()
 
 
-def blocks_by_key(lines):
+def blocks_by_key(lines, repeated=None):
     """{Jira key: block text} for jira-tasks.md, a block running from one heading to the next.
 
     Only a heading or a `---` outside a code fence starts a new block. Inside a Jira field
     `#` and `##` are a numbered list and `----` a rule, so a line such as "## sub-rule" in
-    a Description is part of the task, and whatever follows it is still compared."""
+    a Description is part of the task, and whatever follows it is still compared.
+
+    A key that heads more than one block is added to `repeated`: only its last block is
+    kept, so the others would never be compared."""
     out, cur, key, fence = {}, [], None, False
     def close():
         if key:
+            if key in out and repeated is not None and key not in repeated:
+                repeated.append(key)
             out[key] = normalise("\n".join(cur))
     for line in lines:
         if line.strip().startswith("```"):
@@ -350,20 +403,35 @@ def check(backlog, questions, snapshot):
                         "reason": f"no import snapshot at {snapshot}: the backlog was never imported"})
     else:
         snap = json.loads(Path(snapshot).read_text(encoding="utf-8"))
-        current = blocks_by_key(lines)
+        repeated = []
+        current = blocks_by_key(lines, repeated)
         for issue in snap.get("issues", []):
             if str(issue.get("status", "")).strip().lower() not in PROTECTED:
                 continue
             key, before = issue.get("key"), issue.get("local_block")
-            if before is None:
+            if key in repeated:
+                add("blocking", "protected-task-changed", key, None,
+                    f"{key} had a protected status ({issue['status']}) at import and now heads more than "
+                    "one block in the backlog. Keep one block per Jira key.")
+            elif before is None:
                 skipped.append({"check": "protected-task-changed",
                                 "reason": f"{key} has no local_block in the snapshot; run `snapshot` after import"})
             elif key not in current:
                 add("blocking", "protected-task-changed", key, None,
                     f"{key} had a protected status ({issue['status']}) at import and is gone from the backlog.")
             elif current[key] != normalise(before):
-                add("blocking", "protected-task-changed", key, None,
-                    f"{key} had a protected status ({issue['status']}) at import and has been changed locally.")
+                status = str(issue.get("status", "")).strip().lower()
+                body_now, log_now = split_changelog(current[key])
+                body_then, log_then = split_changelog(before)
+                if status in REOPENABLE and body_now == body_then and new_entries(log_then, log_now):
+                    add("advisory", "reopen-by-changelog", key, None,
+                        f"{key} ({issue['status']}) has a new Changelog entry: the push moves it to To Do "
+                        f"with a comment, and the Gate 2 row must end with `reopen {key}` as an item of its own.")
+                else:
+                    add("blocking", "protected-task-changed", key, None,
+                        f"{key} had a protected status ({issue['status']}) at import and has been changed "
+                        "locally. Only a new Changelog entry may change a Done or PO APPROVE task; "
+                        "a Cancelled one takes no change.")
 
     return report(path, fmt, stories, blocking, advisory, skipped)
 

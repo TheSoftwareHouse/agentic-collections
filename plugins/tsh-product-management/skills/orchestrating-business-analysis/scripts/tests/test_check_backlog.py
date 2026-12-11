@@ -305,6 +305,82 @@ class CheckBacklog(unittest.TestCase):
         skipped = {s["check"]: s["reason"] for s in report["skipped"]}
         self.assertIn("never imported", skipped["protected-task-changed"])
 
+    def test_a_changelog_entry_on_a_done_task_is_advisory(self):
+        snap = self.snapshot(JIRA)
+        entry = ("As the client, I want the terms published so that customers know the rules.\n\n"
+                 "h2. Changelog\n\nh3. 2026-12-01 — cards cannot be exchanged for cash\nAsked at the refinement.")
+        changed = JIRA.replace("As the client, I want the terms published so that customers know the rules.", entry)
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual(code, 0, report)
+        self.assertIn("reopen-by-changelog", self.checks(report, "advisory"))
+
+    def test_a_changelog_entry_with_a_body_edit_still_blocks(self):
+        snap = self.snapshot(JIRA)
+        entry = ("As the client, I want the terms published.\n\nh2. Changelog\n\nh3. 2026-12-01 — cash\nAsked.")
+        changed = JIRA.replace("As the client, I want the terms published so that customers know the rules.", entry)
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
+    def test_a_changelog_heading_outside_the_description_still_blocks(self):
+        # A heading in the Acceptance Criteria must not carry a new criterion through.
+        snap = self.snapshot(JIRA)
+        changed = JIRA.replace("(/) An expired card is rejected with the reason",
+                               "(/) An expired card is rejected with the reason\n\nh2. Changelog\n(/) Cards can be exchanged for cash")
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
+    def test_a_changelog_heading_with_no_entry_still_blocks(self):
+        snap = self.snapshot(JIRA)
+        changed = JIRA.replace("As the client, I want the terms published so that customers know the rules.",
+                               "As the client, I want the terms published so that customers know the rules.\n\nh2. Changelog")
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
+    def test_an_existing_changelog_entry_is_never_edited(self):
+        first = JIRA.replace("As the client, I want the terms published so that customers know the rules.",
+                             "As the client, I want the terms published so that customers know the rules.\n\n"
+                             "h2. Changelog\n\nh3. 2026-12-01 — cards cannot be exchanged for cash\nAsked at the refinement.")
+        snap = self.snapshot(first)
+        edited = first.replace("Asked at the refinement.", "Asked at the refinement. The refund window is now 60 days.")
+        code, report, _ = self.check(edited, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+        added = first.replace("Asked at the refinement.",
+                              "Asked at the refinement.\n\nh3. 2026-12-08 — the terms link moves to the footer\nAsked by the client.")
+        code, report, _ = self.check(added, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual(code, 0, report)
+        self.assertIn("reopen-by-changelog", self.checks(report, "advisory"))
+
+    def test_a_description_that_ends_with_a_blank_line_still_takes_an_entry(self):
+        story = "As the client, I want the terms published so that customers know the rules."
+        delivered = JIRA.replace(story, story + "\n")
+        snap = self.snapshot(delivered)
+        entry = "h2. Changelog\n\nh3. 2026-12-01 — cards cannot be exchanged for cash\nAsked at the refinement."
+        for name, changed in (("in place of the blank line", JIRA.replace(story, story + "\n\n" + entry)),
+                              ("blank line kept after it", JIRA.replace(story, story + "\n\n" + entry + "\n"))):
+            with self.subTest(name):
+                code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+                self.assertEqual(code, 0, report)
+                self.assertIn("reopen-by-changelog", self.checks(report, "advisory"))
+
+    def test_a_second_block_with_a_protected_key_blocks(self):
+        # Only the last block of a key is compared: a rewritten copy before it would pass.
+        snap = self.snapshot(JIRA)
+        head, done = JIRA.split("### Story 1.2", 1)
+        rewritten = "### Story 1.2" + done.replace("12-month validity", "24-month validity")
+        code, report, _ = self.check(head + rewritten + "\n---\n\n### Story 1.2" + done, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+        self.assertIn("more than one block", report["blocking"][0]["message"])
+
+    def test_a_cancelled_task_takes_no_changelog(self):
+        cancelled = JIRA.replace("**Status**: Done", "**Status**: Cancelled")
+        snap = self.write(".jira-snapshot.json", json.dumps({"schema": 1, "issues": [{"key": "ACME-12", "status": "Cancelled"}]}))
+        self.write("jira-tasks.md", cancelled)
+        self.run_script("snapshot", self.dir / "jira-tasks.md", snap)
+        changed = cancelled.replace("As the client, I want the terms published so that customers know the rules.",
+                                    "As the client, I want the terms published so that customers know the rules.\n\nh2. Changelog\n\nh3. 2026-12-01 — revive\nAsked.")
+        code, report, _ = self.check(changed, "jira-tasks.md", "--snapshot", snap)
+        self.assertEqual((code, self.checks(report, "blocking")), (1, ["protected-task-changed"]))
+
     def test_an_unprotected_task_may_change(self):
         snap = self.snapshot(JIRA)
         changed = JIRA.replace("within 5 minutes", "within 2 minutes")

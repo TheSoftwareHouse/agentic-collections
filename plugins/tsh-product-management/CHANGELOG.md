@@ -12,6 +12,60 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.8.0] - 2026-12-10
+
+### Changed
+
+- **A finished story takes a change through a Changelog, instead of being refused.**
+  Until now every change to a Done, Cancelled or PO APPROVE task was refused, which
+  pushed people to edit Jira by hand. A Done or PO APPROVE task keeps its body frozen:
+  a change goes in as a new entry under `h2. Changelog` at the end of its Description, and the
+  push appends it, moves the issue back to To Do and comments what changed and why. A
+  task in progress takes an entry too, keeps its status, and the user is told. A
+  Cancelled task takes no change.
+- **The Jira write guard lets such a task be written only when the approved Gate 2 row
+  lists it as an item of its own, at the row's end**: `project ACME, reopen ACME-451,
+  reopen ACME-452`. Nothing follows the reopen items, so a refusal can never trail an
+  approval. Any other wording approves nothing — "do not reopen ACME-460", "won't reopen
+  ACME-460", "reopen ACME-460 — rejected", "reopen ACME-460, rejected by the PO", or
+  either key of `reopen ACME-451, ACME-460`. The item counts only in a row approved for
+  the key's own project. A reopen allows only an edit, a transition or a new comment, by
+  their whole names on the bundled Atlassian server — never a delete, an edit or removal of an
+  existing comment, or a call through `executeDestructive` — and a key Cancelled in any
+  live block stays closed.
+- **A Changelog entry names the criterion it changes by number.** A change to an
+  existing criterion cites its place in the story's list (`#4`); a rule the entry adds
+  takes the next number after the last one in use and states it (`#9`). The criteria
+  list of a finished story is frozen, so without the number two runs of the same change
+  addressed it differently, and QA cited a criterion nobody could find.
+- **The backlog check allows a new Changelog entry on such a task** — a new `h3.` entry
+  at the end of the Description — and blocks any other change to it, an edit of an
+  earlier entry and a second block with the same Jira key included; the comparison with Jira says a local change "will go as a
+  Changelog entry". The Jira write guard checks that a reopen is approved, not what the
+  edit sends: the frozen body rests on the backlog check. `formatting-jira-issues` gives
+  the entry's form where it asks for one, since a bullet under the heading is blocked.
+- **A task finished in Jira after the import is protected before the push.** The
+  backlog check and the Jira write guard read the status `jira-tasks.md` and the
+  snapshot hold, so a task closed in Jira since the import still read as To Do: its
+  description could be overwritten and the issue moved back to To Do with no
+  `reopen <KEY>`. The comparison now reports such a task with `marked_locally: false`
+  and exits 1, and its new `protect` command writes Jira's status and the `🔒` into the
+  file and the snapshot. After it the check blocks an edited body, on Cancelled too, and
+  the guard asks for the reopen. `formatting-jira-issues` runs it before Gate 2, and in
+  the single-task push.
+- **A reopen cannot close the task again.** The guard refuses a transition of a reopened
+  task whose destination, named in `targetStatus`, is exactly Done, Cancelled or PO
+  APPROVE. It reads nothing else: a transition sent by its id or by the transition's
+  own name, or into a status with another name, still passes.
+- **A `reopen <KEY>` item is written only once that reopen is approved.** The guard reads
+  the item, not the sentence before it, so "PO said no — reopen ACME-12" approves the
+  reopen; the ledger rules and the push steps now say to keep a refusal out of the row.
+- **The quality review and the fold rule follow the same policy.** The body of a Done,
+  PO APPROVE, Cancelled or in-progress task takes no suggestion, and no story is folded
+  into or out of one; a new Changelog entry is the one part the verdict judges. The
+  orchestrator's push sequence, import mode and the worked Jira example used to say a
+  protected task is always skipped; they now name the Changelog exception.
+
 ## [0.7.0] - 2026-12-09
 
 ### Added

@@ -49,8 +49,9 @@ Cancelled or PO APPROVE → mark the task read-only with a `🔒` **in its `###`
 heading**, directly after the title, and preserve its content exactly as fetched.
 The placement matters: the write guard parses task blocks and reads the marker
 from the heading (the protected `Status` value alone also protects the block).
-Protected tasks are imported for visibility and must never be modified locally or
-pushed back.
+Protected tasks are imported for visibility: their bodies are never modified locally
+or pushed back. A Done or PO APPROVE one takes a change only as a Changelog entry, by
+the orchestrator's `protected-status-policy.md`; a Cancelled one takes none.
 
 ## Step I-4 — Generate `jira-tasks.md`
 
@@ -75,8 +76,9 @@ Save to `specifications/<workshop-name>/jira-tasks.md`. Then write the **import
 snapshot**, `specifications/<workshop-name>/.jira-snapshot.json`: every imported issue
 as Jira returned it, so later steps can tell what changed locally and what changed in
 Jira since. Never edit it by hand: only the scripts change it — the comparison's
-`refresh` after a verified push or after taking Jira's version — and a new import of the
-same scope replaces it, after the user agrees.
+`refresh` after a verified push or after taking Jira's version, and its `protect` for a
+task Jira finished since the import — and a new import of the same scope replaces it,
+after the user agrees.
 
 ```json
 {

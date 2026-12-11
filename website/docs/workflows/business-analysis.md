@@ -26,7 +26,7 @@ sources:
   - plugins/tsh-product-management/agents/
   - plugins/tsh-product-management/hooks/hooks.json
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "986bfe4e5607eaad8e6408c6529f413086a8108b67e7f9a19620b5d61a461037"
+sources_hash: "a9c45a3b480775a5d5144a0e5f452b6704d730cbebdccf8594be7ee34e1cd203"
 ---
 
 # Business analysis
@@ -87,7 +87,7 @@ Workers have only `Read`, `Grep` and `Glob` (the quality reviewer adds `WebSearc
 8. **Propose the roadmap.** A single `roadmap-planner` reconciles the confirmed tasks, accepted findings, baseline and any existing roadmap into client-facing outcome waves and an internal coordination view, linked by project-scoped stable epic IDs. The proposal is written to `.roadmap-proposal.md`.
 9. **Roadmap Review** — Gate 1.75. Only after the approval is recorded is `specifications/projects/<project-name>/roadmap.md` created or updated. The roadmap is Markdown-only: no Jira releases, custom fields, synchronisation or status changes.
 10. **Format for Jira** against the benchmark template, preserving source traceability, and review the formatted `jira-tasks.md` from the file.
-11. **Gate 2.** The backlog check runs first, on `jira-tasks.md` with the import snapshot when the backlog came from Jira, and the gate is not asked while it reports a blocking finding. Then the `backlog-quality-reviewer` agent gives its one-line verdict — `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …` — and the workflow reworks at most twice per story before the user decides. The issues are then read again and compared with the import snapshot, so a change someone made in Jira is settled before the push instead of being overwritten. Then: Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
+11. **Gate 2.** The backlog check runs first, on `jira-tasks.md` with the import snapshot when the backlog came from Jira, and the gate is not asked while it reports a blocking finding. Then the `backlog-quality-reviewer` agent gives its one-line verdict — `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …` — and the workflow reworks at most twice per story before the user decides. The issues are then read again and compared with the import snapshot, so a change someone made in Jira is settled before the push instead of being overwritten. A task finished in Jira since the import is marked protected in `jira-tasks.md` and the snapshot first, so the backlog check and the hook treat it as finished. Then: Confirm the target project and the scope of the push, and record the approval — naming the project key — **before** any write call.
 12. **Push, verify, archive.** Epics first, then linked stories, each returned key written back into `jira-tasks.md` immediately; existing keys are updated, never recreated. The issues are read back and checked. Then the session artifacts are archived and the project baseline is refreshed.
 
 **Questions nobody could answer.** Transcript processing, discovery analysis and the quality review each offer to put the questions they leave open into the project's one register, through [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions): in the knowledge base's `questions/`, or in the workshop folder while the project has none. A card is added only after the sources fail to answer it, and closes once the answer is in a story or a document.
@@ -119,13 +119,13 @@ Every approval is written to `.gates.md` **before** the action it unlocks; the l
 
 ### The hook behind Gate 2
 
-The plugin ships a `PreToolUse` hook that runs on Atlassian MCP tools. It denies a recognised Jira write while no live ledger has an approved Gate 2 row, or when the write targets a project that row does not name. It also refuses to update an issue marked protected in `jira-tasks.md`. Reads are never gated, Confluence and Bitbucket operations are left to the normal permission prompt, and a tool or operation it cannot classify is held with `ask`. Ledgers archived under `sessions/` unlock nothing, so one workshop's approval never carries into the next. The hook is active whichever way the workflow is entered, including a direct `/tsh-product-management:formatting-jira-issues`, and stands down in a repository with no BA artifacts on disk.
+The plugin ships a `PreToolUse` hook that runs on Atlassian MCP tools. It denies a recognised Jira write while no live ledger has an approved Gate 2 row, or when the write targets a project that row does not name. It also refuses to update an issue marked protected in `jira-tasks.md`, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end. Reads are never gated, Confluence and Bitbucket operations are left to the normal permission prompt, and a tool or operation it cannot classify is held with `ask`. Ledgers archived under `sessions/` unlock nothing, so one workshop's approval never carries into the next. The hook is active whichever way the workflow is entered, including a direct `/tsh-product-management:formatting-jira-issues`, and stands down in a repository with no BA artifacts on disk.
 
 That is why the Jira gate stays numbered `2`, and Roadmap Review is `1.75`: the hook matches the row by number.
 
 ### Protected statuses
 
-A task whose Jira status is **Done**, **Cancelled** or **PO APPROVE** is immutable everywhere in the workflow: no local edits, no Jira updates, no quality-review suggestions, skipped by formatting and push. Import brings it in read-only, marked `🔒`. A request to change one is refused with a fixed message asking the user to fix the status in Jira and re-import.
+A task whose Jira status is **Done**, **PO APPROVE** or **Cancelled** is protected, and a task in progress has a frozen body too: no edits to the body, no quality-review suggestion against it, no story folded into or out of it, and import brings protected tasks in marked `🔒`. A change to a Done, PO APPROVE or in-progress task goes in as a new entry under `h2. Changelog` at the end of its description. At the push, a Done or PO APPROVE issue gets the entry, moves back to To Do and gets a comment saying what changed and why — the Gate 2 row must list it as an item of its own, `reopen <KEY>`, as its last items — while an in-progress issue keeps its status and the user is told. A Cancelled task takes no change.
 
 ## What it leaves behind
 

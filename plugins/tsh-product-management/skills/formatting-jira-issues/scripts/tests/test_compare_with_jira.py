@@ -2,7 +2,8 @@
 """Tests for compare_with_jira.py: a snapshot from the import, Jira's state now with one
 issue edited in Jira, and every other group — local change, both sides, gone from Jira,
 new in Jira, now protected, whitespace only — plus the no-snapshot case and the refresh
-after a push.
+after a push — and `protect`, which marks a task Jira closed after the import so the
+backlog check and the Jira write guard see it as protected.
 
     python3 plugins/tsh-product-management/skills/formatting-jira-issues/scripts/tests/test_compare_with_jira.py
 """
@@ -97,6 +98,27 @@ class Compare(unittest.TestCase):
         r = subprocess.run(args, capture_output=True, text=True)
         return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None), r.stderr
 
+    def run_protect(self, snapshot=True):
+        args = [sys.executable, str(COMPARE), "protect", self.backlog, self.current]
+        if snapshot:
+            args += ["--snapshot", self.snapshot]
+        r = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return json.loads(r.stdout)
+
+    def run_check(self):
+        r = subprocess.run([sys.executable, str(CHECK), "check", self.backlog, "--snapshot", self.snapshot],
+                           capture_output=True, text=True)
+        return json.loads(r.stdout)
+
+    def findings(self, report, level):
+        return [(f["check"], f.get("where")) for f in report[level]
+                if f["check"] in ("protected-task-changed", "reopen-by-changelog")]
+
+    def block_of(self, key):
+        text = self.backlog.read_text(encoding="utf-8")
+        return next(b for b in text.split("\n---\n") if f"**Jira Key**: {key}\n" in b)
+
     def keys(self, report, group):
         return [e.get("key") for e in report["groups"][group]]
 
@@ -131,8 +153,20 @@ class Compare(unittest.TestCase):
         skipped = report["groups"]["skipped_protected"]
         self.assertEqual([e["key"] for e in skipped], ["ACME-16"])
         self.assertTrue(skipped[0]["local_change"])
-        self.assertEqual(skipped[0]["message"], "Skipped: in Jira it is now Done; your local change will not be sent.")
+        self.assertEqual(skipped[0]["message"], "In Jira it is now Done; your local change will go as a Changelog entry.")
+        self.assertEqual(skipped[0]["route"], "changelog")
+        self.assertFalse(skipped[0]["marked_locally"], "the file still says To Do")
         self.assertNotIn("ACME-17", json.dumps(report["groups"]), "a whitespace difference is not drift")
+
+    def test_a_cancelled_task_with_a_local_change_is_not_sent(self):
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Cancelled"
+        self.backlog.write_text(self.backlog.read_text(encoding="utf-8").replace(
+            "The terms state the 12-month validity", "The terms state the 24-month validity"), encoding="utf-8")
+        code, report, _ = self.run_compare(now)
+        entry = report["groups"]["skipped_protected"][0]
+        self.assertEqual((code, entry["route"]), (1, "refused"))
+        self.assertEqual(entry["message"], "Skipped: in Jira it is now Cancelled; your local change will not be sent.")
 
     def test_a_local_change_alone_needs_no_decision(self):
         self.backlog.write_text(self.backlog.read_text(encoding="utf-8").replace(
@@ -156,17 +190,25 @@ class Compare(unittest.TestCase):
         now = copy.deepcopy(self.imported)
         now[4]["status"] = "PO APPROVE"
         code, report, _ = self.run_compare(now)
-        self.assertEqual(code, 0)
-        self.assertEqual(report["groups"]["skipped_protected"][0]["local_change"], False)
+        entry = report["groups"]["skipped_protected"][0]
+        self.assertEqual((code, entry["local_change"], entry["marked_locally"]), (1, False, False),
+                         "a task the file still calls To Do is not settled yet")
+        self.run_protect()
+        code, report, _ = self.run_compare(now)
+        entry = report["groups"]["skipped_protected"][0]
+        self.assertEqual((code, entry["local_change"], entry["marked_locally"]), (0, False, True))
 
     def test_now_protected_and_unchanged_without_a_snapshot_has_no_local_change(self):
         # parent and type are not in a block's local view, so they must not count as a change.
         now = copy.deepcopy(self.imported)
         now[0]["status"] = "Done"
         code, report, _ = self.run_compare(now, snapshot=False)
+        self.assertEqual(code, 1, report)
+        self.assertEqual(self.run_protect(snapshot=False)["marked"], [{"key": "ACME-11", "status": "Done"}])
+        code, report, _ = self.run_compare(now, snapshot=False)
         self.assertEqual(code, 0, report)
         entry = report["groups"]["skipped_protected"][0]
-        self.assertEqual((entry["key"], entry["local_change"]), ("ACME-11", False))
+        self.assertEqual((entry["key"], entry["local_change"], entry["marked_locally"]), ("ACME-11", False, True))
         self.assertNotIn("message", entry)
 
     def test_a_key_missing_from_the_snapshot_is_compared_on_the_block_alone(self):
@@ -176,8 +218,119 @@ class Compare(unittest.TestCase):
         snap["issues"] = [i for i in snap["issues"] if i["key"] != "ACME-11"]
         self.snapshot.write_text(json.dumps(snap), encoding="utf-8")
         code, report, _ = self.run_compare(now)
+        self.assertEqual(code, 1, report)
+        self.run_protect()
+        code, report, _ = self.run_compare(now)
         self.assertEqual(code, 0, report)
         self.assertFalse(report["groups"]["skipped_protected"][0]["local_change"])
+
+    def test_a_task_closed_in_jira_after_the_import_is_protected_before_the_push(self):
+        # The review's case: To Do at import, its body edited locally, then closed in Jira.
+        # The file and the snapshot still say To Do, so neither the backlog check nor the
+        # Jira write guard would see it as protected.
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Done"
+        edited = self.backlog.read_text(encoding="utf-8").replace("12-month validity", "24-month validity")
+        self.backlog.write_text(edited, encoding="utf-8")
+        code, report, _ = self.run_compare(now)
+        entry = report["groups"]["skipped_protected"][0]
+        self.assertEqual((code, entry["route"], entry["marked_locally"]), (1, "changelog", False))
+        self.assertEqual(self.findings(self.run_check(), "blocking"), [], "the gap: the check reads To Do")
+
+        out = self.run_protect()
+        self.assertEqual((out["marked"], out["marked_in_snapshot"]), ([{"key": "ACME-16", "status": "Done"}], ["ACME-16"]))
+        block = self.block_of("ACME-16")
+        self.assertIn("### Story 1.5: Gift card terms \U0001F512\n", block)
+        self.assertIn("**Status**: Done\n", block)
+        self.assertEqual(self.findings(self.run_check(), "blocking"), [("protected-task-changed", "ACME-16")],
+                         "the edit of the body is blocked once the task is marked")
+
+        # The body goes back to what the snapshot holds, and the change becomes an entry.
+        restored = self.backlog.read_text(encoding="utf-8").replace(
+            "As the client, I want the terms published.\n```",
+            "As the client, I want the terms published.\n\nh2. Changelog\n\n"
+            "h3. 2026-12-10 — validity is 24 months\nThe client asked for it at the refinement.\n```"
+        ).replace("24-month validity", "12-month validity")
+        self.backlog.write_text(restored, encoding="utf-8")
+        result = self.run_check()
+        self.assertEqual(self.findings(result, "blocking"), [])
+        self.assertEqual(self.findings(result, "advisory"), [("reopen-by-changelog", "ACME-16")])
+        code, report, _ = self.run_compare(now)
+        self.assertTrue(report["groups"]["skipped_protected"][0]["marked_locally"])
+
+    def test_a_task_cancelled_in_jira_after_the_import_takes_no_local_change(self):
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Cancelled"
+        self.backlog.write_text(self.backlog.read_text(encoding="utf-8").replace(
+            "12-month validity", "24-month validity"), encoding="utf-8")
+        self.run_compare(now)
+        self.run_protect()
+        self.assertIn("**Status**: Cancelled\n", self.block_of("ACME-16"))
+        self.assertEqual(self.findings(self.run_check(), "blocking"), [("protected-task-changed", "ACME-16")])
+
+    def test_protect_changes_the_status_line_and_the_heading_and_nothing_else(self):
+        text = self.backlog.read_text(encoding="utf-8")
+        # A Status line inside a field is Jira text, never the task's own status.
+        text = text.replace("As the client, I want the terms published.",
+                            "As the client, I want the terms published.\n**Status**: draft\n### Not a heading")
+        # A heading straight after the rule, and a task with no Status line of its own.
+        text = text.replace("---\n\n### Story 1.5:", "---\n### Story 1.5:")
+        at = text.index("**Status**: To Do\n", text.index("ACME-17"))
+        text = text[:at] + text[at + len("**Status**: To Do\n"):]
+        self.backlog.write_text(text, encoding="utf-8")
+        subprocess.run([sys.executable, str(CHECK), "snapshot", self.backlog, self.snapshot], capture_output=True, text=True)
+        now = copy.deepcopy(self.imported)
+        now[4]["description"] += "\n**Status**: draft\n### Not a heading"
+        now[4]["status"] = "PO APPROVE"
+        now[5]["status"] = "Done"
+        self.run_compare(now)
+        self.run_protect()
+        expected = text.replace("### Story 1.5: Gift card terms\n", "### Story 1.5: Gift card terms \U0001F512\n")
+        at = expected.index("**Status**: To Do", expected.index("ACME-16"))
+        expected = expected[:at] + "**Status**: PO APPROVE" + expected[at + len("**Status**: To Do"):]
+        expected = expected.replace("### Story 1.6: Customer resends a card\n", "### Story 1.6: Customer resends a card \U0001F512\n")
+        expected = expected.replace("**Jira Key**: ACME-17\n", "**Jira Key**: ACME-17\n**Status**: Done\n")
+        self.assertEqual(self.backlog.read_text(encoding="utf-8"), expected)
+        self.assertEqual(self.findings(self.run_check(), "blocking"), [], "an unedited task passes once marked")
+        again = self.run_protect()
+        self.assertEqual((again["marked"], again["marked_in_snapshot"]), ([], []), "a second run changes nothing")
+        self.assertEqual(self.backlog.read_text(encoding="utf-8"), expected)
+
+    def test_protect_keeps_crlf_and_reads_the_status_field_in_any_case(self):
+        text = self.backlog.read_text(encoding="utf-8")
+        at = text.index("**Status**: To Do", text.index("ACME-16"))
+        text = (text[:at] + "**status**: To Do" + text[at + len("**Status**: To Do"):]).replace("\n", "\r\n")
+        self.backlog.write_bytes(text.encode("utf-8"))
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Done"
+        self.run_compare(now)
+        self.run_protect()
+        after = self.backlog.read_bytes().decode("utf-8")
+        self.assertEqual(after.count("\r\n"), after.count("\n"), "every line still ends in CRLF")
+        block = self.block_of("ACME-16").replace("\r\n", "\n") if "\n---\n" in after else \
+            next(b for b in after.split("\r\n---\r\n") if "**Jira Key**: ACME-16" in b)
+        self.assertEqual(block.lower().count("**status**:"), 1, "one Status line, not two")
+        code, report, _ = self.run_compare(now)
+        self.assertEqual((code, report["groups"]["skipped_protected"][0]["marked_locally"]), (0, True))
+
+    def test_protect_names_a_task_the_snapshot_holds_no_block_for(self):
+        snap = json.loads(self.snapshot.read_text(encoding="utf-8"))
+        snap["issues"] = [i for i in snap["issues"] if i["key"] != "ACME-16"]
+        self.snapshot.write_text(json.dumps(snap), encoding="utf-8")
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Done"
+        self.run_compare(now)
+        out = self.run_protect()
+        self.assertEqual((out["marked"], out["not_in_snapshot"]), ([{"key": "ACME-16", "status": "Done"}], ["ACME-16"]))
+
+    def test_text_changed_in_jira_on_a_task_now_protected_is_named(self):
+        now = copy.deepcopy(self.imported)
+        now[4]["status"] = "Done"
+        now[4]["description"] = "As the client, I want the terms published in two languages."
+        code, report, _ = self.run_compare(now)
+        self.assertEqual(report["groups"]["skipped_protected"][0]["jira_fields"], ["description"])
+        out = self.run_protect()
+        self.assertEqual((out["body_changed_in_jira"], out["not_in_snapshot"]), (["ACME-16"], []))
 
     def test_without_a_snapshot_every_difference_has_an_unknown_side(self):
         now = copy.deepcopy(self.imported)

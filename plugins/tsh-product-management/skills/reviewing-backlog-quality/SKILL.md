@@ -29,6 +29,7 @@ access, for enrichment only.
 | Severity | Rule |
 | --- | --- |
 | MUST | Filter out every task with a protected status (Done, Cancelled, PO APPROVE) before running passes, and drop any suggestion that targets one before presenting. |
+| NEVER | Propose rewriting the body of a task in progress, or folding a story into or out of one. A finding there is told to the user, who may ask for a Changelog entry. |
 | MUST | Run Pass R on every non-protected epic in both modes. |
 | MUST | Write every suggestion to `quality-review.md` before asking anything, then ask one disposition question — a 40-suggestion review is never 40 popups. |
 | MUST | Record a disposition for every suggestion, including rejected ones. The file is the audit trail. |
@@ -120,7 +121,8 @@ and record the skip in the review output.
    decision back into the file.
 8. **Apply accepted suggestions** to `extracted-tasks.md`, re-checking protected
    status first: add criteria to the named story; update scope for `MODIFY_STORY`,
-   and when it folds a sibling in — never a protected one — append the sibling's
+   and when it folds a sibling in — never a protected or in-progress one, on either
+   side — append the sibling's
    criteria after the story's own, remove the sibling, keep every other story's number,
    never reuse the removed one, and point each reference to the removed story or its
    criteria, a register card's `Blocks` included, at the story that stays;

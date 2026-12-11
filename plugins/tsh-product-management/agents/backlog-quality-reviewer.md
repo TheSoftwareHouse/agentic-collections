@@ -41,10 +41,11 @@ Two boundaries specific to your role:
 - **Pass J findings are Medium or Low confidence — never High** — and must cite what
   you found so the user can judge the source. If `WebSearch`/`WebFetch` are
   unavailable, say Pass J was skipped rather than speculating.
-- **Protected tasks generate nothing.** Respect the Protected Status Policy supplied
+- **A frozen body generates nothing.** Respect the Protected Status Policy supplied
   in your prompt: Done, Cancelled and PO APPROVE are excluded from analysis and must
-  never be the target of a suggestion. If you generated one against a protected
-  task, drop it before returning.
+  never be the target of a suggestion, and a task in progress never takes one that
+  changes its body or folds a story into or out of it. If you generated one, drop it
+  before returning.
 
 ## Boundaries
 
@@ -83,7 +84,8 @@ Each suggestion in this shape:
 
 ## Verdict mode
 
-Judge every task in `jira-tasks.md` that is not protected, against the workshop
+Judge every task in `jira-tasks.md` whose body is not frozen, and the new Changelog
+entry of one that is, against the workshop
 sources the delegation names, and decide what blocks it from going to refinement.
 
 **Blocking** — each is named, never softened:
@@ -100,6 +102,10 @@ sources the delegation names, and decide what blocks it from going to refinement
 
 Every other remark — a wording preference, an advisory finding of the backlog check
 you agree with but that does not block — is a **note**.
+
+**A frozen task** — Done, PO APPROVE, or in progress — is judged only by its new
+Changelog entry, never by the body it carries since delivery. A blocking finding
+there is fixed in the Changelog entry; never ask for its body to be edited.
 
 Name a criterion by its place in its story's list, counting from 1: `Story 1.2#2` is
 the second criterion of Story 1.2. A finding about the whole story is `Story 1.2`.

@@ -162,7 +162,7 @@ The `Status` field reflects the current Jira workflow status of the task (e.g., 
 - Do not manually fill this field — it is managed by the agent
 - After a successful import, the agent populates the Status from the fetched Jira issue
 - After a successful push (create or update), the agent records the current status returned by Jira
-- Tasks whose status is **Done**, **Cancelled**, or **PO APPROVE** are considered **protected** and are treated as read-only. The agent will not modify their content locally or push updates to Jira for them. See the Protected Status Policy in the orchestrating-business-analysis skill for full details.
+- Tasks whose status is **Done**, **Cancelled**, or **PO APPROVE** are considered **protected**, and a task in progress has a frozen body too. A change to a Done, PO APPROVE or in-progress task goes only as a Changelog entry at the end of its Description; a Cancelled task takes none. See the Protected Status Policy in the orchestrating-business-analysis skill for full details.
 
 ### Marking a protected task
 
@@ -171,6 +171,9 @@ the title — see Story 1.4 in the worked example. This placement is load-bearin
 not cosmetic: the Jira write guard parses `jira-tasks.md` task blocks, and it
 treats the `Jira Key` of a block as immutable when the block's heading carries
 `🔒` **or** its `Status` line names a protected status. Either signal alone
-protects the task; the marker exists so a human scanning the file sees it too.
+protects the task; the marker exists so a human scanning the file sees it too. The
+one write the guard lets through is a reopen: a Done or PO APPROVE block with an
+`h2. Changelog` section in its Description, listed as an item of its own, `reopen <KEY>`,
+at the end of the approved Gate 2 row.
 
 ---

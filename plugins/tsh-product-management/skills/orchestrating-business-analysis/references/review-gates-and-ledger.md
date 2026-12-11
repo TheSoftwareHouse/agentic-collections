@@ -39,7 +39,11 @@ Rules:
   machine-read: the hook matches every write's target project against the
   approved row, so a row without the key does not unlock that project's writes.
   The hook reads the Status cell: it must say `approved` and nothing else, and a
-  pending row is not unlocked by the word anywhere else in it.
+  pending row is not unlocked by the word anywhere else in it. Each Done or PO APPROVE
+  task the push reopens ends the same row: `project ACME, reopen ACME-12, reopen ACME-13`.
+  **Record `reopen <KEY>` only once that reopen is approved, and put no refusal in the
+  row.** The hook reads the item, not the sentence around it: a refusal written before
+  it, as in "PO said no — reopen ACME-12", approves the reopen.
 - Record Roadmap Review in the `1.75` row **before** writing
   `specifications/projects/<project-name>/roadmap.md`. The draft at
   `.roadmap-proposal.md` may be written and revised freely; the project roadmap may
@@ -202,8 +206,8 @@ worktree while its branch is not merged — or the workshop folder's `open-quest
 Blocking: a story with no acceptance criteria; numbered criteria with a gap or a
 repeat, or one criterion written twice; a question ID no register holds; a reference
 to nothing (a missing file, a story or epic not in the backlog, a parent naming no
-epic); a Jira field over 32,767 characters; a change to a task that was protected at
-import. Advisory: a vague word where a number belongs, a story with no error path, an
+epic); a Jira field over 32,767 characters; a change to a task protected at import,
+but for a new Changelog entry. Advisory: a vague word where a number belongs, a story with no error path, an
 open marker with no question ID, a closed question still cited, a field close to the
 limit. Whether a criterion carries one behaviour is the quality reviewer's call.
 
@@ -237,7 +241,7 @@ knowledge base). Route on its last line only:
 | Last line | Do |
 | --- | --- |
 | `Verdict: READY FOR REFINEMENT` | Go on to the comparison with Jira, then Gate 2. The Gate 2 question shows the verdict. |
-| `Verdict: REWORK REQUIRED — Story 1.2#2, …` | Fix each named story and criterion, add a round for each story in **Rework rounds**, run the backlog check again, then the verdict again. `#2` is the second criterion in that story's list. |
+| `Verdict: REWORK REQUIRED — Story 1.2#2, …` | Fix each named story and criterion — for a frozen task, in its Changelog entry only, by the Protected Status Policy — add a round for each story in **Rework rounds**, run the backlog check again, then the verdict again. `#2` is the second criterion in that story's list. |
 | Anything else, or no verdict line | Send it back once, naming the missing line. Never read a verdict into prose. |
 
 **Show the verdict line verbatim**, on a line of its own, wherever you report it — to

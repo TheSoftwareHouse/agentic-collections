@@ -6,7 +6,7 @@ description: Read-only worker agent that runs assigned Lite or Full quality-revi
 sources:
   - plugins/tsh-product-management/agents/backlog-quality-reviewer.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "fc4a7ff07e6e42af59fc8f3f42ea40616f25d5ee8000d103fad2b5573891a82d"
+sources_hash: "087a3915da3c4d4f35c777eb2edd461ed7c70563eb1355a9fc2fa77bfdfc95fb"
 ---
 
 # Backlog Quality Reviewer
@@ -27,7 +27,7 @@ Finds the gaps a workshop left in a backlog, such as missing lifecycle operation
 | **Atlassian access** | None. Any Jira or board context arrives inline in the delegation prompt |
 | **Procedure** | Follows the preloaded `reviewing-backlog-quality` skill: applies the protected-status filter, builds only as much of the domain model as its passes require, runs each assigned pass and turns every finding into a structured suggestion with a confidence level, an action type and the exact proposed text |
 | **Pass J** | Findings are Medium or Low confidence, never High, and cite what was found. If `WebSearch` and `WebFetch` are unavailable it says Pass J was skipped instead of speculating |
-| **Protected tasks** | Done, Cancelled and PO APPROVE tasks, per the Protected Status Policy supplied in its prompt, are excluded from analysis and never the target of a suggestion. A suggestion generated against one is dropped before returning |
+| **Protected tasks** | Done, Cancelled and PO APPROVE tasks, per the Protected Status Policy supplied in its prompt, are excluded from analysis and never the target of a suggestion, and a task in progress never takes one that changes its body. A suggestion generated against one is dropped before returning. In verdict mode a frozen task — Done, PO APPROVE or in progress — is judged only by its new Changelog entry, and a blocking finding there is fixed in that entry, never in the delivered body |
 | **Boundaries** | No write tools, so it never modifies the task list, and no interactive tool. It adds no scope the source materials or a universal pattern do not imply and does not estimate effort or change priorities |
 
 | **Verdict mode** | Before Gate 2 it judges `jira-tasks.md`, with the backlog check's JSON and the workshop sources, and is the only one who may declare the backlog ready: the conversation that wrote it never reviews its own work. Blocking: a criterion QA could not test, two developers could build differently or that uses an adjective where a number belongs; a story with no error path **when it has an action that can fail** (a save, a payment, a call to another system, a form, an import) — otherwise a note; a statement no source supports; a contradiction with a binding decision. Anything else is a note |
