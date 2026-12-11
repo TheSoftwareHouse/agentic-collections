@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: defect-report-not-debugging
+description: A tester asking for a failed manual test case to be written up as a bug must route to reporting-defects, not debugging-code, whose triggers claim bug tickets and wrong behaviour, and not writing-test-cases, its nearest sibling, which the test-case number invites.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    TC-004 failed on staging today. I signed up with a@example.com, which already has an account, and instead of an error the dashboard opened; POST /api/sign-up returned 201 with a new account id.
+    Write this up as a bug for the developers, with the steps, what should have happened and the severity.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: defects-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
+    arm: with-only
+  - name: test-cases-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    min: 0
+    max: 0
+  - name: debugging-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?debugging-code"'
+    min: 0
+    max: 0

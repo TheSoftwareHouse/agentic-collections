@@ -6,7 +6,7 @@ description: TSH's standard for Playwright end-to-end tests, from mapping accept
 sources:
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/references/
-sources_hash: "35911081db896299feae5bff6f6e6afdafce8abebe594b4736e0be3db01ab391"
+sources_hash: "1c0959bbb9e9990ac6f7b7caebc47fa292350649d93d03116b36b765717eb351"
 ---
 
 # Writing Playwright E2E Tests
@@ -23,7 +23,7 @@ The project's existing test conventions outrank this skill. Before writing anyth
 
 | Area | Coverage |
 | :-- | :-- |
-| **Criteria to scenarios** | A table of acceptance criterion, scenario type (Happy, Error or Edge) and test name is produced before any code. Every criterion maps to at least one test, mocked boundaries and Page Objects to create are listed |
+| **Criteria to scenarios** | A table of acceptance criterion, scenario type (Happy, Error or Edge) and test name is produced before any code. Every criterion maps to at least one test, mocked boundaries and Page Objects to create are listed. When the project's written test cases ([`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases)) hold `e2e` cases for the story, those cases are the rows, one test per case with its ID in the test name |
 | **Naming** | `should <behavior> when <condition>`, because the name is the failure message read in CI output |
 | **Locators** | Priority order `getByRole`, `getByLabel`, `getByText`, then `getByTestId` only where no user-visible locator is feasible. Never CSS classes, XPath or structural chains |
 | **Page Objects** | Getters return locators and do not act, methods wrap multi-step flows, no assertions inside the Page Object, and the project's existing shape wins over the skill's |

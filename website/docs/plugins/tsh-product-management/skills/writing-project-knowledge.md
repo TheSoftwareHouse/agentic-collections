@@ -12,14 +12,15 @@ sources:
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
   - plugins/tsh-product-management/hooks/guard-project-context-write.mjs
-sources_hash: "95361db6c0a9e2f14f1480edf387405bcb35c86d75db344ecc8289579ce5ad42"
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
+sources_hash: "0f9dad06851b7a13e9a29a7c1cdb0651c243feadc66b96c8dcf91f9da2f33c3e"
 ---
 
 # Writing Project Knowledge
 
 **Plugin:** [TSH Product Management](/docs/plugins/tsh-product-management/)  
 **Invoke:** `/tsh-product-management:writing-project-knowledge` (also model-invocable: it routes on "write this down", "document this", "update the doc on X" in a project with a `*-context` repository)  
-**Used by:** [Navigating Project Context](/docs/plugins/tsh-product-management/skills/navigating-project-context) names it as the only route for changing the knowledge base from work in a code repository. No agent loads it.
+**Used by:** [Navigating Project Context](/docs/plugins/tsh-product-management/skills/navigating-project-context) names it as the only route for changing the knowledge base from work in a code repository, and [Writing Test Cases](/docs/plugins/tsh-product-testing/skills/writing-test-cases) in `tsh-product-testing` hands its writes in a knowledge base to it. No agent loads it.
 
 Writes into the project's knowledge base under the rules of the workspace that owns the topic. The failure it prevents is a second document saying something different: knowledge added beside the existing document instead of into it.
 

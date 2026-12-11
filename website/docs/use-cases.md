@@ -37,6 +37,8 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
+  - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-platform-engineering/README.md
   - plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines/SKILL.md
@@ -58,7 +60,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "d35f42078897d5e7a39da347e45967c721aa2e7eca3c158aa4f6793129e1fa9c"
+sources_hash: "429ef8eabcd1f4f7b9eea3d6c8c34bbe78f5549489c6468add2f805758de23a5"
 ---
 
 # Use cases
@@ -157,6 +159,12 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ## Product Testing
 
+### Test cases with a level for each
+
+[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual. Unit and integration cases are one table row each, with what the code holds for them; e2e and manual cases get steps and the reason for their level. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers. When a story already has cases, in the skill's format or the project's own, it reviews them against the criteria instead of writing them again.
+
+**Start:** ask for the test cases of a story, or run `/tsh-product-testing:writing-test-cases`
+
 ### End-to-end tests from acceptance criteria
 
 [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) writes Playwright tests from acceptance criteria or a plan task. Given only a Jira issue key, it reads the criteria through the Atlassian MCP tools that `tsh-core` bundles. It confirms locators against the running app with the Playwright CLI before the first test run, and says so in the report when it could not because the dev server was unreachable. It reports a test done only after three or more consecutive headless passes. When the application itself is broken, the test is marked `test.fixme('BUG: …')` and the bug is reported; the agent never modifies application code and never weakens an assertion to go green.
@@ -174,6 +182,12 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 [`auditing-accessibility`](/docs/plugins/tsh-product-testing/skills/auditing-accessibility) audits a page, component or flow against WCAG 2.1 AA. Every finding names its success criterion and is located in the source or reproduced in a browser. A keyboard-inoperable interactive element is a blocker, not a nit. The audit checks light and dark themes, and LTR and RTL where the app is localized, and triages axe-core output. Building accessible components is a separate job, owned by `ensuring-accessibility` in `tsh-stack-frontend`.
 
 **Start:** ask for an accessibility audit, or run `/tsh-product-testing:auditing-accessibility`
+
+### A defect report a developer can act on
+
+[`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) turns a failed test case, or wrong behaviour seen on a test environment, into a report a developer can reproduce. It first decides whether the failure is a product defect at all, or a wrong test case, an environment or data problem, or an open question. A defect gets exact steps, Expected quoted from the acceptance criterion it breaks, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact. With the Atlassian MCP tools that `tsh-core` bundles, it searches Jira for duplicates and, only after an explicit yes for that report, creates one Bug and reads it back; it never edits an existing issue. Finding and fixing the cause in code is `debugging-code` in `tsh-product-engineering`.
+
+**Start:** describe what failed and what you saw, or run `/tsh-product-testing:reporting-defects`
 
 ## Platform Engineering
 

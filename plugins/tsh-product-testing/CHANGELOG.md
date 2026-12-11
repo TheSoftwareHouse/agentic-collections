@@ -4,6 +4,61 @@ All notable changes to `tsh-product-testing` are documented here, following
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- **`writing-test-cases`: test cases from acceptance criteria, each with a level.**
+  Every case cites the criterion it checks (`PROJ-123#2`), is positive, negative or
+  boundary, and sits at the lowest level that shows the behaviour (unit, integration,
+  e2e or manual). So developers automate most of them and a tester runs only the
+  manual ones. Unit and integration cases are one table row each, a `GIVEN … WHEN …
+  THEN` check with what the code holds for it (tested, a gap, not built, contradicted);
+  only e2e and manual cases are blocks with steps and the reason for their level. The skill asks once per project where the cases
+  live, turns an untestable criterion into a question instead of a guess, fills in the
+  automated test that already covers a case only after reading it, and ends with the
+  coverage per criterion, the test pyramid and the automation gaps to agree with the
+  developers. An integration case names the part it tests (API, screen or another),
+  so the pyramid counts each apart; a case with no existing test is listed as an
+  automation gap, as not built yet, or as contradicted in the code, and the skill
+  never decides which side of a contradiction is right. A rule from outside the
+  story gets a case only when the story cites it or the quality space's README lists
+  it. When a story already has cases, in this format or the project's own, it
+  reviews them against the criteria instead of writing them again. In a project
+  knowledge base it is designed to hand its writes to `writing-project-knowledge`
+  from `tsh-product-management` when that is installed, so the change lands on a
+  branch for the space's owner to review; no eval has run this route yet.
+- **A story's `h2. Changelog` is read with its criteria.** An entry under
+  `h2. Changelog` at the end of a story's description, the way a finished story takes
+  a change in `tsh-product-management`, overrides the criterion it changes: the cases
+  test it and a defect report quotes it as Expected. A question raised for an
+  untestable criterion goes to the project's register through `managing-open-questions`
+  once the backlog has passed Gate 1, and stays a `Not covered:` note before that.
+- **Written test cases feed the automated tests.** `writing-playwright-e2e-tests`
+  and `e2e-engineer` take a story's written `e2e` cases as their scenarios, one test
+  per case with its ID in the test name, and map the criteria themselves only for a
+  story with none. `writing-test-cases` names who takes each part of its file: the
+  `gap` and `not built` rows are the tests a developer automates; it looks for a
+  case's ID in test names first.
+- **`reporting-defects`: a defect report a developer can act on.** Describe what you
+  saw (a failed test case, or wrong behaviour on a test environment) and the skill
+  sorts out first whether it is a product defect at all, or a wrong test case, an
+  environment or data problem, or an open question. A defect then gets exact steps,
+  Expected quoted word for word from the acceptance criterion it breaks, found in the
+  backlog file the project's docs name or in Jira, not only its address, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact.
+  Nothing the person did not observe goes in, and a report not filed is given whole
+  in the reply.
+- **Filing in Jira after a yes.** With the Atlassian MCP server from `tsh-core`, the
+  skill searches for duplicates and, only after an explicit yes for that report,
+  creates one Bug and reads it back. It never edits, transitions, comments on or links
+  an existing issue, and when a hook refuses the write it hands the report over as
+  text. The Jira write guard from `tsh-product-management` refuses it while a
+  `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` lies in the working folder or
+  up to six folders below it, outside `sessions/`, unless an approved Gate 2 row names
+  the project; this holds even when the file is only where the stories come from, and
+  with no `.gates.md` there is no Gate 2 to wait for. The skill says so and offers the
+  report to file by hand.
+
 ## [0.3.2] - 2026-11-04
 
 ### Fixed

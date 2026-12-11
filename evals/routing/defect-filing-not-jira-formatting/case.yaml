@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: defect-filing-not-jira-formatting
+description: Asking for an observed failure to be filed in Jira as a bug must route to reporting-defects, not formatting-jira-issues, whose description claims use "before creating or updating any Jira issue from a workshop backlog".
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-management"]
+runs: 1
+execution:
+  prompt: |
+    On staging, applying the code WINTER10 after its end date still took 10% off the order: 80.00 became 72.00 and no error was shown. I tried it twice.
+    File this in Jira as a bug in project SHOP.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: defects-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
+    arm: with-only
+  - name: jira-formatting-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?formatting-jira-issues"'
+    min: 0
+    max: 0

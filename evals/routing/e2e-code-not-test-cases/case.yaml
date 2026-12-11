@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: e2e-code-not-test-cases
+description: A request for Playwright test code from acceptance criteria must route to writing-playwright-e2e-tests, not writing-test-cases, which writes test cases as documents.
+# Quarantined 2026-12-09: 0 of 3 on this branch and 0 of 3 on main's plugin (0.3.2,
+# without writing-test-cases), measured in the review of PR #50 with Claude Code 2.1.326 and
+# claude-sonnet-5-5. No skill is called at all: "Write the Playwright tests for these
+# acceptance criteria" does not load writing-playwright-e2e-tests. e2e-not-frontend
+# stays its passing must-fire case.
+tags: [known-failure]
+plugins: ["../../../plugins/tsh-product-testing"]
+runs: 1
+execution:
+  prompt: |
+    Our sign-up page needs end-to-end coverage. Write the Playwright tests for these acceptance criteria:
+    1. Registration form is accessible from the landing page
+    2. Duplicate email addresses are rejected with a clear error message
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: e2e-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-playwright-e2e-tests"'
+    arm: with-only
+  - name: test-cases-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    min: 0
+    max: 0
