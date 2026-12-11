@@ -32,6 +32,13 @@ h3. 2026-12-01 — <what changed, in one line>
 <What changes, for which criterion, and why: which role asked, at which meeting or in which message — a role, never a person.>
 ```
 
+**Name the criterion by its number.** The criteria list is frozen, so the number in
+the entry is the only address QA and the reviewer can cite. A change to an existing
+criterion names it by its place in the story's list, counting from 1: `#4`. A rule
+the entry adds takes the next number after the last one in use — the list's, or an
+earlier entry's — and the entry states it: with eight criteria, `#9`. Never write
+"a new criterion" without its number.
+
 A later change adds an `h3.` entry below the earlier ones; an entry is never edited
 or removed. The backlog check allows exactly this change on a Done or PO APPROVE
 task and blocks any other. The Jira write guard checks only that a reopen is approved,
