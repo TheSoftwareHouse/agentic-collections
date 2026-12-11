@@ -33,6 +33,11 @@ alone reaches nobody.
   their whole names on the bundled Atlassian server — never a delete, an edit or removal of an
   existing comment, or a call through `executeDestructive` — and a key Cancelled in any
   live block stays closed.
+- **A Changelog entry names the criterion it changes by number.** A change to an
+  existing criterion cites its place in the story's list (`#4`); a rule the entry adds
+  takes the next number after the last one in use and states it (`#9`). The criteria
+  list of a finished story is frozen, so without the number two runs of the same change
+  addressed it differently, and QA cited a criterion nobody could find.
 - **The backlog check allows a new Changelog entry on such a task** — a new `h3.` entry
   at the end of the Description — and blocks any other change to it, an edit of an
   earlier entry and a second block with the same Jira key included; the comparison with Jira says a local change "will go as a

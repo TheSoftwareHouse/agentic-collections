@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/check_backlog.py
   - plugins/tsh-product-management/shared/asking-for-a-decision.md
-sources_hash: "ae3c4827d85bada1556b2b7437fe5672db922a60532324e40e51d92906505e43"
+sources_hash: "bbb2763be03bc64e47ffaac458cb62d7ee20ca3b8955ec1978bf156bf7d3b046"
 ---
 
 # Formatting Jira Issues
@@ -58,7 +58,7 @@ The reference covers steps 8 to 11, all orchestrator-only:
 - **Step 10, verification:** issues are read back and checked per task for summary, parent linkage, acceptance criteria, description sections and status.
 - **Step 11, archive and baseline:** session artifacts are archived under `specifications/projects/<project-name>/sessions/<YYYY-MM-DD>-<workshop-name>/`, which also closes the gate, and `task-baseline.md` is refreshed with `Jira Key` as the primary identity.
 
-A single change outside the main workflow is refused for a Cancelled task; for a Done, PO APPROVE or in-progress task it is written as a Changelog entry, and the user is told what the push will do. Otherwise it updates `jira-tasks.md` first and asks once whether to push it now. That push still needs an approved Gate 2 row naming the task's project key.
+A single change outside the main workflow is refused for a Cancelled task; for a Done, PO APPROVE or in-progress task it is written as a Changelog entry that names the criterion it changes by number (`#4`, or the next free number for a rule it adds), and the user is told what the push will do. Otherwise it updates `jira-tasks.md` first and asks once whether to push it now. That push still needs an approved Gate 2 row naming the task's project key.
 
 ## Related skills
 

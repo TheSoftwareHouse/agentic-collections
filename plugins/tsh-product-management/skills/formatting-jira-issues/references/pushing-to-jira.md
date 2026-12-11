@@ -222,7 +222,9 @@ to Story 2.3", "change the priority of Epic 1"):
    - **Done or PO APPROVE** → do not touch the body. Write the change as a new
      Changelog entry at the end of the task's Description fence: under `h2. Changelog`,
      a line `h3. <date> — <what changed, in one line>`, and below it what changes, for
-     which criterion, and why. Every entry opens with `h3.`; a bullet or bare text
+     which criterion, and why. Name the criterion by its number in the story's list
+     (`#4`); a rule the entry adds takes the next number after the last one in use,
+     stated in the entry (`#9`). Every entry opens with `h3.`; a bullet or bare text
      under the heading is blocked by the backlog check. Tell the user that the push will move the issue
      back to To Do with a comment, and that the Gate 2 row must end with `reopen <KEY>` as
      an item of its own.
