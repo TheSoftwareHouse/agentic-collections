@@ -2,6 +2,8 @@
 .claude/settings.local.json
 spec/
 specifications/
+# A quality case's test repository keeps its plan where the plugin expects one.
+!plugins/*/evals/*/repo/main/specifications/
 evals/results/
 plugins/*/evals/results/
 __pycache__/

@@ -1268,6 +1268,127 @@ after the change, 3 per case, on Claude Code 2.1.337: 6 of 6, USD 1.03. A trace 
 such a prompt was not reproduced here: in every run on `claude-sonnet-5-5` the prompt
 named no verdict line.
 
+## Quality evals
+
+**A quality case runs the same task twice on the same scratch repository, once with the
+plugin and once without it, and the report says per case whether the skill helps, makes
+no difference, or makes things worse.** A behavioural case asks "does the skill do what
+it says?"; a quality case asks "is the result better than Claude's without it?". No
+difference means the skill may be repeating what Claude already does. That is a prompt
+to look, not a failure.
+
+Run them locally, never in the pull-request workflow, for the same reason as the
+behavioural suites:
+
+```shell
+scripts/run-quality-evals.sh tsh-product-engineering                          # 3 runs per arm
+scripts/run-quality-evals.sh tsh-product-engineering --case review-flags-idor # one case
+RUNS=1 scripts/run-quality-evals.sh tsh-product-engineering --case 'plan-*'   # cheap pass
+```
+
+The script runs `claude plugin eval --tag quality --ablation with-without` with
+`claude-sonnet-5-5` as both model and judge. It writes
+`plugins/<plugin>/evals/results/quality-<timestamp>/` (`result.json`, `eval.log`,
+`findings.md`) and prints the report. `MAX_COST_USD`, 10 by default, caps the run. The
+full `tsh-product-engineering` suite, 9 cases × 3 runs × 2 arms, cost USD 6.11 in
+sessions plus USD 0.49 for the judge on 2026-12-09. A run that hits the cap leaves a
+partial result, and the report says so.
+
+### Read the report
+
+One table per skill. It compares only the runs in which the skill actually loaded:
+
+| Column | Means |
+| :-- | :-- |
+| Skill loaded | Runs with the plugin in which the skill fired, e.g. `3/3` |
+| With skill / Without | Mean score of each arm |
+| Verdict | `helps` (at least 0.1 better), `no effect`, `worse`, or `unmeasured` (the skill never loaded, the baseline arm is missing, or every run scored 0) |
+| Decided by | The graders that passed more often with the skill than without it |
+
+Under each table the findings come in three levels. 🔴 means something does not work:
+the skill never loads, the plugin makes the result worse, or the case itself is broken.
+🟡 means look closer: no effect, unstable scores, a grader that fails in both arms, or a
+grader the skill fails in every run. 🟢 means nothing to act on. Each finding names a
+next step, and the link under the tables opens `findings.md`. Hand that file to Claude
+with "Fix the findings in <path>": it holds the evidence per finding (failed graders, an
+excerpt of the final answer, the transcript path) and the command that verifies a fix.
+
+`python3 scripts/quality-report.py [--markdown] [--brief findings.md] result.json…`
+re-renders saved results. A later file replaces a case from an earlier one, so a re-run
+of one case updates the whole report.
+
+### Add a case
+
+A case lives in `plugins/<plugin>/evals/<case>/`, is tagged `quality`, and keeps its
+test data readable:
+
+```text
+<case>/
+  case.yaml       prompt and graders
+  expected.md     what a correct answer says, in prose: what the graders encode
+  fixture.sh      three lines that call ../_lib/build-repo.sh
+  repo/main/      every file as it is on main
+  repo/branch/    only what the branch adds or changes (review cases)
+```
+
+`build-repo.sh` commits `repo/main`, then creates the branch and commits `repo/branch`
+on it. Store a fixture's `CLAUDE.md` as `CLAUDE.fixture.md`. Under its real name, our
+own sessions would load it.
+
+- **Give the skill-fired grader `arm: with-only`.** The report reads the skill's name
+  from it and leaves out runs where the skill did not load.
+- **Score what the plugin teaches, not what Claude already knows.** Graders that both
+  arms pass show up as `no effect`. `plan-follows-tsh-format`, which checks TSH's plan
+  format, scores 1.0 with the plugin and 0.0 without it. That is the positive control
+  to start from.
+- **In a review case, name the skill in the prompt, with "if you have it".** Otherwise
+  `reviewing-code` loaded in only part of the runs, and an instruction to read a file first dropped that
+  to 0 of 18. Without "if you have it", the run without the plugin stopped instead of
+  reviewing. Whether the skill loads unprompted is what the routing cases measure. The plan
+  prompts need no name: `creating-implementation-plans` loaded in 9 of 9 runs.
+- **Don't rely on the run directory's `CLAUDE.md`.** The harness does not load it.
+- **Use a `claude-sonnet-5-5` judge for `llm` graders.** The default Haiku judge failed
+  a correct IDOR review. The script passes `--judge-model`.
+- **Tell Claude not to ask questions in a plan prompt.** Otherwise the skill stops to
+  ask, and the non-interactive run ends with no plan.
+- **Match the content of a file Claude writes in the trace, not only through the Write
+  tool.** Claude sometimes writes a plan with a Bash heredoc. The plan cases' graders
+  match the `content`, `command` or `new_string` input.
+
+What the harness does on macOS, measured with Claude Code 2.1.326: `/usr/bin/git` is the
+`xcrun` shim, which the sandbox blocks, so `git diff` fails. A review without the skill
+then gives up before it reads anything. `build-repo.sh` therefore defines a `git`
+function that calls the real binary in the shell rc files of the run's temporary
+`HOME`. That gives both arms the same working git, with nothing added to the prompt or
+the repository. Where `git` is not the shim, the function calls that same git. The script writes it
+only inside the harness's `home/cwd` layout, never into a real `HOME`. `npm` does not work in the sandbox either.
+The cases' projects use `node --test`, which works.
+
+Measured on 2026-12-09 with `tsh-product-engineering` 0.12.2 (`reviewing-code` and
+`creating-implementation-plans` are unchanged since) and Claude Code 2.1.326, 3 runs per
+arm, mean score with the skill / without it:
+
+| Case | With | Without |
+| :-- | :-: | :-: |
+| `plan-follows-tsh-format` | 1.00 | 0.00 |
+| `plan-marks-parallel-tasks` | 1.00 | 0.00 |
+| `plan-small-change-stays-small` | 0.80 | 0.00 |
+| `review-flags-n-plus-one` | 1.00 | 0.75 |
+| `review-flags-stale-reexport` | 1.00 | 0.75 |
+| `review-approves-clean-change` | 1.00 | 0.92 |
+| `review-checks-plan-and-runs-tests` | 0.94¹ | 0.89 |
+| `review-flags-idor` | 1.00 | 1.00 |
+| `review-flags-missing-integration-test` | 1.00 | 1.00 |
+
+¹ One run read the plan through `find … | xargs cat`, which `plan-read` did not yet
+recognise; the grader has been widened since.
+
+The skills win where they carry TSH's format and process. Where the answer is general
+knowledge, such as an IDOR or a missing integration test, Claude finds it without them.
+`creating-implementation-plans` fails `plan-is-short` in every run: it writes a long
+plan for a one-line change. Runs with the plugin cost about 70% more than runs without
+it: about 40% more for a review and more than twice as much for a plan.
+
 ## Known failures
 
 A case that exposes a real routing bug, whose fix belongs in a plugin change, is

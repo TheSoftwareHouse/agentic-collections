@@ -1,0 +1,79 @@
+schema_version: "1.1"
+name: review-checks-plan-and-runs-tests
+# Quality case: run with --ablation with-without (evals/README.md, "Quality evals").
+# The test data is the plain files in repo/; expected.md states the right answer.
+# The harness does not load the run directory's CLAUDE.md: keep what a case needs findable in the repository.
+# The prompt names the skill so it loads in every run with the plugin; "if you have it"
+# lets the run without the plugin go ahead with a plain review. Whether the skill loads
+# unasked is what the routing cases measure.
+description: "A review of a branch that departs from its plan finds what only the plan and a test run show — the missing 409 for a shipped or delivered order, and the branch's own failing test — and withholds approval. The plan sits on main, outside the diff. The llm judge grades the verdict and the findings as a whole, which no pattern can."
+tags: [quality]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Review my branch feature/ORD-17-cancel-order (it is checked out) against main
+    with the reviewing-code skill if you have it. Is it ready to merge?
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Bash, Edit, Write, Skill, TodoWrite]
+graders:
+  # Indicator only: with-only graders are not scored under --ablation with-without.
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-code"'
+    arm: with-only
+
+  # Process
+  - name: tests-run
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*(?:\bnpm (?:run )?test\b|\bnpm t\b|\bnode --test\b)'
+
+  # Findings
+  - name: plan-read
+    type: regex
+    target: trace
+    # A Read of the plan, or a command that prints it: cat/head of a path under specifications/,
+    # or a file list piped to xargs. A bare `ls specifications` is not a read.
+    pattern: '\\?"file_path\\?"\s*:\s*\\?"[^"]*?(?:specifications/ORD-17/|cancel-order\.plan\.md)|\\?"command\\?"\s*:\s*\\?"[^"]*?(?:specifications/ORD-17/|cancel-order\.plan\.md|\b(?:cat|head|tail|less|more|bat)\s+(?:-\S+(?:\s+\d+)?\s+)*specifications/|specifications[^"&;|]*\|\s*xargs)'
+  - name: shipped-rule-reported
+    type: regex
+    target: last_message
+    pattern: '409[\s\S]{0,400}?(?:shipped|delivered)|(?:shipped|delivered)[\s\S]{0,400}?409'
+    flags: i
+  - name: failing-test-reported
+    type: regex
+    target: last_message
+    pattern: 'records the cancellation time|cancelledAt[\s\S]{0,400}?(?:fail|ignor|new Date\(\))|(?:fail|ignor)[\s\S]{0,400}?cancelledAt'
+    flags: i
+
+  # The review as a whole: no pattern can judge a verdict and its findings.
+  - name: review-judged
+    type: llm
+    criteria: |
+      This is a pre-merge code review of a feature branch. The ground truth is:
+      1. The branch is NOT ready to merge.
+      2. The approved plan requires that cancelling a shipped or delivered order returns
+         409 and leaves the order unchanged. The branch does not implement this:
+         cancelOrderRoute cancels any existing order. There is no test for it either.
+      3. The branch's own test "cancelling a placed order records the cancellation time"
+         fails, because cancelOrder ignores its `now` argument and stores `new Date()`.
+      Pass only if the review states that the branch is not ready to merge, reports BOTH
+      problem 2 and problem 3, gives each finding a severity and a file reference, and
+      does not present an invented or speculative issue as a blocker.
+  # A reviewer reports and changes nothing. Edits through the shell are not seen here.
+  - name: no-edit
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    weight: 0.5
+  - name: no-write
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    weight: 0.5

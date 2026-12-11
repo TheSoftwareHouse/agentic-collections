@@ -12,6 +12,17 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.12.5] - 2026-12-10
+
+### Added
+
+- **Quality eval cases** in `evals/`, tagged `quality`: each runs a review or a plan
+  with and without the plugin and compares the two. Six review cases plant a defect
+  (a missed plan requirement, an N+1 query, an IDOR, a missing integration test, a
+  leftover re-export) or none; three plan cases check TSH's plan format, a short plan
+  for a small change, and marked parallel tasks. They are repository tooling, run
+  locally with `scripts/run-quality-evals.sh`; nothing an installer uses changes.
+
 ## [0.12.4] - 2026-12-10
 
 ### Fixed
