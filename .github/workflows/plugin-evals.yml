@@ -18,6 +18,9 @@ jobs:
   routing:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Pinned, so a model rollout does not look like a skill regression.
+      EVAL_MODEL: claude-sonnet-5-5
     steps:
       - name: Check for ANTHROPIC_API_KEY
         id: key
@@ -34,8 +37,17 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.key.outputs.has_key == 'true'
 
-      - name: Install Claude Code
+      # An account without credit, or at its spend limit, is not a plugin regression: the
+      # job skips the suite and passes with a warning instead of failing.
+      - name: Check the API account has budget
+        id: budget
         if: steps.key.outputs.has_key == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 scripts/routing-eval-budget.py preflight --model "$EVAL_MODEL"
+
+      - name: Install Claude Code
+        if: steps.budget.outputs.has_budget == 'true'
         run: |
           # Pinned like the model: a CLI rollout must not look like a plugin regression.
           # Raise it deliberately after re-running the suites locally on the new version.
@@ -43,20 +55,26 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Run routing evals
-        if: steps.key.outputs.has_key == 'true'
+        if: steps.budget.outputs.has_budget == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         # --max-cost-usd is a safety net, not a budget: at ~USD 0.12 per case it must stay
         # above the number of non-quarantined routing cases, or the suite aborts mid-run on
         # every PR. Raise it as cases are added; 10 covers ~80 cases.
-        run: >
-          claude plugin eval . --eval-dir evals --tag routing
-          --trust-plugin --no-publish --ablation none
-          --model claude-sonnet-5-5 --threshold 1 --max-cost-usd 10
-          --json evals/results/routing.json --report evals/results/routing.html
+        # `timeout` stops the suite before the job's own limit, because Claude Code retries
+        # a spend-limit 429 for about three minutes per case; a stopped suite still writes
+        # its JSON. The verdict passes the job when the budget ran out mid-run and nothing
+        # else failed; every other non-zero exit stays red.
+        run: |
+          code=0
+          timeout --kill-after=1m 11m claude plugin eval . --eval-dir evals --tag routing \
+            --trust-plugin --no-publish --ablation none \
+            --model "$EVAL_MODEL" --threshold 1 --max-cost-usd 10 \
+            --json evals/results/routing.json --report evals/results/routing.html || code=$?
+          python3 scripts/routing-eval-budget.py verdict --json evals/results/routing.json --exit-code "$code"
 
       - name: Upload eval results
-        if: always() && steps.key.outputs.has_key == 'true'
+        if: always() && steps.budget.outputs.has_budget == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: routing-eval-results

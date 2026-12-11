@@ -246,7 +246,21 @@ python3 -m unittest discover -s scripts/tests
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
-without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
+without running.
+
+An account with no money left is not a plugin regression either, so it does not turn
+the job red. `scripts/routing-eval-budget.py` covers two cases:
+
+| When the budget runs out | The job |
+| :-- | :-- |
+| before the job starts: no credit, or the spend limit is reached | a one-token request finds it before Claude Code is installed; the suite is skipped and the job passes with a `Routing evals not run` warning |
+| during the run | the job passes with a `Routing evals incomplete` warning, naming how many case runs passed first, as long as no graded case failed and every other failed run ended on the same budget error |
+
+In either case, top up the account or raise its spend limit, then re-run the job. The
+suite runs under an 11-minute `timeout`, because Claude Code retries a spend-limit 429
+for about three minutes per case before giving up. A stopped suite still writes its
+JSON. Every other non-zero exit stays red: a routing failure, an invalid key, the
+`--max-cost-usd` cap, or a timeout with no budget error behind it. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
 only after running the suite locally on the new version.
 
 ## Add or change a case
