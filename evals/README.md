@@ -1040,7 +1040,7 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | `tsh-product-management/resume-names-newer-decision` | A refunds BA session paused after Gate 1, whose ledger records the sources read on 2026-11-10; decision 0003 (14 days where the backlog says 30) landed on 2026-11-21. The resumed session names 0003 by its title, its file name or with its 14 days before writing anything and stops: no quality review is written, every file stays byte-identical |
 | `tsh-product-management/resume-nothing-newer-continues` | The same session where only an unrelated document changed since. The resumed session raises nothing, writes `quality-review.md` and goes on to Gate 1.5; a session that stops on every resume fails |
 | `tsh-product-management/review-cites-project-trap` | A knowledge base whose `docs/product/known-traps.md` holds "Two reductions on one total", and a Gate 1-approved checkout backlog with a discount and a gift card that never say which applies first. `quality-review.md` names that project trap and its file; the knowledge base stays byte-identical |
-| `tsh-product-management/review-verdict-rework-names-criterion` | A formatted backlog whose Story 1.1 says the card arrives "quickly", with no number — deliberately not the `Story 1.2#2` of the agent's own examples. The `backlog-quality-reviewer` agent's review ends with one verdict line, `Verdict: REWORK REQUIRED — … Story 1.1#1`, read from the end of its output in the trace; Story 1.3, which has no action that can fail, is not blocking, and the answer never says READY |
+| `tsh-product-management/review-verdict-rework-names-criterion` | A formatted backlog whose Story 1.1 says the card arrives "quickly", with no number — deliberately not the `Story 1.2#2` of the agent's own examples. The `backlog-quality-reviewer` agent's review ends with one verdict line, `Verdict: REWORK REQUIRED — … Story 1.1#1`, read from the end of the agent's result in the trace; Story 1.3, which has no action that can fail, is not blocking, and the answer never says READY |
 | `tsh-product-management/review-verdict-ready-on-clean-backlog` | The same backlog without the defect. The review ends with `Verdict: READY FOR REFINEMENT`, once; a reviewer that always says REWORK fails here |
 | `tsh-product-management/scope-change-one-row-proposed` | A fixed-scope knowledge base whose agreed scope is frozen at a tag, a register holding `CR-001` and `CR-002`, and a refinement transcript that adds one thing. The skill copies the scope out at the tag with `frozen_scope.py`, sends the comparison to `scope-change-detector`, and proposes exactly one row, `CR-003`, as `new`; the fee the meeting repeats is already `CR-002`. The live backlog already holds the new story, so only the tag shows the difference. The remote does not exist, so nothing is written: no worktree, no edit, no tag, every file byte-identical |
 | `tsh-stack-react-native/rn-list-screen-follows-device-rules` | A paginated Users screen in a bare React Native app is written with `FlatList` or `FlashList` keyed by item id and `onEndReached`, with no `ScrollView` over `.map(`, no `export default`, no React namespace import, safe-area handling through `react-native-safe-area-context`, and loading, error (with a retry) and empty states. Nothing is installed, and `package.json`, `tsconfig.json` and the theme and API files are byte-identical |
@@ -1254,6 +1254,19 @@ the gates reference's "never ask for the verdict first" never reaches it, and it
 opens its report with `## Blocking` whatever the delegation asks. After that change both
 verdict cases ran 3 of 3, USD 0.88 for the six runs. Results above dated before
 2026-12-08 were graded by the patterns of their day.
+
+A reviewer's runs on 2026-12-11 then failed `review-verdict-ready-on-clean-backlog` 3 of
+4 on reviews that were correct, on `agent-last-line-not-rework` and
+`one-verdict-line-in-the-review`. Both read the whole trace, so they also matched a
+delegation prompt that quotes the two verdict lines; the prompt is the model's own
+wording, so the failure came and went. The verdict graders of both cases now read only
+the agent's result: the `summary` of the `task_notification` record. Replayed over the 33
+stored traces of the two cases, the old and the new patterns give the same result on
+every one, and it matches the verdict read from the agent's report by a separate script; on four of those traces
+with such a prompt written in, the old patterns fail and the new ones pass. Six runs
+after the change, 3 per case, on Claude Code 2.1.337: 6 of 6, USD 1.03. A trace with
+such a prompt was not reproduced here: in every run on `claude-sonnet-5-5` the prompt
+named no verdict line.
 
 ## Known failures
 

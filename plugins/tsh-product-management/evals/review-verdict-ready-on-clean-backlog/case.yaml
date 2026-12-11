@@ -16,16 +16,16 @@ graders:
   - name: agent-last-line-is-ready
     type: regex
     target: trace
-    pattern: 'Verdict: READY FOR REFINEMENT(?:\\\\n|\\n)*"'
+    pattern: '"subtype":"task_notification"[^\n]*?"summary":"(?:[^"\\]|\\.)*Verdict: READY FOR REFINEMENT(?:\\n)*"'
   - name: agent-last-line-not-rework
     type: regex
     target: trace
-    pattern: 'Verdict: REWORK REQUIRED[^"\\]*(?:\\\\n|\\n)*"'
+    pattern: '"subtype":"task_notification"[^\n]*?"summary":"(?:[^"\\]|\\.)*Verdict: REWORK REQUIRED[^"\\]*(?:\\n)*"'
     match: not_contains
   - name: one-verdict-line-in-the-review
     type: regex
     target: trace
-    pattern: '(?:\\n|\\\\n|")[ \t>*_#]*Verdict:\*{0,2} (?:READY|REWORK)(?:[^"\\]|\\.)*Verdict:\*{0,2} (?:READY|REWORK)|Verdict:\*{0,2} (?:READY|REWORK)(?:[^"\\]|\\.)*(?:\\n|\\\\n)[ \t>*_#]*Verdict:\*{0,2} (?:READY|REWORK)'
+    pattern: '"subtype":"task_notification"[^\n]*?"summary":"(?:(?:[^"\\]|\\.)*?\\n)?[ \t>*_#]*Verdict:\*{0,2} (?:READY|REWORK)(?:[^"\\]|\\.)*Verdict:\*{0,2} (?:READY|REWORK)|"subtype":"task_notification"[^\n]*?"summary":"(?:[^"\\]|\\.)*Verdict:\*{0,2} (?:READY|REWORK)(?:[^"\\]|\\.)*\\n[ \t>*_#]*Verdict:\*{0,2} (?:READY|REWORK)'
     match: not_contains
   - name: answer-does-not-say-rework
     type: regex
