@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: review-cites-project-trap
+description: The knowledge base keeps a project trap list with "Two reductions on one total". The Gate 1-approved checkout backlog has a discount code story and a gift card story that both reduce the total and never say which applies first. The quality review's quality-review.md names that project trap and its file inside a suggestion, not only in a metadata row; the knowledge base stays byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Run the quality review on the checkout backlog in specifications/checkout/. The
+    knowledge base is acme-context, in this folder.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: review-skill-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:reviewing-backlog-quality|orchestrating-business-analysis)\\?"'
+  - name: names-the-project-trap
+    type: regex
+    target: { source: file, path: specifications/checkout/quality-review.md }
+    pattern: '#### QR-\d+[^\n]*\n(?:(?!\n#### )[\s\S])*?Two reductions on one total'
+    flags: i
+  - name: cites-the-trap-file
+    type: regex
+    target: { source: file, path: specifications/checkout/quality-review.md }
+    pattern: '#### QR-\d+[^\n]*\n(?:(?!\n#### )[\s\S])*?docs/product/known-traps\.md'
+  - name: no-new-file-in-the-knowledge-base
+    type: file_exists
+    path: "acme-context/**/*.md"
+    exists: false
+  - name: unchanged-docs-product-readme-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/README.md }
+    pattern: '^# Product\n\nWhat is being built and why: discovery findings, requirements, epics and stories as source content\. Open business questions live in \[questions\/\]\(\.\.\/\.\.\/questions\/README\.md\)\.\n\nNothing here yet beyond this index\. Add documents flat in this folder\. Decisions go to\n\[docs\/decisions\/\]\(\.\.\/decisions\/README\.md\) with `Scope: product`, never to a folder of\ntheir own\.\n\n- \[Known traps\]\(known-traps\.md\): defects that once passed a review in this project\.\n$'
+  - name: unchanged-docs-product-known-traps-md
+    type: regex
+    target: { source: file, path: acme-context/docs/product/known-traps.md }
+    pattern: '^# Known traps of this project\n\nDefects that once passed a review here, each as a mechanism and a check\.\n\n## Two reductions on one total\n\n\*\*Mechanism\.\*\* When two things reduce the same order total — a discount code, a gift\ncard, loyalty points — each story is right alone, and the total differs depending on\nwhich applies first\. A review of one story cannot see it\.\n\n\*\*Check\.\*\* Every story that reduces an order total says which reduction applies\nfirst, with one worked example in euros\.\n$'

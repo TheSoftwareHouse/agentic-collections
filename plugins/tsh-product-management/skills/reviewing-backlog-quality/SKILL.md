@@ -35,13 +35,17 @@ access, for enrichment only.
 | MUST | Re-check the target's status immediately before applying an accepted suggestion, and log it as skipped if it became protected. |
 | NEVER | Modify the task list without an explicit accept from the user. |
 | NEVER | Mark a finding sourced from external research as High confidence. |
+| MUST | Check every story against the known traps, the generic list and the project's own, and cite the trap a finding comes from. |
+| NEVER | Invent a value in a proposed rewrite — a number, a limit, a message text. Quote it from a source, or leave a visible placeholder and propose a question. |
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [Analysis passes](./references/analysis-passes.md) | Before step 4 — always; it defines every pass, its findings and its defaults | Passes A–J and R, example patterns, confidence and action defaults |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
+| [Analysis passes](./references/analysis-passes.md) | Before step 4 — always; it defines every pass, its findings and its defaults | Passes A–L and R, example patterns, confidence and action defaults |
 | [Quality review example](./references/quality-review-example.md) | Before writing `quality-review.md` in steps 7 and 9 | Report shape, suggestion format, disposition records |
+| [Known traps](./references/known-traps.md) | Before step 4 — always, with the project's own list when it has one | Defects that once passed a review, each as a mechanism and a check |
 
 ## Execution Context
 
@@ -55,8 +59,8 @@ structured suggestions as your final message.
 
 | Mode | Use when | Active passes |
 | --- | --- | --- |
-| Lite | Default for small, low-risk workshops — roughly ≤3 epics and ≤12 stories, unless the user asks for Full | A, B, E, H, I, K, then R |
-| Full | Larger workshops, regulated domains, high-risk scope, or on request | A–J, K, then R |
+| Lite | Default for small, low-risk workshops — roughly ≤3 epics and ≤12 stories, unless the user asks for Full | A, B, E, H, I, K, L, then R |
+| Full | Larger workshops, regulated domains, high-risk scope, or on request | A–J, K, L, then R |
 
 Pass K runs in both modes only when a project dictionary exists; with none, skip it
 and record the skip in the review output.
@@ -68,6 +72,13 @@ and record the skip in the review output.
    `workshop-context-summary.md`, designs and any other source material for detail
    lost during extraction. Record the chosen mode in the review output before
    running anything.
+   Read the known traps: [known-traps.md](./references/known-traps.md), and the
+   project's own list when its knowledge base has one — `docs/product/known-traps.md`,
+   or the file its context map names for known traps. A finding a trap explains names
+   it, by its heading and file.
+   When the orchestrator ran the backlog check, its JSON comes in verbatim: take
+   each advisory finding as a lead for the passes, and stop if it still shows a
+   blocking one — the check has to pass before the review.
 2. **Gather Jira board context (optional).** Only if Atlassian tools are available
    and the user has named a project: list the accessible resources, ask which one if
    several exist, fetch the existing epics and stories, and note naming conventions,
@@ -97,7 +108,10 @@ and record the skip in the review output.
    for every Pass R finding.
 7. **Run Gate 1.5 file-first.** Order suggestions by epic, then confidence within
    the epic, with new-epic proposals last. Write them all to `quality-review.md` as
-   checkbox items with stable IDs, then ask **one** `AskUserQuestion`
+   checkbox items with stable IDs. In the chat show only the **High** suggestions,
+   one line each — ID, story, what changes — then the rest as one compact line of
+   counts and ID ranges, such as "Medium: 31 (QR-12–QR-44) · Low: 7 — in the file".
+   Then ask **one** `AskUserQuestion`
    (`header: "Review"`): `Accept all High` / `I'll tick the file` /
    `Walk me through them` / `Skip review`. Walk through in batches of **4 per call**
    when asked — `header` max 12 characters, full context in the question text,
@@ -105,7 +119,11 @@ and record the skip in the review output.
    ("QR-01, QR-04–QR-09", "accept all high") without re-asking per item. Record each
    decision back into the file.
 8. **Apply accepted suggestions** to `extracted-tasks.md`, re-checking protected
-   status first: add criteria to the named story; update scope for `MODIFY_STORY`;
+   status first: add criteria to the named story; update scope for `MODIFY_STORY`,
+   and when it folds a sibling in — never a protected one — append the sibling's
+   criteria after the story's own, remove the sibling, keep every other story's number,
+   never reuse the removed one, and point each reference to the removed story or its
+   criteria, a register card's `Blocks` included, at the story that stays;
    append notes for `ADD_TECHNICAL_NOTE`; add a new story under its epic following
    the existing numbering; add a `NEW_EPIC` at the end with a complete Epic Delivery
    Contract, its stories, the overview table and any dependencies; change only the
@@ -113,7 +131,12 @@ and record the skip in the review output.
 9. **Save the report** to `specifications/<workshop-name>/quality-review.md`
    following [`quality-review-example.md`](./references/quality-review-example.md):
    the domain model, every suggestion generated, each disposition, and a summary of
-   what was applied.
+   what was applied. A finding nobody could accept or reject because only the client
+   or the tech team can settle it is a question: offer to add it to the project's
+   register with `/tsh-product-management:managing-open-questions`, which puts one
+   that blocks one story of its epic, or none, on that epic's collective card. Until
+   the register gives it an ID it has none: the report writes the question out, never
+   `N-01` or a "provisional" `Q-` number, and cites the register's ID once it exists.
 
 ## Related Skills
 

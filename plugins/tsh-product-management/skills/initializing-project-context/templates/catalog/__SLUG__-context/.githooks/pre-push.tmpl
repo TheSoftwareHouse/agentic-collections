@@ -1,0 +1,64 @@
+#!/bin/sh
+# Pre-push gate of {{PROJECT_SLUG}}-context:
+#   1. refuse a push that changes or deletes the default branch: every change goes
+#      through a branch and a pull request. Creating it on an empty remote — the
+#      first push of a new knowledge base — is allowed.
+#   2. refuse a branch push while scripts/check_repo.py fails: the same checks the
+#      pipeline runs, before anyone has to wait for it.
+#
+# Off until a clone turns it on, once:
+#   git config core.hooksPath .githooks
+# /tsh-product-management:initializing-project-context does this in the clone it
+# creates; README.md gives the command to everyone else. It covers the clone's
+# worktrees too. It is a convenience, not the guarantee: branch protection on the
+# host and the pipeline are.
+#
+# The checks read the working tree, not the pushed commits: push the branch that is
+# checked out, with no uncommitted changes.
+#
+# Emergency bypass: git push --no-verify
+
+REMOTE="${1:-origin}"
+ZERO="0000000000000000000000000000000000000000"
+
+# The default branch: origin/HEAD when this clone knows it, otherwise the remote's own
+# HEAD, asked once (the push talks to the remote anyway). Only a remote with no branch yet,
+# which nothing can be pushed over, or one that cannot be asked falls back to main.
+DEFAULT=$(git symbolic-ref --quiet --short "refs/remotes/$REMOTE/HEAD" 2>/dev/null)
+DEFAULT="${DEFAULT#"$REMOTE"/}"
+if [ -z "$DEFAULT" ]; then
+    DEFAULT=$(GIT_TERMINAL_PROMPT=0 git ls-remote --symref "$REMOTE" HEAD 2>/dev/null |
+        sed -n 's|^ref: refs/heads/\([^[:space:]]*\)[[:space:]]*HEAD$|\1|p' | head -n 1)
+fi
+[ -n "$DEFAULT" ] || DEFAULT=main
+
+BRANCH_PUSHED=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+    if [ "$remote_ref" = "refs/heads/$DEFAULT" ] && [ "$remote_sha" != "$ZERO" ]; then
+        echo "Push blocked: '$DEFAULT' is changed only through a pull request."
+        echo "Push a branch and open a pull request instead."
+        exit 1
+    fi
+    case "$remote_ref" in
+        refs/heads/*) [ "$local_sha" != "$ZERO" ] && BRANCH_PUSHED=1 ;;
+    esac
+done
+
+# A push of tags only carries no document of its own; the checks read the working
+# tree, which may hold someone's draft, so they run only when a branch is pushed.
+[ -n "$BRANCH_PUSHED" ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if git rev-parse --verify --quiet "refs/remotes/$REMOTE/$DEFAULT" >/dev/null; then
+    python3 scripts/check_repo.py --base "$REMOTE/$DEFAULT"
+else
+    python3 scripts/check_repo.py
+fi
+status=$?
+if [ $status -ne 0 ]; then
+    echo ""
+    echo "Push blocked: a check failed (above). Fix it, then push again;"
+    echo "/tsh-product-management:repairing-project-context-links repairs links and tables."
+    exit 1
+fi
+exit 0

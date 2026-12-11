@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: scope-changes-not-backlog-review
+description: Asking whether a client meeting added work beyond the signed scope must route to detecting-scope-changes, not to reviewing-backlog-quality, which looks for gaps inside an approved backlog.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    In today's call with the acme client they asked for a few things. Did that meeting
+    add anything beyond the scope in our contract that we should log as change-request
+    candidates?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?detecting-scope-changes"'
+    arm: with-only
+  - name: reviewing-backlog-quality-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-backlog-quality"'
+    min: 0
+    max: 0
+  - name: analyzing-discovery-context-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?analyzing-discovery-context"'
+    min: 0
+    max: 0

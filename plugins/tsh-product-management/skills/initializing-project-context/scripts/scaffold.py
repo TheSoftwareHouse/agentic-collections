@@ -114,7 +114,7 @@ def write(src, dest, vars_, dry_run, created, skipped, rel):
     if not dry_run:
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(render(src.read_text(encoding="utf-8"), vars_), encoding="utf-8")
-        if dest.suffix in EXECUTABLE_SUFFIXES:
+        if dest.suffix in EXECUTABLE_SUFFIXES or dest.parent.name == ".githooks":
             dest.chmod(dest.stat().st_mode | 0o111)
     created.append(rel)
 

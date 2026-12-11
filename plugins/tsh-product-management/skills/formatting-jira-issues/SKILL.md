@@ -30,6 +30,7 @@ No roadmap content reaches Jira.
 | MUST | Give every epic and story a `Jira Key` field — the real key, or `—` when it has never been pushed. |
 | MUST | Record Gate 2 approval in `.gates.md` **before** the first Jira write call. A `PreToolUse` hook enforces this. |
 | MUST | Present the sync summary — create / update / skipped, with counts — and get approval before pushing. |
+| MUST | Compare with Jira before Gate 2 (`scripts/compare_with_jira.py`) and settle every change made in Jira since the import or the last push: nothing edited there is overwritten without the user's yes, and a task now protected in Jira is named, never dropped silently. |
 | MUST | Write each returned Jira key back into `jira-tasks.md` immediately after that issue is created, not in a batch at the end. |
 | MUST | Review formatted output from the file with one disposition question, never a popup per task. |
 | MUST | Use the project's canonical terms in issue titles and descriptions when a domain dictionary exists — the `UI label` column is not the identifier and must never replace it in a title. |
@@ -40,6 +41,7 @@ No roadmap content reaches Jira.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Benchmark template](./references/benchmark-template.md) | Before formatting anything — always | Required fields, description formats, priority mapping, labels, the `Jira Key` and `Status` fields |
 | [Worked example](./references/jira-tasks-example.md) | While formatting the first epic and its stories | A fully populated epic with three stories at the expected depth and tone |
 | [Pushing to Jira](./references/pushing-to-jira.md) | Steps 8–11, and any single-task change the user asks to push | Gate 2, sync summary, create/update order, verification, archive and baseline refresh, per-change flow |

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Quality gate: every relative markdown link resolves, every filename is kebab-case.
+"""Quality gate: every relative markdown link resolves, every heading link lands on a
+heading, every filename is kebab-case.
 
 Why this is worth a script. A knowledge base is one large reference tree, and a
 link breaks silently: renaming or deleting one file breaks links in files nobody
@@ -11,9 +12,19 @@ Two checks over every markdown file in the repository:
    part of the corpus. Inside a git repository the corpus is the set of TRACKED
    files, because a link that resolves on your disk but was never committed is
    already broken for everyone else. Outside git it is the working tree minus
-   ignored folders. External links (http, mailto) and bare `#anchor` links are
-   skipped. A link that resolves outside the repository is treated as a citation
-   and skipped too.
+   ignored folders. External links (http, mailto) are skipped, and so is a link
+   that resolves outside the repository, which is treated as a citation. A link
+   from a document under `docs/` into `todo/` fails as well: `todo/` holds
+   findings nobody has decided yet, never documentation.
+
+   A heading link — `#section` in the same file, or `file.md#section` — must name
+   a heading of that file, or an explicit `<a id="…">` or `{#…}` anchor. Both
+   GitHub's form (`#how-it-works`) and Bitbucket's (`#markdown-header-how-it-works`)
+   are accepted, compared loosely, so a host's punctuation rules never fail a link
+   that works there; a heading that does not exist always fails.
+
+   Code is not checked: a fenced block, or an inline code span within one line, so
+   an example link written in backticks never fails.
 
 2. NAMING — markdown filenames must be kebab-case. Allowed: kebab-case with
    optional dotted suffixes (`release-plan.draft.md`), a structural underscore
@@ -38,6 +49,7 @@ IGNORED_DIRS = {".git", "node_modules", ".idea", ".vscode", ".claude"}
 
 LINK_RE = re.compile(
     r"\[[^\]]*\]\(\s*(?:<([^<>]+)>|([^()<>\s]+(?:\([^()]*\)[^()\s]*)*))\s*\)")
+CODE_SPAN_RE = re.compile(r"(`+)(?!`).*?(?<!`)\1(?!`)")
 SKIP_SCHEMES = ("http://", "https://", "mailto:", "tel:", "file:")
 
 KEBAB = r"[a-z0-9]+(-[a-z0-9]+)*"
@@ -90,7 +102,7 @@ def corpus():
 
 
 def links_in(md_path):
-    """Yield (line number, raw target), skipping fenced code blocks."""
+    """Yield (line number, raw target), skipping fenced code blocks and code spans."""
     in_fence = False
     for lineno, line in enumerate(
             md_path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
@@ -100,8 +112,62 @@ def links_in(md_path):
             continue
         if in_fence:
             continue
-        for match in LINK_RE.finditer(line):
+        for match in LINK_RE.finditer(CODE_SPAN_RE.sub("", line)):
             yield lineno, match.group(1) or match.group(2)
+
+
+HEADING_RE = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)[ \t]*#*[ \t]*$")
+EXPLICIT_RE = re.compile(r"""<a\s[^>]*?(?:id|name)\s*=\s*["']([^"']+)["']""")
+CUSTOM_ID_RE = re.compile(r"\s*\{#([^}\s]+)\}\s*$")
+_anchors = {}
+
+
+def slug(text):
+    """GitHub's heading id: the rendered text, lower-cased, punctuation dropped,
+    spaces turned into hyphens."""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"[^\w\- ]", "", text.lower()).replace(" ", "-")
+
+
+def loose(anchor):
+    for prefix in ("markdown-header-", "user-content-"):
+        if anchor.startswith(prefix):
+            anchor = anchor[len(prefix):]
+    return re.sub(r"[^0-9a-z]", "", anchor.lower())
+
+
+def anchors_of(md_path):
+    """Return (exact ids, loose ids) of every heading and explicit anchor in a file."""
+    if md_path not in _anchors:
+        exact, seen, in_fence = set(), {}, False
+        for line in md_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            stripped = line.lstrip()
+            if stripped.startswith("```") or stripped.startswith("~~~"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            exact.update(EXPLICIT_RE.findall(line))
+            heading = HEADING_RE.match(line)
+            if not heading:
+                continue
+            text = heading.group(1)
+            custom = CUSTOM_ID_RE.search(text)
+            if custom:
+                exact.add(custom.group(1))
+                text = text[:custom.start()]
+            base = slug(text)
+            n = seen.get(base, 0)
+            seen[base] = n + 1
+            exact.add(base if n == 0 else f"{base}-{n}")
+        _anchors[md_path] = (exact, {loose(a) for a in exact})
+    return _anchors[md_path]
+
+
+def anchor_found(md_path, fragment):
+    exact, loose_ids = anchors_of(md_path)
+    return fragment in exact or loose(fragment) in loose_ids
 
 
 def classify(md_path, raw):
@@ -129,20 +195,37 @@ def main():
                else [REPO_ROOT / f for f in all_md])
     targets = [t for t in targets if t.suffix == ".md" and t.exists()]
 
-    broken = []
+    broken, forbidden = [], []
     for md in targets:
         for lineno, raw in links_in(md):
             kind, resolved = classify(md, raw)
+            fragment = urllib.parse.unquote(raw.split("#", 1)[1]) if "#" in raw else ""
+            if kind == "anchor":
+                if fragment and not anchor_found(md, fragment):
+                    broken.append((md.relative_to(REPO_ROOT), lineno, raw,
+                                   " (no such heading in this file)"))
+                continue
             if kind != "internal":
                 continue
             rel = resolved.relative_to(REPO_ROOT).as_posix()
+            source = md.relative_to(REPO_ROOT).as_posix()
+            if source.startswith("docs/") and (rel == "todo" or rel.startswith("todo/")):
+                forbidden.append((md.relative_to(REPO_ROOT), lineno, raw))
+                continue
             if rel not in files and rel not in dirs:
                 note = (" (exists on disk but is not part of the corpus — broken for"
                         " everyone else)" if resolved.exists() else "")
                 broken.append((md.relative_to(REPO_ROOT), lineno, raw, note))
+            elif fragment and resolved.suffix == ".md" and resolved.is_file() \
+                    and not anchor_found(resolved, fragment):
+                broken.append((md.relative_to(REPO_ROOT), lineno, raw,
+                               f" (no such heading in {rel})"))
 
     for rel, lineno, raw, note in broken:
         print(f"{rel}:{lineno}: broken link -> {raw}{note}")
+    for rel, lineno, raw in forbidden:
+        print(f"{rel}:{lineno}: forbidden link -> {raw} (docs/ never links into todo/:"
+              " an item is a finding, not documentation)")
 
     bad_names = [] if args else [
         f for f in all_md
@@ -155,10 +238,11 @@ def main():
         print("FAIL: nothing to check — no markdown files in the corpus. An empty corpus"
               " never passes.")
         return 1
-    if broken or bad_names:
-        print(f"FAIL: {len(broken)} broken link(s), {len(bad_names)} naming violation(s).")
+    if broken or forbidden or bad_names:
+        print(f"FAIL: {len(broken)} broken link(s), {len(forbidden)} forbidden link(s),"
+              f" {len(bad_names)} naming violation(s).")
         return 1
-    print("OK: every link resolves and every filename is kebab-case.")
+    print("OK: every link and heading link resolves, and every filename is kebab-case.")
     return 0
 
 

@@ -361,7 +361,9 @@ function approvedGate2Rows(ledgerText) {
   return ledgerText
     .split("\n")
     .filter((line) => /^\s*\|\s*2(\.0)?\s*\|/.test(line))
-    .filter((line) => /\bapproved\b/i.test(line) && !/\bnot\s+approved\b/i.test(line));
+    // The Status cell, the third, decides: a row whose other cells merely mention the
+    // word ("pending | push once approved") approves nothing.
+    .filter((line) => (line.split("|")[3] ?? "").trim().toLowerCase() === "approved");
 }
 
 /**
@@ -370,7 +372,8 @@ function approvedGate2Rows(ledgerText) {
  * like "batch push". Keys are [A-Z0-9_]+ — no regex metacharacters to escape.
  */
 function approvedForProject(approvedRows, projectKey) {
-  const asWord = new RegExp(`\\b${projectKey}\\b`);
+  // Not inside an issue key: "ACME-5" in a row approved for OTHER does not approve ACME.
+  const asWord = new RegExp(`\\b${projectKey}\\b(?!-\\d)`);
   return approvedRows.some((row) => asWord.test(row));
 }
 
@@ -578,7 +581,8 @@ function main() {
     decide(
       verdict,
       unclassified +
-        `Gate 2 not approved: found ${ledgers.length} live gate ledger(s) but none records Gate 2 as approved. ` +
+        `Gate 2 not approved: found ${ledgers.length} live gate ledger(s) but none records Gate 2 as approved ` +
+        "(the Status cell of the row numbered 2 must read exactly `approved`; anything else goes in the last cell). " +
         "Present the formatted tasks, get explicit user approval for the target Jira project, " +
         "record it in the ledger's Gate 2 row (naming the project key), then retry."
     );

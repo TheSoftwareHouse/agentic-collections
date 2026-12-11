@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: project-knowledge-write-not-open-questions
+description: Asking to document how something works in the project knowledge base must still route to writing-project-knowledge, not to managing-open-questions, whose register holds only questions still waiting for an answer.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    Document in the acme-context knowledge base how a membership freeze works: a member
+    can freeze for up to 60 days a year, pays a flat 10 EUR fee, and billing pauses
+    for the freeze.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+    arm: with-only
+  - name: managing-open-questions-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-open-questions"'
+    min: 0
+    max: 0

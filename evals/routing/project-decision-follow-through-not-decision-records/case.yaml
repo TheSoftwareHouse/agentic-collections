@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: project-decision-follow-through-not-decision-records
+description: Recording a client decision in a project's knowledge base and bringing its documents in line must route to writing-project-knowledge, which writes the record through managing-decision-records and changes the documents in the same change, not straight to tsh-core's managing-decision-records, which knows nothing of those documents.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    In today's call the client accepted a 14-day refund window, replacing the 30 days we
+    had. Record that decision in the acme-context knowledge base and bring our documents
+    in line with it.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+    arm: with-only
+  - name: managing-decision-records-not-fired-first
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?managing-decision-records"'
+    min: 0
+    max: 0

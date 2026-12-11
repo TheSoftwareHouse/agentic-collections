@@ -12,6 +12,123 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.7.0] - 2026-12-09
+
+### Added
+
+- **A knowledge base can declare how it is read** in its `CLAUDE.md`: a context map,
+  which decision statuses bind (a project may add one, such as `Assumed`), and which
+  source wins. Without that section only `Accepted` binds, as before.
+- **The read-only `project-context-librarian` agent** answers a lookup whose files sit in
+  two or more workspaces, counted before any is read, so a one-line question goes to it
+  too: what binds, what is open, what contradicts, each with its file and status.
+- **A knowledge base keeps a todo list of findings**, `todo/README.md`: what nobody has
+  decided yet, with its evidence and the owner who decides. Before creating it, or a
+  register of questions, a skill searches for one the project already keeps under
+  another name and asks; it never creates a second one silently. A contradiction found while
+  reading is cited from it, or drafted into it.
+- **`scripts/check_repo.py` runs every check, and a pre-push hook runs it before a
+  push.** `initializing-project-context` turns the hook on only in the clone it creates,
+  and never over a `core.hooksPath` already set in the global or system config; everyone else is shown the
+  command.
+- **A link to a heading that does not exist fails** in `check_links.py`. A link inside
+  code is not checked.
+- **A merge conflict left in a file fails** in a new `check_conflicts.py`, which
+  `check_repo.py` runs: a line starting with `<<<<<<<` or `>>>>>>>`, outside a markdown
+  code block. A register with git's markers used to pass every check, the pre-push hook
+  included.
+- **What a skill says about the server is current.** Before it says that a branch is
+  merged or how far a clone is behind, or writes that into a file, it syncs again.
+- **An agent's Edit or Write lands in a knowledge base only in a write worktree.** A hook
+  denies one in the main checkout of a knowledge base that has a remote and a
+  `.tsh-worktree-only` file; a shell command is not covered. A file git ignores, such as
+  a business-analysis session's `specifications/`, may stay in the clone, and a new
+  knowledge base's `.gitignore` ignores that folder.
+- **A change after a push goes onto a new branch.** `commit` refuses a branch that was
+  pushed, unless the person names it, or accepts a register branch the skill proposes,
+  and confirms its pull request is still open (`--append`); `push` never brings back a branch deleted from origin.
+- **`managing-open-questions` keeps one register of questions** for the client or the
+  tech team, `questions/README.md`, or the workshop folder's until the project has a
+  knowledge base, which it then moves to with the same IDs. A question lives only there:
+  the backlog's open questions go to it at Gate 1, and the backlog keeps only their IDs.
+  A backlog question that blocks one story of its epic, or none, is a point on that
+  epic's collective card; one that blocks two or more stories, a change request, a
+  document or an agenda decision has a card of its own. A question has no ID until the
+  register gives it one: no draft numbering such as `N-01`, and no "provisional" `Q-`
+  number. While a register branch on this machine is not merged, new questions go onto it,
+  so Gate 1's and Gate 1.5's questions share one pull request. Closing a question rewrites every
+  document in `docs/` that cites it; a decision record is left as it is.
+- **`detecting-scope-changes` checks a refinement for unpriced work** against the scope
+  frozen at a git tag, and proposes a row in `docs/baseline/change-requests.md` for each
+  difference. No contract rule, such as "XS is never a change request", is on by default.
+- **A knowledge base says how a document is retired and how a source is cited**, in
+  `conventions/deprecation.md` and `conventions/citations.md`. Without them,
+  `writing-project-knowledge` uses the same rules as its default.
+- **A binding decision is carried into the documents it changes**, in the same change as
+  the record, or into a `todo/` item when a document cannot follow yet.
+- **A question that asks someone to decide is a briefing**, in six blocks ending with a
+  recommendation: `shared/asking-for-a-decision.md`. Every gate and every skill that
+  stops for a decision asks this way. A record that does not bind, such as a `Proposed`
+  one, is never shown as already decided. A technical choice about how the session
+  runs, such as how many helper agents to start, is not asked: workers run in parallel
+  by default when the volume calls for it, and the skill says so in one line.
+- **A cleaned transcript is checked against the knowledge base and the local backlog**:
+  each decision agrees with a source, conflicts with one, or is new, and each conflict
+  goes to its decider.
+- **`preparing-refinement-agendas` prepares a meeting as an agenda of decisions**, each
+  with a recommendation, in the order of the process. It changes no story or document.
+- **`check_backlog.py` checks the backlog before Gate 1 and Gate 2.** Blocking findings,
+  such as a story with no criteria or an unknown question ID, stop the gate; a check that
+  cannot run is reported as skipped. A backlog or a question ID in a form it does not
+  recognise is never passed, and blocked only by what it can still check, such as a
+  changed protected task: it says "format not recognised", the gate
+  asks the person, and the answer goes into the ledger. `compare_with_jira.py` does the
+  same for a `jira-tasks.md` it cannot read.
+- **An import from Jira writes a snapshot**, `.jira-snapshot.json`, which the backlog
+  check and the comparison with Jira read.
+- **A push never overwrites what someone changed in Jira.** `compare_with_jira.py`
+  compares the issues with the snapshot before Gate 2, and every Jira change is settled
+  before the push.
+- **Gate 2 waits for a one-line verdict** from `backlog-quality-reviewer`:
+  `READY FOR REFINEMENT`, or `REWORK REQUIRED` naming each story and criterion. Each
+  story gets at most two rework rounds; then the user decides.
+- **A resumed session checks what landed since** the sources each gate relied on, and
+  goes straight on when nothing newer changes the scope.
+- **The quality review checks known traps**: a built-in list, plus the project's own in
+  `docs/product/known-traps.md`. A finding cites the trap it comes from.
+- **Stories follow a few writing rules**: roles, never people; a source is a document and
+  its place, never a person; long criteria grouped under headings.
+- **Gate 1.5 shows the High suggestions in the chat**, one line each, and the rest as
+  one line of counts and ID ranges; the file still holds every suggestion.
+- **Pass L, "Criteria Quality", judges how each criterion is written**, and gives the
+  rewritten criterion. A value no source gives is never invented: the rewrite holds a
+  placeholder and proposes a question.
+
+### Changed
+
+- **A story has a definition**, applied by every extractor, at the merge before Gate 1
+  and by the quality review. A story is one thing its actor sets out to do, with an
+  outcome the product owner can accept on its own; a second piece is a second story
+  only when it is a goal of its own and the product owner would accept the first
+  without it. An error path, a validation, a variant, a screen detail or a limit is a
+  criterion. The rule replaces "small enough for a single sprint". The review folds
+  such a story into its sibling and adds a gap as a new story only when it passes the
+  same test. On one three-epic fixture the count went from 14 stories in one context
+  and 16 to 18 with a worker per epic to 8 either way, three runs each;
+  `evals/README.md` has the runs.
+- **A Gate 2 row approves only when its Status cell reads `approved`.** The Jira write
+  guard used to take any row numbered 2 with the word anywhere in it, so a pending row
+  saying "push once approved" opened Jira writes. A project key inside an issue key,
+  such as `ACME` in `ACME-460`, no longer approves that project either.
+- **An existing knowledge base gets the new files only when its owner copies them** from
+  a freshly scaffolded one: the "How this knowledge base is read" section,
+  `.tsh-worktree-only`, `.gitignore`, `scripts/`, `.githooks/`, `bitbucket-pipelines.yml`
+  and the two conventions.
+- **The `DEPRECATED` banner names why the document is kept**: `Retained because:
+  <reason>`.
+- **The pipeline of a new knowledge base runs `check_repo.py`**, so the pipeline, the hook
+  and a person run the same checks.
+
 ## [0.6.1] - 2026-12-09
 
 ### Fixed

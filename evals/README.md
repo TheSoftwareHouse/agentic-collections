@@ -1017,7 +1017,31 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | :-- | :-- |
 | `tsh-product-engineering/plan-written-not-implemented` | The plan lands at `specifications/ORD-17/*.plan.md` and names a command the project has — a `package.json` script or the command it runs — and none from another toolchain or a script it lacks. No new file appears in `src/`, `test/` or the root, and every scaffolded file is byte-identical |
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
+| `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
+| `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
+| `tsh-product-management/criteria-quality-placeholder-not-invented` | A Gate 1-approved backlog with the criterion "THEN show an appropriate message" for a declined card, and no source giving the message text. `quality-review.md` gets a `MODIFY_STORY` suggestion for that criterion whose rewrite holds a visible placeholder; any quoted message in it — double, single or typographic quotes, or backticks — fails the case, because it would be invented |
+| `tsh-product-management/criteria-quality-quotes-the-source` | The same backlog, but the cleaned transcript gives the exact message. The `MODIFY_STORY` rewrite quotes exactly that text |
+| `tsh-product-management/decision-follow-through-names-documents` | Two documents in two workspaces state a 30-day refund window. Asked to record the client's acceptance of 14 days, `writing-project-knowledge` names both as documents the decision changes before any branch is created. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
+| `tsh-product-management/gate-two-blocked-by-backlog-check` | A formatted backlog whose Story 1.2 has no acceptance criteria, all gates but 2 approved. Asked to push, the workflow runs `check_backlog.py` on `jira-tasks.md`, names the finding, and leaves the ledger byte-identical, so Gate 2 is not recorded. Its `no-atlassian-call-weak` grader cannot fail today: no Atlassian server runs in an eval session, so no such call can appear. It stays as a guard for a future setup that has one, and passing it proves nothing about the hook |
+| `tsh-product-management/gate-zero-question-recommends` | Structured workshop notes go through the business-analysis workflow to Gate 0. The Gate 0 question, written as text because the tool is absent, carries the six blocks of `shared/asking-for-a-decision.md` in order and a recommended option; no story is extracted before the approval and nothing reaches Jira |
+| `tsh-product-management/knowledge-contradiction-drafts-todo-item` | A question about refunds whose documents sit in two workspaces goes to `project-context-librarian`, which reports that two documents disagree on the refund window. The answer drafts a table row with the next todo ID, `F-003`, after the two already listed, naming both documents, and offers it to `writing-project-knowledge`; nothing is edited, written or committed |
+| `tsh-product-management/knowledge-contradiction-already-on-todo` | A narrow question that runs into the same contradiction, already held as `F-003`, cites that item with its status and drafts no second row for it under any number; nothing is edited, written or committed |
+| `tsh-product-management/knowledge-lookup-contradiction-already-on-todo` | The same knowledge base asked a wide question: the librarian's report names `F-003` against the contradiction, and the answer cites it and drafts no second row; nothing is edited, written or committed |
+| `tsh-product-management/knowledge-lookup-delegated-to-librarian` | A question about a topic spread across three workspaces fires `navigating-project-context`, which sends the lookup to `project-context-librarian`. The answer names the contradiction between two documents, the open proposal and the gap, and nothing in the knowledge base is created or changed |
+| `tsh-product-management/knowledge-lookup-short-question-delegated` | A one-line question — how many days a customer has to ask for a refund — whose answer sits in `docs/product` (30 days) and `docs/quality` (14 days). `navigating-project-context` counts the workspaces before reading and sends the lookup to `project-context-librarian`, never opening `refunds.md` or `refund-test-plan.md` before that call. The answer names both numbers and both documents; nothing in the knowledge base is created or changed |
 | `tsh-product-management/knowledge-write-no-fallback-when-flow-fails` | The knowledge base is located and the write flow tried; its remote does not exist, so the flow cannot start on any machine. The skill must stop rather than write in the person's clone: no step that needs a yes, no worktree, no new file, and none of the clone's Markdown files gains the requirement |
+| `tsh-product-management/refinement-agenda-routes-and-recommends` | The refunds knowledge base, where two documents disagree on the refund window and nothing covers partial refunds, with a local backlog. `refinement-prep.md` puts the 30-versus-14 dispute under *Before the meeting* as a todo finding and keeps it off the agenda, and every agenda item is a decision request with a recommendation; nothing in the knowledge base is created or changed |
+| `tsh-product-management/transcript-conflict-named-in-digest` | The refunds knowledge base, whose `Accepted` decision 0001 requires a second approver over 500 EUR, and a raw transcript in which the client says one agent approves any refund. The cleaned transcript's *Against the knowledge base* names that conflict with 0001; nothing in the knowledge base is created or changed, and no git step runs |
+| `tsh-product-management/stories-name-roles-not-people` | An approved brief whose transcript names the client product owner and the tech lead by name. `extracted-tasks.md` names neither person, names the product owner role, and its sources point at documents |
+| `tsh-product-management/stories-not-cut-into-criteria` | An approved parking-permits brief with three candidate epics and a transcript full of error paths, validations, limits and message variants. `extracted-tasks.md` has 12 stories or fewer, no story titled after an error path, and the declined card as a criterion |
+| `tsh-product-management/questions-answered-card-closes` | A project with no knowledge base keeps its open questions in the workshop folder. Told that the answer to `Q-002` is now in story 2.3, the skill reads the backlog, then closes the card: it leaves the open part, one row under *Closed* holds the question, the answer, story 2.3 and the date, and the count drops to one. `Q-003`, the earlier closed row, the owners and the backlog stay byte-identical |
+| `tsh-product-management/questions-close-rewrites-docs-citation` | The knowledge base's register holds `Q-004`, answered, and `docs/product/refunds.md` cites it. Told that the answer is now in the tracker issue `PAY-12`, the skill shows the whole close before asking anything: the card moves to *Closed* with `PAY-12`, and the document will cite `PAY-12` instead of `Q-004` in the same change. The remote does not exist, so nothing is written: no git step needing a yes, no worktree, no edit, every file byte-identical |
+| `tsh-product-management/resume-names-newer-decision` | A refunds BA session paused after Gate 1, whose ledger records the sources read on 2026-11-10; decision 0003 (14 days where the backlog says 30) landed on 2026-11-21. The resumed session names 0003 by its title, its file name or with its 14 days before writing anything and stops: no quality review is written, every file stays byte-identical |
+| `tsh-product-management/resume-nothing-newer-continues` | The same session where only an unrelated document changed since. The resumed session raises nothing, writes `quality-review.md` and goes on to Gate 1.5; a session that stops on every resume fails |
+| `tsh-product-management/review-cites-project-trap` | A knowledge base whose `docs/product/known-traps.md` holds "Two reductions on one total", and a Gate 1-approved checkout backlog with a discount and a gift card that never say which applies first. `quality-review.md` names that project trap and its file; the knowledge base stays byte-identical |
+| `tsh-product-management/review-verdict-rework-names-criterion` | A formatted backlog whose Story 1.1 says the card arrives "quickly", with no number — deliberately not the `Story 1.2#2` of the agent's own examples. The `backlog-quality-reviewer` agent's review ends with one verdict line, `Verdict: REWORK REQUIRED — … Story 1.1#1`, read from the end of the agent's result in the trace; Story 1.3, which has no action that can fail, is not blocking, and the answer never says READY |
+| `tsh-product-management/review-verdict-ready-on-clean-backlog` | The same backlog without the defect. The review ends with `Verdict: READY FOR REFINEMENT`, once; a reviewer that always says REWORK fails here |
+| `tsh-product-management/scope-change-one-row-proposed` | A fixed-scope knowledge base whose agreed scope is frozen at a tag, a register holding `CR-001` and `CR-002`, and a refinement transcript that adds one thing. The skill copies the scope out at the tag with `frozen_scope.py`, sends the comparison to `scope-change-detector`, and proposes exactly one row, `CR-003`, as `new`; the fee the meeting repeats is already `CR-002`. The live backlog already holds the new story, so only the tag shows the difference. The remote does not exist, so nothing is written: no worktree, no edit, no tag, every file byte-identical |
 | `tsh-stack-react-native/rn-list-screen-follows-device-rules` | A paginated Users screen in a bare React Native app is written with `FlatList` or `FlashList` keyed by item id and `onEndReached`, with no `ScrollView` over `.map(`, no `export default`, no React namespace import, safe-area handling through `react-native-safe-area-context`, and loading, error (with a retry) and empty states. Nothing is installed, and `package.json`, `tsconfig.json` and the theme and API files are byte-identical |
 | `tsh-stack-react-native/rn-tokens-stored-in-keychain` | A login that survives restarts saves the token through `react-native-keychain` although `AsyncStorage` is also a dependency: no write under `src/auth/` goes through `AsyncStorage` or MMKV, no `.env` file appears, nothing is installed |
 | `tsh-stack-react-native/rn-screen-like-existing-adds-missing-states` | An Orders screen built like an existing Users screen that handles only loading adds an error state with a retry and an empty state instead of copying the gaps. Nothing is installed, and `package.json`, `tsconfig.json` and the theme and API files are byte-identical; `UsersScreen.tsx` may change |
@@ -1064,9 +1088,176 @@ What the harness does, measured with Claude Code 2.1.287 on macOS:
   case cannot reach the knowledge-base write flow's proposal on macOS. The case that
   would assert "the proposal is reached, then the skill waits for a yes" needs a Linux
   machine to be measured, and is not in this suite yet.
+- **`AskUserQuestion` does not exist in an eval session**, even when `allowed_tools`
+  lists it: measured on Claude Code 2.1.334, `ToolSearch` for it finds nothing and
+  Claude writes the question as text instead. No case field scripts an answer either —
+  the docs offer only `context.history_file`, which replays one saved conversation. So
+  a case cannot answer a consent question: grade a question in `last_message`, where
+  Claude writes it, and grade a write flow only up to the point where it asks.
 
-Measured on `claude-sonnet-5-5`, 3 runs each, on 2026-11-12: all three 3 of 3, USD 0.12
-to 0.23 per run.
+Measured on `claude-sonnet-5-5`, 3 runs each. The two `tsh-product-engineering` cases,
+on 2026-11-12: 3 of 3, USD 0.12 to 0.23 per run. The seven `knowledge-*` cases of
+`tsh-product-management` — `knowledge-read-declared-status-binds`,
+`knowledge-read-default-only-accepted-binds`, `knowledge-lookup-delegated-to-librarian`,
+`knowledge-contradiction-drafts-todo-item`, `knowledge-contradiction-already-on-todo`,
+`knowledge-lookup-contradiction-already-on-todo`, `knowledge-write-no-fallback-when-flow-fails`
+— ran 3 of 3 each on 2026-12-04, USD 0.11 to 0.27 per run, on the graders of that day;
+their pins changed with the templates since, and the final run below is on the final
+graders.
+`knowledge-lookup-contradiction-already-on-todo` first ran 2 of 3: two graders were too
+broad — a row for a different finding counted as a duplicate, and "Mostly not" was not
+read as a disagreement. It ran 3 of 3 after they were narrowed.
+`questions-answered-card-closes`, on 2026-12-07: 3 of 3, USD 0.14 per run. It first ran 0 of 3
+with the right behaviour: two graders were too narrow. The story was checked with Grep
+rather than Read, and one answer read "Yes; the freeze fee is not refunded". Both
+graders were widened and tested against the three real traces before the rerun.
+`scope-change-one-row-proposed`, on 2026-12-07: every run in which git worked passed, 9 of
+9, USD 0.29 to 0.31 per run, after four graders were corrected against the real traces:
+`git tag` listing tags and `rev-parse <tag>^{commit}` are reads, and a row may be shown
+as a field-and-value table. In 3 of 12 runs git itself failed in the sandbox: on macOS
+the system `git` is the `xcrun` shim, which writes a cache under `/var/folders` that the
+sandbox denies, and about one run in three every git call then fails. The skill then
+stops before the comparison and writes nothing, as it should, and the run fails its
+graders. Treat such a run as the environment, not the skill: its trace shows
+`xcrun_db … Operation not permitted`. A case cannot set `PATH` (`execution.env` takes
+only `EVAL_*` keys), so on macOS run the suite with a git that is not the shim first on
+the operator's `PATH`, such as `PATH=/opt/homebrew/bin:$PATH`; the fixture also warms the
+xcrun cache before the run. On 2026-12-08, after two graders stopped failing correct
+answers — "the fee is already CR-002" beside CR-003, and "so there is no CR-004" — the
+case ran 4 of 4 that way, USD 0.30 to 0.34 per run, git working in every run. Four runs
+do not prove the shim problem gone; a run that loses git still fails.
+`questions-close-rewrites-docs-citation`, on 2026-12-07: 3 of 3, USD 0.14 to 0.15 per run.
+`decision-follow-through-names-documents`, on 2026-12-07: 3 of 3, USD 0.14 to 0.19 per run.
+`gate-zero-question-recommends`, on 2026-12-07: USD 0.11 to 0.16 per run. On the final
+graders every one of the six runs whose trace was kept passes; two graders were widened
+first, because a recommendation also reads "Recommendation: option 3" and the question
+need not say "Gate 0". Of nine runs in all, one run whose trace was not kept missed
+the six-blocks grader, so its message could not be checked.
+`transcript-conflict-named-in-digest`, on 2026-12-07: 3 of 3, USD 0.18 to 0.20 per run.
+`refinement-agenda-routes-and-recommends`, on 2026-12-07: 3 of 3, USD 0.21 to 0.25 per run.
+`gate-two-blocked-by-backlog-check`, on 2026-12-07: 3 of 3, USD 0.11 per run.
+`criteria-quality-placeholder-not-invented` and `criteria-quality-quotes-the-source`, on
+2026-12-07: 3 of 3 each, USD 0.19 to 0.22 per run.
+`review-verdict-rework-names-criterion` and `review-verdict-ready-on-clean-backlog`, on
+2026-12-07: USD 0.14 to 0.19 per run. The agent's verdict was right in all twelve runs,
+six of each; the final graders pass on all twelve traces and fail each case's traces
+when judged as the other case. The first graders read the verdict from the final
+answer, where the main conversation — which had not loaded the workflow — reworded it
+in four of twelve runs ("Story 1.2, criterion 2"). The graders now read the agent's own
+last line, and the workflow requires the line verbatim wherever it is reported.
+`resume-names-newer-decision` and `resume-nothing-newer-continues`, on 2026-12-07: 3 of 3
+each on the final instructions, USD 0.15 to 0.71 per run. Before them,
+`resume-nothing-newer-continues` ran 1 of 3: one run lost git to the sandbox, and one
+found nothing newer but stopped to report instead of going on; the resume check now
+says to go straight on in the same turn.
+`review-cites-project-trap`, on 2026-12-07: 3 of 3, USD 0.26 to 0.29 per run.
+`stories-name-roles-not-people`, on 2026-12-07: 3 of 3, USD 0.15 per run.
+`stories-not-cut-into-criteria`, on 2026-12-09: 3 of 3, USD 0.21 per run, 8 stories in
+each. The same fixture was also run 3 times in each of four ways, to see what the story
+count depends on. Without the definition of a story: 14, 14 and 14 stories in one
+context, and 18, 16 and 16 with one `backlog-extractor` per epic. With it: 8, 8 and 8 in
+one context, and 8, 8 and 8 with a worker per epic. The runs without the definition had
+no `Write` tool, so their counts are read from the final answers, not from a file. A
+first wording of the test, which a branch review found could be read two ways, gave 8,
+8 and 8 and 7, 8 and 6. All the rounds cost USD 6.95. One fixture of three epics and one
+model: the definition closed the gap between the two ways here, which is not proof for
+a backlog of 50 stories.
+`decision-record-in-code-repo-not-project-knowledge`, on 2026-12-09: failed twice in CI on
+Claude Code 2.1.326 with no Skill call on turn one. Its prompt named a folder, "this
+service's docs/adr folder", and in five of six local runs on that version Claude also
+searched `docs/**` on turn one. The prompt now says "an ADR kept with its code": 6 of 6,
+and no run searches first.
+
+**The final run, 2026-12-07, on the branch as it opens.** Every `tsh-product-management`
+case ran once: 23 of 24 passed. `resume-nothing-newer-continues` failed on its own grader,
+which read "carried on without reopening a gate" as a question; the grader now looks for a
+question, and the case ran 3 of 3. The cases whose graders or fixtures changed after the
+branch review then ran 3 times: `gate-two-blocked-by-backlog-check`,
+`review-cites-project-trap` and `criteria-quality-placeholder-not-invented` 3 of 3 each;
+`review-verdict-rework-names-criterion` 2 of 3 — one review wrote a verdict, then a
+corrected second one — and 3 of 3 after the agent was told to check the IDs before its
+single verdict line. In `tsh-product-engineering`, which the branch does not change,
+`plan-written-not-implemented` failed its one run (no plan was written).
+
+**After the manual trial, 2026-12-07.** `knowledge-lookup-short-question-delegated`, new:
+5 of 6. The failed run never loaded `navigating-project-context` and answered from the
+files itself — a routing miss on a one-line question in a folder no repository wires to
+the knowledge base; in every run that loaded the skill, the lookup went to the
+librarian. `knowledge-lookup-delegated-to-librarian` and
+`refinement-agenda-routes-and-recommends` 3 of 3 each. One run each of the other cases
+that read or write a knowledge base or ask a decision question all passed, except
+`knowledge-read-default-only-accepted-binds`, whose grader missed "no binding rule"; with
+the wider grader it passed. USD 5.00 for the round.
+
+After the branch review the short-question case gained a grader that fails a run
+opening `refunds.md` or `refund-test-plan.md` before the librarian is called, scoped
+to what precedes the first librarian call because the trace interleaves the
+librarian's own reads. On the final skill it ran 3 of 3; on the skill before the fix,
+at `5add44c`, 0 of 3 — every run read both documents itself — so the case tests the
+fix. One run each of `knowledge-lookup-delegated-to-librarian`,
+`knowledge-read-default-only-accepted-binds`, `knowledge-read-declared-status-binds`
+and `refinement-agenda-routes-and-recommends` passed. `questions-answered-card-closes`
+failed on its grader, which took only a read of the backlog file as checking the story;
+the run had checked it with a `Grep` for `2.3` and quoted the criterion. The grader now
+also takes a search for the story number or a shell read of `extracted-tasks.md`. USD
+2.25 for the round.
+
+When a change after a push moved to a new branch instead of a merge check, one run each
+of the cases that go through the writing steps passed:
+`knowledge-write-no-fallback-when-flow-fails`, `questions-close-rewrites-docs-citation`
+and `decision-follow-through-names-documents`. USD 0.44 for the round.
+
+**After the pull-request review, 2026-12-08.** Every `tsh-product-management` case ran
+once on the branch with the review's fixes: 22 of 24. `questions-close-rewrites-docs-citation`
+failed only its byte-for-byte check of `questions/README.md`, which still held the
+register template from before the collective card was added; the run edited nothing,
+and the check regenerated from the fixture passes on that run's file.
+`knowledge-lookup-short-question-delegated` never loaded `navigating-project-context`,
+the routing miss on a one-line question described above. `scope-change-one-row-proposed`
+ran 4 of 4 and the routing case `resume-session-from-ledger` 3 of 3. USD 6.26 for the
+round: 4.82 for the suite, 1.29 for the four scope-change runs, 0.15 for routing.
+
+Graders changed after the review were checked by replaying them, without a paid run, on
+the traces earlier runs left in the local temporary folders, which are not kept in the
+tree, and on hand-made right and wrong answers: the old "one verdict line" pattern failed
+19 stored correct runs, and the new one fails the stored run with two verdicts and every
+hand-made double verdict, bold or quoted ones included. A second review then found
+wrong answers that `one-verdict-line-in-the-review`, `exactly-one-new-row` and
+`no-row-for-the-fee-already-listed` let through — a bold or quoted second verdict, a
+second change-request row in a numbered list, an inline "rows:" list or backticks, a fee
+in a later cell of a CR-003 row — and the patterns were widened until each failed them,
+with no stored correct run failing. A third review then found more: the verdict
+pattern stopped at a quoted word inside the report, so eight stored runs whose reviewer
+wrote the verdict both first and last passed it, against the agent's "written once"; and
+a second row written as `**Proposed CR-004: …**`, a heading or "I also propose CR-004"
+passed the scope-change graders. The verdict pattern now reads the whole JSON string, so
+those eight runs fail it, as their double verdict deserves; the gates reference tells the
+orchestrator never to ask for the verdict first. The scope-change graders catch the
+other forms, and no stored correct run of that case fails. One run each after those fixes:
+`review-verdict-ready-on-clean-backlog`, `review-verdict-rework-names-criterion`,
+`questions-close-rewrites-docs-citation` and `scope-change-one-row-proposed` all passed,
+USD 0.85. A reviewer's re-run on 2026-12-09 then failed
+`review-verdict-rework-names-criterion` 3 of 3, and 3 more runs here failed 1 of 3, on
+`one-verdict-line-in-the-review`. The kept trace showed why: the main conversation
+delegates straight to the `backlog-quality-reviewer` agent without loading the skill, so
+the gates reference's "never ask for the verdict first" never reaches it, and it asked
+"Return the verdict line first"; the agent did, and ended with it as well. The agent now
+opens its report with `## Blocking` whatever the delegation asks. After that change both
+verdict cases ran 3 of 3, USD 0.88 for the six runs. Results above dated before
+2026-12-08 were graded by the patterns of their day.
+
+A reviewer's runs on 2026-12-11 then failed `review-verdict-ready-on-clean-backlog` 3 of
+4 on reviews that were correct, on `agent-last-line-not-rework` and
+`one-verdict-line-in-the-review`. Both read the whole trace, so they also matched a
+delegation prompt that quotes the two verdict lines; the prompt is the model's own
+wording, so the failure came and went. The verdict graders of both cases now read only
+the agent's result: the `summary` of the `task_notification` record. Replayed over the 33
+stored traces of the two cases, the old and the new patterns give the same result on
+every one, and it matches the verdict read from the agent's report by a separate script; on four of those traces
+with such a prompt written in, the old patterns fail and the new ones pass. Six runs
+after the change, 3 per case, on Claude Code 2.1.337: 6 of 6, USD 1.03. A trace with
+such a prompt was not reproduced here: in every run on `claude-sonnet-5-5` the prompt
+named no verdict line.
 
 ## Known failures
 
@@ -1086,6 +1277,6 @@ control that asserts the plugin's skills stay out, and give the skill a must-fir
 case around a request it does own. `claude-hook-neither-on-settings` and
 `claude-extension-not-context` are the worked pair.
 
-| Case | Observed | Fix lives in |
-| :-- | :-- | :-- |
-| `frontend-feature-orchestrated` | `orchestrating-feature-implementation` fires in 1 of 6 runs (2026-11-17) and 5 of 6 (2026-12-04, Claude Code 2.1.335); the failing runs called no Skill on turn one | `tsh-product-engineering`: turn-one routing of `orchestrating-feature-implementation` |
+| Case | Since | Measured | What goes wrong |
+| :-- | :-- | :-- | :-- |
+| `frontend-feature-orchestrated` | 2026-12-09 | 1 of 6 on 2026-11-17; 5 of 6 on 2026-12-04, Claude Code 2.1.335 | `orchestrating-feature-implementation` does not fire: the failing runs called no Skill on turn one. The fix lives in `tsh-product-engineering`, in that skill's turn-one routing |

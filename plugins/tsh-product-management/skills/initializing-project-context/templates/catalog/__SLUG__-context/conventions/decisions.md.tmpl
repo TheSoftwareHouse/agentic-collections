@@ -62,8 +62,9 @@ another role would need to know belongs here.
 
 ## Statuses
 
-Exactly five. Only `Accepted` binds; every other status is history — read it to see
-what was considered, never apply it as a current constraint.
+Five, the ones `/tsh-core:managing-decision-records` writes. Only `Accepted` binds,
+unless this project adds a status below; every other status is history — read it to
+see what was considered, never apply it as a current constraint.
 
 | Status | Means |
 | --- | --- |
@@ -74,7 +75,7 @@ what was considered, never apply it as a current constraint.
 | `Deprecated` | Was in force; no longer applies, with no replacement. |
 
 Transitions: `Proposed → Accepted | Rejected`, `Accepted → Superseded | Deprecated`.
-Nothing else. Reviving a superseded or rejected decision means a new record that cites
+Nothing else, apart from a status this project adds (below). Reviving a superseded or rejected decision means a new record that cites
 the old one, never an edit backwards.
 
 A record's body is frozen once `Accepted`; after that only the status line and
@@ -86,6 +87,25 @@ correct and who confirms it, and leave it to them.
 
 **Non-binding rows stay in the index.** A `Rejected` row is what answers the next
 person proposing the same thing.
+
+### A status this project adds
+
+Some projects must build on a choice before whoever owns it can confirm it. Such a
+project may add one status for that, for example `Assumed`: in force now, until it is
+confirmed (`Accepted`) or replaced (`Superseded`). To add it, in one change that the
+repository owner reviews:
+
+1. List it under **Binding decision statuses** in the "How this knowledge base is
+   read" section of [CLAUDE.md](../CLAUDE.md). That line is what makes it bind.
+2. Add its row to the table above, and its transitions: `Proposed → Assumed`,
+   `Assumed → Accepted | Superseded | Rejected`.
+
+`/tsh-core:managing-decision-records` knows only the five statuses, so a record moves
+into or out of the added one by hand — by the person who decides, as with any status. An audit
+by that skill may report a record with the added status as unknown; that is expected
+here, because this file and `CLAUDE.md` declare it.
+An answer that relies on such a record names its status, so the reader knows it is not
+yet confirmed.
 
 ## Template
 

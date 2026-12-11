@@ -6,7 +6,7 @@ description: Read-only worker agent that runs assigned Lite or Full quality-revi
 sources:
   - plugins/tsh-product-management/agents/backlog-quality-reviewer.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
-sources_hash: "46ecfbaa9192801b80745eeef71035963501f1a01767265df93945f617740402"
+sources_hash: "fc4a7ff07e6e42af59fc8f3f42ea40616f25d5ee8000d103fad2b5573891a82d"
 ---
 
 # Backlog Quality Reviewer
@@ -30,6 +30,8 @@ Finds the gaps a workshop left in a backlog, such as missing lifecycle operation
 | **Protected tasks** | Done, Cancelled and PO APPROVE tasks, per the Protected Status Policy supplied in its prompt, are excluded from analysis and never the target of a suggestion. A suggestion generated against one is dropped before returning |
 | **Boundaries** | No write tools, so it never modifies the task list, and no interactive tool. It adds no scope the source materials or a universal pattern do not imply and does not estimate effort or change priorities |
 
+| **Verdict mode** | Before Gate 2 it judges `jira-tasks.md`, with the backlog check's JSON and the workshop sources, and is the only one who may declare the backlog ready: the conversation that wrote it never reviews its own work. Blocking: a criterion QA could not test, two developers could build differently or that uses an adjective where a number belongs; a story with no error path **when it has an action that can fail** (a save, a payment, a call to another system, a form, an import) — otherwise a note; a statement no source supports; a contradiction with a binding decision. Anything else is a note |
+
 ## What it returns
 
 Its final message is the return value, with no preamble:
@@ -40,7 +42,9 @@ Its final message is the return value, with no preamble:
 - Protected Tasks Excluded, or "none"
 - Notes for the Orchestrator
 
-Each suggestion has an ID (`QR-nn`), a confidence (`High`, `Medium` or `Low`), an action type (`ADD_ACCEPTANCE_CRITERION`, `MODIFY_STORY`, `ADD_TECHNICAL_NOTE`, `NEW_STORY`, `NEW_EPIC` or `MODIFY_EPIC`), its target epic and story, the finding, the exact proposed text and the contributing pass letters.
+Each suggestion has an ID (`QR-nn`), a confidence (`High`, `Medium` or `Low`), an action type (`ADD_ACCEPTANCE_CRITERION`, `MODIFY_STORY`, `ADD_TECHNICAL_NOTE`, `NEW_STORY`, `NEW_EPIC` or `MODIFY_EPIC`), its target epic and story, the finding, the exact proposed text and the contributing pass letters. A question only the client or the tech team can answer goes under Notes for the Orchestrator, written out with what it blocks and no ID of its own: the register gives IDs.
+
+In verdict mode it returns a *Blocking* list and a *Notes* list, opening with *Blocking* even when the delegation asks for the verdict first, naming a criterion by its place in its story (`Story 1.2#2` is the second), and its last line is exactly one of `Verdict: READY FOR REFINEMENT` or `Verdict: REWORK REQUIRED — Story 1.2#2, …`, never two and never prose. On a story's third review it lists only what is still unresolved and says the two rework rounds are spent.
 
 ## Used by
 

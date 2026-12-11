@@ -8,7 +8,7 @@
 | Source Task List | `extracted-tasks.md` (Gate 1 approved) |
 | Additional Sources | <cleaned-transcript.md, Figma designs, Jira board PROJ, etc. — or "None"> |
 | Review Mode | <Lite / Full> |
-| Passes Run | <A, B, E, H, I or A-J> |
+| Passes Run | <A, B, E, H, I, L, R (Lite) or A–L, R (Full); K only with a dictionary> |
 | Epics Reviewed | <number> |
 | Stories Reviewed | <number> |
 | Total Suggestions | <number> |
@@ -114,17 +114,24 @@ Add new story under Epic 1:
 
 ### Epic 2: <Epic Title>
 
-#### QR-03 · High · MODIFY_STORY
+#### QR-03 · Medium · MODIFY_STORY
 
 **Target**: Story 2.1 — <Story Title>
 
-**Finding** (Pass <X>: <Category Name>):
-<explanation>
+**Finding** (Pass L: Criteria Quality):
+<which question the criterion fails — e.g. QA cannot test "an appropriate message"
+without asking what it says — and why it matters.>
 
 **Proposed Change**:
-Update Story 2.1 description to include: <proposed text change>
+Replace the criterion
+- [ ] <the criterion as it reads now>
 
-**Source**: <workshop reference / baseline note>
+with
+- [ ] <the rewrite: one behaviour, an observable outcome, numbers and texts quoted
+  exactly from a source — or a visible placeholder such as `<message text>` where no
+  source gives the value>
+
+**Source**: <where each value in the rewrite comes from, or "none: placeholder — question for <role>">
 
 **Decision**: ✅ Accepted
 
@@ -184,7 +191,7 @@ Add new epic:
 | QR-03 | <brief summary> | MODIFY_STORY | Story 2.1 |
 | QR-04 | <brief summary> | NEW_EPIC | Epic N (new) |
 
-**Updated Totals**: <X> epics (+<N> new), <Y> stories (+<M> new, <K> modified)
+**Updated Totals**: <X> epics (+<N> new), <Y> stories (+<M> new, <K> modified, <R> folded into a sibling)
 
 ## Rejected Suggestions
 
