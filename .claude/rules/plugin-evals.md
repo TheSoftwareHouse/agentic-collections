@@ -140,8 +140,8 @@ turns.**
 
 - One routing case-run costs about USD 0.02 to 0.04 on `claude-sonnet-5-5` and Claude
   Code 2.1.326: the 89-case suite cost USD 2.10 in CI and USD 3.27 locally
-  (2026-12-09). CI is capped by `max_turns: 1`, `--max-cost-usd 10` and a 15-minute
-  timeout.
+  (2026-12-09). CI is capped by `max_turns: 1`, `--max-cost-usd 10`, an 11-minute
+  `timeout` on the suite and a 15-minute job limit.
 - `max_turns` does not bound a subagent. A run in which Claude delegated to
   `ui-capture-worker` cost USD 1.01 (2026-10-09).
 - `tool_used`, `tool_order`, `regex` and `file_exists` cost nothing. An `llm` or

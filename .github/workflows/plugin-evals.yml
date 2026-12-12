@@ -5,6 +5,7 @@ on:
     paths:
       - plugins/**
       - evals/**
+      - scripts/routing-eval-budget.py
       - .github/workflows/plugin-evals.yml
 
 permissions:
@@ -62,16 +63,21 @@ jobs:
         # above the number of non-quarantined routing cases, or the suite aborts mid-run on
         # every PR. Raise it as cases are added; 10 covers ~80 cases.
         # `timeout` stops the suite before the job's own limit, because Claude Code retries
-        # a spend-limit 429 for about three minutes per case; a stopped suite still writes
-        # its JSON. The verdict passes the job when the budget ran out mid-run and nothing
-        # else failed; every other non-zero exit stays red.
+        # the usage tier's spend-cap 429 for about three minutes per case; a stopped suite
+        # still writes its JSON. The verdict passes the job when the budget ran out mid-run
+        # and nothing else failed; every other non-zero exit stays red. It also reads the
+        # output, which reports failures the JSON leaves out.
         run: |
+          mkdir -p evals/results
           code=0
           timeout --kill-after=1m 11m claude plugin eval . --eval-dir evals --tag routing \
             --trust-plugin --no-publish --ablation none \
             --model "$EVAL_MODEL" --threshold 1 --max-cost-usd 10 \
-            --json evals/results/routing.json --report evals/results/routing.html || code=$?
-          python3 scripts/routing-eval-budget.py verdict --json evals/results/routing.json --exit-code "$code"
+            --json evals/results/routing.json --report evals/results/routing.html \
+            > evals/results/routing.log 2>&1 || code=$?
+          cat evals/results/routing.log
+          python3 scripts/routing-eval-budget.py verdict --json evals/results/routing.json \
+            --log evals/results/routing.log --exit-code "$code"
 
       - name: Upload eval results
         if: always() && steps.budget.outputs.has_budget == 'true'
