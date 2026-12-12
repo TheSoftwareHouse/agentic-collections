@@ -242,12 +242,31 @@ python3 -m unittest discover -s scripts/tests
 | Workflow | Trigger | Does |
 | :-- | :-- | :-- |
 | `.github/workflows/quality.yml` | every pull request, and pushes to `main` | runs the script unit tests, the lint and the case check with `--github`, `claude plugin validate` on the catalog and each plugin, and the project-context contract tests and init smoke test (`.claude/rules/project-context-contract.md`) |
-| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**` or the workflow itself | runs the suite command above; uploads `evals/results/` as the `routing-eval-results` artifact |
+| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**`, `scripts/routing-eval-budget.py` or the workflow itself | checks the API account has budget, runs the suite command above under an 11-minute `timeout`, and decides the result with `scripts/routing-eval-budget.py`; uploads `evals/results/` as the `routing-eval-results` artifact |
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
-without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
-only after running the suite locally on the new version.
+without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280;
+raise a pin only after running the suite locally on the new version.
+
+An account with no money left is not a plugin regression either, so it does not turn
+the job red:
+
+| When the budget runs out | The job |
+| :-- | :-- |
+| before the job starts: no credit, or a spend limit reached | a one-token request finds it before Claude Code is installed; the suite is skipped and the job passes with a `Routing evals not run` warning |
+| during the run | passes with a `Routing evals incomplete` warning naming how many case runs passed first, as long as no graded case failed, every run that ended on an API error names credit or a usage limit, and the output reports no case file that failed to load. Runs the `timeout` stopped are not counted |
+
+In either case, top up the account or raise its spend limit, then re-run the job.
+Every other non-zero exit stays red: a routing failure, an invalid key, the
+`--max-cost-usd` cap, or a timeout with no budget error behind it.
+
+The `timeout` exists for the usage tier's monthly spend cap. It answers with a 429,
+and Claude Code retries that for about three minutes per case, which would otherwise
+run into the job's 15-minute limit; a stopped suite still writes its JSON. No credit,
+and a spend limit the organization set, answer with a 400 that fails each case at
+once. If the budget runs out in the last three minutes before the `timeout`, the only
+failed run may still be retrying, with no budget error to show, and the job stays red.
 
 ## Add or change a case
 

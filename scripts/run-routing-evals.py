@@ -41,7 +41,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-MODEL = "claude-sonnet-5-5"  # keep in step with --model in .github/workflows/plugin-evals.yml
+MODEL = "claude-sonnet-5-5"  # keep in step with EVAL_MODEL in .github/workflows/plugin-evals.yml
 EVAL_FLAGS = ["--eval-dir", "evals", "--trust-plugin", "--no-publish", "--ablation", "none",
               "--model", MODEL, "--threshold", "1"]
 
