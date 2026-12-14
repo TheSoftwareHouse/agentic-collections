@@ -112,7 +112,7 @@ UNSEEN_FAILURE = re.compile(r"Couldn't load \d+ case file|could not be started b
 
 def verdict(result, exit_code, log=""):
     """Return (exit code, warning or None) for a finished `claude plugin eval` run."""
-    if exit_code == 0 or UNSEEN_FAILURE.search(log):
+    if exit_code == 0 or UNSEEN_FAILURE.search(log) or not isinstance(result, dict):
         return exit_code, None
     graded_failures, budget, other_errors, passed = [], [], [], 0
     for name, run in runs(result):

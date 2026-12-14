@@ -67,7 +67,8 @@ cases_lib = _load_case_checker()
 
 
 def git(root, *args):
-    out = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    # quotepath off: git otherwise quotes and escapes a non-ASCII path, hiding its prefix.
+    out = subprocess.run(["git", "-c", "core.quotepath=off", *args], cwd=root, capture_output=True, text=True)
     return out.stdout if out.returncode == 0 else None
 
 
@@ -233,16 +234,19 @@ def case_paths(root, cases):
 
 def select_cases(root, base):
     """(routing cases a change against base can affect, reason). A case can change only when
-    it changed itself or one of the plugins it loads changed what routing sees. base None
-    selects every case."""
+    a file in its directory changed or one of the plugins it loads changed what routing sees.
+    base None selects every case, and so does a base or a diff git cannot read."""
     cases, _ = suite(root)
     if base is None:
         return cases, f"running all {len(cases)} cases"
     if git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}") is None:
         return cases, f"cannot read the base {base}; running all {len(cases)} cases"
     # --no-renames: a skill moved between plugins must count for the plugin it left too.
-    changed = set((git(root, "diff", "--name-only", "--no-renames", base, "--") or "").splitlines())
-    changed = sorted(changed | set((git(root, "ls-files", "--others", "--exclude-standard") or "").splitlines()))
+    diff = git(root, "diff", "--name-only", "--no-renames", base, "--")
+    untracked = git(root, "ls-files", "--others", "--exclude-standard")
+    if diff is None or untracked is None:
+        return cases, f"cannot read the changes against {base}; running all {len(cases)} cases"
+    changed = sorted(set(diff.splitlines()) | set(untracked.splitlines()))
     whole = [rel for rel in changed if rel in WHOLE_SUITE]
     if whole:
         return cases, f"{whole[0]} changed; running all {len(cases)} cases"
@@ -251,10 +255,10 @@ def select_cases(root, base):
     paths = case_paths(root, cases)
     selected = []
     for case in cases:
-        rel = paths[case]
-        text = read(root, rel)
-        loads = case_plugins(text or "")
-        if git(root, "show", f"{base}:{rel}") != text or loads is None or loads & plugins:
+        # The harness reads more than case.yaml from a case directory (mocks, for one).
+        case_dir = paths[case].rsplit("/", 1)[0] + "/"
+        loads = case_plugins(read(root, paths[case]) or "")
+        if any(rel.startswith(case_dir) for rel in changed) or loads is None or loads & plugins:
             selected.append(case)
     why = f"plugins changing routing: {', '.join(sorted(plugins))}" if plugins else "no plugin changes routing"
     return selected, f"{len(selected)} of {len(cases)} cases selected ({why})"

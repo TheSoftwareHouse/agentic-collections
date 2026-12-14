@@ -254,7 +254,7 @@ The account has a monthly budget, so a pull request runs only the cases it can
 affect. `python3 scripts/run-routing-evals.py --select` picks them, and the list is
 in the artifact as `selected-cases.txt`. A case can change only when:
 
-- the case itself was added or changed, or
+- a file in the case's directory was added, changed or removed, or
 - a plugin it loads changed what the model routes on: a skill's or agent's
   frontmatter, a skill or agent added, removed or moved to another plugin, the
   manifest beyond its `version`, or anything else that loads into the session, such

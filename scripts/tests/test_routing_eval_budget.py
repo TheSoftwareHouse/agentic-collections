@@ -142,6 +142,10 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(budget.verdict(result(graded(True), ungraded("interrupted")), 2), (2, None))
         self.assertEqual(budget.verdict(result(graded(True)), 124), (124, None))
 
+    def test_a_killed_suite_or_a_json_that_is_not_a_result_stays_red(self):
+        self.assertEqual(budget.verdict(result(graded(True)), 137), (137, None))
+        self.assertEqual(budget.verdict([], 137), (137, None))
+
     def test_missing_json_keeps_the_exit_code(self):
         code, _, _ = run_main(budget, ["verdict", "--json", "/nonexistent/routing.json", "--exit-code", "1"])
         self.assertEqual(code, 1)

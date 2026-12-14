@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 import unittest
+from unittest import mock
 
 from helpers import SCRIPTS, FixtureRepo, load_script, run_main
 
@@ -349,6 +350,43 @@ class SelectTest(unittest.TestCase):
         self.repo.write("staged/routing/old/case.yaml", "stale\n")
         with self.assertRaises(SystemExit):
             run_main(gate, ["--root", str(self.root), "--select", "--all", "--into", "staged"])
+
+    def test_a_file_beside_case_yaml_selects_the_case(self):
+        self.repo.write("evals/routing/on-q/mocks/server/tools.json", "{}\n")
+        self.assertEqual(self.select(), ["on-q"])
+
+    def test_a_non_ascii_file_name_still_counts(self):
+        self.repo.write("plugins/q/commands/przegląd.md", "Review.\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_manifest_change_beyond_the_version_selects_the_plugin(self):
+        self.repo.write("plugins/q/.claude-plugin/plugin.json",
+                        json.dumps({"name": "q", "version": "0.1.0", "description": "New."}) + "\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_command_or_an_mcp_server_selects_the_plugin(self):
+        for rel in ("plugins/q/commands/go.md", "plugins/q/.mcp.json"):
+            self.repo.write(rel, "{}\n")
+            self.assertEqual(sorted(self.select()), ["on-both", "on-q"], rel)
+            (self.root / rel).unlink()
+
+    def test_a_tool_hook_that_can_fire_on_skill_runs_before_routing(self):
+        for group in ({"hooks": []}, {"matcher": "*", "hooks": []}, {"matcher": "Skill|Task", "hooks": []},
+                      {"matcher": "(", "hooks": []}):
+            self.repo.write("plugins/q/hooks/hooks.json", json.dumps({"hooks": {"PreToolUse": [group]}}))
+            self.assertTrue(gate.runs_code_before_routing(self.root, "q"), group)
+
+    def test_every_component_path_key_in_a_manifest_runs_before_routing(self):
+        for key in ("skills", "agents", "commands", "hooks", "mcpServers", "outputStyles", "lspServers"):
+            self.repo.write("plugins/q/.claude-plugin/plugin.json", json.dumps({"name": "q", key: "./x"}))
+            self.assertTrue(gate.runs_code_before_routing(self.root, "q"), key)
+
+    def test_an_unreadable_diff_selects_every_case(self):
+        real = gate.git
+        with mock.patch.object(gate, "git", lambda root, *args: None if args[0] == "diff" else real(root, *args)):
+            cases, reason = gate.select_cases(self.root, "HEAD")
+        self.assertEqual(len(cases), 3)
+        self.assertIn("cannot read the changes", reason)
 
     def test_all_selects_every_case(self):
         code, out, _ = run_main(gate, ["--root", str(self.root), "--select", "--all"])
