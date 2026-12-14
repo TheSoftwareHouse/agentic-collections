@@ -5,7 +5,7 @@ sidebar_position: 1
 description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL to collect a full-page screenshot, computed styles and an accessibility snapshot.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "34fe05de76e0da17f0141f4a05c97fb991f038f1bd80d4419b777565eab9446a"
+sources_hash: "bf044d6d9e54234c00fdbea161ccfe24e5a137539f6a186e909723e4afd63a33"
 ---
 
 # Capturing UI Evidence

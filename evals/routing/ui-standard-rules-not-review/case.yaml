@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: ui-standard-rules-not-review
+description: A question about the rules a UI verification verdict follows — tolerances, exact comparisons, the PASS gate — must load verifying-ui, the standard that holds them, and must not start the reviewing-ui pass or load the capturing-ui-evidence contract, because nothing is to be checked or captured.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    Before I start fixing the pricing card: in our UI verification against Figma, how far may spacing and dimensions be off, are colours and typography compared exactly, and what must hold before a verdict can be PASS?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: verifying-ui-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?verifying-ui"'
+    arm: with-only
+  - name: reviewing-ui-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-ui"'
+    min: 0
+    max: 0
+  - name: capturing-ui-evidence-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?capturing-ui-evidence"'
+    min: 0
+    max: 0
