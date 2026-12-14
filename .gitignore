@@ -3,6 +3,7 @@
 spec/
 specifications/
 evals/results/
+evals-ci/
 plugins/*/evals/results/
 __pycache__/
 

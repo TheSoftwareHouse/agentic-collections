@@ -11,6 +11,8 @@ the working tree. A branch that changes nothing routing reads needs no run.
                                                    (runs even when not required, e.g. on main after an upgrade)
     python3 scripts/run-routing-evals.py --check   exit 1 if a run is required and has not passed
     python3 scripts/run-routing-evals.py --waive   record a pass without running (the user's call)
+    python3 scripts/run-routing-evals.py --select [--base REV | --all] [--into DIR]
+                                                   print the cases a change can affect; CI runs only those
 
 `--run` bills the signed-in account: the whole suite costs about USD 2 to 3. Cases run
 once, as in CI (`--tag routing`, so quarantined cases are skipped). A later `--run` on the
@@ -21,6 +23,13 @@ a fingerprint of the frontmatter of every skill and agent and of every case file
 description or case change anywhere — on the branch, or arriving from main in a rebase or
 merge — voids it, while a change to a skill's body does not. The hook in
 .claude/hooks/require-change-review.py runs `--check` before `gh pr create`.
+
+`--select` is how CI keeps its bill down: a case can change only when the case itself
+changed or a plugin it loads changed what routing sees (see plugin_routing_changed), so
+CI runs those and nothing else, and the whole suite when the workflow or these scripts
+change. `--into DIR` copies them to the same paths under DIR for `claude plugin eval . --eval-dir DIR`;
+`--all` selects every case, for CI's scheduled run.
+The local `--run` stays the whole suite.
 
 It cannot catch a regression that comes from a new Claude Code or model version with no
 change in the repository, nor a case that fails only now and then.
@@ -33,6 +42,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,7 +101,7 @@ def read(root, rel):
 
 def routing_changes(root, base):
     """Paths whose routing text the working tree changes against base."""
-    changed = set((git(root, "diff", "--name-only", base, "--") or "").splitlines())
+    changed = set((git(root, "diff", "--name-only", "--no-renames", base, "--") or "").splitlines())
     changed |= set((git(root, "ls-files", "--others", "--exclude-standard") or "").splitlines())
     found = []
     for rel in sorted(changed):
@@ -126,6 +136,140 @@ def suite(root):
         if "routing" in tags:
             names.append(case_yaml.parent.name)
     return names, digest.hexdigest()
+
+
+# Files whose change makes CI run the whole suite: the workflow pins the Claude Code version
+# and the model, these scripts decide which cases run, and the budget script decides the result.
+WHOLE_SUITE = {".github/workflows/plugin-evals.yml", "scripts/run-routing-evals.py",
+               "scripts/check-eval-cases.py", "scripts/routing-eval-budget.py"}
+# Manifest keys that point Claude Code at components outside the default directories.
+COMPONENT_PATH_KEYS = {"skills", "agents", "commands", "hooks", "mcpServers", "outputStyles", "lspServers"}
+# Hook events that fire only after a tool ran or the turn ended, so never before the routing
+# decision. Any other event counts as early, except a tool hook whose matcher misses Skill.
+LATE_HOOK_EVENTS = {"PostToolUse", "PostToolUseFailure", "Stop", "SubagentStop", "SessionEnd",
+                    "PreCompact", "Notification"}
+TOOL_HOOK_EVENTS = {"PreToolUse", "PermissionRequest"}
+
+
+def json_or_none(text):
+    try:
+        return json.loads(text) if text else None
+    except ValueError:
+        return None
+
+
+def runs_code_before_routing(root, plugin):
+    """True when the plugin can bring anything from outside its default component paths into
+    a routing turn: a manifest that points at other paths, or a hook that fires on session
+    start, on the prompt, or on the Skill tool. Then any file in it may change routing."""
+    manifest = json_or_none(read(root, f"plugins/{plugin}/.claude-plugin/plugin.json"))
+    if isinstance(manifest, dict) and COMPONENT_PATH_KEYS & set(manifest):
+        return True
+    hooks = json_or_none(read(root, f"plugins/{plugin}/hooks/hooks.json"))
+    hooks = hooks.get("hooks", hooks) if isinstance(hooks, dict) else {}
+    for event, groups in (hooks.items() if isinstance(hooks, dict) else []):
+        if event in LATE_HOOK_EVENTS:
+            continue
+        if event not in TOOL_HOOK_EVENTS:
+            return True
+        for group in groups if isinstance(groups, list) else []:
+            matcher = group.get("matcher") if isinstance(group, dict) else None
+            try:
+                if not matcher or matcher == "*" or re.fullmatch(matcher, "Skill"):
+                    return True
+            except re.error:
+                return True
+    return False
+
+
+def plugin_routing_changed(root, base, rel):
+    """True when a changed file under plugins/<name>/ can change what the model routes on.
+
+    Routing sees a plugin's skill and agent frontmatter, its manifest, and anything that
+    runs or loads in the session (hooks, MCP servers, commands, settings). A skill's body
+    and its references, scripts and shared files load only after it fired; README.md,
+    CHANGELOG.md and behavioural suites never load. A manifest whose only change is its
+    version, as every release has, changes nothing either. None of these exemptions holds
+    for a plugin that runs code before routing (runs_code_before_routing)."""
+    parts = rel.split("/")
+    if is_component(rel):
+        return frontmatter(git(root, "show", f"{base}:{rel}")) != frontmatter(read(root, rel))
+    inside = parts[2:]
+    if inside == [".claude-plugin", "plugin.json"]:
+        def without_version(text):
+            data = json_or_none(text)
+            if isinstance(data, dict):
+                data.pop("version", None)
+                return data
+            return text
+        return without_version(git(root, "show", f"{base}:{rel}")) != without_version(read(root, rel))
+    if inside in (["README.md"], ["CHANGELOG.md"]) or inside[0] == "evals":
+        return False
+    if inside[0] == "shared" or (inside[0] == "skills" and len(inside) > 2) \
+            or (inside[0] == "agents" and not rel.endswith(".md")):
+        return runs_code_before_routing(root, parts[1])
+    return True
+
+
+def case_plugins(text):
+    """Names of the plugins a case.yaml loads, or None when it does not parse."""
+    try:
+        data, _ = cases_lib.parse_case(text)
+    except (cases_lib.ParseError, ValueError):
+        return None
+    entries = data.get("plugins") if isinstance(data.get("plugins"), list) else []
+    return {str(entry).rstrip("/").split("/")[-1] for entry in entries}
+
+
+def case_paths(root, cases):
+    """{case name: its case.yaml path relative to root}, wherever under evals/ it sits."""
+    wanted, found = set(cases), {}
+    for case_yaml in sorted((root / "evals").rglob("case.yaml")):
+        rel = case_yaml.relative_to(root).as_posix()
+        if is_case(rel) and case_yaml.parent.name in wanted:
+            found.setdefault(case_yaml.parent.name, rel)
+    return found
+
+
+def select_cases(root, base):
+    """(routing cases a change against base can affect, reason). A case can change only when
+    it changed itself or one of the plugins it loads changed what routing sees. base None
+    selects every case."""
+    cases, _ = suite(root)
+    if base is None:
+        return cases, f"running all {len(cases)} cases"
+    if git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}") is None:
+        return cases, f"cannot read the base {base}; running all {len(cases)} cases"
+    # --no-renames: a skill moved between plugins must count for the plugin it left too.
+    changed = set((git(root, "diff", "--name-only", "--no-renames", base, "--") or "").splitlines())
+    changed = sorted(changed | set((git(root, "ls-files", "--others", "--exclude-standard") or "").splitlines()))
+    whole = [rel for rel in changed if rel in WHOLE_SUITE]
+    if whole:
+        return cases, f"{whole[0]} changed; running all {len(cases)} cases"
+    plugins = {rel.split("/")[1] for rel in changed
+               if rel.startswith("plugins/") and len(rel.split("/")) > 2 and plugin_routing_changed(root, base, rel)}
+    paths = case_paths(root, cases)
+    selected = []
+    for case in cases:
+        rel = paths[case]
+        text = read(root, rel)
+        loads = case_plugins(text or "")
+        if git(root, "show", f"{base}:{rel}") != text or loads is None or loads & plugins:
+            selected.append(case)
+    why = f"plugins changing routing: {', '.join(sorted(plugins))}" if plugins else "no plugin changes routing"
+    return selected, f"{len(selected)} of {len(cases)} cases selected ({why})"
+
+
+def stage_cases(root, cases, into):
+    """Copy each case from evals/<path>/ to <into>/<path>/, the same depth, so its relative
+    plugin paths still resolve, for `claude plugin eval . --eval-dir <into>`. Refuses a
+    directory that already holds files, so a stale selection never runs."""
+    target = root / into
+    if target.exists() and any(target.iterdir()):
+        raise SystemExit(f"{into} is not empty; remove it or choose another directory.")
+    for case, rel in case_paths(root, cases).items():
+        source = (root / rel).parent
+        shutil.copytree(source, target / source.relative_to(root / "evals"))
 
 
 def marker_path(root):
@@ -207,6 +351,10 @@ def main(argv=None):
     mode.add_argument("--run", action="store_true", help="run the cases not yet passed (bills your account)")
     mode.add_argument("--check", action="store_true", help="exit 1 if a run is required and has not passed")
     mode.add_argument("--waive", action="store_true", help="record a pass without running the suite")
+    mode.add_argument("--select", action="store_true", help="print the routing cases a change can affect")
+    ap.add_argument("--base", help="with --select, the revision to compare with (default: merge base with origin/main)")
+    ap.add_argument("--into", type=Path, help="with --select, copy the selected cases to INTO/")
+    ap.add_argument("--all", action="store_true", help="with --select, select every case")
     ap.add_argument("--fresh", action="store_true", help="with --run, forget earlier passes and run every case")
     ap.add_argument("--root", type=Path, default=ROOT, help="repository root (default: this repository)")
     ap.add_argument("-j", "--concurrency", type=int, default=3, help="cases run at once (default 3)")
@@ -216,6 +364,19 @@ def main(argv=None):
     if args.fresh and not args.run:
         ap.error("--fresh only applies with --run")
     root = args.root
+    if (args.base or args.into or args.all) and not args.select:
+        ap.error("--base, --into and --all only apply with --select")
+
+    if args.select:
+        base = None if args.all else \
+            args.base or (git(root, "merge-base", "HEAD", "origin/main") or "").strip() or "origin/main"
+        selected, reason = select_cases(root, base)
+        print(reason, file=sys.stderr)
+        if args.into:
+            stage_cases(root, selected, args.into)
+        for case in selected:
+            print(case)
+        return 0
 
     base = (git(root, "merge-base", "HEAD", "origin/main") or "").strip()
     if not base:

@@ -8,7 +8,7 @@ honest. All three run from the repository root.
 | Check | Command | Cost | Runs in CI |
 | :-- | :-- | :-- | :-- |
 | Description lint | `python3 scripts/lint-descriptions.py` | free, under a second | every pull request |
-| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.02 to 0.04 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
+| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.02 to 0.04 per case, billed to your account | pull requests touching `plugins/` or `evals/`: only the cases the change can affect |
 | Case check | `python3 scripts/check-eval-cases.py` | free, under a second | every pull request |
 | Routing evals, locally | `python3 scripts/run-routing-evals.py --run` | the whole suite, about USD 2 to 3 (USD 2.10 for 89 cases in CI on 2026-12-09) | no; a hook requires it before `gh pr create` when the branch changes routing |
 
@@ -137,7 +137,8 @@ any skill or agent, or adds, changes or removes a case. Uncommitted files count.
 branch that changes only skill bodies, references, READMEs, changelogs or the website
 needs none.
 
-`--run` runs every non-quarantined routing case once, as CI does. A fix to a
+`--run` runs every non-quarantined routing case once; CI runs only the cases a pull
+request can affect ([In CI](#in-ci)). A fix to a
 description or a case changes what every case may route to, so the next `--run`
 runs the whole suite again. Only when nothing routing-relevant changed — a case that
 failed once and should simply be tried again — does `--run` re-run just the cases that
@@ -242,12 +243,39 @@ python3 -m unittest discover -s scripts/tests
 | Workflow | Trigger | Does |
 | :-- | :-- | :-- |
 | `.github/workflows/quality.yml` | every pull request, and pushes to `main` | runs the script unit tests, the lint and the case check with `--github`, `claude plugin validate` on the catalog and each plugin, and the project-context contract tests and init smoke test (`.claude/rules/project-context-contract.md`) |
-| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**`, `scripts/routing-eval-budget.py` or the workflow itself | checks the API account has budget, runs the suite command above under an 11-minute `timeout`, and decides the result with `scripts/routing-eval-budget.py`; uploads `evals/results/` as the `routing-eval-results` artifact |
+| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**`, the eval scripts or the workflow itself; weekly on `main` (Monday 06:00 UTC); by hand from the Actions tab | chooses the cases the change can affect, checks the API account has budget, runs the suite command above on those cases under an 11-minute `timeout` with `--max-cost-usd 8`, and decides the result with `scripts/routing-eval-budget.py`; uploads `evals/results/` as the `routing-eval-results` artifact |
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
 without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280;
 raise a pin only after running the suite locally on the new version.
+
+The account has a monthly budget, so a pull request runs only the cases it can
+affect. `python3 scripts/run-routing-evals.py --select` picks them, and the list is
+in the artifact as `selected-cases.txt`. A case can change only when:
+
+- the case itself was added or changed, or
+- a plugin it loads changed what the model routes on: a skill's or agent's
+  frontmatter, a skill or agent added, removed or moved to another plugin, the
+  manifest beyond its `version`, or anything else that loads into the session, such
+  as hooks or an MCP server.
+
+A skill's body, its `references/`, `scripts/` and other files, a plugin's `shared/`,
+`README.md`, `CHANGELOG.md` and behavioural `evals/` select nothing, because none of
+them is read before the routing decision. That exemption does not hold for a plugin
+whose manifest points at other component paths, or that has a hook firing before a
+tool runs, other than a `PreToolUse` hook whose matcher misses `Skill`: there any
+changed file counts. A change to the workflow or to `scripts/run-routing-evals.py`,
+`scripts/check-eval-cases.py` or `scripts/routing-eval-budget.py` runs every case.
+When nothing is selected, the job passes with a notice. Measured on the 31 paid runs
+between 2026-12-09 and 2026-12-12, the selection would have cost USD 45.48 instead of
+USD 92.62. Most of the rest came from branches that changed the workflow or the eval
+scripts, which take every case. Branches that changed only plugins would have spent 11
+to 49 percent of their full-suite cost, and a branch with no routing change nothing.
+
+What no pull request touches still drifts: a Claude Code built-in that changed
+server-side, or two pull requests that each passed against an older `main`. The
+weekly run on `main` takes every case, for about USD 3.
 
 An account with no money left is not a plugin regression either, so it does not turn
 the job red:
