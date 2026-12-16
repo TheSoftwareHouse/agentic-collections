@@ -1,6 +1,6 @@
 ---
 name: ui-reviewer
-description: Judges implemented UI against its Figma design from live capture artifacts — multimodal screenshot comparison plus computed styles and accessibility snapshot — and returns PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table and recommended fixes. Use after ui-capture-worker has produced the iteration artifacts, never before.
+description: Judges implemented UI against its Figma design from live capture artifacts — multimodal screenshot comparison plus computed styles, accessibility snapshot or view hierarchy — and returns PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table and recommended fixes. Use after ui-capture-worker has produced the iteration artifacts, never before.
 model: sonnet
 disallowedTools: Write, Edit
 skills:

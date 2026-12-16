@@ -40,12 +40,18 @@ Run every command from the repository root.
 0. **Directories.** Create `$ARTIFACT_DIR`, and keep the result bundle out of
    `specifications/**`: `RESULT="$(mktemp -d)/capture.xcresult"`. `xcodebuild`
    refuses a result bundle path that already exists, so make a new one for every run.
+   Shell variables do not survive between separate commands: run steps 3 and 4 in
+   the same command as this step, or write the literal paths into each command.
 1. **Figma reference first**, exactly as on the web: ensure the shared
    `figma-expected.png` through the Figma MCP before running anything. When the
    design draws each state as its own node, export `figma-expected-<state>.png` per
    state at the shared root, once, and reuse them.
-2. **Variant, when the caller pinned one.** Boot the device and wait
-   (`xcrun simctl boot <udid>`, then `xcrun simctl bootstatus <udid> -b`), set it
+2. **Start the device and wait for it:** `xcrun simctl bootstatus <udid> -b`. It boots
+   a shut-down device and returns once it is ready; on a shut-down device
+   `xcodebuild test` fails before the first test with "Application failed preflight
+   checks". Never `simctl boot` a device that may already be running — it exits with
+   an error.
+   **Variant, when the caller pinned one:** set it
    (`xcrun simctl ui <udid> appearance dark` or
    `xcrun simctl ui <udid> content_size <size>`), capture into the labeled sibling
    directory the caller named, and reset the device straight after

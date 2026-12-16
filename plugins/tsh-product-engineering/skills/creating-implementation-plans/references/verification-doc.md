@@ -146,14 +146,18 @@ A native iOS feature uses the same shape. Its Environment and two scenarios:
 
 - Project: `Orders.xcodeproj` · scheme `Orders` · UI test target `OrdersUITests`
 - Device: iPhone 17 Pro, iOS 26.2, UDID 097E12C2-0AB7-4038-9CEA-433B08842D39 (pinned)
-- Build and install: `xcodebuild -project Orders.xcodeproj -scheme Orders -destination 'platform=iOS Simulator,id=<udid>' build`,
-  then `xcrun simctl install <udid> <app path from -showBuildSettings>` · bundle id `com.example.orders`
+- Start the device: `xcrun simctl bootstatus 097E12C2-0AB7-4038-9CEA-433B08842D39 -b`
+- Build: `xcodebuild -project Orders.xcodeproj -scheme Orders -destination 'platform=iOS Simulator,id=097E12C2-0AB7-4038-9CEA-433B08842D39' build`
+- Install: `xcrun simctl install 097E12C2-0AB7-4038-9CEA-433B08842D39 ~/Library/Developer/Xcode/DerivedData/Orders-<hash>/Build/Products/Debug-iphonesimulator/Orders.app`
+  — the path is `TARGET_BUILD_DIR`/`WRAPPER_NAME` from the same command with
+  `-showBuildSettings -json` in place of `build`; write the resolved path here
+- Bundle id: `com.example.orders`
 
 ## Scenarios
 
 ### 1. [SIMULATOR] Empty state
 
-- `xcrun simctl launch --terminate-running-process <udid> com.example.orders -OrdersEmpty`
+- `xcrun simctl launch --terminate-running-process 097E12C2-0AB7-4038-9CEA-433B08842D39 com.example.orders -OrdersEmpty`
 - Expect: "No orders yet" and the add field, no list.
 
 ### 2. [XCUITEST] Adding an order from the empty state

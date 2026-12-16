@@ -48,7 +48,7 @@ Converting is its own change, never part of a feature.
 | --- | --- |
 | App | Always one per shipped app. Starts with feature folders inside the app target; once the app grows, features move into local packages and the target keeps little beyond the `@main` entry point, composition root and resources ([`swift-package-manager.md`](./swift-package-manager.md)) |
 | Unit test bundle | Always. Hosted by the app only when a test needs the app's runtime; otherwise package tests run without a host |
-| UI test bundle | When the project has UI tests |
+| UI test bundle | When the project has UI tests, or a workflow verifies its screens through them. A testable in the shared scheme's Test action, or `xcodebuild test` refuses to run it; adding one is in `implementing-ios`'s UI tests reference |
 | Extensions (widgets, share, notification service…) | One target per extension, sharing code through packages, never through file membership in two targets |
 
 A source file that is a member of two targets compiles twice and drifts silently.

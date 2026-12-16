@@ -22,9 +22,14 @@ design from existing code. A React Native screen needs neither; see step 4.
 
 Tell the target apart in this order. A React Native screen is one in an app whose
 `package.json` depends on `react-native`, Expo included — even when the repository
-also has an `ios/` Xcode project, which React Native generates. A native iOS app is an
-Xcode project with no such dependency. Anything else rendered in a browser is a web
-app.
+also has an `ios/` Xcode project, which React Native generates. A Flutter app (a
+`pubspec.yaml` with an `ios/Runner` project) is treated the same way: no stack skills,
+no browser or Simulator check, design fidelity reported as not verified. An app whose
+`package.json` depends on `@capacitor/core` (Ionic included) renders a web app inside
+an iOS shell: its screens are web UI, verified in the browser like any web app. A
+native iOS app is an Xcode project whose app target is built from Swift or
+Objective-C source with SwiftUI or UIKit, and none of the above. Anything else
+rendered in a browser is a web app.
 
 ## The design-first gate
 
@@ -132,10 +137,10 @@ screen, which the gate cannot capture. When the delegation states that the orche
 steps 4–5 and the Simulator comparison entirely: implement from the design you fetched in step 2, run the task's
 Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes
 for your delegated scope — and hand back. All rendered-result
-verification belongs to the gate — Playwright-CLI capture compared against the
-Figma design — and its verdict is authoritative. Do not run your own browser
-comparison there, and state in your report that verification is deferred to the
-gate.
+verification belongs to the gate — its capture (the Playwright CLI, or the
+Simulator capture test) compared against the Figma design — and its verdict is
+authoritative. Do not run your own browser or Simulator comparison there, and state
+in your report that verification is deferred to the gate.
 
 When the delegation carries a UI verification report with differences to fix, you
 are in fix-application mode: fix **ALL** listed differences in one pass using the
@@ -164,8 +169,8 @@ state names. Write or extend that class so that, for every named state, it:
 
 Give the screen's elements accessibility identifiers, so the hierarchy names them.
 When `tsh-stack-ios` is installed, `implementing-ios` carries the UI-test conventions
-to follow. Run the capture test once — `xcodebuild test … -only-testing:<UITestTarget>/<CaptureClass>`
-— and report that it passed, but never judge its screenshots: that is the gate's
+to follow. Run the capture test once — `xcrun simctl bootstatus <udid> -b` first,
+then `xcodebuild test … -only-testing:<UITestTarget>/<CaptureClass>` — and report that it passed, but never judge its screenshots: that is the gate's
 job. A state you cannot reach without product code the task does not cover is a
 blocker to report, never a state to skip.
 

@@ -5,7 +5,7 @@ sidebar_position: 7
 description: Runs one UI verification pass against Figma by delegating fresh capture to ui-capture-worker, with the Playwright CLI for a web app or an XCUITest capture test on the iOS Simulator for a native iOS app, and the design comparison to ui-reviewer, returning PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/
-sources_hash: "f7b7eb408e946245c03d46a7d203c832f13bb624504788c29966fba45e418e03"
+sources_hash: "adae6a04616310c41d5190695f390413c241de39647e8e3ce9e910e55ad6ffae"
 ---
 
 # Reviewing UI

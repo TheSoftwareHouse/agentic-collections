@@ -5,7 +5,7 @@ sidebar_position: 1
 description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a native iOS app, running the project's XCUITest capture test on the iOS Simulator and exporting its screenshots and view hierarchies.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "fa63aaad5cefac3f5b90eb6e5664cc35d420cc151a4991c23e6221f1657260d7"
+sources_hash: "c2fb4cceb882f868e358b0225f5e20c9490fd939c83fc37dadefacad13fb6e5f"
 ---
 
 # Capturing UI Evidence
@@ -58,7 +58,7 @@ Non-zero exit from `open` or `goto`, a login redirect, unexpected content or a m
 The reference `simulator-capture.md` applies when the item is a screen of a native iOS app. The evidence comes from the project's own UI test target, run on the iOS Simulator: a capture test, which `ui-engineer` owns and the capture worker never writes or edits, brings the app to each state the design defines and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. The delegation names the project or workspace, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names; a missing input is a blocker.
 
 1. **Ensure the Figma reference first**, as on the web. When the design draws each state as its own node, `figma-expected-<state>.png` is exported per state at the shared root.
-2. **Set a pinned variant**, dark appearance or a text size, with `xcrun simctl ui`, capture into the labeled sibling directory, and reset the device straight after, because both settings persist.
+2. **Start the device and wait for it** with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` fails on a Simulator that is not running. **Set a pinned variant**, dark appearance or a text size, with `xcrun simctl ui`, capture into the labeled sibling directory, and reset the device straight after, because both settings persist.
 3. **Run the capture test** with `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -only-testing:<UITestTarget>/<CaptureClass>` and a new result bundle outside `specifications/**`. A non-zero exit is escalated with the failing test and its message.
 4. **Export the attachments** with `xcrun xcresulttool export attachments` and name them `actual-<state>.png` and `hierarchy-<state>.txt` from the names listed in `manifest.json`.
 5. **Write `device.json`**: device, UDID, runtime, point size, scale, appearance, content size and the states captured.

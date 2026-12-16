@@ -38,7 +38,8 @@ alone reaches nobody.
   writes those UI tests.
 - **A React Native app is never taken for a native iOS one**, even with the `ios/`
   Xcode project React Native generates: a `package.json` that depends on
-  `react-native` keeps it on the React Native path 0.12.4 added.
+  `react-native` keeps it on the React Native path 0.12.4 added. A Flutter app is
+  closed the same way, and a Capacitor or Ionic app is verified as the web UI it is.
 
 ### Fixed
 
@@ -48,9 +49,9 @@ alone reaches nobody.
   repository without loading any skill, and once loaded the stack skill instead of the
   orchestrator. It now says to load it before exploring the codebase when the change
   clearly spans layers or files. Measured on Sonnet with the routing cases:
-  `frontend-feature-orchestrated` went from 3 of 6 to 6 of 6, and
-  `ios-feature-orchestrated`, alongside `tsh-stack-ios`, from 8 of 12 to 6 of 6. A
-  one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
+  `frontend-feature-orchestrated` went from 5 of 6 to 12 of 12 and leaves quarantine,
+  and `ios-feature-orchestrated`, alongside `tsh-stack-ios`, from 8 of 12 to 12 of 12.
+  A one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
   orchestrator out, 6 of 6; an unconditional "load it first" took it to 2 of 6.
 
 ## [0.12.4] - 2026-12-10

@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Conventions for any change to native iOS app code in Swift, SwiftUI-first, from where state lives to networking, persistence and UIKit interop.
 sources:
   - plugins/tsh-stack-ios/skills/implementing-ios/
-sources_hash: "ba3d6742b8dc545b1179d89087ff6479becdd39bacaa24d4965ea7df07a1f10c"
+sources_hash: "9d994452a188a3544dafe62ea4b8e8024d51dba52559f80ae6583a1839bd0e10"
 ---
 
 # Implementing iOS
@@ -30,7 +30,7 @@ Local conventions outrank the skill: an existing app keeps its architecture (TCA
 | **Concurrency** | Main-actor default isolation, `@concurrent` for heavy work, actors for shared state, task lifetime tied to `.task`, no `DispatchQueue` or completion handlers in new code, and `Sendable` escape hatches only with a stated proof |
 | **Networking and storage** | A `URLSession` API client with `nonisolated` DTOs and typed errors, which maps a cancelled request to `CancellationError` so no cancelled load shows as a failure; SwiftData behind a store service for structured data, `UserDefaults` for small preferences, the Keychain for every secret |
 | **UI basics** | String Catalogs, asset catalog colours, Dynamic Type, VoiceOver labels on icon-only controls and grouped elements, and a `#Preview` per state |
-| **UI tests** | `XCUIApplication` tests in a UI testing bundle, kept few: launch arguments read once at the composition root inside `#if DEBUG` swap in fake services so each state is reached deterministically, never through a live backend; namespaced accessibility identifiers; `waitForExistence(timeout:)`, never `sleep`; a screenshot and the view hierarchy (`app.debugDescription`) attached with `.keepAlways` at every checked step; capture tests, one per design state, for a workflow's UI verification gate; and the `xcodebuild test` and `xcresulttool export attachments` commands that run them and export the evidence |
+| **UI tests** | `XCUIApplication` tests in a UI testing bundle, kept few, the bundle a testable in the shared scheme's Test action or `xcodebuild test` refuses to run it: launch arguments read once at the composition root inside `#if DEBUG` swap in fake services so each state is reached deterministically, never through a live backend; namespaced accessibility identifiers; `waitForExistence(timeout:)`, never `sleep`; a screenshot and the view hierarchy (`app.debugDescription`) attached with `.keepAlways` at every checked step; capture tests, one per design state, for a workflow's UI verification gate; and the `simctl bootstatus`, `xcodebuild test` and `xcresulttool export attachments` commands that run them and export the evidence |
 | **UIKit interop** | `UIHostingController` and `UIHostingConfiguration` for SwiftUI inside UIKit, representables for UIKit inside SwiftUI, and working inside a UIKit app |
 
 ## How it works

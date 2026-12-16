@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Sets up and maintains the build side of an iOS app, from the Xcode project and Swift 6 concurrency settings to Swift Package Manager and xcodebuild in CI.
 sources:
   - plugins/tsh-stack-ios/skills/configuring-xcode-for-ios/
-sources_hash: "b51013efaefdb055e6664a38f65d86ad2fc17f9f988a26238ba6bebaf8f760a4"
+sources_hash: "8489e16b13d49b65050da6cfdc28094e54221959ba98e0e05344cbede704f042"
 ---
 
 # Configuring Xcode for iOS

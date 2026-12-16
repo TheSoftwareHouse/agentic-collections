@@ -53,17 +53,20 @@ exactly what is missing; never improvise scenarios or guess a URL.
 - **E2E suite scenarios**: run the stated command verbatim and record its pass/fail
   output.
 - **XCUITest scenarios** (native iOS, anything that taps, types or scrolls): run the
-  stated test verbatim with a fresh result bundle outside `specifications/**` —
+  stated test verbatim, after `xcrun simctl bootstatus <udid> -b` (which starts the
+  device and waits for it), with a fresh result bundle outside `specifications/**` —
   `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -resultBundlePath "$(mktemp -d)/run.xcresult" -only-testing:<target>/<class>/<method>` —
   then export its attachments into `specifications/<task-id>/verification-evidence/`
   (`xcrun xcresulttool export attachments --path <bundle> --output-path <dir>`; the
-  attachment names are in `manifest.json`). **Read and examine every screenshot** the
+  attachment names are in `manifest.json`; `xcodebuild` prints the bundle's path, so
+  reuse that literal path — shell variables do not survive between commands). **Read and examine every screenshot** the
   test attached against the scenario's expected result. A scenario passes only when
   the test passed and its screenshots show the expected result: a green test whose
   screenshots you have not examined is unverified, and a test the document names
   that is missing from the target is a blocker, never a scenario to skip.
-- **Simulator scenarios** (native iOS, a state reached without interaction): build
-  and install as the document's Environment says, launch with
+- **Simulator scenarios** (native iOS, a state reached without interaction): start
+  the device with `xcrun simctl bootstatus <udid> -b`, build and install as the
+  document's Environment says, launch with
   `xcrun simctl launch --terminate-running-process <udid> <bundle-id> <args>` or open
   `xcrun simctl openurl <udid> <url>`, save
   `xcrun simctl io <udid> screenshot <path>.png` into the evidence directory, and

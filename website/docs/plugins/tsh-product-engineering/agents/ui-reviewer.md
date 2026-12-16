@@ -5,7 +5,7 @@ sidebar_position: 6
 description: Judges implemented UI against its Figma design from live capture artifacts and returns PASS, FAIL or VERIFICATION NOT RUN with a complete difference table and recommended fixes.
 sources:
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
-sources_hash: "5c4b983474753fc9100d57f6451e39d860ecc711ea57ddc35b62ae2cd53fd8ef"
+sources_hash: "959540f307a5869e0d59daa58d7b3de8ec28aebceba2ca88731f409fdc333df8"
 ---
 
 # UI Reviewer

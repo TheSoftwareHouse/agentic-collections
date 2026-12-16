@@ -23,11 +23,13 @@ gate and every rule below apply unchanged; where a rule names the browser, the U
 the web artifacts, the iOS counterpart is the one in
 [Native iOS items](#native-ios-items).
 
-**A React Native screen is outside this gate** — a screen of an app whose
-`package.json` depends on `react-native`, Expo included, even when it also builds for
-the web or has an `ios/` Xcode project, which never makes it a native iOS app. It renders on a device, not in the browser the capture worker drives, and a web build of it is not what ships. Delegate
+**A React Native or Flutter screen is outside this gate** — a screen of an app whose
+`package.json` depends on `react-native`, Expo included, or a Flutter app with its
+`pubspec.yaml`, even when it also builds for the web or has an `ios/` Xcode project,
+which never makes it a native iOS app. A Capacitor or Ionic app is a web app in an
+iOS shell: its screens go through the gate as web UI. It renders on a device, not in the browser the capture worker drives, and a web build of it is not what ships. Delegate
 the task to `ui-engineer` as usual — it still reads the design first — then close
-the item as **VERIFICATION NOT RUN (React Native screen)**: tell the user which
+the item as **VERIFICATION NOT RUN (React Native screen)**, or `(Flutter screen)`: tell the user which
 screens and states need checking on an iOS simulator and an Android emulator, and
 continue only once they acknowledge it, as for an escalation. Never run the browser
 capture against it.
@@ -94,7 +96,9 @@ Pin these instead of the Playwright CLI check, the dev server URL and the locale
   that blocker surface first inside a subagent.
 - **The project or workspace, the scheme and the UI test target**, from the plan's
   Technical Context, confirmed by the user. No UI test target yet → the first iOS UI
-  task adds one; say so in that delegation.
+  task adds one, as a testable in the shared scheme's Test action (`implementing-ios`
+  in `tsh-stack-ios` carries how); say so in that delegation. A `project.pbxproj`
+  that only Xcode should edit makes this a question for the user before the loop.
 - **The Simulator device, by UDID**, whose point width matches the Figma frame's
   width (402 points is an iPhone 17 Pro, for example). None matches → ask the user
   which device to use and record the answer in the plan.
@@ -109,8 +113,11 @@ Pin these instead of the Playwright CLI check, the dev server URL and the locale
 Each capture delegation carries those pinned values in place of the URL, and each
 reviewer delegation names the project, scheme and device in place of the dev server
 URL. The browser-session reuse below does not apply; resuming the capture worker
-does. A capture test that fails or misses a state is a capture blocker: route it to
-`ui-engineer` as a fix to the test, not to the screen, and do not count the iteration.
+does. A capture test that fails or misses a state is a capture blocker, not an
+iteration: route it to `ui-engineer` with the failing state and the test's failure
+output, to fix whatever stops the state being reached — the test or the screen —
+never by loosening the test's check that the state was reached. Two such rounds on
+one item without a complete capture → ask the user, as on any blocker.
 
 ## The loop, per item — never batch items
 
@@ -241,7 +248,7 @@ user, rerun capture with the same pinned URL, and re-verify:
   item at `VERIFICATION NOT RUN` and resolve with the user.
 - An item may become `ESCALATED` from a blocker only when the user explicitly
   acknowledges it as unresolved.
-- **A React Native screen** is the one blocker with no rerun: it closes on the
+- **A React Native or Flutter screen** is the one blocker with no rerun: it closes on the
   user's acknowledgement, as the opening of this file says.
 - **Every iteration directory ends with a report, or an explanation.** When a
   capture round is superseded before any reviewer saw it, write a one-line

@@ -53,14 +53,16 @@ owns iteration budgets and escalation; this skill is the single pass it repeats.
    `specifications/<page-slug>/…` without a task id) and the next
    `iteration-<N>/` directory.
 2. **Delegate capture.** One self-contained `ui-capture-worker` delegation: the
-   pinned full URL, the Figma URL, the shared root and `figma-expected.png` path,
+   pinned full URL — on a native iOS app, the project or workspace, scheme, UI test
+   target, capture test class, state names and device UDID in its place — the Figma URL, the shared root and `figma-expected.png` path,
    the iteration directory, and any prepared auth inputs (`.env` contract or
    storage-state path). Require its structured capture summary back.
 3. **Gate on artifacts.** Confirm all three ACTUAL files — on a native iOS app, the
    per-state pair for every state plus `device.json` — exist in the iteration
    directory and the shared `figma-expected.png` exists. Capture blocked → step 5.
 4. **Delegate judgment.** One `ui-reviewer` delegation: the Figma URL, the same
-   pinned URL unchanged, the component name, and the exact artifact directory.
+   pinned URL unchanged — on a native iOS app, the project, scheme and device — the
+   component name, and the exact artifact directory.
    Demand the full report contract. Save the report as `report.md` in the iteration
    directory and relay the verdict, the complete difference table, and recommended
    fixes to the caller or user.

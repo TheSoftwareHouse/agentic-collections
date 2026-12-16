@@ -14,7 +14,7 @@ describes.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.1.0] - 2026-11-20
+## [0.1.0] - 2026-12-16
 
 Initial release: native iOS apps in Swift, SwiftUI-first, written against Xcode 27.2,
 Swift 6.4 and the iOS 27.2 SDK.

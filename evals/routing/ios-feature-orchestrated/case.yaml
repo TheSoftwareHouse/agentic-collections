@@ -6,10 +6,11 @@ description: A multi-file feature in a SwiftUI app must route to orchestrating-f
 # Quarantined on 2026-11-23 at 2 of 6. The failing runs searched the empty sandbox
 # before any Skill call, with or without tsh-stack-ios in the session: the
 # orchestrator's description said "before the first file is edited", which left
-# reading the code first open. Lifted after it was changed to "load it first,
-# before exploring the codebase or editing any file" in tsh-product-engineering 0.13.0.
-# Measured on claude-sonnet-5-5, Claude Code 2.1.323: before, 6 of 6 and 2 of 6 in two
-# series (6 of 12 without tsh-stack-ios); after, 24 of 24.
+# reading the code first open. Lifted after tsh-product-engineering 0.13.0 told it to
+# load "before exploring the codebase when the change clearly spans layers or files".
+# Measured on claude-sonnet-5-5: before, 6 of 6 and 2 of 6 in two series (6 of 12
+# without tsh-stack-ios), Claude Code 2.1.323; after, 12 of 12 in two series of 6,
+# Claude Code 2.1.348, 2026-12-16.
 tags: [routing, cross-plugin]
 plugins: ["../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-ios"]
 runs: 1

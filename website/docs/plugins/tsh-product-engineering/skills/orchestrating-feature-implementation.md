@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements a feature, ticket or plan end to end from the main conversation by delegating each plan task to implementer subagents and closing with parallel code review and functional verification.
 sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/
-sources_hash: "abb30a386b9164aa50457852ec4db0def9b3e841f96b45833fafdf905fd085f1"
+sources_hash: "51ad62c7f6b2cc316f862cbfae3aa9f1b836cfeb1da92d5b8b1d3dac1d1482ac"
 ---
 
 # Orchestrating Feature Implementation
@@ -55,7 +55,7 @@ Use it for any feature request or multi-file change, before the first file is ed
 4. **Collect pinned inputs up front.** For UI work or browser, API or Simulator verification scenarios: the exact full dev server URL (for a native iOS app, the project, scheme, UI test target and Simulator device), confirmed by the user and never inferred, and every design URL.
 5. **Execute.** Walk the plan in order; launch parallel groups in one message. Each delegation names the skills the plan's Technical Context names for that task, such as the database engine's skills for a schema change, for the implementer to load before writing code.
 6. **Record and gate.** Read each report, confirm the Definition of Done commands ran, tick the plan's boxes, update the todo, and run the phase's `Verification:` line when its last task completes.
-7. **Run the UI verification gate** after each Figma-backed UI task in a web app or a native iOS app, following the gate reference. A native iOS item runs the same loop on Simulator capture. A React Native screen closes as `VERIFICATION NOT RUN` once the user acknowledges it.
+7. **Run the UI verification gate** after each Figma-backed UI task in a web app or a native iOS app, following the gate reference. A native iOS item runs the same loop on Simulator capture. A React Native or Flutter screen closes as `VERIFICATION NOT RUN` once the user acknowledges it.
 8. **Execute the final verification phase.** Launch `code-reviewer` and `feature-verifier` concurrently. The reviewer's delegation states verbatim that functional and E2E verification runs in the parallel verifier. A legacy plan without this phase gets a single full-scope `code-reviewer` instead.
 9. **Route the findings.** Each actionable finding goes back to the implementer that owns it as a scoped follow-up, with only scoped re-checks. A fix that changes rendered UI on a Figma-backed screen reopens that item's gate.
 10. **Close.** Report what shipped, the UI Verification Summary, verification results, the review outcome, and anything recorded in the plan as deviation or follow-up.
@@ -65,12 +65,12 @@ Use it for any feature request or multi-file change, before the first file is ed
 The reference `ui-verification-gate.md` is loaded before the first UI delegation and again before closing any UI item. It defines:
 
 - **Inputs pinned before iteration 1:** Playwright CLI availability, the exact full dev server URL, the Figma URL or node, the locale, language and text direction the design represents, authentication prepared before the first capture, and the shared verification root `specifications/<task-id>/ui-verification/`. URL, locale, auth and visible design-versus-ticket conflicts go to the user in one question round.
-- **Native iOS items:** in place of the Playwright CLI, the URL and the locale, Xcode is checked once (`xcodebuild -version`, `xcrun simctl list devices available`), and the gate pins the project or workspace, the scheme and the UI test target, a Simulator device by UDID whose point width matches the Figma frame, and per item the capture test class and the state names. A dark-appearance or text-size variant is its own labeled item. Every state needs an `actual-<state>.png` and a `hierarchy-<state>.txt`, and `device.json` must name the pinned device, before the reviewer runs. A capture test that fails or misses a state is a capture blocker, routed to `ui-engineer` as a fix to the test, and does not count as an iteration.
+- **Native iOS items:** in place of the Playwright CLI, the URL and the locale, Xcode is checked once (`xcodebuild -version`, `xcrun simctl list devices available`), and the gate pins the project or workspace, the scheme and the UI test target, a Simulator device by UDID whose point width matches the Figma frame, and per item the capture test class and the state names. A dark-appearance or text-size variant is its own labeled item. Every state needs an `actual-<state>.png` and a `hierarchy-<state>.txt`, and `device.json` must name the pinned device, before the reviewer runs. A capture test that fails or misses a state is a capture blocker, not an iteration: it goes to `ui-engineer` to fix the test or the screen, whichever stops the state being reached, and after two such rounds the user is asked. With no UI test target yet, the first iOS UI task adds one to the shared scheme's Test action. A Flutter screen closes like a React Native one, and a Capacitor or Ionic app is web UI.
 - **The loop:** per item, never batched. Fix all differences from the latest report, run one pass as `reviewing-ui` defines it (fresh capture, then a fresh judgment), and stop on PASS. A FAIL continues the loop. `VERIFICATION NOT RUN` is a blocker that consumes no iteration budget.
 - **Reuse rules:** the named browser session survives the loop (on a native iOS item there is none), and resuming the previous capture worker (SendMessage) is preferred for the next iteration, while the reviewer is always fresh.
 - **Hard rules:** the orchestrator saves every reviewer report to `iteration-<N>/report.md` itself, rejects a report that breaks the contract, and treats a FAIL with nothing to fix as `VERIFICATION NOT RUN`. A type check, build, unit test or code review never closes a UI item.
 - **Escalation after 5 FAIL iterations:** a structured summary and a user choice between continuing with an extra iteration count, accepting the item as `ESCALATED`, or a custom instruction.
-- **Closing:** every item ends PASSED, user-acknowledged ESCALATED, or, for a React Native screen, user-acknowledged VERIFICATION NOT RUN before the final verification phase, and a UI Verification Summary is reported separately from code review.
+- **Closing:** every item ends PASSED, user-acknowledged ESCALATED, or, for a React Native or Flutter screen, user-acknowledged VERIFICATION NOT RUN before the final verification phase, and a UI Verification Summary is reported separately from code review.
 
 ## Reference Loading
 
