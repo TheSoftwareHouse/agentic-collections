@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "ad5a53e85ca2388f3ec8e4896e7026c7f37bf47114bfc179e1258b271966b574"
+sources_hash: "5532907b947e1c54839371d0440577881a6c0bd80277f3f396a87a23e8c3d76e"
 ---
 
 # Feature implementation
@@ -73,20 +73,20 @@ The plan is saved at `specifications/<task-id>/<task-name>.plan.md`, where `<tas
 
 No implementation code goes into the plan — type definitions, signatures and API shapes may pin a contract. There are no approval tables or status fields: the user approves by reading the plan and saying so.
 
-At planning time the skill also drafts the **verification document**, `specifications/<task-id>/<task-name>.verification.md`, and asks the user which functional checks it should include — browser walkthrough, API calls, database state, log checks, data seeding. A project with a committed E2E suite lists running it as scenario zero.
+At planning time the skill also drafts the **verification document**, `specifications/<task-id>/<task-name>.verification.md`, and asks the user which functional checks it should include — browser walkthrough, API calls, database state, log checks, data seeding; for a native iOS app, UI test runs and Simulator screens. On a native iOS app every scenario that taps, types or scrolls becomes an `[XCUITEST]` scenario, and the plan gets a task before the final phase that writes those UI tests; a state reached without interaction is a `[SIMULATOR]` scenario. A project with a committed E2E suite lists running it as scenario zero.
 
 ### 2. Get the go-ahead
 
 For a plan created or changed in this session, the orchestrator asks the user to read it, through the AskUserQuestion tool ("Execute the plan" / "Wait — I want changes"), never as a prose question at the end of a turn. The user's word is the gate.
 
-The orchestrator then creates one todo per plan task, final verification tasks included. If any task is UI work, or the verification document names a browser or API scenario, it collects the **pinned inputs** up front: the exact full dev server URL (for a native iOS app, the Xcode scheme and Simulator device), confirmed by the user — never inferred from config, processes or port scans — and every design URL. A Figma-backed UI task without a design URL gets one from the user, recorded in the plan, before the first delegation.
+The orchestrator then creates one todo per plan task, final verification tasks included. If any task is UI work, or the verification document names a browser, API or Simulator scenario, it collects the **pinned inputs** up front: the exact full dev server URL (for a native iOS app, the project, scheme, UI test target and Simulator device), confirmed by the user — never inferred from config, processes or port scans — and every design URL. A Figma-backed UI task without a design URL gets one from the user, recorded in the plan, before the first delegation.
 
 ### 3. Delegate the tasks
 
 The orchestrator walks the plan in order. A parallel group's subagents are launched in a single message; everything else runs one task at a time. Each delegation is self-contained: the plan path, the task IDs, the instruction to read the plan's Technical Context first, the skills the Technical Context names for that task (the database engine's skills for a schema change, for example), the expected report shape, and the pinned inputs.
 
 - [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) loads the skills the Technical Context or its delegation names for its tasks — and, for a schema change neither names skills for, the database engine's skills that are installed — implements the task as written, runs its Definition of Done commands verbatim — never widened to directory- or project-wide suites — and ticks the plan's checkboxes for its own scope only. A fix for a reported failure follows [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code). It never discards pre-existing uncommitted changes and never runs `git bisect`; it reports the last good and first bad commit for the main conversation instead.
-- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP before writing markup, implements it, and runs the Definition of Done commands. When the delegation says the UI verification gate runs after the task, it leaves all rendered-result checking to the gate. In a native iOS app, where the browser gate cannot run, it compares iOS Simulator screenshots against the design itself, and that report closes the item.
+- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP before writing markup, implements it, and runs the Definition of Done commands. When the delegation says the UI verification gate runs after the task, it leaves all rendered-result checking to the gate; on a native iOS screen it also writes the capture test the gate runs, in the project's UI test target.
 
 Both stop and report a missing input instead of guessing it. `software-engineer` also stops and reports, instead of improvising, when a task's Stop Rule fires or an expected seam is not there.
 
@@ -100,14 +100,14 @@ A material deviation from the plan stops the flow: the orchestrator updates the 
 
 ### 5. Close each UI item through the gate
 
-Every Figma-backed UI task in a web app goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. The details are on the [UI verification](./ui-verification) page. A native iOS app has no browser for the gate: its item closes on `ui-engineer`'s own iOS Simulator comparison, and a remaining difference or unverified state goes to the user.
+Every Figma-backed UI task in a web app or a native iOS app goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. The details are on the [UI verification](./ui-verification) page. A native iOS item runs the same loop, with capture on the iOS Simulator from the screen's capture test.
 
 ### 6. Run the final verification phase
 
 The orchestrator delegates both tasks at once — in a single message, or as immediately consecutive background delegations:
 
 - [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) gets the plan path, the full list of changed files and the sentence assigning functional and E2E verification to the parallel verifier. It runs static checks, unit and integration suites and the build itself — an implementation report is a claim, not evidence — and applies [`reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code): plan comparison, coverage per test layer, high-risk anti-patterns, the security baseline, scalability, and any stack skill installed in the session. It returns a verdict, findings ordered blocker / major / minor, the checks it executed, a coverage assessment and what passed.
-- [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) gets the verification document and the pinned inputs, and executes the scenarios against the running application in order: E2E suite runs, browser walkthroughs driven with the Playwright CLI and screenshots it examines, real API calls, database and log checks. It returns pass or fail per scenario with evidence.
+- [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) gets the verification document and the pinned inputs, and executes the scenarios against the running application in order: E2E suite runs, browser walkthroughs driven with the Playwright CLI and screenshots it examines, or on a native iOS app UI test runs and `xcrun simctl` screens whose screenshots it examines, real API calls, database and log checks. It returns pass or fail per scenario with evidence.
 
 A legacy plan without a final verification phase gets a single full-scope `code-reviewer` delegation instead.
 
@@ -145,6 +145,6 @@ No check runs twice, and nothing re-reviews or re-verifies after the final phase
 | Plan, with ticked checkboxes | `specifications/<task-id>/<task-name>.plan.md` |
 | Verification document | `specifications/<task-id>/<task-name>.verification.md` |
 | UI verification evidence and reports | `specifications/<task-id>/ui-verification/` |
-| Screenshots from browser scenarios | `specifications/<task-id>/verification-evidence/` |
+| Screenshots from browser, UI test and Simulator scenarios | `specifications/<task-id>/verification-evidence/` |
 
 The plan is meant to be committed: a plan kept outside the repository cannot be reviewed in a pull request or read by an implementer subagent.

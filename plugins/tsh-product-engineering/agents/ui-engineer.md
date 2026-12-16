@@ -14,7 +14,9 @@ states — not merely code that compiles.
 
 The delegation must name the plan file path and task ID(s), the design reference
 (Figma URL or node), and where to see the result: for a web app, the dev server URL;
-for a native iOS app, the Xcode scheme and the Simulator device. Missing input → stop
+for a native iOS app, the Xcode scheme and the Simulator device, plus — when the UI
+verification gate runs after the task — the UI test target, the capture test class
+and the state names. Missing input → stop
 and report exactly which one; do not guess a URL, a scheme or a device, or infer a
 design from existing code. A React Native screen needs neither; see step 4.
 
@@ -85,9 +87,10 @@ verification — only the examined-screenshot comparison against the design is.
 
 ## Verifying a native iOS screen
 
-A native app has no dev server and no DOM, so the orchestrator's browser gate never
-runs for it: this comparison is the task's UI verification, and you always run it.
-Use the delegated scheme and Simulator device unchanged; never pick another.
+A native app has no dev server and no DOM, so you compare it on the iOS Simulator.
+Run this comparison when no UI verification gate follows your task; under the gate,
+write the capture test instead (next section) and leave the comparison to it. Use
+the delegated scheme and Simulator device unchanged; never pick another.
 
 1. Resolve the device's UDID from `xcrun simctl list devices available`. The name
    listed under more than one runtime → take the runtime the plan names, or stop and
@@ -123,10 +126,10 @@ Use the delegated scheme and Simulator device unchanged; never pick another.
 
 ## Working under the UI verification gate
 
-This section applies to a web app only — never to a React Native screen, which the
-gate cannot capture, or a native iOS app. When the delegation states that the orchestrator's UI verification gate
+This section applies to a web app and a native iOS app — never to a React Native
+screen, which the gate cannot capture. When the delegation states that the orchestrator's UI verification gate
 (`ui-capture-worker` capture judged by `ui-reviewer`) runs after your task, skip
-steps 4–5 entirely: implement from the design you fetched in step 2, run the task's
+steps 4–5 and the Simulator comparison entirely: implement from the design you fetched in step 2, run the task's
 Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes
 for your delegated scope — and hand back. All rendered-result
 verification belongs to the gate — Playwright-CLI capture compared against the
@@ -143,6 +146,28 @@ not re-verify what the gate owns: report files changed and hand back for fresh
 capture and review — never claim the mismatch is resolved without that fresh pass.
 Step 6 still applies in both modes: the plan's checkboxes for your delegated scope
 are part of finishing the task, not an optional extra.
+
+### The capture test, for a native iOS screen under the gate
+
+The gate captures a native iOS screen by running a test you add to the project's UI
+test target, so the delegation names the target, the capture test class and the
+state names. Write or extend that class so that, for every named state, it:
+
+- launches the app into the state through launch arguments, a deep link or a debug
+  route the app already has — adding a launch argument the app reads in Debug builds
+  when none exists — with deterministic data, never a live backend;
+- waits for an element that identifies the state (`waitForExistence(timeout:)`,
+  never a sleep), with the keyboard dismissed unless the design shows it;
+- attaches exactly two attachments with lifetime `.keepAlways`: a screenshot named
+  `<state>` (`XCTAttachment(screenshot: app.screenshot())`) and a text attachment
+  named `<state>-hierarchy` holding `app.debugDescription`.
+
+Give the screen's elements accessibility identifiers, so the hierarchy names them.
+When `tsh-stack-ios` is installed, `implementing-ios` carries the UI-test conventions
+to follow. Run the capture test once — `xcodebuild test … -only-testing:<UITestTarget>/<CaptureClass>`
+— and report that it passed, but never judge its screenshots: that is the gate's
+job. A state you cannot reach without product code the task does not cover is a
+blocker to report, never a state to skip.
 
 ## Authentication safety
 
@@ -163,5 +188,7 @@ If pre-existing changes block you, report the blocker instead of discarding them
 Return a report: task IDs completed; files changed; verification performed —
 Definition of Done command results plus the screenshot-vs-design comparison outcome
 per component, saying whether it ran in a browser or the iOS Simulator (matched,
-unverified states, or each remaining difference); and any blockers with exactly what
+unverified states, or each remaining difference) — or, under the gate, that it is
+deferred to the gate, with the capture test's class, states and passing run for a
+native iOS screen; and any blockers with exactly what
 is needed to clear them (missing MCP, credentials, ambiguous design intent).

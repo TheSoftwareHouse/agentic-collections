@@ -61,7 +61,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "f2631aca2238c1c07f50c7811644b4b5c506ce3177f329426997552591fac417"
+sources_hash: "38b81ad3b8a0e33f37d7be39488b3e59bba6f4592971df64f8ac4a530b599ced"
 ---
 
 # Use cases
@@ -128,9 +128,9 @@ Subagents never see your conversation, so a plan that lives only in chat cannot 
 
 ### UI that matches the Figma design
 
-A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
+A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, or for a native iOS app a screenshot and a view hierarchy per state from a capture test run on the iOS Simulator, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
 
-During feature implementation, every Figma-backed UI task goes through this gate, iterated up to five times per item, before final verification starts. Design fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design.
+During feature implementation, every Figma-backed UI task in a web app or a native iOS app goes through this gate, iterated up to five times per item, before final verification starts. Design fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design.
 
 **Start:** ask "does this page match the design?", or run `/tsh-product-engineering:reviewing-ui` · Walkthrough: [UI verification](/docs/workflows/ui-verification)
 

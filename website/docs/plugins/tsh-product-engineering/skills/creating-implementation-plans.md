@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Writes TSH's implementation plan as a committed file with phased tasks that each name their files and a verifiable Definition of Done, plus a verification document for the final phase.
 sources:
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/
-sources_hash: "7e54985d8c0bbcdaecc9c056db003d6bc695dad11c2d88cc11c8632f7eaea63d"
+sources_hash: "de728c90abfa56bfff84b4e95474ba8da4eef3879d2fc51841e310f067ce00f2"
 ---
 
 # Creating Implementation Plans
@@ -48,7 +48,7 @@ The last phase of every non-trivial plan holds exactly two tasks that run in par
 - **Code review**, delegated to `code-reviewer` with the plan path and the changed-file list. It runs static checks, unit and integration suites and the build itself, and the delegation states that functional and E2E verification runs in the parallel verifier.
 - **Functional verification**, delegated to `feature-verifier` with the path to the verification document. It executes the document's scenarios against the running app.
 
-The verification document lives at `specifications/<task-id>/<task-name>.verification.md`. It is drafted at planning time, with the user, who decides which functional checks it includes before implementation starts. Its building blocks are a header, an Environment section, optional Seeding, numbered Scenarios, pass criteria with the report shape, and Boundaries. Scenarios carry one of five tags:
+The verification document lives at `specifications/<task-id>/<task-name>.verification.md`. It is drafted at planning time, with the user, who decides which functional checks it includes before implementation starts. Its building blocks are a header, an Environment section, optional Seeding, numbered Scenarios, pass criteria with the report shape, and Boundaries. Scenarios carry one of seven tags:
 
 | Tag | Evidence required |
 | :-- | :-- |
@@ -57,6 +57,10 @@ The verification document lives at `specifications/<task-id>/<task-name>.verific
 | `[API]` | A real request's recorded status and the response fields that prove the behavior |
 | `[DB]` | The rows returned by the stated query, compared to the expected state |
 | `[LOGS]` | The matching log lines |
+| `[XCUITEST]` | For a native iOS app, the result of the named UI test, `<target>/<class>/<method>`, plus every screenshot it attached, examined |
+| `[SIMULATOR]` | For a native iOS app, a `simctl` screenshot of the state reached through launch arguments or a deep link, examined |
+
+On a native iOS app, `xcrun simctl` can launch the app into a state and screenshot it but cannot tap, type or scroll. Every scenario that needs interaction becomes an `[XCUITEST]` scenario, and the plan gets a task, before the final phase, that writes those tests in the project's UI test target: one test per scenario, attaching a screenshot at every step the scenario checks, with deterministic data reached through launch arguments, and a Definition of Done that runs them. A scenario with no interaction stays `[SIMULATOR]`. The Environment then names the project or workspace, the scheme, the UI test target, the Simulator device by name, runtime and UDID, the build-and-install commands and the bundle id, with the device and scheme pinned like a URL. Separately, the task for a Figma-backed screen of a native iOS app lists its capture test in the UI test target, naming its class and the design's states, because the UI verification gate runs it.
 
 Credential values never appear in the document, the plan or a report.
 

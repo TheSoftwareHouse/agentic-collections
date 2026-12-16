@@ -1,7 +1,7 @@
 ---
 name: capturing-ui-evidence
-description: "The mechanical capture contract for UI verification: drives the playwright-cli against the pinned dev server URL to collect actual.png, computed-styles.json and a11y-snapshot.yml into the iteration artifact directory. Works with no design reference at all; when — and only when — the caller supplies a Figma URL, it also exports the shared reference image. Evidence collection only — judging the result is the ui-reviewer agent's job."
-when_to_use: "Trigger on: collecting ACTUAL evidence from a running app for UI verification, running playwright-cli capture commands, exporting the shared Figma reference image, or resolving a capture blocker such as a login redirect. Judging the artifacts is the ui-reviewer agent's job; running a full capture-and-judge pass is reviewing-ui."
+description: "The mechanical capture contract for UI verification: drives the playwright-cli against the pinned dev server URL to collect actual.png, computed-styles.json and a11y-snapshot.yml into the iteration artifact directory — or, for a native iOS app, runs the project's XCUITest capture test on the iOS Simulator and exports its screenshots and view hierarchies. Works with no design reference at all; when — and only when — the caller supplies a Figma URL, it also exports the shared reference image. Evidence collection only — judging the result is the ui-reviewer agent's job."
+when_to_use: "Trigger on: collecting ACTUAL evidence from a running app for UI verification, running playwright-cli capture commands, running an iOS capture test and exporting its attachments, exporting the shared Figma reference image, or resolving a capture blocker such as a login redirect. Judging the artifacts is the ui-reviewer agent's job; running a full capture-and-judge pass is reviewing-ui."
 user-invocable: false
 ---
 
@@ -16,6 +16,12 @@ that is the `ui-reviewer` agent, applying the [`verifying-ui`](../verifying-ui/S
 standard it preloads.
 
 ## Applicability and Precedence
+
+**A native iOS app is captured differently:** read
+[`./references/simulator-capture.md`](./references/simulator-capture.md) and follow it
+instead of the Capture Procedure below. The rules that name the URL, the browser,
+`computed-styles.json` or `a11y-snapshot.yml` are the web's; the rules on the Figma
+reference, explicit artifact paths, escalation, and never judging apply to both.
 
 Local repository rules outrank this skill. If `playwright-cli` is not on PATH, use
 `npx playwright cli` (the `playwright` package's `cli` subcommand — never
@@ -123,6 +129,7 @@ consumes no iteration budget, and capture reruns after the blocker is resolved.
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | [playwright-cli commands](./references/playwright-cli-commands.md) | Before running any playwright-cli command, or when a command's exact syntax or fallback is needed | Install and npx fallback, sessions, navigation, snapshots, `--raw`, eval, screenshots, run-code, route mocking, state save/load |
+| [Simulator capture](./references/simulator-capture.md) | The item is a screen of a native iOS app | The capture test contract, the `xcodebuild test` run, exporting and naming the attachments, `device.json`, variants |
 | [Authenticated capture](./references/authenticated-capture.md) | The page redirects to login, auth inputs were provided, or an access gate blocks capture | The `TSH_UI_LOGIN_*` env contract, field-key derivation, `.env` reload, storage-state reuse, non-standard auth fallbacks, secret handling |
 
 ## Related Skills

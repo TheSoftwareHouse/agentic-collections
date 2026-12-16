@@ -14,10 +14,14 @@ layout change as a "narrow code fix" to skip the gate. A UI task without a Figma
 reference: stop and get the URL from the user, then record it in the plan — never
 skip verification and never guess the design.
 
-The gate covers web apps, where a browser can render the screen. A native iOS app
-has no dev server and no DOM for `ui-capture-worker` to capture: `ui-engineer`
-compares its own Simulator screenshots against the design, and step 7 of the skill
-closes the item on that report. The rest of this file does not apply to it.
+The gate covers web apps and native iOS apps. A native iOS screen has no dev server
+and no DOM, so its capture runs on the iOS Simulator instead of a browser:
+`ui-engineer` adds a capture test for the screen to the project's UI test target,
+`ui-capture-worker` runs it and exports a screenshot and a view hierarchy per state,
+and `ui-reviewer` judges them against Figma. The loop, the budget, the escalation
+gate and every rule below apply unchanged; where a rule names the browser, the URL or
+the web artifacts, the iOS counterpart is the one in
+[Native iOS items](#native-ios-items).
 
 **A React Native screen is outside this gate** — a screen of an app whose
 `package.json` depends on `react-native`, Expo included, even when it also builds for
@@ -81,6 +85,33 @@ capture against it.
   first capture's critical path and surfaces a Figma-side blocker minutes earlier,
   while the fix costs nothing instead of stalling the loop.
 
+## Native iOS items
+
+Pin these instead of the Playwright CLI check, the dev server URL and the locale:
+
+- **Xcode**, checked once before the first UI delegation: `xcodebuild -version` and
+  `xcrun simctl list devices available`. Neither responds → ask the user; never let
+  that blocker surface first inside a subagent.
+- **The project or workspace, the scheme and the UI test target**, from the plan's
+  Technical Context, confirmed by the user. No UI test target yet → the first iOS UI
+  task adds one; say so in that delegation.
+- **The Simulator device, by UDID**, whose point width matches the Figma frame's
+  width (402 points is an iPhone 17 Pro, for example). None matches → ask the user
+  which device to use and record the answer in the plan.
+- **Per item: the capture test class and the state names** — the states the design
+  defines for that screen. Every `ui-engineer` delegation for the item names both,
+  and says that the gate runs after the task, so the engineer writes or extends the
+  capture test, runs its Definition of Done commands, and leaves the comparison to
+  the gate.
+- **A dark-appearance or text-size variant** the design defines is its own labeled
+  item under `ui-verification/<label>/`, like another locale on the web.
+
+Each capture delegation carries those pinned values in place of the URL, and each
+reviewer delegation names the project, scheme and device in place of the dev server
+URL. The browser-session reuse below does not apply; resuming the capture worker
+does. A capture test that fails or misses a state is a capture blocker: route it to
+`ui-engineer` as a fix to the test, not to the screen, and do not count the iteration.
+
 ## The loop, per item — never batch items
 
 Per-item means per-verdict, not single-file: with several UI items, stages of
@@ -123,8 +154,10 @@ Two reuse rules keep later iterations fast without touching quality:
   measurement payload. The reviewer is the opposite case: fresh per pass, always,
   so no memory of a previous verdict leaks into the next one.
 
-The gate runs exclusively on the **Playwright CLI** (capture) and the **Figma MCP**
-(EXPECTED) — no delegate substitutes another browser tool for either side. State in
+The gate runs exclusively on the **Playwright CLI** (capture of a web app), the
+project's **XCUITest capture test on the iOS Simulator** (capture of a native iOS app)
+and the **Figma MCP** (EXPECTED) — no delegate substitutes another tool for either
+side. State in
 every `ui-engineer` delegation under this gate that the gate runs after the task, so
 the engineer implements and runs its Definition of Done commands but leaves all
 rendered-result verification to the gate.
@@ -137,6 +170,9 @@ invents waivers, and neither does this orchestrator.
 
 Hard rules:
 
+- **On a native iOS item, gate on the states.** Every state the design defines has
+  an `actual-<state>.png` and a `hierarchy-<state>.txt`, and `device.json` names the
+  pinned device; anything less goes back to capture before the reviewer runs.
 - **Gate on what capture measured, not only on file existence.** The capture
   summary must name the elements it measured; when `computed-styles.json` does not
   cover the containers and controls under verification, send capture back before

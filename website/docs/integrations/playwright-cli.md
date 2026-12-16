@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/references/playwright-cli-exploration.md
-sources_hash: "ac94dd1089ee22d2e0678de0c1572b51dcd5fefc32a589fef56f59094e3381d3"
+sources_hash: "5846452259305e20b85def3fe4fdac91f882a249618c6ece79945c01999bc07b"
 ---
 
 # Playwright CLI
@@ -54,10 +54,12 @@ locators blind.
 
 | Component | What it does with the CLI |
 | :-- | :-- |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the three ACTUAL artifacts for UI verification |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the three ACTUAL artifacts for UI verification of a web app |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Check the CLI is available before a capture or the UI verification gate runs |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Standalone screenshot checks of its own implementation |
 | [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence |
+
+A native iOS app is captured and verified without it: the UI verification gate runs the project's XCUITest capture test on the iOS Simulator, and `feature-verifier` runs UI tests and `xcrun simctl` there.
 | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) and [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) | Explore the live page to confirm a locator before it is committed to a test |
 
 ## How UI evidence is captured

@@ -2,7 +2,7 @@
 title: UI verification
 sidebar_label: UI verification
 sidebar_position: 3
-description: How implemented UI is judged against its Figma design — fresh Playwright-CLI capture, a read-only design judge, a verdict of PASS, FAIL or VERIFICATION NOT RUN, and a per-item verify-fix loop with an iteration budget and an escalation gate.
+description: How implemented UI is judged against its Figma design — fresh Playwright-CLI or iOS Simulator capture, a read-only design judge, a verdict of PASS, FAIL or VERIFICATION NOT RUN, and a per-item verify-fix loop with an iteration budget and an escalation gate.
 sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/
@@ -12,16 +12,16 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "f7dfea969940d090917b0c61196aa33c1d048f5343cac4fbc30a185e4036a9d4"
+sources_hash: "a096781437905a5406325f2da0f17934cfcdf79f252f49ec4a0b00428036f384"
 ---
 
 # UI verification
 
-**Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:reviewing-ui` for one standalone pass ("does this page match the design?"), or let [feature implementation](./feature-implementation) run it as the UI verification gate for every Figma-backed UI task in a web app.
+**Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:reviewing-ui` for one standalone pass ("does this page match the design?"), or let [feature implementation](./feature-implementation) run it as the UI verification gate for every Figma-backed UI task in a web app or a native iOS app.
 
-UI verification compares the running application against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a UI item. The capture drives a browser, so a React Native screen is outside this workflow: in feature implementation it closes as `VERIFICATION NOT RUN` once the user acknowledges it.
+UI verification compares the running application against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a UI item. The gate covers web apps and native iOS apps. A web app is captured in a browser with the Playwright CLI. A native iOS screen has no dev server and no DOM, so its capture runs on the iOS Simulator instead: [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) adds a capture test for the screen to the project's UI test target, [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) runs it and exports a screenshot and a view hierarchy per state, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against Figma. The loop, the budget and the escalation gate are the same; the differences are under [Native iOS items](#native-ios-items). Without the gate, `ui-engineer` still compares its own Simulator screenshots through `xcrun simctl`.
 
-The gate needs a browser, so it covers web apps only. For a native iOS app, [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) compares its own iOS Simulator screenshots against the design, and the orchestrator closes the item on that report. An app whose `package.json` depends on `react-native` is a React Native app even with the `ios/` Xcode project React Native generates, so it never takes the native iOS path.
+A React Native screen is outside this workflow, because the gate cannot capture it: in feature implementation it closes as `VERIFICATION NOT RUN` once the user acknowledges it. An app whose `package.json` depends on `react-native` is a React Native app even with the `ios/` Xcode project React Native generates, so it never takes the native iOS path.
 
 ## At a glance
 
@@ -49,9 +49,9 @@ pin inputs once: Playwright CLI · dev server URL · Figma URL · locale · auth
 | :-- | :-- | :-- |
 | One verification pass: pin inputs, delegate capture, check artifacts, delegate judgment, save the report | Main conversation | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) — delegate-only and read-only |
 | The verify-fix loop, iteration budget and escalation | Main conversation | The UI verification gate of [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) |
-| Capture ACTUAL evidence; export the shared Figma reference | Subagent (`haiku`, no `Write` or `Edit` tool; writes only the capture artifacts, through the Playwright CLI and shell redirection) | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), preloading [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) |
+| Capture ACTUAL evidence; export the shared Figma reference | Subagent (`haiku`, no `Write` or `Edit` tool; writes only the capture artifacts, through the Playwright CLI, or `xcodebuild` and `xcresulttool` on iOS, and shell redirection) | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), preloading [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) |
 | Judge ACTUAL against Figma EXPECTED | Subagent (`sonnet`, read-only) | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer), preloading [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) |
-| Fix the reported differences | Subagent (`sonnet`) | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer), in fix-application mode |
+| Fix the reported differences; on a native iOS app, also write the screen's capture test | Subagent (`sonnet`) | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer), in fix-application mode |
 
 `verifying-ui` is the judging standard, not a command: it is neither user- nor model-invocable, so "does this page match the design?" routes to `reviewing-ui`, the pass that applies it. `capturing-ui-evidence` stays out of the `/` menu too; both are contracts the two UI agents preload.
 
@@ -113,6 +113,20 @@ The decision is recorded in the plan's Changelog. `ESCALATED` is narrow: unresol
 
 Every item ends PASSED or ESCALATED, individually. Before the final verification phase, the orchestrator compiles a **UI Verification Summary**, reported separately from code review: per-item verdicts, iterations per component, design gaps found and how they were handled, and deviations from the design with the user's decisions.
 
+## Native iOS items
+
+A native iOS item pins different inputs in place of the Playwright CLI check, the dev server URL and the locale:
+
+- **Xcode**, checked once before the first UI delegation with `xcodebuild -version` and `xcrun simctl list devices available`. When neither responds, the user is asked; the blocker never surfaces first inside a subagent.
+- **The project or workspace, the scheme and the UI test target**, from the plan's Technical Context, confirmed by the user. When there is no UI test target yet, the first iOS UI task adds one.
+- **The Simulator device, by UDID**, whose point width matches the Figma frame's width (402 points is an iPhone 17 Pro, for example). When none matches, the user picks the device and the answer goes into the plan.
+- **Per item, the capture test class and the state names** the design defines for that screen. Every `ui-engineer` delegation for the item names both and says that the gate runs after the task, so the engineer writes or extends the capture test and leaves the comparison to the gate.
+- **A dark-appearance or text-size variant** the design defines is its own labeled item, like another locale on the web.
+
+The capture test reaches each state through launch arguments, a deep link or a debug route, waits for an element that identifies the state, and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. `ui-capture-worker` runs it with `xcodebuild test` on the pinned device, exports the attachments with `xcresulttool` and writes `actual-<state>.png`, `hierarchy-<state>.txt` and `device.json` into the iteration directory. It never writes or edits the test. A capture test that fails or misses a state is a capture blocker: it goes back to `ui-engineer` as a fix to the test, not to the screen, and does not count as an iteration. The main conversation gates on the states: every state the design defines needs both files and `device.json` must name the pinned device before the reviewer runs.
+
+`ui-reviewer` judges the item by the native iOS evidence reference of `verifying-ui`. Frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`; Figma frames and hierarchy frames are compared directly in points, with a PASS tolerance of 2 points. The hierarchy has no fonts or colours, so colours and typography are judged from the screenshot, with confidence capped at MEDIUM. A device whose point width differs from the Figma frame's, or a keyboard on a screenshot the design does not show, is `VERIFICATION NOT RUN`. The browser-session reuse of the loop does not apply; resuming the capture worker does.
+
 ## Logins
 
 Capture never bypasses, fakes or injects authentication state. It reuses what the project already has, in this order: a documented auth recipe, an existing E2E auth setup (`global.setup`, storage state, an auth fixture), existing `.env` variables that plainly match the login form, a seeded development account. Only when none exists does it derive `TSH_UI_LOGIN_*` variable names from the live form; the user adds them to the repository-root `.env` and capture reruns. Credentials never go through the chat, and a gate that looks trivially bypassable is reported as a potential security vulnerability.
@@ -121,7 +135,7 @@ Capture never bypasses, fakes or injects authentication state. It reuses what th
 
 | Point | What the user decides |
 | :-- | :-- |
-| Pinned inputs | Confirms the dev server URL, the locale, the auth path, and any design-versus-ticket conflict — in one question round |
+| Pinned inputs | Confirms the dev server URL, the locale, the auth path, and any design-versus-ticket conflict — in one question round; on a native iOS app, the project, scheme, UI test target and Simulator device |
 | Missing Playwright CLI | Install it now, or wait while they install it |
 | Blockers | Resolves each `VERIFICATION NOT RUN` blocker — saving `.env` values, enabling the Figma MCP, supplying a missing URL |
 | Clarification Needed | Whether environment-dependent content should match Figma |
@@ -141,8 +155,11 @@ specifications/<task-id>/ui-verification/     (specifications/<page-slug>/… wi
   <label>/                    another locale or text direction, judged as its own item
 ```
 
+A native iOS item holds, per iteration, `actual-<state>.png` and `hierarchy-<state>.txt` for every state plus `device.json` in place of the three web files; `figma-expected-<state>.png` sits at the shared root when the design draws each state as its own node, and a dark-appearance or text-size variant is its own `<label>/` item.
+
 ## What it needs
 
 - **`tsh-core`**, for the Figma MCP server it bundles — run `/mcp` once to sign in. Until then the reviewer reports `VERIFICATION NOT RUN`. Capture itself needs no design reference. See [Figma](/docs/integrations/figma).
 - **The Playwright CLI** on the machine: `npm install -g @playwright/cli@latest`, or a project-local install reached through `npx playwright cli`. See [Playwright CLI](/docs/integrations/playwright-cli).
 - **The app already running**, and the exact dev server URL.
+- **For a native iOS app**, instead of the Playwright CLI and a dev server: a Mac with Xcode, a shared scheme, a UI test target and a Simulator device whose width matches the Figma frame.

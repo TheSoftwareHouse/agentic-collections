@@ -1,6 +1,6 @@
 ---
 name: ui-capture-worker
-description: Collects UI verification evidence from a running app with the Playwright CLI — full-page screenshot, computed styles, accessibility snapshot — into the iteration artifact directory, and exports the shared Figma reference image when given a Figma URL. Use during UI verification, always before ui-reviewer judges design fidelity.
+description: Collects UI verification evidence from a running app — with the Playwright CLI for a web app (full-page screenshot, computed styles, accessibility snapshot), or by running the project's XCUITest capture test on the iOS Simulator for a native iOS app (screenshot and view hierarchy per state) — into the iteration artifact directory, and exports the shared Figma reference image when given a Figma URL. Use during UI verification, always before ui-reviewer judges design fidelity.
 model: haiku
 effort: low
 disallowedTools: Write, Edit
@@ -23,6 +23,13 @@ and the **shared verification root** with the `figma-expected.png` path. It may 
 carry a Figma URL or node link, and prepared auth inputs (a repo-root `.env` contract
 or an already-authenticated storage-state path). If the confirmed full URL is
 missing, return a blocker immediately — never proceed without it.
+
+For a native iOS app the delegation names, in place of the URL and locale: the
+project or workspace path, the scheme, the UI test target, the pinned Simulator
+device's UDID, the capture test class, and the state names to capture — plus an
+appearance or text-size variant when one is pinned. Follow the skill's Simulator
+capture reference instead of the browser procedure. You run the capture test; you
+never write, edit or skip parts of it.
 
 ## Boundaries
 
@@ -57,7 +64,8 @@ missing, return a blocker immediately — never proceed without it.
 
 Return a structured capture summary containing:
 
-- exact full URL used
+- exact full URL used — or, for a native iOS app, the project, scheme, device and
+  runtime, the capture test run with its exit code, and each state captured or missing
 - locale, language and text direction actually captured (and how it was selected)
 - which authentication mechanism was used, when the page required one (documented
   recipe, existing E2E setup, existing `.env` vars, seeded account, or the derived

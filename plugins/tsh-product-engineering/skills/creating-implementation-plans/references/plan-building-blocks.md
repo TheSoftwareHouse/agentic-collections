@@ -121,7 +121,9 @@ Each **task** carries:
 - **Description** — near-imperative, naming the files and the behavior to change.
 - **Files:** — every file touched, each labeled `create` / `modify` / `reuse`. If a
   file was created by an earlier task, back-reference it: `(modify — created in
-  Task 1.1)`.
+  Task 1.1)`. A Figma-backed screen of a native iOS app also lists its capture test
+  in the UI test target, which the UI verification gate runs; name its class and the
+  design's states in the task.
 - **Definition of Done** — a checkbox list; rules below.
 - **Stop Rule** *(optional)* — one sentence telling the implementer to stop and
   report instead of improvising when an expected seam is missing or the task cannot
@@ -190,8 +192,9 @@ while the verifier exercises the running app, so they are disjoint by constructi
   drafted at planning time with the user — see
   [the verification-document reference](./verification-doc.md)). It executes the
   document's scenarios against the running app: browser walkthroughs with examined
-  screenshots, real API calls, database and log checks, seeding where the document
-  says so.
+  screenshots — on a native iOS app, XCUITest runs and Simulator screens, with the
+  UI tests written by an earlier task of the plan — real API calls, database and log
+  checks, seeding where the document says so.
 
 A project with a **committed E2E suite** lists running it as scenario zero of the
 verification document — on the verifier's side, so it runs exactly once. This phase

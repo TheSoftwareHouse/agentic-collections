@@ -38,8 +38,11 @@ Swift 6.4 and the iOS 27.2 SDK.
   catalog colours, Dynamic Type, VoiceOver labels and `#Preview`; a Figma design read
   before layout when a screen has one; UIKit interop in both directions and
   working in a UIKit app. The deployment target is asked for, never picked; below
-  iOS 17 the skill falls back to `ObservableObject` and Core Data. It is a companion to
-  an implementation workflow, not one itself.
+  iOS 17 the skill falls back to `ObservableObject` and Core Data. UI tests reach each
+  state through launch arguments and fake services, find elements by accessibility
+  identifier, and attach a screenshot and the view hierarchy at every checked step,
+  so a workflow can capture a screen for design review or verify a flow from them. It
+  is a companion to an implementation workflow, not one itself.
 - **`configuring-xcode-for-ios`.** The build side of a native project: the Xcode project with buildable
   folders and the Xcode 27.2 JSON project format; `.xcconfig` files per configuration
   and shared schemes; signing basics and no secrets in the bundle; the privacy

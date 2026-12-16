@@ -15,7 +15,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "fe4f5c529667b6b9ac3aae5b1e61a658db49524c9925154a4254a07f88816ac0"
+sources_hash: "4e1789bed75b623327b55d9356330179a2fed7f045e9e0f442d158bd6c45d7a6"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';
@@ -45,7 +45,7 @@ The discipline plugins and the context tooling cover five verticals. Each one li
 | Vertical | What it covers | Plugin |
 | :-- | :-- | :-- |
 | [Product Management](/docs/use-cases#product-management) | Discovery workshop material — transcripts, Figma, PDFs, codebase context — turned into Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap, behind five human review gates | [`tsh-product-management`](/docs/plugins/tsh-product-management/) |
-| [Product Engineering](/docs/use-cases#product-engineering) | Committed plan files, delegated implementer subagents, a Figma-backed UI verification gate driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and structured pre-merge code review | [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) |
+| [Product Engineering](/docs/use-cases#product-engineering) | Committed plan files, delegated implementer subagents, a Figma-backed UI verification gate driven by Playwright CLI or iOS Simulator capture, root-cause bug fixing guarded by a regression test, and structured pre-merge code review | [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) |
 | [Product Testing](/docs/use-cases#product-testing) | Test cases written from acceptance criteria with a test level for each, Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes | [`tsh-product-testing`](/docs/plugins/tsh-product-testing/) |
 | [Platform Engineering](/docs/use-cases#platform-engineering) | Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, secrets management and cloud cost audits — validated, not applied: `devops-engineer` runs a mutating command only on an explicit instruction naming that command | [`tsh-platform-engineering`](/docs/plugins/tsh-platform-engineering/) |
 | [Context management](/docs/use-cases#context-management) | The context files Claude Code loads in each repository — `CLAUDE.md`, path-scoped rules, decision records — and a project's shared knowledge base | [`tsh-core`](/docs/plugins/tsh-core/) and the project-context skills in [`tsh-product-management`](/docs/plugins/tsh-product-management/) |

@@ -26,6 +26,12 @@ directory containing this pass's `actual.png`, `computed-styles.json`, and
 `a11y-snapshot.yml`. Missing input → report `VERIFICATION NOT RUN` naming exactly
 what is missing.
 
+For a native iOS app the delegation names the project, scheme and Simulator device in
+place of the dev server URL, and the iteration directory holds `actual-<state>.png`
+and `hierarchy-<state>.txt` per state plus `device.json`. Judge it by the native iOS
+evidence reference of `verifying-ui`: frames in points from the hierarchy stand in
+for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`.
+
 ## Sources of truth
 
 - **EXPECTED comes only from the Figma MCP**: resolve `fileKey` and `nodeId` from the
@@ -57,6 +63,7 @@ what is missing.
   exist wastes an iteration.
 - Back every dimension claim with a measured value from `computed-styles.json` and
   every structure claim with `a11y-snapshot.yml`; the accessibility tree has no CSS.
+  On a native iOS item both come from that state's hierarchy, as frames in points.
 - Never report PASS while any structure, layout, or >2px dimension difference
   remains — the `verifying-ui` PASS gate is binding.
 - Never return FAIL with an empty `Recommended Fixes`. If nothing is actionable for

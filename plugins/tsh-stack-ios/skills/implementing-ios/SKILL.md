@@ -74,6 +74,7 @@ Never raise the deployment target, the Swift language mode or a dependency unask
 | [Architecture and navigation](./references/architecture-and-navigation.md) | Adding a screen or feature, a screen model, a service, navigation, a deep link, or a module | Feature layout, when a screen model is worth it, dependency injection, NavigationStack routing, modules, testing screen models |
 | [Concurrency in app code](./references/concurrency-in-app-code.md) | The code uses `async`, `Task`, an actor or `Sendable`, or a concurrency diagnostic appears | Main-actor default, `@concurrent`, actors, task lifetime and cancellation, `Sendable` without escape hatches |
 | [Networking and persistence](./references/networking-and-persistence.md) | Calling an API, decoding JSON, storing data locally, or handling a credential | The API client shape, errors, SwiftData, `UserDefaults`, the Keychain |
+| [UI tests](./references/ui-tests.md) | Writing or changing a UI test, adding accessibility identifiers, or a workflow asks for a capture test or for verification scenarios as UI tests | Launch arguments and fake data for deterministic states, identifiers, waiting, attaching screenshots and the view hierarchy, capture tests, running and exporting |
 | [UIKit interop](./references/uikit-interop.md) | The project is UIKit-based, or one framework must host the other | Representables, hosting controllers, `UIHostingConfiguration`, working in a UIKit codebase |
 
 ## Procedure

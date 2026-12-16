@@ -2,10 +2,10 @@
 title: Capturing UI Evidence
 sidebar_label: capturing-ui-evidence
 sidebar_position: 1
-description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL to collect a full-page screenshot, computed styles and an accessibility snapshot.
+description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a native iOS app, running the project's XCUITest capture test on the iOS Simulator and exporting its screenshots and view hierarchies.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "34fe05de76e0da17f0141f4a05c97fb991f038f1bd80d4419b777565eab9446a"
+sources_hash: "fa63aaad5cefac3f5b90eb6e5664cc35d420cc151a4991c23e6221f1657260d7"
 ---
 
 # Capturing UI Evidence
@@ -17,6 +17,8 @@ sources_hash: "34fe05de76e0da17f0141f4a05c97fb991f038f1bd80d4419b777565eab9446a"
 The capture side of UI verification: mechanical evidence collection with the Playwright CLI, plus preparing the shared design reference when the caller supplies one. The three ACTUAL artifacts come purely from the running application, so capture runs with or without a design reference. The Figma export is a conditional extra step, not a prerequisite. Capture never judges whether the UI matches the design; that is the `ui-reviewer` agent, applying the [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) standard.
 
 If `playwright-cli` is not on PATH, the skill uses `npx playwright cli` (never `npx playwright-cli`, which fetches a deprecated package). If neither works, that is a blocker to escalate, with the fix `npm install -g @playwright/cli@latest`, never a reason to improvise another capture method. Local repository rules outrank the skill.
+
+A native iOS app is captured differently: the skill's Simulator capture reference replaces the capture procedure below. The rules that name the URL, the browser, `computed-styles.json` or `a11y-snapshot.yml` are the web's; the rules on the Figma reference, explicit artifact paths, escalation and never judging apply to both. See [Native iOS capture](#native-ios-capture).
 
 ## Key Areas
 
@@ -51,6 +53,19 @@ If `playwright-cli` is not on PATH, the skill uses `npx playwright cli` (never `
 
 Non-zero exit from `open` or `goto`, a login redirect, unexpected content or a missing target component are pre-verification blockers. The pass result is `VERIFICATION NOT RUN`, it consumes no iteration budget, and capture reruns once the blocker is resolved.
 
+## Native iOS capture
+
+The reference `simulator-capture.md` applies when the item is a screen of a native iOS app. The evidence comes from the project's own UI test target, run on the iOS Simulator: a capture test, which `ui-engineer` owns and the capture worker never writes or edits, brings the app to each state the design defines and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. The delegation names the project or workspace, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names; a missing input is a blocker.
+
+1. **Ensure the Figma reference first**, as on the web. When the design draws each state as its own node, `figma-expected-<state>.png` is exported per state at the shared root.
+2. **Set a pinned variant**, dark appearance or a text size, with `xcrun simctl ui`, capture into the labeled sibling directory, and reset the device straight after, because both settings persist.
+3. **Run the capture test** with `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -only-testing:<UITestTarget>/<CaptureClass>` and a new result bundle outside `specifications/**`. A non-zero exit is escalated with the failing test and its message.
+4. **Export the attachments** with `xcrun xcresulttool export attachments` and name them `actual-<state>.png` and `hierarchy-<state>.txt` from the names listed in `manifest.json`.
+5. **Write `device.json`**: device, UDID, runtime, point size, scale, appearance, content size and the states captured.
+6. **Confirm** every requested state has both files and that `device.json` exists. A missing pair is an incomplete capture, reported with the state named. A missing state or a failing test is a capture blocker, never a verdict and never a reason to capture it some other way.
+
+The hierarchy carries structure and frames in points, not fonts or colours; the reviewer judges those from the screenshot.
+
 ## Authenticated capture
 
 The reference `authenticated-capture.md` is loaded the moment a login redirect appears. A genuine login through the application's real sign-in UI, with inputs the user explicitly provided, is allowed; bypassing the gate never is. The ladder, stopping at the first hit:
@@ -69,13 +84,14 @@ After one real login the session can be saved with `state-save` to a path outsid
 | :-- | :-- | :-- |
 | `playwright-cli-commands.md` | Before running any playwright-cli command, or when exact syntax or a fallback is needed | Install and npx fallback, sessions, navigation, snapshots, `--raw`, eval, screenshots, run-code, route mocking, state save and load, and a worked computed-styles payload |
 | `authenticated-capture.md` | The page redirects to login, auth inputs were provided, or an access gate blocks capture | The auth ladder, the `TSH_UI_LOGIN_*` contract, `.env` reload, storage-state reuse, non-standard auth fallbacks and secret handling |
+| `simulator-capture.md` | The item is a screen of a native iOS app | The capture test contract, the `xcodebuild test` run, exporting and naming the attachments, `device.json`, variants |
 
 ## Related skills
 
 - [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui): the judging standard these artifacts feed.
 - [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui): orchestrates capture plus judgment as one pass.
 
-Capture depends on the [Playwright CLI](/docs/integrations/playwright-cli) integration.
+Web capture depends on the [Playwright CLI](/docs/integrations/playwright-cli) integration; native iOS capture needs Xcode and the iOS Simulator.
 
 ## Source
 

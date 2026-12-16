@@ -25,6 +25,13 @@ standard, not its identity, which is why this skill is named for the job (verify
 UI) rather than for today's single source. Adding a source means adding a rung here
 and stating the rigor it supports, never a second copy of this standard.
 
+**A native iOS item is judged on different ACTUAL artifacts** — a screenshot and a
+view hierarchy per state, from an XCUITest capture test on the iOS Simulator, plus
+`device.json`. Read [`./references/native-ios-evidence.md`](./references/native-ios-evidence.md)
+before judging one: it maps each rule below that names `actual.png`,
+`computed-styles.json` or `a11y-snapshot.yml` onto those files. Everything else
+here holds unchanged.
+
 **Default to raising, not guessing.** Every named blocker here is an example of one
 rule: when you cannot run a real, complete verification on the full artifact base —
 something missing, broken, ambiguous, or unexpected, listed here or not — stop.
@@ -134,6 +141,7 @@ to fixes — details in the criteria reference.
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | [Verification criteria](./references/verification-criteria.md) | About to compare EXPECTED vs ACTUAL, every pass | Category checklists, tolerances, severities, the pre-PASS checklist, confidence levels, the content/data clarification gate |
+| [Native iOS evidence](./references/native-ios-evidence.md) | The item is a screen of a native iOS app | The per-state artifacts, comparing in points, what each category reads from the hierarchy and the screenshot, the PASS gate on that evidence |
 | [Report format](./references/report-format.md) | Writing any verdict or blocker report | The exact report skeleton, artifact-status table, blocker-resolution section, UNKNOWN rules |
 
 ## Related Skills

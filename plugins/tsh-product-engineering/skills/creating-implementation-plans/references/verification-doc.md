@@ -19,6 +19,14 @@ must be in the file.
   the ports, or the package manager.
 - **A committed E2E suite is scenario zero.** The code-review delegation excludes
   E2E, so this document is the one place the suite runs.
+- **Native iOS: interactions are UI tests the plan writes.** `xcrun simctl` can
+  launch the app into a state and screenshot it, but cannot tap, type or scroll. Every
+  scenario that needs interaction becomes an `[XCUITEST]` scenario, and the plan gets
+  a task, before the final phase, that writes those tests in the project's UI test
+  target: one test per scenario, attaching a screenshot (`.keepAlways`) at every step
+  the scenario checks, with deterministic data reached through launch arguments.
+  Its Definition of Done runs them. A scenario with no interaction stays a
+  `[SIMULATOR]` scenario.
 - **No credential values, ever.** Name where credentials come from; never write them
   into the document, the plan, or a report.
 
@@ -36,6 +44,11 @@ verbatim start or attach commands, required containers and services, and where
 credentials come from (a named env file, a secrets manager entry — never values).
 The verifier treats the URL as pinned: it never switches ports or starts a
 different server.
+
+For a native iOS app, the Environment names instead: the project or workspace path,
+the scheme, the UI test target, the Simulator device by name, runtime and UDID, the
+verbatim build-and-install commands, and the app's bundle id. The device and scheme
+are pinned like the URL.
 
 ### Seeding *(optional)*
 
@@ -55,6 +68,8 @@ expected observable result, and the evidence the report must contain:
 | `[API]` | Request method, path, headers, body | A real request's recorded status and the response fields that prove the behavior |
 | `[DB]` | The exact query to run | The rows returned, compared to the expected state |
 | `[LOGS]` | The container/service and the log pattern to search | The matching log lines |
+| `[XCUITEST]` | The test to run, as `<target>/<class>/<method>`, and what each attached screenshot must show | The test result plus every attached screenshot, **examined** |
+| `[SIMULATOR]` | The launch arguments or deep link that reach the state | A `simctl` screenshot, **examined** |
 
 A scenario may mix tags — seed data `[DB]`, trigger the feature `[API]`, then confirm
 the UI shows it `[BROWSER]` — as long as each step names its evidence.
@@ -122,4 +137,27 @@ All scenarios pass. Report per scenario with evidence; blockers verbatim.
 ## Boundaries
 
 Never fix code. Never bypass login — use the test account. Server URL is pinned.
+```
+
+A native iOS feature uses the same shape. Its Environment and two scenarios:
+
+```markdown
+## Environment
+
+- Project: `Orders.xcodeproj` · scheme `Orders` · UI test target `OrdersUITests`
+- Device: iPhone 17 Pro, iOS 26.2, UDID 097E12C2-0AB7-4038-9CEA-433B08842D39 (pinned)
+- Build and install: `xcodebuild -project Orders.xcodeproj -scheme Orders -destination 'platform=iOS Simulator,id=<udid>' build`,
+  then `xcrun simctl install <udid> <app path from -showBuildSettings>` · bundle id `com.example.orders`
+
+## Scenarios
+
+### 1. [SIMULATOR] Empty state
+
+- `xcrun simctl launch --terminate-running-process <udid> com.example.orders -OrdersEmpty`
+- Expect: "No orders yet" and the add field, no list.
+
+### 2. [XCUITEST] Adding an order from the empty state
+
+- Run `OrdersUITests/OrdersFlowTests/testAddOrderFromEmptyState`.
+- Expect: the test passes; screenshot `02-added` shows "Coffee beans" as the only row.
 ```
