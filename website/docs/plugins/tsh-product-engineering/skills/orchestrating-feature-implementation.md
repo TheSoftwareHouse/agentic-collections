@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements a feature, ticket or plan end to end from the main conversation by delegating each plan task to implementer subagents and closing with parallel code review and functional verification.
 sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/
-sources_hash: "3dbacd20e654a227882806964c83cfb9232db8d1ebcd3d6447548a062f8744df"
+sources_hash: "eee3b2f992b9d3df34d0f1d444cc43c1719d9f8be743c15b5896096a788321ac"
 ---
 
 # Orchestrating Feature Implementation
@@ -18,7 +18,7 @@ In this workflow the main conversation is the orchestrator. It owns the plan, th
 
 Verification follows a pyramid. Each task runs only its own scoped checks and is trusted from its report, each phase closes with one integration checkpoint, and the plan's final verification phase is the single full, evidence-based pass. No check runs twice.
 
-Use it for any feature request or multi-file change, loaded first, before the codebase is explored or any file is edited, and to execute or resume a `*.plan.md`. That includes an "add X to Y" or "show X on Y" request whose change spans layers, such as a new field stored, served and shown, even when it sounds small. A migration asked for on its own goes to the database engine's skill instead. Local repository rules outrank the skill: if the project defines its own delivery workflow, this one runs inside it.
+Use it for any feature request or multi-file change, before the first file is edited, and before the codebase is explored when the change clearly spans layers or files, and to execute or resume a `*.plan.md`. That includes an "add X to Y" or "show X on Y" request whose change spans layers, such as a new field stored, served and shown, even when it sounds small. A migration asked for on its own goes to the database engine's skill instead. Local repository rules outrank the skill: if the project defines its own delivery workflow, this one runs inside it.
 
 ## Key Areas
 

@@ -35,12 +35,12 @@ alone reaches nobody.
   codebase is explored.** The description said to load it "before the first file is
   edited", so on a feature request Claude often spent its first turn searching the
   repository without loading any skill, and once loaded the stack skill instead of the
-  orchestrator. It now says to load it first, before exploring the codebase or editing
-  any file. Measured on Sonnet with the routing cases: `frontend-feature-orchestrated`
-  went from 3 of 6 to 12 of 12, and `ios-feature-orchestrated`, alongside
-  `tsh-stack-ios`, from 8 of 12 to 24 of 24. The cases that keep debugging, planning and
-  context discovery out of the orchestrator stayed at 6 of 6, as did a request to explain
-  multi-file code without changing it.
+  orchestrator. It now says to load it before exploring the codebase when the change
+  clearly spans layers or files. Measured on Sonnet with the routing cases:
+  `frontend-feature-orchestrated` went from 3 of 6 to 6 of 6, and
+  `ios-feature-orchestrated`, alongside `tsh-stack-ios`, from 8 of 12 to 6 of 6. A
+  one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
+  orchestrator out, 6 of 6; an unconditional "load it first" took it to 2 of 6.
 
 ## [0.12.4] - 2026-12-10
 
