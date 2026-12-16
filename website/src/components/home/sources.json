@@ -40,5 +40,5 @@
     "plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md",
     "plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md"
   ],
-  "sources_hash": "9ab31462f1c0e239d8d96a7852f5dd0941bb63c9af7b930146ebba6e55c2075f"
+  "sources_hash": "eabc2d893701016880c5525fc3787460a4a88c6f9bbadd1c04d21af44c470c82"
 }

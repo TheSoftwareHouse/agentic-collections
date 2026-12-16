@@ -48,8 +48,8 @@ Run every command from the repository root.
    state at the shared root, once, and reuse them.
 2. **Start the device and wait for it:** `xcrun simctl bootstatus <udid> -b`. It boots
    a shut-down device and returns once it is ready; on a shut-down device
-   `xcodebuild test` fails before the first test with "Application failed preflight
-   checks". Never `simctl boot` a device that may already be running — it exits with
+   `xcodebuild test` can fail before the first test with "Application failed
+   preflight checks" (1 of 2 runs on Xcode 27.2). Never `simctl boot` a device that may already be running — it exits with
    an error.
    **Variant, when the caller pinned one:** set it
    (`xcrun simctl ui <udid> appearance dark` or

@@ -148,9 +148,9 @@ A native iOS feature uses the same shape. Its Environment and two scenarios:
 - Device: iPhone 17 Pro, iOS 26.2, UDID 097E12C2-0AB7-4038-9CEA-433B08842D39 (pinned)
 - Start the device: `xcrun simctl bootstatus 097E12C2-0AB7-4038-9CEA-433B08842D39 -b`
 - Build: `xcodebuild -project Orders.xcodeproj -scheme Orders -destination 'platform=iOS Simulator,id=097E12C2-0AB7-4038-9CEA-433B08842D39' build`
-- Install: `xcrun simctl install 097E12C2-0AB7-4038-9CEA-433B08842D39 ~/Library/Developer/Xcode/DerivedData/Orders-<hash>/Build/Products/Debug-iphonesimulator/Orders.app`
+- Install: `xcrun simctl install 097E12C2-0AB7-4038-9CEA-433B08842D39 ~/Library/Developer/Xcode/DerivedData/Orders-bqzmhxgfwlkcdvaeyjtpnsuroqiw/Build/Products/Debug-iphonesimulator/Orders.app`
   — the path is `TARGET_BUILD_DIR`/`WRAPPER_NAME` from the same command with
-  `-showBuildSettings -json` in place of `build`; write the resolved path here
+  `-showBuildSettings -json` in place of `build`, resolved before it is written here
 - Bundle id: `com.example.orders`
 
 ## Scenarios

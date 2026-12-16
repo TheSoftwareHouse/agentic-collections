@@ -41,7 +41,8 @@ Swift 6.4 and the iOS 27.2 SDK.
   iOS 17 the skill falls back to `ObservableObject` and Core Data. UI tests reach each
   state through launch arguments and fake services, find elements by accessibility
   identifier, and attach a screenshot and the view hierarchy at every checked step,
-  so a workflow can capture a screen for design review or verify a flow from them. It
+  so a workflow can capture a screen for design review or verify a flow from them. A
+  project without a UI test target gets one, in the shared scheme's Test action. It
   is a companion to an implementation workflow, not one itself.
 - **`configuring-xcode-for-ios`.** The build side of a native project: the Xcode project with buildable
   folders and the Xcode 27.2 JSON project format; `.xcconfig` files per configuration

@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Conventions for any change to native iOS app code in Swift, SwiftUI-first, from where state lives to networking, persistence and UIKit interop.
 sources:
   - plugins/tsh-stack-ios/skills/implementing-ios/
-sources_hash: "9d994452a188a3544dafe62ea4b8e8024d51dba52559f80ae6583a1839bd0e10"
+sources_hash: "dcb31e311d53914f01c0561bece40a67a58cea4fe8e49ff64324426f648855d1"
 ---
 
 # Implementing iOS

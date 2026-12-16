@@ -18,18 +18,20 @@ for a native iOS app, the Xcode scheme and the Simulator device, plus — when t
 verification gate runs after the task — the UI test target, the capture test class
 and the state names. Missing input → stop
 and report exactly which one; do not guess a URL, a scheme or a device, or infer a
-design from existing code. A React Native screen needs neither; see step 4.
+design from existing code. A React Native or Flutter screen needs neither; see step 4.
 
 Tell the target apart in this order. A React Native screen is one in an app whose
 `package.json` depends on `react-native`, Expo included — even when the repository
 also has an `ios/` Xcode project, which React Native generates. A Flutter app (a
 `pubspec.yaml` with an `ios/Runner` project) is treated the same way: no stack skills,
 no browser or Simulator check, design fidelity reported as not verified. An app whose
-`package.json` depends on `@capacitor/core` (Ionic included) renders a web app inside
-an iOS shell: its screens are web UI, verified in the browser like any web app. A
-native iOS app is an Xcode project whose app target is built from Swift or
-Objective-C source with SwiftUI or UIKit, and none of the above. Anything else
-rendered in a browser is a web app.
+`package.json` depends on `@capacitor/core` or `cordova-ios` (Ionic included) renders
+a web app inside an iOS shell: its screens are web UI, verified in the browser like
+any web app. A native iOS screen is a SwiftUI or UIKit view written in Swift or
+Objective-C in an Xcode project, in an app that is none of the above. A screen drawn
+by another cross-platform UI framework inside a Swift host app, such as Compose
+Multiplatform, is not one: treat it like a Flutter screen. Anything else rendered in
+a browser is a web app.
 
 ## The design-first gate
 
@@ -131,8 +133,8 @@ the delegated scheme and Simulator device unchanged; never pick another.
 
 ## Working under the UI verification gate
 
-This section applies to a web app and a native iOS app — never to a React Native
-screen, which the gate cannot capture. When the delegation states that the orchestrator's UI verification gate
+This section applies to a web app and a native iOS app — never to a React Native or
+Flutter screen, which the gate cannot capture. When the delegation states that the orchestrator's UI verification gate
 (`ui-capture-worker` capture judged by `ui-reviewer`) runs after your task, skip
 steps 4–5 and the Simulator comparison entirely: implement from the design you fetched in step 2, run the task's
 Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes
@@ -172,7 +174,9 @@ When `tsh-stack-ios` is installed, `implementing-ios` carries the UI-test conven
 to follow. Run the capture test once — `xcrun simctl bootstatus <udid> -b` first,
 then `xcodebuild test … -only-testing:<UITestTarget>/<CaptureClass>` — and report that it passed, but never judge its screenshots: that is the gate's
 job. A state you cannot reach without product code the task does not cover is a
-blocker to report, never a state to skip.
+blocker to report, never a state to skip. When the gate sends a failing capture
+test back, fix whatever stops the state being reached — the test or the screen —
+and never loosen the test's check that the state was reached.
 
 ## Authentication safety
 

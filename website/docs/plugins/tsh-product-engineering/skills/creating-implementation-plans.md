@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Writes TSH's implementation plan as a committed file with phased tasks that each name their files and a verifiable Definition of Done, plus a verification document for the final phase.
 sources:
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/
-sources_hash: "72e88119e15a5b6f41caa6ce707c6006edc32a65265b789b45de4bf9ab5b6eb8"
+sources_hash: "a82fc8eae5a8f5780961fb9c3ae9aa61198467560e117d5795badb124a5c9c8f"
 ---
 
 # Creating Implementation Plans
@@ -60,7 +60,7 @@ The verification document lives at `specifications/<task-id>/<task-name>.verific
 | `[XCUITEST]` | For a native iOS app, the result of the named UI test, `<target>/<class>/<method>`, plus every screenshot it attached, examined |
 | `[SIMULATOR]` | For a native iOS app, a `simctl` screenshot of the state reached through launch arguments or a deep link, examined |
 
-On a native iOS app, `xcrun simctl` can launch the app into a state and screenshot it but cannot tap, type or scroll. Every scenario that needs interaction becomes an `[XCUITEST]` scenario, and the plan gets a task, before the final phase, that writes those tests in the project's UI test target: one test per scenario, attaching a screenshot at every step the scenario checks, with deterministic data reached through launch arguments, and a Definition of Done that runs them. A scenario with no interaction stays `[SIMULATOR]`. The Environment then names the project or workspace, the scheme, the UI test target, the Simulator device by name, runtime and UDID, the build-and-install commands and the bundle id, with the device and scheme pinned like a URL. Separately, the task for a Figma-backed screen of a native iOS app lists its capture test in the UI test target, naming its class and the design's states, because the UI verification gate runs it.
+On a native iOS app, `xcrun simctl` can launch the app into a state and screenshot it but cannot tap, type or scroll. Every scenario that needs interaction becomes an `[XCUITEST]` scenario, and the plan gets a task, before the final phase, that writes those tests in the project's UI test target: one test per scenario, attaching a screenshot at every step the scenario checks, with deterministic data reached through launch arguments, and a Definition of Done that runs them. A scenario with no interaction stays `[SIMULATOR]`. The Environment then names the project or workspace, the scheme, the UI test target, the Simulator device by name, runtime and UDID, the command that starts it (`xcrun simctl bootstatus <udid> -b`), the build-and-install commands with the app path resolved, and the bundle id, with the device and scheme pinned like a URL. Separately, the task for a Figma-backed screen of a native iOS app lists its capture test in the UI test target, naming its class and the design's states, because the UI verification gate runs it.
 
 Credential values never appear in the document, the plan or a report.
 

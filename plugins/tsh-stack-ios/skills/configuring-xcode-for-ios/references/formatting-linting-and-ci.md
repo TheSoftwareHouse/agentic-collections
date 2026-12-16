@@ -90,14 +90,18 @@ CI runs on a **pinned Xcode** ([`xcode-version-and-upgrades.md`](./xcode-version
 from a clean checkout, with the committed `Package.resolved`.
 
 ```shell
-# Pick a simulator that exists on the runner image
+# Pick a simulator that exists on the runner image, by UDID
 xcrun simctl list devices available
+UDID=$(xcrun simctl list devices available | grep -m1 '<device name> (' \
+  | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')
+# Boot it and wait: on a device that is not running, UI tests can fail to launch
+xcrun simctl bootstatus "$UDID" -b
 
 xcodebuild \
   -project MyApp.xcodeproj \
   -scheme MyApp \
   -configuration Debug \
-  -destination 'platform=iOS Simulator,name=<device from the list above>' \
+  -destination "platform=iOS Simulator,id=$UDID" \
   -onlyUsePackageVersionsFromResolvedFile \
   -resultBundlePath build/TestResults.xcresult \
   CI_STRICT=YES \

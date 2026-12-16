@@ -26,13 +26,16 @@ the web artifacts, the iOS counterpart is the one in
 **A React Native or Flutter screen is outside this gate** — a screen of an app whose
 `package.json` depends on `react-native`, Expo included, or a Flutter app with its
 `pubspec.yaml`, even when it also builds for the web or has an `ios/` Xcode project,
-which never makes it a native iOS app. A Capacitor or Ionic app is a web app in an
-iOS shell: its screens go through the gate as web UI. It renders on a device, not in the browser the capture worker drives, and a web build of it is not what ships. Delegate
+which never makes it a native iOS app. It renders on a device, not in the browser the capture worker drives, and a web build of it is not what ships. Delegate
 the task to `ui-engineer` as usual — it still reads the design first — then close
 the item as **VERIFICATION NOT RUN (React Native screen)**, or `(Flutter screen)`: tell the user which
 screens and states need checking on an iOS simulator and an Android emulator, and
 continue only once they acknowledge it, as for an escalation. Never run the browser
 capture against it.
+
+A Capacitor, Ionic or Cordova app is a web app in an iOS shell: its screens go
+through the gate as web UI. A screen drawn by another cross-platform UI framework
+inside a Swift host app, such as Compose Multiplatform, closes like a Flutter screen.
 
 ## Inputs pinned before the first iteration
 
