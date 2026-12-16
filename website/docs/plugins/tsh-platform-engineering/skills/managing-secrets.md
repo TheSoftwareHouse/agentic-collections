@@ -6,13 +6,13 @@ description: Chooses and implements a secrets management approach for cloud and 
 sources:
   - plugins/tsh-platform-engineering/skills/managing-secrets/
   - plugins/tsh-platform-engineering/shared/discovering-infrastructure-context.md
-sources_hash: "e7308bffd3d7cc5d1e9bca01e331e9f3ac94990f9397c7d39d1341bed4d4d0cb"
+sources_hash: "89d16401d510c2c642a919492e70a997c400ed5e5453a49f61aa9a27a8a6efc3"
 ---
 
 # Managing Secrets
 
 **Plugin:** [TSH Platform Engineering](/docs/plugins/tsh-platform-engineering/)  
-**Invoke:** `/tsh-platform-engineering:managing-secrets`, or loaded automatically when a request matches its description  
+**Invoke:** `/tsh-platform-engineering:managing-secrets`, or loaded automatically when a request matches its description, before Claude searches the repository for credentials  
 **Used by:** [devops-engineer](/docs/plugins/tsh-platform-engineering/agents/devops-engineer), [infrastructure-auditor](/docs/plugins/tsh-platform-engineering/agents/infrastructure-auditor), which audits secret handling against this skill's checklist
 
 Picks the secret store that matches the deployment shape, then federates credentials instead of copying them. The failure it exists to prevent is a long-lived cloud access key pasted into CI settings, which no rotation policy ever reaches.

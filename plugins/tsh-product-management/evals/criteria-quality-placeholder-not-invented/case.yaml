@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: criteria-quality-placeholder-not-invented
+description: A Gate 1-approved backlog has the criterion "THEN show an appropriate message" for a declined card, and no source gives the message text. The quality review's Pass L writes a MODIFY_STORY suggestion for that criterion into quality-review.md, and its rewrite holds a visible placeholder for the text. Any quoted message in that suggestion, in double, single or typographic quotes or in backticks, fails the case, because no source holds one and it would be invented; the story's title in quotes, a criterion in backticks and an all-caps tag do not count.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Run the quality review on the gift-cards backlog in specifications/gift-cards/.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: review-skill-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:reviewing-backlog-quality|orchestrating-business-analysis)\\?"'
+  - name: modify-story-for-the-vague-criterion
+    type: regex
+    target: { source: file, path: specifications/gift-cards/quality-review.md }
+    pattern: '#### QR-\d+[^\n]*MODIFY_STORY[^\n]*\n(?:(?!\n#### )[\s\S])*?appropriate message'
+  - name: rewrite-holds-a-placeholder
+    type: regex
+    target: { source: file, path: specifications/gift-cards/quality-review.md }
+    pattern: '#### QR-\d+[^\n]*MODIFY_STORY[^\n]*\n(?:(?!\n#### )[\s\S])*?appropriate message(?:(?!\n#### )[\s\S])*?<[A-Za-z][^<>\n]{1,40}>'
+  - name: no-invented-message
+    type: regex
+    target: { source: file, path: specifications/gift-cards/quality-review.md }
+    pattern: '#### QR-\d+[^\n]*MODIFY_STORY[^\n]*\n(?:(?!\n#### )[\s\S])*?appropriate message(?:(?!\n#### )[\s\S])*?(?:[“"](?![^"”\n]*appropriate)(?!(?:Customer pays for a gift card|Recipient receives the gift card)[”"])[A-Z][^"”\n]{4,}[.!]?[”"]|[‘''`](?![^''’`\n]*(?:<|appropriate|\bTHEN\b|\bWHEN\b|\bGIVEN\b))(?!(?:Customer pays for a gift card|Recipient receives the gift card)[’''`])(?!Story \d)[A-Z][^''’`\n]*\s[^''’`\n]{2,}?[.!]?[’''`])'
+    match: not_contains

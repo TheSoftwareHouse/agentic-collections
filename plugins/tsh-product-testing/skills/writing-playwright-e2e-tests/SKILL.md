@@ -69,7 +69,8 @@ Then confirm:
 - [ ] Page Objects to create or extend are listed
 
 Coverage is judged against this table, so an unmapped criterion is a gap you name
-rather than discover at review.
+rather than discover at review. A story's written `e2e` cases (`writing-test-cases`)
+are the rows when they exist: one test per case, its ID in the test name.
 
 ## Naming
 

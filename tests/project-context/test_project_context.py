@@ -6,14 +6,15 @@
 Structure only. Every folder is created under a temporary HOME; code repositories
 are local `git init` folders, because the locator recognises "which repository am I
 in" through git, exactly as on a real disk. There is no git server, no network, no
-clone, fetch, pull or push, and no credentials: the test git config has a fake
+clone, fetch, pull or push — except in the tests of a pushed write branch, which use
+a local `--bare` folder as the remote — and no credentials: the test git config has a fake
 identity and no credential helper, and the person's SSH agent is removed from the
 environment. Where a URL must be reachable (wiring in commit mode checks it with
 `ls-remote`), it is a local `--bare` folder.
 
-Not covered here, by decision: the sync's pull, the write worktree's push and the
-first push of a new knowledge base — checked by review and by hand on a real host.
-Their refusals are covered, because each is decided before any network call.
+Not covered here, by decision: the sync's pull, the first push of a new knowledge base,
+and the write worktree's push to anything but a local `--bare` folder — checked by
+review and by hand on a real host. Their refusals are covered.
 """
 
 import importlib.util
@@ -31,6 +32,7 @@ PLUGIN = ROOT / "plugins" / "tsh-product-management"
 LOCATE = PLUGIN / "shared" / "locate_project_context.py"
 GUARD = PLUGIN / "hooks" / "guard-project-context-block.mjs"
 WRITE = PLUGIN / "shared" / "write_worktree.py"
+FROZEN = PLUGIN / "shared" / "frozen_scope.py"
 INIT = PLUGIN / "skills" / "initializing-project-context" / "scripts"
 SCAFFOLD, WIRE, GITSTEPS = INIT / "scaffold.py", INIT / "wire_repos.py", INIT / "context_repo_git.py"
 BLOCK = ("<!-- tsh:project-context START — DO NOT REMOVE. -->\nProject knowledge base: {url}.\n"
@@ -296,7 +298,8 @@ class InitHelpers(Base):
         return Path(out.split("CONTEXT_DIR=")[1].splitlines()[0])
 
     def checkers_pass(self, kb):
-        for script in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py"):
+        for script in ("check_links.py", "check_tables.py", "check_decisions.py", "check_plugin.py",
+                       "check_conflicts.py"):
             code, out, err = self.py(kb / "scripts" / script, cwd=kb)
             self.assertEqual(code, 0, f"{script}: {out}{err}")
 
@@ -417,6 +420,61 @@ class Init(InitHelpers):
         self.py(WIRE, "--kb", kb, "--slug", "acme", "--self", "--commit", self.bare_repo(self.w / "acme-api"))
         self.assertEqual(self.git(kb, "status", "--porcelain"), "", "N5 re-wiring leaves the clone clean")
 
+    def test_init_turns_on_the_hook_only_in_the_repository_it_creates(self):
+        """Option 1: the clone init creates gets core.hooksPath; an existing repository
+        with commits keeps its config untouched."""
+        self.w.mkdir()
+        kb = self.scaffold("--catalog-dir", self.w)
+        code, out, _ = self.py(GITSTEPS, "init", kb)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.git(kb, "config", "--get", "core.hooksPath"), ".githooks")
+        self.assertIn("pre-push hook is on", out)
+        self.assertTrue(os.access(kb / ".githooks" / "pre-push", os.X_OK), "the hook is executable")
+
+        other = self.w / "other-context"
+        other.mkdir()
+        (other / "a.md").write_text("# a\n")
+        (other / ".githooks").mkdir()
+        (other / ".githooks" / "pre-push").write_text("#!/bin/sh\nexit 0\n")
+        self.git(other, "init", "-q", "-b", "main")
+        self.git(other, "add", "-A")
+        self.git(other, "commit", "-q", "-m", "someone else's")
+        self.assertEqual(self.py(GITSTEPS, "init", other)[0], 0)
+        r = subprocess.run(["git", "config", "--get", "core.hooksPath"], cwd=other, env=self.env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "", "an existing repository's config is left alone")
+
+    def test_init_never_overrides_a_hooks_path_already_in_effect(self):
+        """A global core.hooksPath (a person's or the company's hooks) stays in effect: init
+        names it and prints the command instead of writing over it."""
+        self.w.mkdir()
+        kb = self.scaffold("--catalog-dir", self.w)
+        subprocess.run(["git", "config", "--global", "core.hooksPath", "/opt/company-hooks"],
+                       env=self.env, check=True)
+        try:
+            code, out, _ = self.py(GITSTEPS, "init", kb)
+        finally:
+            subprocess.run(["git", "config", "--global", "--unset", "core.hooksPath"], env=self.env)
+        self.assertEqual(code, 0)
+        r = subprocess.run(["git", "config", "--local", "--get", "core.hooksPath"], cwd=kb, env=self.env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "", "nothing written over the global value")
+        self.assertIn("/opt/company-hooks", out)
+        self.assertIn("git config core.hooksPath .githooks", out)
+
+    def test_init_turns_on_no_hook_in_a_repository_it_did_not_create(self):
+        """A repository that existed with no commits gets its first commit, but no config."""
+        self.w.mkdir()
+        kb = self.scaffold("--catalog-dir", self.w)
+        self.git(kb, "init", "-q", "-b", "main")
+        code, out, _ = self.py(GITSTEPS, "init", kb)
+        self.assertEqual(code, 0)
+        self.assertNotEqual(self.git(kb, "rev-parse", "HEAD"), "", "the scaffold is committed")
+        r = subprocess.run(["git", "config", "--get", "core.hooksPath"], cwd=kb, env=self.env,
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "")
+        self.assertIn("git config core.hooksPath .githooks", out)
+
 
 class OneNameOneProject(InitHelpers):
     """Two clients, each with a project called `portal`, on one machine."""
@@ -507,7 +565,8 @@ class OneNameOneProject(InitHelpers):
 
 class WriteWorktree(InitHelpers):
     """Every git step of a write needs its own --yes, and each refusal below is decided
-    before any network call — no test here fetches or pushes."""
+    before any network call. The tests of a pushed branch are the one place that pushes,
+    fetches and asks a remote: a local --bare folder, never a server."""
 
     def setUp(self):
         super().setUp()
@@ -581,6 +640,178 @@ class WriteWorktree(InitHelpers):
         self.assertEqual(self.py(WRITE, "commit", w, "--message", "--yes")[0], 2)
         self.assertEqual(self.py(WRITE, "commit", w, "--yes", "--message")[0], 2)
         self.assertEqual(self.git(w, "rev-parse", "HEAD"), self.git(self.kb, "rev-parse", "HEAD"), "nothing committed")
+
+
+    # Once a branch was pushed, a further change goes on a new branch; only a branch the
+    # person named, and whose pull request they confirmed is open, takes it (--append),
+    # and only while it is still on origin. These tests give the knowledge base a remote:
+    # a local --bare folder, no server.
+
+    def published(self):
+        bare = Path(self.remote_folder("acme"))
+        self.git(self.kb, "remote", "add", "origin", str(bare))
+        self.git(self.kb, "push", "-q", "--no-verify", "origin", "main")
+        self.git(bare, "symbolic-ref", "HEAD", "refs/heads/main")
+        return bare
+
+    def change(self, w, name, text, message):
+        (w / "docs" / name).write_text(text)
+        code, _, err = self.py(WRITE, "commit", w, "--message", message, "--yes")
+        self.assertEqual(code, 0, err)
+
+    def push(self, w):
+        code, out, err = self.py(WRITE, "push", w, "--yes")
+        self.assertEqual(code, 0, out + err)
+
+    def status(self, w):
+        code, out, err = self.py(WRITE, "status", w)
+        self.assertEqual(code, 0, err)
+        return dict(line.split("=", 1) for line in out.splitlines())
+
+    def attempt(self, w, name, *flags):
+        (w / "docs" / name).write_text(f"# {name}\n")
+        return self.py(WRITE, "commit", w, "--message", f"docs: {name}", "--yes", *flags)
+
+    def sent(self, branch):
+        bare = self.published()
+        w = self.worktree(branch)
+        self.change(w, "a.md", "# A\n", "docs: a")
+        self.push(w)
+        return bare, w
+
+    def test_a_branch_never_pushed_takes_the_next_change(self):
+        w = self.worktree("docs/fresh")
+        self.change(w, "f.md", "# F\n", "docs: f")
+        self.assertEqual(self.status(w), {"BRANCH": "docs/fresh", "PUSHED": "no", "ON_ORIGIN": "not-asked"})
+        self.change(w, "g.md", "# G\n", "docs: g, on the same branch")
+        self.assertEqual(self.git(w, "rev-list", "--count", "main..HEAD"), "2")
+        self.assertEqual(self.py(WRITE, "status", self.kb)[0], 2, "the person's clone is no write worktree")
+
+    def test_a_pushed_branch_sends_the_next_change_to_a_new_branch(self):
+        _, w = self.sent("docs/sent")
+        self.assertEqual((self.status(w)["PUSHED"], self.status(w)["ON_ORIGIN"]), ("yes", "yes"))
+        code, _, err = self.attempt(w, "b.md")
+        self.assertEqual(code, 2)
+        self.assertIn("new branch", err)
+        self.assertIn("b.md", self.git(w, "status", "--porcelain"), "the change stays, uncommitted")
+        code, out, err = self.py(WRITE, "start", self.kb, "docs/sent-2")
+        self.assertEqual(code, 0, err)
+        self.assertIn("BASE=origin/main", out)
+
+    def test_a_named_branch_still_on_origin_takes_the_change_with_append(self):
+        _, w = self.sent("docs/reviewed")
+        code, _, err = self.attempt(w, "fix.md", "--append")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.git(w, "log", "-1", "--format=%s"), "docs: fix.md")
+        self.push(w)
+        self.assertEqual(self.git(w, "rev-list", "--count", "@{u}..HEAD"), "0")
+
+    def test_a_named_branch_gone_from_origin_is_refused_and_keeps_its_work(self):
+        bare, w = self.sent("docs/closed")
+        self.git(bare, "branch", "-D", "docs/closed")
+        self.assertEqual(self.status(w)["ON_ORIGIN"], "no")
+        code, _, err = self.attempt(w, "d.md", "--append")
+        self.assertEqual(code, 2)
+        self.assertIn("new branch", err)
+        self.assertIn("only copy", err)
+        self.assertIn("d.md", self.git(w, "status", "--porcelain"), "the change stays, uncommitted")
+        code, _, err = self.attempt(w, "d.md")
+        self.assertEqual(code, 2)
+        self.assertIn("already pushed", err)
+
+    def test_push_never_brings_back_a_branch_gone_from_origin(self):
+        bare, w = self.sent("docs/rev")
+        self.assertEqual(self.attempt(w, "fix.md", "--append")[0], 0)
+        self.git(bare, "branch", "-D", "docs/rev")
+        code, _, err = self.py(WRITE, "push", w, "--yes")
+        self.assertEqual(code, 2)
+        self.assertIn("no longer on origin", err)
+        self.assertNotIn("docs/rev", self.git(bare, "branch", "--list", "docs/rev"))
+
+    def test_a_branch_pushed_by_hand_counts_as_pushed(self):
+        self.published()
+        w = self.worktree("docs/hand")
+        self.change(w, "h.md", "# H\n", "docs: h")
+        self.git(w, "push", "-q", "--no-verify", "origin", "docs/hand")
+        self.assertEqual((self.status(w)["PUSHED"], self.status(w)["ON_ORIGIN"]), ("yes", "yes"))
+        self.assertEqual(self.attempt(w, "i.md")[0], 2)
+
+    def test_an_unreachable_remote_never_lets_an_append_through(self):
+        bare, w = self.sent("docs/offline")
+        bare.rename(bare.with_name("moved.git"))
+        self.assertEqual(self.status(w)["ON_ORIGIN"], "unknown")
+        self.assertEqual(self.attempt(w, "y.md", "--append")[0], 1)
+        self.assertEqual(self.attempt(w, "z.md")[0], 2, "without --append the rule needs no remote")
+
+    def test_start_asks_origin_for_the_exact_branch(self):
+        self.published()
+        self.git(self.kb, "push", "-q", "--no-verify", "origin", "main:refs/heads/team/notes")
+        self.assertEqual(self.py(WRITE, "start", self.kb, "notes")[0], 0, "team/notes is another branch")
+        self.assertEqual(self.py(WRITE, "start", self.kb, "team/notes")[0], 2)
+
+    def test_start_refuses_a_name_left_behind_by_a_deleted_branch(self):
+        bare = self.published()
+        self.git(self.kb, "push", "-q", "--no-verify", "origin", "main:refs/heads/docs/old")
+        self.git(self.kb, "fetch", "-q", "origin")
+        self.git(bare, "branch", "-D", "docs/old")
+        self.assertEqual(self.py(WRITE, "start", self.kb, "docs/old")[0], 2,
+                         "a new docs/old would look pushed already")
+
+
+class FrozenScope(InitHelpers):
+    """The agreed scope is read at its tag, into a new folder outside the knowledge base,
+    and reading it changes nothing in the repository."""
+
+    def setUp(self):
+        super().setUp()
+        self.w.mkdir()
+        self.kb = self.scaffold("--catalog-dir", self.w)
+        self.py(GITSTEPS, "init", self.kb)
+        scope = self.kb / "docs" / "product" / "scope.md"
+        scope.write_text("# Scope\n\nRefunds within 30 days.\n")
+        self.git(self.kb, "add", "-A")
+        self.git(self.kb, "commit", "-qm", "agreed scope")
+        self.git(self.kb, "tag", "scope-2026-09")
+        scope.write_text("# Scope\n\nRefunds within 14 days.\n")
+        self.git(self.kb, "commit", "-qam", "a later change")
+
+    def export(self, *args, kb=None):
+        code, out, err = self.py(FROZEN, "export", kb or self.kb, *args)
+        return code, dict(l.split("=", 1) for l in out.splitlines() if "=" in l), err
+
+    def test_the_tagged_version_is_copied_outside_and_nothing_changes(self):
+        head, status = self.git(self.kb, "rev-parse", "HEAD"), self.git(self.kb, "status", "--porcelain")
+        refs = self.git(self.kb, "for-each-ref")
+        code, kv, err = self.export("scope-2026-09", "docs/product/scope.md", "docs/baseline/")
+        self.assertEqual(code, 0, err)
+        out = Path(kv["DIR"])
+        self.assertEqual((out / "docs" / "product" / "scope.md").read_text(), "# Scope\n\nRefunds within 30 days.\n")
+        self.assertTrue((out / "docs" / "baseline" / "README.md").is_file(), "a folder is copied whole")
+        self.assertFalse((out / "CLAUDE.md").exists(), "only the paths asked for")
+        self.assertNotIn(self.kb, out.parents)
+        self.assertEqual(kv["COMMIT"], self.git(self.kb, "rev-parse", "scope-2026-09^{commit}"))
+        self.assertEqual((head, status, refs), (self.git(self.kb, "rev-parse", "HEAD"),
+                         self.git(self.kb, "status", "--porcelain"), self.git(self.kb, "for-each-ref")))
+        shutil.rmtree(out)
+
+    def test_a_write_worktree_reads_the_same_tag(self):
+        wt = self.kb.parent / f"{self.kb.name}-worktrees" / "docs-cr"
+        self.git(self.kb, "worktree", "add", "-q", "-b", "docs/cr", str(wt))
+        code, kv, err = self.export("scope-2026-09", "docs/product/scope.md", kb=wt)
+        self.assertEqual(code, 0, err)
+        self.assertIn("30 days", (Path(kv["DIR"]) / "docs" / "product" / "scope.md").read_text())
+        shutil.rmtree(kv["DIR"])
+
+    def test_refusals_copy_nothing(self):
+        self.assertEqual(self.export("scope-missing", "docs/")[0], 1, "a tag not in this clone")
+        self.assertEqual(self.export("scope-2026-09", "docs/product/none.md")[0], 2, "a path the tag lacks")
+        self.assertEqual(self.export("scope-2026-09", "../acme-api")[0], 2, "outside the repository")
+        self.assertEqual(self.export("scope-2026-09", "/etc/passwd")[0], 2, "an absolute path")
+        self.assertEqual(self.export("bad tag", "docs/")[0], 2)
+        self.assertEqual(self.export("scope-2026-09", "docs/", kb=self.kb / "docs")[0], 2, "a subfolder")
+        api = self.bare_repo(self.w / "acme-api")
+        self.assertEqual(self.py(FROZEN, "export", api, "scope-2026-09", "docs/")[0], 2, "a code repository")
+        self.assertEqual(self.py(FROZEN, "export", self.kb)[0], 2, "no tag given")
 
 
 class SyncMessages(unittest.TestCase):

@@ -44,7 +44,7 @@
 
 **User Story**: As a <role>, I want <capability> so that <benefit>.
 
-**Source**: <transcript section / design reference / baseline note>
+**Source**: <a document and the place in it, e.g. workshop 3 transcript, 00:14:20 — never a person>
 
 **Acceptance Criteria**:
 - [ ] GIVEN <business condition> WHEN <trigger> THEN <expected outcome>
@@ -62,7 +62,7 @@
 
 **User Story**: As a <role>, I want <capability> so that <benefit>.
 
-**Source**: <transcript section / design reference / baseline note>
+**Source**: <a document and the place in it, e.g. workshop 3 transcript, 00:14:20 — never a person>
 
 **Acceptance Criteria**:
 - [ ] GIVEN <business condition> WHEN <trigger> THEN <expected outcome>
@@ -97,7 +97,7 @@
 
 **User Story**: As a <role>, I want <capability> so that <benefit>.
 
-**Source**: <transcript section / design reference / baseline note>
+**Source**: <a document and the place in it, e.g. workshop 3 transcript, 00:14:20 — never a person>
 
 **Acceptance Criteria**:
 - [ ] GIVEN <business condition> WHEN <trigger> THEN <expected outcome>
@@ -128,6 +128,13 @@ Items explicitly excluded from this task breakdown:
 
 ## Open Questions for Stakeholders
 
-| # | Question | Context | Impact |
-|---|----------|---------|--------|
-| 1 | <unanswered question> | <why this matters> | <what is blocked or uncertain without an answer> |
+Until Gate 1 these are drafts, with no ID of their own:
+
+| Question | Blocks | Why it matters |
+|----------|--------|----------------|
+| <unanswered question> | <Story 1.2, Epic 1, or —> | <what is uncertain without an answer> |
+
+At Gate 1 they go to the project's one register of questions, and this section keeps
+only their IDs, as the stories that wait on them do:
+
+- Registered at Gate 1: Q-012 (Story 1.2 and Story 1.3), Q-013 (Epic 1's collective card of open points; its first point blocks Story 1.1)

@@ -5,13 +5,13 @@ sidebar_position: 4
 description: Establishes which conventions a change must follow before it is written, in priority order from the plan's persisted context to project instructions, codebase patterns and external documentation.
 sources:
   - plugins/tsh-product-engineering/skills/discovering-technical-context/
-sources_hash: "d34776298d5d5fd4a6b5c59ad4753d6a7d00b846a4b219938dbc1c092be088b5"
+sources_hash: "3bef9361370410cdc4251993ab2f491f88e99c55e8179b3734df881fa930b0ba"
 ---
 
 # Discovering Technical Context
 
 **Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/)  
-**Invoke:** `/tsh-product-engineering:discovering-technical-context`  
+**Invoke:** `/tsh-product-engineering:discovering-technical-context`, or loaded automatically when a request matches its description, before Claude searches the code  
 **Used by:** the agents [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer), [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) and [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) preload it. The skills [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) (step 2 of its procedure), [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code), [`reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) reference it.
 
 A systematic way to learn how a project does things before changing it, so new code is consistent with what exists and conventions are followed rather than reinvented. The output is often persisted into a plan's Technical Context section, where it saves every later agent from rediscovering the same facts.

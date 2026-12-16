@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Writes, debugs and de-flakes Playwright end-to-end tests from acceptance criteria or a plan task, and proves stability with repeated headless runs.
 sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "8447f536e091d1f7b392556f2011ee82623671ad6b986d0751d952a5a372107d"
+sources_hash: "2273d5418e85668f36cd3780448be266e95e2904a8cf951183a3508e6f70ad70"
 ---
 
 # E2E Engineer
@@ -24,6 +24,7 @@ Writes, debugs and de-flakes Playwright end-to-end tests from acceptance criteri
 | Area | What the agent does |
 | :-- | :-- |
 | **Inputs** | Expects a plan file path and task IDs, a ticket, or the acceptance criteria directly. For a plan it reads the Technical Context first. For a multilingual app the delegation should pin the language version under test; when nothing does, the agent derives it from the plan, the Playwright config or existing tests and states the choice in the report |
+| **Written test cases** | When the project's written test cases hold `e2e` cases for the story, it takes them as the scenarios, one test per case with its ID in the test name, instead of mapping the criteria again |
 | **Jira issue key** | Given only an issue key, it fetches the issue with the Atlassian MCP tools from [`tsh-core`](/docs/plugins/tsh-core/) and takes the acceptance criteria from there, reading linked issues when the criteria reference them. If the issue has no acceptance criteria it says so instead of inferring them from the summary |
 | **Coverage** | If it cannot determine which behaviours to cover, it says so and writes nothing rather than inventing scenarios |
 | **Locators** | Confirms them against the running app with the Playwright CLI, following the skill's CLI reference and running its availability preflight first. The dev server must be running and a URL it is given is treated as pinned |

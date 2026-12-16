@@ -16,7 +16,13 @@ The delegation must name the plan file path and task ID(s), the design reference
 (Figma URL or node), and where to see the result: for a web app, the dev server URL;
 for a native iOS app, the Xcode scheme and the Simulator device. Missing input → stop
 and report exactly which one; do not guess a URL, a scheme or a device, or infer a
-design from existing code.
+design from existing code. A React Native screen needs neither; see step 4.
+
+Tell the target apart in this order. A React Native screen is one in an app whose
+`package.json` depends on `react-native`, Expo included — even when the repository
+also has an `ios/` Xcode project, which React Native generates. A native iOS app is an
+Xcode project with no such dependency. Anything else rendered in a browser is a web
+app.
 
 ## The design-first gate
 
@@ -38,9 +44,11 @@ gate's shared `ui-verification/figma-expected.png`, written by the capture worke
 3. Implement following the project's existing component patterns. Load the
    installed stack plugin's skills for the target by name: for a web app,
    `tsh-stack-frontend`'s `implementing-frontend` and `ensuring-accessibility`; for
-   a native iOS app, `tsh-stack-ios`'s `implementing-ios`. When the matching plugin
-   is not installed, the project's own conventions from the plan's Technical
-   Context govern alone.
+   a React Native screen, `tsh-stack-react-native`'s `implementing-react-native` and
+   `ensuring-react-native-accessibility`, never the browser skills; for a native iOS
+   app, `tsh-stack-ios`'s `implementing-ios`. When the matching plugin is not
+   installed, the project's own conventions from the plan's Technical Context govern
+   alone.
 4. Verify the rendered result against the design, per component. A native iOS app
    follows [Verifying a native iOS screen](#verifying-a-native-ios-screen) instead
    of this step. For a web app, verify in a real browser, driving the app with the Playwright CLI
@@ -60,6 +68,11 @@ gate's shared `ui-verification/figma-expected.png`, written by the capture worke
    broader verification belongs to the plan's final verification phase. Your
    screenshot-vs-design comparison verifies design fidelity of what you just built;
    it neither replaces nor is replaced by that phase's functional verification.
+   **A React Native screen cannot be verified this way:** it does not render in the
+   browser, and a web build of it is not the app the device runs. Skip the browser
+   steps, run the Definition of Done commands verbatim, and report design fidelity as
+   **not verified**, naming the platforms and the states a simulator or device run
+   should check. Never report a React Native screen as matching its design.
 5. Fix and re-verify. Repeat up to 5 iterations per component. If differences remain
    after 5, stop and report each remaining gap with what you tried — do not silently
    accept a mismatch, and do not loop forever.
@@ -110,7 +123,8 @@ Use the delegated scheme and Simulator device unchanged; never pick another.
 
 ## Working under the UI verification gate
 
-This section applies to a web app only. When the delegation states that the orchestrator's UI verification gate
+This section applies to a web app only — never to a React Native screen, which the
+gate cannot capture, or a native iOS app. When the delegation states that the orchestrator's UI verification gate
 (`ui-capture-worker` capture judged by `ui-reviewer`) runs after your task, skip
 steps 4–5 entirely: implement from the design you fetched in step 2, run the task's
 Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes

@@ -35,6 +35,7 @@ known and what is missing.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Research report example](./references/research-report-example.md) | Before writing the report — always | Section order and the fields each section carries |
 
 ## Execution Context
@@ -74,7 +75,10 @@ the next gate.
    keep every section, and add one further section, **Term Candidates**, listing the
    terms and source-language forms found in the material — they feed
    `/tsh-product-management:domain-dictionary` next. Record all findings, all
-   sources, and every question with the answer it received.
+   sources, and every question with the answer it received. A question still
+   without an answer, one only the client or the tech team can give, belongs in the
+   project's register: offer to add it with
+   `/tsh-product-management:managing-open-questions`.
 
 ## Related Skills
 

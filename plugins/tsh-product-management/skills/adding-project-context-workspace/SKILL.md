@@ -44,9 +44,10 @@ the wording of its neighbours:
 project workspaces or layer workspaces. **This is the step that gets forgotten, and a
 workspace missing from the map is invisible.**
 
-**Step 6 — Verify, then commit and push only on a yes.** Run both checker scripts
-from W until clean. Then §3 steps 4–5 of the shared guide: show the change, ask
-`Commit`, and on yes run `python3 ${CLAUDE_PLUGIN_ROOT}/shared/write_worktree.py commit
+**Step 6 — Verify, then commit and push only on a yes.** Run
+`python3 scripts/check_repo.py` from W until clean — in a knowledge base created before
+it existed, both checker scripts. Then §3 steps 4–5 of the shared guide: show the
+change, ask `Commit`, and on yes run `python3 ${CLAUDE_PLUGIN_ROOT}/shared/write_worktree.py commit
 "<W>" --message "docs: add the <name> workspace" --yes`; then ask `Push`, and on yes
 run `python3 ${CLAUDE_PLUGIN_ROOT}/shared/write_worktree.py push "<W>" --yes`. Report
 the files created, the row added, the owner, the branch, and that the person opens the

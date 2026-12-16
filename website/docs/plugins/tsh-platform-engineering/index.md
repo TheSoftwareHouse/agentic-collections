@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/skills/debugging-code/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-stack-serverless/README.md
-sources_hash: "cf28b784aad6d6660f31986b589b37bcb63bb14c258b3253267444bfd00f152c"
+sources_hash: "8ae33aee94218b1b7f204224a8b3bfcfb6d125eac4c13c48d0a00e8fab07e5ed"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';

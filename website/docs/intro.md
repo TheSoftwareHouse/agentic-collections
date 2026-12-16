@@ -12,8 +12,10 @@ sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-testing/README.md
+  - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "b6422746efd611aa90790769bc22ed36920381a831f22dbafe6227bb70846f81"
+sources_hash: "fe4f5c529667b6b9ac3aae5b1e61a658db49524c9925154a4254a07f88816ac0"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';
@@ -44,13 +46,13 @@ The discipline plugins and the context tooling cover five verticals. Each one li
 | :-- | :-- | :-- |
 | [Product Management](/docs/use-cases#product-management) | Discovery workshop material — transcripts, Figma, PDFs, codebase context — turned into Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap, behind five human review gates | [`tsh-product-management`](/docs/plugins/tsh-product-management/) |
 | [Product Engineering](/docs/use-cases#product-engineering) | Committed plan files, delegated implementer subagents, a Figma-backed UI verification gate driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and structured pre-merge code review | [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) |
-| [Product Testing](/docs/use-cases#product-testing) | Playwright end-to-end tests proven stable by repeated headless runs, and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding | [`tsh-product-testing`](/docs/plugins/tsh-product-testing/) |
+| [Product Testing](/docs/use-cases#product-testing) | Test cases written from acceptance criteria with a test level for each, Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes | [`tsh-product-testing`](/docs/plugins/tsh-product-testing/) |
 | [Platform Engineering](/docs/use-cases#platform-engineering) | Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, secrets management and cloud cost audits — validated, not applied: `devops-engineer` runs a mutating command only on an explicit instruction naming that command | [`tsh-platform-engineering`](/docs/plugins/tsh-platform-engineering/) |
 | [Context management](/docs/use-cases#context-management) | The context files Claude Code loads in each repository — `CLAUDE.md`, path-scoped rules, decision records — and a project's shared knowledge base | [`tsh-core`](/docs/plugins/tsh-core/) and the project-context skills in [`tsh-product-management`](/docs/plugins/tsh-product-management/) |
 
 ### Stacks
 
-Stack plugins carry what would change if the repo switched language, framework or cloud. A stack is a **runtime target** or a **cloud provider**, not a language: a repository has exactly one cloud provider but may have more than one runtime target, such as a frontend, a Node service and a Lambda bundle in one repo. Install the ones the repo is built on. See [Stacks](/docs/use-cases#stacks) for what they add to the work above.
+Stack plugins carry what would change if the repo switched language, framework, cloud or database engine. A stack is a **runtime target**, a **cloud provider** or a **database engine**, not a language: a repository has exactly one cloud provider but may have more than one runtime target, such as a frontend, a Node service and a Lambda bundle in one repo, and more than one database. Install the ones the repo is built on. See [Stacks](/docs/use-cases#stacks) for what they add to the work above.
 
 ### `tsh-core`, the foundation
 
@@ -83,6 +85,8 @@ Stack plugins carry what would change if the repo switched language, framework o
 | Judge whether a change is ready to merge | [`/tsh-product-engineering:reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) |
 | Check whether a page matches its Figma design | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) |
 | Write or de-flake Playwright end-to-end tests | [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) |
+| Write test cases from a story's acceptance criteria, with a test level for each | [`/tsh-product-testing:writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) |
+| Write up a failed test case as a bug, and file it in Jira | [`/tsh-product-testing:reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) |
 | Audit a service's code and dependencies for security | [`/tsh-product-engineering:auditing-application-security`](/docs/plugins/tsh-product-engineering/skills/auditing-application-security) |
 | Audit infrastructure for security, cost and practice gaps | [`@tsh-platform-engineering:infrastructure-auditor`](/docs/plugins/tsh-platform-engineering/agents/infrastructure-auditor) |
 | Set up Claude Code's context in a repository | [`/tsh-core:init`](/docs/plugins/tsh-core/skills/init) |

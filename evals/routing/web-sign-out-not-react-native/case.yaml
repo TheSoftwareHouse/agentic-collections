@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: web-sign-out-not-react-native
+description: A sign-out request in a React and Vite web app must route to implementing-frontend, not implementing-react-native, although the React Native skill claims sign-out on the device.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-stack-react-native", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    In our React + Vite web app, implement sign-out from the account menu: call POST /auth/logout, clear the cached data and send the user to /login.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: frontend-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-frontend"'
+    arm: with-only
+  - name: rn-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    min: 0
+    max: 0

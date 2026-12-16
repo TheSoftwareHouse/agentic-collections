@@ -12,16 +12,16 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "f464e6c9c2a01ccb7f373c3627d7070c494fbdad9b418174fa0cd0d89428cd36"
+sources_hash: "f7dfea969940d090917b0c61196aa33c1d048f5343cac4fbc30a185e4036a9d4"
 ---
 
 # UI verification
 
 **Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:reviewing-ui` for one standalone pass ("does this page match the design?"), or let [feature implementation](./feature-implementation) run it as the UI verification gate for every Figma-backed UI task in a web app.
 
-UI verification compares the running application against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a UI item.
+UI verification compares the running application against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a UI item. The capture drives a browser, so a React Native screen is outside this workflow: in feature implementation it closes as `VERIFICATION NOT RUN` once the user acknowledges it.
 
-The gate needs a browser, so it covers web apps only. For a native iOS app, [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) compares its own iOS Simulator screenshots against the design, and the orchestrator closes the item on that report.
+The gate needs a browser, so it covers web apps only. For a native iOS app, [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) compares its own iOS Simulator screenshots against the design, and the orchestrator closes the item on that report. An app whose `package.json` depends on `react-native` is a React Native app even with the `ios/` Xcode project React Native generates, so it never takes the native iOS path.
 
 ## At a glance
 

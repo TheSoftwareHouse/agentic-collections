@@ -31,7 +31,8 @@ authoritative anywhere else.
    version control and decision records, not old copies. `DEPRECATED` at the top means
    history.
 2. *Decisions are recorded once, with reasons.* What was decided, the alternatives, why
-   they lost — all in one folder. Only `Accepted` records bind. This stops the same
+   they lost — all in one folder. Only `Accepted` records bind,
+   unless the project's `CLAUDE.md` names another binding status. This stops the same
    debate every quarter.
 3. *One area, one owner.* The owner keeps the area true and approves every change to
    it. One person may own several areas; no area has two owners or none.
@@ -113,17 +114,40 @@ committing and pushing it each wait for their own yes, and the pull request is l
 you. Nothing is ever pushed to the default branch. Decision records go to `docs/decisions/` here through
 `/tsh-core:managing-decision-records`, never into a code repository.
 
+**Findings.** Two documents that disagree, or a document older than the code it
+describes, are not fixed on the spot by whoever notices. The finding becomes a row in
+`todo/README.md`, numbered `F-001` and on by default, and stays `open` until the owner who decides
+takes it into its home or rejects it with a reason. `todo/` is not documentation:
+nothing under `docs/` links to it.
+
+**Open questions.** What only the client or the tech team can answer is a card in
+`questions/README.md`, numbered `Q-001` and on, with what it blocks and who answers it.
+A card is added only after the knowledge base and the workshop material were searched,
+and it closes once the answer is in a story or a document: one row under *Closed* then
+keeps the question, the answer and where it went. One register for the whole project.
+
 **The shared plugin.** `.claude-plugin/marketplace.json` publishes
 `plugins/{{PROJECT_SLUG}}-shared/`: Markdown skills and agents specific to this project
 and needed by more than one role or repository — a release checklist, a domain review
 guide. No hooks, servers or scripts; every change bumps `version`. Rule and procedure:
 [plugins/{{PROJECT_SLUG}}-shared/README.md](plugins/{{PROJECT_SLUG}}-shared/README.md).
 
-**The quality gate.** Four scripts in `scripts/`, run by `bitbucket-pipelines.yml` on
-every pull request: links and kebab-case names, tables that render, unique decision
-numbers, a Markdown-only and versioned plugin. On another host, run them in its
-pipeline. Protect the default branch on the host — no direct pushes, one approval, the
-pipeline as a required check.
+**The quality gate.** Five checks in `scripts/` — links, heading links and kebab-case
+names, tables that render, unique decision numbers, a Markdown-only and versioned
+plugin, no merge conflict left in a file — and one command that runs them all, `python3 scripts/check_repo.py`.
+`bitbucket-pipelines.yml` runs it on every pull request; on another host, run it in its
+pipeline. The pre-push hook in `.githooks/` runs it before every push and refuses a push
+to the default branch. It is on in the clone that created the knowledge base; everyone
+else turns it on once with `git config core.hooksPath .githooks`. Protect the default
+branch on the host — no direct pushes, one approval, the pipeline as a required check:
+the hook only saves a wait, the host is what guarantees nothing lands unreviewed.
+
+**Agents edit in a worktree, not in your clone.** The skills make each change on its
+own branch in a folder beside your clone, so the clone stays on a clean default branch
+they can bring up to date. `.tsh-worktree-only` at the root makes that a rule: with the
+`tsh-product-management` plugin, an agent's edit in a clone that has a remote is refused.
+A team that prefers to work on branches in its clone deletes the file, through a pull
+request.
 
 **Where a new skill goes.** Needed by every project the same way → the company
 marketplace, not here. Needed by more than one role or repository of this project → this

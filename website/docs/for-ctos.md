@@ -20,12 +20,14 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/discovering-technical-context/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
+  - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-platform-engineering/agents/devops-engineer.md
   - plugins/tsh-product-engineering/skills/debugging-code/SKILL.md
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-decision-records/SKILL.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "8e213b8b31ffd83b3e38de058e522b0db6cc670193b740cf9a171f7877cf325b"
+sources_hash: "2b68cb3795a57ee9e4e7e2b78711c950a5abdb3d2a1bd5647ebf800420f4b2e5"
 ---
 
 # For CTOs
@@ -58,11 +60,11 @@ When engineers use AI ad-hoc the results vary by individual. You get pockets of 
 
 Agentic Collections is not an application. It is plugins — skills, agents, hooks and MCP servers — that Claude Code loads, and they change how work moves through a team, from workshop material to reviewed, verified code.
 
-**Product Management**: discovery workshop material — transcripts, Figma, PDFs, codebase context — becomes Jira-ready epics and user stories with GIVEN/WHEN/THEN acceptance criteria, a systematic quality review and an outcome-based delivery roadmap, behind five human review gates. While a business-analysis session is open in the repository, a hook refuses Jira writes to a project until its push gate (Gate 2) is approved for that project, and never updates an issue that is Done, Cancelled or PO APPROVE. Context gathering that used to take 30–60 minutes takes 3 minutes. {/* TODO(marketing): confirm before publishing */}
+**Product Management**: discovery workshop material — transcripts, Figma, PDFs, codebase context — becomes Jira-ready epics and user stories with GIVEN/WHEN/THEN acceptance criteria, a systematic quality review and an outcome-based delivery roadmap, behind five human review gates. While a business-analysis session is open in the repository, a hook refuses Jira writes to a project until its push gate (Gate 2) is approved for that project, and never updates an issue that is Done, Cancelled or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end. Context gathering that used to take 30–60 minutes takes 3 minutes. {/* TODO(marketing): confirm before publishing */}
 
 **Product Engineering**: implementation runs from a committed plan file. Implementer subagents execute its tasks, in parallel where the plan allows, and the work closes with code review and functional verification running in parallel. Before a change is written, its conventions are established in a fixed order: the plan's technical context, the project's own instructions and decision records, existing codebase patterns, and only then external documentation. Every Figma-backed UI task passes a design verification gate, and a bug is fixed at its root cause with a regression test that failed before the fix.
 
-**Product Testing**: Playwright end-to-end tests written from acceptance criteria and proven with three or more consecutive headless passes, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework.
+**Product Testing**: test cases written from acceptance criteria, each at the lowest test level that shows its behaviour, so developers automate most of them and a tester runs only the manual ones. Playwright end-to-end tests written from acceptance criteria and proven with three or more consecutive headless passes, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework. A failed test case becomes a defect report that quotes the acceptance criterion it breaks, holds only what was observed, carries a severity justified by its impact, and goes to Jira only after an explicit yes.
 
 **Platform Engineering**: Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, and secrets management. Infrastructure changes are validated, not applied: every change is checked with `plan`, `validate`, `--dry-run=server` or `template`, the `devops-engineer` agent runs a mutating command only on an explicit instruction naming that command, and every proposal carries a cost estimate.
 

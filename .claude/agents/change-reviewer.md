@@ -51,8 +51,9 @@ too: its claims are in scope.
 
 - Reach no network service except documentation, source repositories and package
   registries.
-- Never run `claude plugin eval`: it bills the user's account. Name the case that
-  should be measured and what result would settle it.
+- Never run `claude plugin eval` or `scripts/run-routing-evals.py --run`: they bill the
+  user's account. Name the case that should be measured and what result would settle
+  it; the main session runs the routing suite, which the hook requires before the PR.
 - Remove every container and temporary directory you create.
 
 ## Marking the review done

@@ -11,7 +11,7 @@ sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "53c734a4442d6ed8895c671a4e026523795d34ba7df3b4dacc60b95a2bcad4a9"
+sources_hash: "4c4e8e4900c323174e4c982e95f6679aa52f70126f41f7e1f5d1d3dcca8a8858"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';
@@ -46,7 +46,7 @@ Install what the project is built on, at **Project** scope. The repo already kno
 
 <PluginList family="stack" />
 
-A stack here is a **runtime target** or a **cloud provider**, not a language. A repository has exactly one cloud provider but may have more than one runtime target. The frontend, Node and serverless plugins all carry TypeScript guidance, because a browser app, a Node service and a Lambda bundle need different compiler configuration. Every stack gets its own plugin, named `tsh-stack-<stack-name>`, once it has real content to ship.
+A stack here is a **runtime target**, a **cloud provider** or a **database engine**, not a language. A repository has exactly one cloud provider but may have more than one runtime target and more than one database. The frontend, Node and serverless plugins all carry TypeScript guidance, because a browser app, a Node service and a Lambda bundle need different compiler configuration. Every stack gets its own plugin, named `tsh-stack-<stack-name>`, once it has real content to ship.
 
 ## Scopes
 

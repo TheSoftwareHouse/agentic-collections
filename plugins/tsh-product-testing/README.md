@@ -1,7 +1,9 @@
 # TSH Product Testing
 
-Quality assurance: Playwright end-to-end tests proven stable by repeated headless
-runs, and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding.
+Quality assurance: test cases written from acceptance criteria with a test level for
+each, Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding,
+and defect reports that quote the acceptance criterion they break and are filed in Jira only
+after a yes.
 
 ## Install
 
@@ -16,8 +18,10 @@ runs, and WCAG 2.1 AA accessibility audits that report the success criterion beh
 
 | Skill | Use for |
 | :-- | :-- |
+| `writing-test-cases` | Test cases from a story's acceptance criteria — each citing its criterion (`PROJ-123#2`), positive, negative or boundary, at the lowest level that shows it (unit, integration, e2e, manual) with the reason — then coverage per criterion, the test pyramid and the automation gaps for developers; reviews existing cases against the criteria |
 | `writing-playwright-e2e-tests` | Mapping acceptance criteria to scenarios, Page Objects, user-visible locators, anti-flake rules, the bounded debug loop, CI readiness |
 | `auditing-accessibility` | WCAG 2.1 AA audits — semantics, keyboard and focus, ARIA correctness, contrast, reflow, axe-core triage — and the same criteria when building |
+| `reporting-defects` | Writing up a failed test case or wrong behaviour as a defect report — triage first, Expected quoted from its criterion, Actual copied, severity from impact — and filing it in Jira as a Bug only after an explicit yes |
 
 Invoked as `/tsh-product-testing:<skill>`.
 
@@ -55,15 +59,22 @@ spends MCP tool context.
 
 ## Assumes tsh-core
 
-`e2e-engineer` reads acceptance criteria from a Jira issue key using the Atlassian MCP
-tools that `tsh-core` bundles, and reports written for people outside the team go
+`e2e-engineer` and `writing-test-cases` read acceptance criteria from a Jira issue key,
+and `reporting-defects` searches Jira for duplicates and files a Bug after a yes, using the Atlassian MCP
+tools that `tsh-core` bundles; and reports written for people outside the team go
 through `/tsh-core:writing-technical-documents`. Install it — it depends on nothing:
 
 ```shell
 /plugin install tsh-core@tsh-agentic-collections
 ```
 
-Without it, supply acceptance criteria directly instead of by issue key.
+Without it, supply acceptance criteria directly instead of by issue key, and paste a
+defect report into the tracker by hand.
+
+`tsh-product-management` is optional. With it installed, `writing-test-cases` hands
+its writes in a project knowledge base to `writing-project-knowledge`, which puts them
+on a branch for the space's owner to review. Without it, the skill writes in the
+working tree and leaves committing to you.
 
 ## Conventions this plugin holds to
 
@@ -74,8 +85,14 @@ Without it, supply acceptance criteria directly instead of by issue key.
   passes.
 - **Every accessibility finding names its WCAG success criterion**, so it can be
   prioritized and verified rather than argued about.
-- **The project's existing test conventions outrank these defaults.** Both skills start
-  by establishing them.
+- **The project's existing test conventions outrank these defaults.** Every skill starts
+  by establishing them, and a project's own defect template and severity scale outrank
+  `reporting-defects`' defaults.
+- **A test case says what it checks and at which level.** Every case cites its acceptance
+  criterion and sits at the lowest level that shows the behaviour, so developers automate
+  most of them and a tester runs only the manual ones; a criterion with no case says why.
+- **A defect report holds only what was observed.** Expected is quoted from its
+  criterion, Actual is copied, and nothing goes to Jira without a yes for that report.
 - **Never bypass authentication.** Real sign-in with environment-supplied credentials
   is fine; seeding or faking session state is not.
 

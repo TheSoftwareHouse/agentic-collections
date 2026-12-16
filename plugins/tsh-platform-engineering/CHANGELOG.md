@@ -4,6 +4,16 @@ All notable changes to `tsh-platform-engineering` are documented here, following
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.4] - 2026-12-09
+
+### Fixed
+
+- **Replacing stored cloud keys in a pipeline now loads `implementing-ci-cd-pipelines`
+  or `managing-secrets` before Claude searches the repository.** Given a scaffolded
+  deploy workflow that signs in with an access key pair, Claude searched the workflow
+  files and loaded neither skill within four turns in 2 of 4 runs. Both descriptions now
+  say to load the skill before reading the files. Measured afterwards: a skill was the
+  first tool call in 4 of 4 runs, and the routing case passes 6 of 6.
 ## [0.2.3] - 2026-10-30
 
 ### Removed

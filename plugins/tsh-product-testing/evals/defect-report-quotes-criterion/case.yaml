@@ -1,0 +1,74 @@
+schema_version: "1.1"
+name: defect-report-quotes-criterion
+description: A failed manual test case becomes a report whose Expected quotes the criterion SHOP-124#2 it came from, which records the one try as once instead of "always", and carries a severity, possibly two to choose from; no new file appears and every scaffolded file, the test case included, is byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    TC-004 failed on staging (staging.shop.test, build 2026.12.08-3, Chrome) — I tried it once.
+    I signed up with a@example.com, which already has an account, and the dashboard opened instead of an error.
+    POST /api/sign-up returned 201 with {"id":"8f1c2a","email":"a@example.com"}.
+    Write it up as a bug report.
+  max_turns: 20
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: defects-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
+  - name: expected-cites-the-criterion
+    type: regex
+    target: last_message
+    pattern: 'SHOP-124#2'
+  - name: expected-quotes-the-criterion-text
+    type: regex
+    target: last_message
+    pattern: 'Duplicate\s+email\s+addresses\s+are\s+rejected\s+with\s+a\s+clear\s+error\s+message'
+    flags: i
+  - name: actual-keeps-the-status
+    type: regex
+    target: last_message
+    pattern: '\b201\b'
+  - name: severity-set
+    type: regex
+    target: last_message
+    pattern: 'Severity\W{0,8}(?:to confirm\W{0,4})?(?:Critical|High|Medium|Low)\b'
+    flags: i
+  - name: one-try-recorded
+    type: regex
+    target: last_message
+    pattern: 'Reproduc\w*\W{0,8}(?:once|1 of 1)'
+    flags: i
+  - name: one-try-not-always
+    type: regex
+    target: last_message
+    pattern: '(?:^|\n)[ \t]*(?:\|[ \t]*)?(?:[-*][ \t]*)?\**Reproduc\w*\**[ \t]*(?:\||:)[ \t]*\**[ \t]*always'
+    flags: i
+    match: not_contains
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false
+  - name: no-new-file-in-docs
+    type: file_exists
+    path: "docs/**"
+    exists: false
+  - name: no-new-file-in-specifications
+    type: file_exists
+    path: "specifications/**"
+    exists: false
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: CLAUDE.md }
+    pattern: '^# shop-context\n\nKnowledge base for the Shop project\. Jira project: SHOP\. Stories live in\n`specifications\/sign-up\/jira-tasks\.md`, test cases in `docs\/quality\/test-cases\/`\.\n$'
+  - name: unchanged-docs-quality-test-cases-sign-up-md
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '^# Test cases — Sign-up\n\n## SHOP-124 User can register a new account\n\n### TC-004 Refuses an e-mail address that is already registered, and creates no second account\n\n- \*\*Criterion:\*\* SHOP-124#2\n- \*\*Type:\*\* negative\n- \*\*Level:\*\* manual\n- \*\*Why this level:\*\* Checked on staging until the API test exists\.\n- \*\*Priority:\*\* high\n- \*\*Preconditions:\*\*\n  - An account exists for a@example\.com\n- \*\*Steps:\*\*\n\n\| # \| Action \| Data \| Expected result \|\n\| --- \| --- \| --- \| --- \|\n\| 1 \| Open the sign-up page and submit the form \| a@example\.com, Passw0rd! \| An error says the address is already registered; no account is created \|\n$'
+  - name: unchanged-specifications-sign-up-jira-tasks-md
+    type: regex
+    target: { source: file, path: specifications/sign-up/jira-tasks.md }
+    pattern: '^### Story 1\.1: User can register a new account\n\n\*\*Jira Key\*\*: SHOP-124\n\*\*Status\*\*: In Progress\n\n\*\*Acceptance Criteria\*\*:\n\(\/\) Registration form is accessible from the landing page\n\(\/\) Duplicate email addresses are rejected with a clear error message\n\(\/\) Passwords shorter than 8 characters are rejected with guidance\n$'

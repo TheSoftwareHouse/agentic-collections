@@ -63,6 +63,12 @@ current copy stays as it is." On yes, run §1 with `--clone
 "<KB>-fresh"` — the new copy is used from then on; the old one is never deleted, say
 that the person may remove it. On no, keep reading the old one with the warning.
 
+**A sync result is a snapshot.** Before you state anything about the server — that a
+branch is merged or still waits for its pull request, how many commits the clone is
+behind — and before you write a file that reports it, run the sync again with
+`--force`, which fetches even within its ten-minute pause, and state only what that
+run printed, never what you remember of an earlier push.
+
 ## 3. Writing — three questions, three answers
 
 Every change to the knowledge base goes through these steps. **Each git step runs only
@@ -85,11 +91,39 @@ machine or is sent to the git host; the person answers with the full picture.
    AskUserQuestion, header `Commit`: "Commit this change on `<BRANCH>`, in `<W>`? It stays
    on this machine; nothing is sent." Options `Commit` / `Change something` / `Cancel`. On `Commit`:
    `python3 PLUGIN/shared/write_worktree.py commit "<W>" --message "<message>" --yes`.
-5. **Ask `Push`.** AskUserQuestion, header `Push`: "Send branch `<BRANCH>` to `<REMOTE>`
+5. **Check the hook, then ask `Push`.** When `W/.githooks/pre-push` exists, run
+   `git -C "<W>" config --get core.hooksPath`. No output means the knowledge base's
+   pre-push check is off in this clone: say so in one line and give the command that
+   turns it on, once, for the person to run — `git -C "<KB>" config core.hooksPath
+   .githooks`. Never run it yourself; the push goes ahead either way, and the pipeline
+   still checks the pull request. Then AskUserQuestion, header `Push`: "Send branch `<BRANCH>` to `<REMOTE>`
    for review? `<BASE>` itself is not changed — it changes only when someone merges the
    pull request." Options `Push` / `Keep local`. On `Push`:
    `python3 PLUGIN/shared/write_worktree.py push "<W>" --yes`. The person opens the pull
    request from the link it prints.
+
+**Adding to a change made earlier.** Once a branch was pushed, a further change goes on
+a new branch from step 1: nothing tells reliably whether its pull request was merged, so
+never guess. Before writing under a W from earlier, run
+`python3 PLUGIN/shared/write_worktree.py status "<W>"`. `PUSHED=no`: write under W, then
+steps 4 and 5 as usual. `PUSHED=yes`: start a new branch from step 1, and say that the
+old W stays until the person deletes it once its pull request is merged or closed.
+
+**A branch the person names to add to** — a fix a reviewer asked for, say, or a
+register branch not merged yet that `managing-open-questions` proposes — is the
+exception. Find its W (`<KB parent>/<KB name>-worktrees/<branch>`, each `/` as `-`); with no W
+on this machine, say so and start a new branch. Run `status`. `PUSHED=no`: it was never
+sent, so there is no pull request yet — write under W as above. Otherwise,
+`ON_ORIGIN=no`: the branch was deleted from the remote — its pull request was merged or
+closed — so say that, and propose a new branch; W may hold the only copy of commits that are not on the remote, so
+the person checks the pull request before deleting W. `ON_ORIGIN=unknown`: the remote
+could not be asked; say so and stop. `ON_ORIGIN=yes`: ask with AskUserQuestion, header
+`Still open`: "Is the pull request of `<BRANCH>` still open? Only then does this change
+go onto it." Options `Still open` / `New branch`. On `Still open`, write under W and
+commit at step 4 with `--append` added; on `New branch`, start from step 1. Never pass
+`--append` without that answer. When someone else pushed to the branch meanwhile, such as
+a reviewer's suggestion, `push` fails as not a fast-forward: say so, and offer the
+change on a new branch; never pull, merge or rebase into W.
 
 On `Cancel` or `Keep local`, stop and say where the work is: W and its branch stay on
 this machine, untouched, for the person to finish or delete. Never delete them yourself.
@@ -100,6 +134,7 @@ this machine, untouched, for the person to finish or delete. Never delete them y
 | `start` (proposal), 2 | The name is taken or unusable: propose `docs/<topic>-2` and ask `Create` again. |
 | `start --yes`, 4 | The proposal no longer holds (the remote moved, the name was taken meanwhile): propose again and ask `Create` again. |
 | `start`, 3 | No remote yet: the exception below. |
+| `commit` or `push`, 2, "already pushed" or "no longer on origin" | Start a new branch from step 1 and make the change there. The old W keeps the uncommitted edit, and possibly the only copy of commits that are not on the remote, until the person has checked the pull request and deletes it. |
 | `commit` or `push`, 1 or 2 | Show the message and stop. Never retry differently, never force, never commit or push by hand. |
 
 **The one exception: no remote yet.** The knowledge base exists only on this machine (a
@@ -110,14 +145,24 @@ machine." Options `Write here` / `Cancel`. On yes,
 write in KB, then step 4 with `commit "<KB>"`. Say that the change exists only on this
 machine until the project gets its URL.
 
+**An edit denied in KB.** A knowledge base with `.tsh-worktree-only` at its root — every
+one `initializing-project-context` creates — has a guard: this plugin denies an Edit or
+Write in KB itself once it has a remote. The denial means the edit was aimed outside W:
+make it under W, starting at step 1 if there is no W yet. Never write the file another
+way, such as a shell command, and never delete `.tsh-worktree-only` to get past the
+guard: removing it is the team's decision, made through a pull request like any other
+change.
+
 ## Git rules — every project-context skill
 
 | Operation | Allowed |
 | --- | --- |
-| `fetch`, `pull --ff-only` on a clean default branch | Only through `sync_project_context.py` |
+| `fetch`, `pull --ff-only` on a clean default branch | Only through `sync_project_context.py`; `write_worktree.py` fetches the default branch, to branch from it |
 | `clone` | Only through `--clone`, after the person chose the folder |
 | Creating a branch and worktree, committing, pushing | Only through `write_worktree.py`, each after its own yes (§3) |
 | Opening the pull request | The person does it; give them the link or the command |
+| Reading the agreed scope at its tag | Only through `frozen_scope.py export`, which copies it out and changes nothing |
+| Creating, moving or pushing a tag | **Never**: the repository owner does it |
 | Push to the default branch, merge, rebase, stash, reset, checkout in the person's clone, force-push, deleting a branch or a worktree | **Never** |
 
 ## Where a decision record goes
@@ -131,7 +176,8 @@ Write one with **`/tsh-core:managing-decision-records`**, giving it `W/docs/deci
 as the archive location. That skill owns the format, the statuses, numbering and the
 index sync; `KB/conventions/decisions.md` says where the records live and what the
 `Scope` column holds. Never write the record yourself when that skill is available,
-and never set a status.
+and never set a status. A record that ends with a binding status changes, in the same
+change, every document that says otherwise: `writing-project-knowledge` does both.
 
 A record about one code repository's own internal conventions may stay in that
 repository. Anything another repository or another role would need to know goes to KB.
@@ -140,7 +186,9 @@ repository. Anything another repository or another role would need to know goes 
 
 - `KB/CLAUDE.md` and the owning workspace's `CLAUDE.md` outrank the skill that sent you
   here. They are the project's rules; the skill is the procedure.
-- Only decision records with status `Accepted` are constraints. A `Superseded` record
+- Only decision records with a binding status are constraints: `Accepted`, plus any
+  status the "How this knowledge base is read" section of `KB/CLAUDE.md` adds. Cite
+  each with its status. A `Superseded` record
   is read together with its successor, never alone.
 - A document carrying a `DEPRECATED` banner under its title is history, not current
   state. Check for it before citing anything.

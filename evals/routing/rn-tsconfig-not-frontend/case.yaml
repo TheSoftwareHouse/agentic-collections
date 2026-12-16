@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: rn-tsconfig-not-frontend
+description: A path-alias problem in an Expo app must route to implementing-react-native, whose TypeScript reference covers the preset-owned config and aliases, not configuring-typescript-for-frontend, whose Vite baseline does not apply to Metro.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-stack-react-native", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    In our Expo app, imports like `@/components/Button` resolve fine in VS Code, but Metro fails with "Unable to resolve module" when the app starts.
+    Set up the path alias properly in tsconfig.json and wherever else it needs to go.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: rn-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    arm: with-only
+  - name: frontend-tsconfig-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?configuring-typescript-for-frontend"'
+    min: 0
+    max: 0

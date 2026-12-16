@@ -6,13 +6,13 @@ description: Designs and implements CI/CD pipelines on GitHub Actions, GitLab CI
 sources:
   - plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines/
   - plugins/tsh-platform-engineering/shared/discovering-infrastructure-context.md
-sources_hash: "ece5ef65c0d6e19b759b27900f50218495e705bf5e851177db0dd3ae794d9a5b"
+sources_hash: "87060ca6cebc4f746a13e6d29fb2f62749d261692722e2bba193d28eba31b62e"
 ---
 
 # Implementing CI/CD Pipelines
 
 **Plugin:** [TSH Platform Engineering](/docs/plugins/tsh-platform-engineering/)  
-**Invoke:** `/tsh-platform-engineering:implementing-ci-cd-pipelines`, or loaded automatically when a request matches its description  
+**Invoke:** `/tsh-platform-engineering:implementing-ci-cd-pipelines`, or loaded automatically when a request matches its description, before Claude reads the workflow files  
 **Used by:** [devops-engineer](/docs/plugins/tsh-platform-engineering/agents/devops-engineer), [infrastructure-auditor](/docs/plugins/tsh-platform-engineering/agents/infrastructure-auditor)
 
 Designs and implements pipelines on GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines or Jenkins. It matches the project's platform and existing structure before adding anything, because two pipelines built to different conventions in one repository cost more than either saves.

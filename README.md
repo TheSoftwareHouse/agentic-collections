@@ -73,12 +73,14 @@ Copy just the lines you need:
 
 # Stacks — pick what the project is built on
 /plugin install tsh-stack-frontend@tsh-agentic-collections
+/plugin install tsh-stack-react-native@tsh-agentic-collections
 /plugin install tsh-stack-nodejs@tsh-agentic-collections
 /plugin install tsh-stack-serverless@tsh-agentic-collections
 /plugin install tsh-stack-python@tsh-agentic-collections
 /plugin install tsh-stack-php@tsh-agentic-collections
 /plugin install tsh-stack-ios@tsh-agentic-collections
 /plugin install tsh-stack-postgresql@tsh-agentic-collections
+/plugin install tsh-stack-mysql@tsh-agentic-collections
 /plugin install tsh-stack-aws@tsh-agentic-collections
 /plugin install tsh-stack-gcp@tsh-agentic-collections
 /plugin install tsh-stack-azure@tsh-agentic-collections
@@ -195,6 +197,10 @@ and press Enter on it. Same list from the shell:
 claude plugin details tsh-product-testing@tsh-agentic-collections
 ```
 
+New to testing with these plugins, or to the team? Start with the
+[QA onboarding](website/docs/getting-started/qa-onboarding.md): what the testing tools
+are for, a first run from zero, and short recipes.
+
 ## Onboarding a whole project team at once
 
 Installing at `--scope project` already does this — it writes your project's
@@ -306,12 +312,14 @@ Install what the project is built on, at **Project** scope.
 | Plugin | Covers | Install |
 | :-- | :-- | :-- |
 | [`tsh-stack-frontend`](plugins/tsh-stack-frontend) | TypeScript for the browser: version policy, the `tsconfig` baseline for a bundler-resolved app, the React + Vite split-config layout, and getting a real type-check into CI | `/plugin install tsh-stack-frontend@tsh-agentic-collections` |
+| [`tsh-stack-react-native`](plugins/tsh-stack-react-native) | React Native apps on iOS and Android: the frontend standard plus the rules a device adds — text inside `Text`, virtualized lists, safe areas and keyboard, touch targets, platform-specific code, secrets in Keychain or Keystore, VoiceOver and TalkBack accessibility | `/plugin install tsh-stack-react-native@tsh-agentic-collections` |
 | [`tsh-stack-nodejs`](plugins/tsh-stack-nodejs) | TypeScript for Node: version policy, the `tsconfig` baseline for a Node runtime, decorator metadata and class fields; NestJS 11 REST APIs | `/plugin install tsh-stack-nodejs@tsh-agentic-collections` |
 | [`tsh-stack-serverless`](plugins/tsh-stack-serverless) | AWS Lambda on OSLS: which libraries we use and which we avoid, how a serverless project is structured, least-privilege IAM, reserved concurrency, secrets at runtime, Step Functions task rules, and checks that execute the packaged artifact | `/plugin install tsh-stack-serverless@tsh-agentic-collections` |
 | [`tsh-stack-python`](plugins/tsh-stack-python) | Modern Python 3.12+: implementation and review practices, and Pydantic v2 / dataclass / SQLModel / SQLAlchemy 2.0 data modelling | `/plugin install tsh-stack-python@tsh-agentic-collections` |
 | [`tsh-stack-php`](plugins/tsh-stack-php) | PHP 7.4–8.5 and Symfony 5.4–8.x: detects the project's versions and uses only what they support, YAGNI and KISS first, patterns only when justified, refactoring, PSR-12, Symfony features and their version differences, and a PHP code reviewer agent | `/plugin install tsh-stack-php@tsh-agentic-collections` |
 | [`tsh-stack-ios`](plugins/tsh-stack-ios) | Native iOS apps in Swift: SwiftUI-first views and state with Observation, screen models, navigation, dependency injection, Swift concurrency, networking and persistence; the Xcode project, Swift 6 and concurrency build settings, Swift Package Manager, SwiftFormat and `xcodebuild` in CI | `/plugin install tsh-stack-ios@tsh-agentic-collections` |
 | [`tsh-stack-postgresql`](plugins/tsh-stack-postgresql) | PostgreSQL 14–18 beneath any ORM: migrations that run against a live table without blocking it, slow queries found from `pg_stat_statements` and `EXPLAIN` and fixed, and table design with types and constraints that keep bad data out | `/plugin install tsh-stack-postgresql@tsh-agentic-collections` |
+| [`tsh-stack-mysql`](plugins/tsh-stack-mysql) | MySQL 8.0, 8.4 and 9.7 beneath any ORM, Aurora MySQL included: migrations whose `ALTER` neither copies a busy table nor queues every query behind its metadata lock, slow queries found from `performance_schema` and `EXPLAIN ANALYZE` and fixed, and table design with types, collations and constraints that keep bad data out | `/plugin install tsh-stack-mysql@tsh-agentic-collections` |
 | [`tsh-stack-aws`](plugins/tsh-stack-aws) | AWS: Terraform patterns for VPC, EKS, RDS and S3, Well-Architected defaults, and an evidence-based cost and tagging audit of a live account | `/plugin install tsh-stack-aws@tsh-agentic-collections` |
 | [`tsh-stack-gcp`](plugins/tsh-stack-gcp) | GCP: Terraform patterns for VPC, GKE, Cloud SQL, Cloud Storage and Cloud Run, Workload Identity and CMEK defaults, and a cost and labelling audit of a live project | `/plugin install tsh-stack-gcp@tsh-agentic-collections` |
 | [`tsh-stack-azure`](plugins/tsh-stack-azure) | Azure: Terraform patterns for VNet, AKS, Flexible Server, Blob Storage, Application Gateway and Key Vault, Managed Identity defaults, and a cost and tagging audit via Resource Graph | `/plugin install tsh-stack-azure@tsh-agentic-collections` |
@@ -387,9 +395,10 @@ claude plugin validate ./plugins/tsh-product-testing
 python3 scripts/lint-descriptions.py      # flags skills whose descriptions read alike
 ```
 
-If you changed a skill or agent description, also run the routing evals. They spend
-API budget on your account, about USD 0.12 per case. How to run both checks and read
-their output, and when CI runs them: [`evals/README.md`](evals/README.md).
+If you changed a skill or agent description, or an eval case, also run the routing
+suite with `python3 scripts/run-routing-evals.py --run`; a hook blocks `gh pr create`
+until it has passed. It spends API budget on your account, about USD 2 to 3. How to
+run the checks and read their output: [`evals/README.md`](evals/README.md).
 
 ## License
 

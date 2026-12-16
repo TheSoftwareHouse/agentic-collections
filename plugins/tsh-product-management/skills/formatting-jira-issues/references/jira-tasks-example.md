@@ -199,5 +199,6 @@ As a returning corporate user, I want to log in with my company SSO so that I do
 > heading and the `Status` is one of Done / Cancelled / PO APPROVE. Its content
 > is preserved exactly as imported — no reformatting, no benchmark validation,
 > no field flags — and the write guard refuses any Jira update targeting
-> PROJ-127. Priority and sizing are absent because nothing may be added to a
-> protected task, not even suggestions.
+> PROJ-127, unless it gains a Changelog entry and the approved Gate 2 row ends
+> with `reopen PROJ-127`. Priority and sizing are absent because nothing may be
+> added to the body of a protected task, not even suggestions.

@@ -1,8 +1,10 @@
 # Decision records
 
-**Only records with status `Accepted` are binding.** Every other status is history:
-read it to see what was already considered, never apply it as a current constraint. A
-`Superseded` record is read together with its successor, never alone.
+**Only records with a binding status bind: `Accepted`, plus any status the "How this
+knowledge base is read" section of [CLAUDE.md](../../CLAUDE.md) adds.** Every other
+status is history: read it to see what was already considered, never apply it as a
+current constraint. A `Superseded` record is read together with its successor, never
+alone.
 
 All records for **{{PROJECT_NAME}}** live in this one folder, whichever layer they
 concern — the `Scope` column is what narrows them. The format and lifecycle are in

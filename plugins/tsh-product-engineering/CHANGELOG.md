@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.13.0] - 2026-11-24
+## [0.13.0] - 2026-12-16
 
 ### Added
 
@@ -25,7 +25,9 @@ alone reaches nobody.
   unverified, never as matched. The delegation names the Xcode scheme and Simulator
   device in place of a dev server URL. `orchestrating-feature-implementation` closes
   such an item on that report: the browser-based UI verification gate stays for web
-  apps only.
+  apps only. A React Native app is never taken for a native iOS one, even with the
+  `ios/` Xcode project React Native generates: a `package.json` that depends on
+  `react-native` keeps it on the React Native path 0.12.4 added.
 
 ### Fixed
 
@@ -39,6 +41,79 @@ alone reaches nobody.
   `tsh-stack-ios`, from 8 of 12 to 24 of 24. The cases that keep debugging, planning and
   context discovery out of the orchestrator stayed at 6 of 6, as did a request to explain
   multi-file code without changing it.
+
+## [0.12.4] - 2026-12-10
+
+### Fixed
+
+- **A React Native screen in a planned feature no longer gets web guidance or a
+  browser check.** `ui-engineer` loaded `implementing-frontend` and verified in a
+  browser, so a Figma-backed React Native task was built to web conventions and its
+  design check could not run. It now loads `implementing-react-native` and
+  `ensuring-react-native-accessibility` by name when `tsh-stack-react-native` is
+  installed, needs no dev server URL for such a screen, and reports its design
+  fidelity as not verified, naming the platforms and states to check on a simulator.
+  The UI verification gate, whose capture drives a browser, closes such a screen as
+  `VERIFICATION NOT RUN` once the user acknowledges it instead of capturing it. It
+  counts as React Native any app whose `package.json` depends on `react-native`, Expo
+  included, even when the app also builds for the web.
+
+## [0.12.3] - 2026-12-09
+
+### Fixed
+
+- **A question about which of two conflicting conventions a repository follows now
+  loads `discovering-technical-context` before Claude searches the code.** Asked
+  whether a new endpoint should copy the orders module's error shape or the payments
+  module's, Claude sometimes searched the modules and never loaded the skill: 5 of 6
+  runs locally, and it failed in CI on both Claude Code 2.1.280 and 2.1.326. The
+  description now says to load it before searching, because the skill reads the
+  project's instructions before its code. `convention-discovery-not-plan` passes 6 of
+  6, and the skill was the first tool call in every run;
+  `project-knowledge-not-technical-context` and `decision-record-not-claude-context`
+  still pass 6 of 6.
+
+## [0.12.2] - 2026-11-24
+
+### Fixed
+
+- **A plan for a feature that needs a schema change now loads the database skills.**
+  A feature can need a new column without saying so ("show last seen on the users
+  list"). `creating-implementation-plans` now decides whether the work changes the
+  schema before writing tasks and, when skills for the project's database engine are
+  installed, loads the ones that cover it (design, migration) and names them in the
+  Technical Context for the tasks that change the schema. In a four-turn probe on
+  Sonnet, a plan for such a feature loaded the PostgreSQL design and migration skills
+  in 6 of 6 runs each, up from 0 of 6. Six runs is a small sample, the prompt named
+  the engine, the probe had no repository, and `tsh-stack-postgresql` 0.2.0 changed
+  its triggers in the same release, so the gain is not the plan rule's alone.
+- **An "add X to Y" request whose change spans layers now reaches feature
+  orchestration**, and through it the plan and the database skills.
+  `orchestrating-feature-implementation` triggers on "add X to Y" or "show X on Y"
+  when the change spans layers (a new field stored, served and shown), even when it
+  sounds small; a migration asked for on its own stays with the database engine's
+  skill. In a NestJS and PostgreSQL repository, "Add a 'last seen' timestamp to user
+  profiles and show it on the admin users list, sortable" loaded no skill in 6 of 6
+  runs before, and the code and migration were written at once. After, the
+  orchestrator, the plan and both database skills loaded in 6 of 6, and every run
+  stopped at a plan whose Technical Context names both database skills. In the same
+  repository, a one-file change went to a single edit in 4 of 4 runs; that was not
+  measured before the change. Two new routing cases keep the trigger off an explicit
+  column migration and a one-file UI change, 6 of 6 each.
+
+### Changed
+
+- **A change that touches the schema is no longer trivial** for
+  `orchestrating-feature-implementation`: it needs a plan, like any change with a
+  design decision, and is not done inline.
+- **Delegations forward the skills the plan's Technical Context names** for the
+  task, and `software-engineer` loads them before writing code. When a task changes
+  the schema and neither the plan nor the delegation names the database engine's
+  skills, `software-engineer` loads the installed ones that cover it. With an
+  approved plan that names the skills, the implementer loaded both before writing the
+  migration in 6 of 6 runs, but so did 0.12.1: the plan's Technical Context is what
+  carries them. The implementer's own fallback, for a plan written by hand without
+  those names, was not measured. The probes are manual checks in `evals/README.md`.
 
 ## [0.12.1] - 2026-11-16
 

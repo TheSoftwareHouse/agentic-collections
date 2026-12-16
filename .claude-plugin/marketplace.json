@@ -36,7 +36,7 @@
       "name": "tsh-product-testing",
       "source": "./plugins/tsh-product-testing",
       "displayName": "TSH Product Testing",
-      "description": "Quality assurance: Playwright end-to-end tests proven stable by repeated headless runs, and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding.",
+      "description": "Quality assurance: test cases written from acceptance criteria with a test level for each, Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
       "category": "quality",
       "license": "MIT",
       "author": {
@@ -49,7 +49,7 @@
       "name": "tsh-product-management",
       "source": "./plugins/tsh-product-management",
       "displayName": "TSH Product Management",
-      "description": "The business-analysis workflow end to end: discovery workshop materials — transcripts, Figma, PDFs, codebase context — become Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap, behind five human review gates, with a hook that, while a business-analysis session is open in the repository, refuses Jira writes to a project until the push gate is approved for that project. Also imports an existing Jira backlog for local iteration. Seven read-only worker subagents keep the heavy reading out of the conversation.",
+      "description": "The business-analysis workflow end to end: discovery workshop materials — transcripts, Figma, PDFs, codebase context — become Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap, behind five human review gates, with a hook that, while a business-analysis session is open in the repository, refuses Jira writes to a project until the push gate is approved for that project. Also imports an existing Jira backlog for local iteration. Nine read-only worker subagents keep the heavy reading out of the conversation.",
       "category": "product",
       "license": "MIT",
       "author": {
@@ -98,6 +98,19 @@
       "keywords": ["tsh", "stack", "frontend", "typescript", "react", "vite", "browser", "components", "design-tokens", "accessibility", "wcag"]
     },
     {
+      "name": "tsh-stack-react-native",
+      "source": "./plugins/tsh-stack-react-native",
+      "displayName": "TSH Stack: React Native",
+      "description": "TSH conventions for React Native 0.88 code on iOS and Android: the same standard as frontend code — Figma first, design tokens, three UI states, named exports, module boundaries — plus the rules a device adds: text inside Text, virtualized lists, safe areas and keyboard, touch targets, platform-specific code, and secrets in Keychain or Keystore. Also screen-reader accessibility on iOS and Android: VoiceOver and TalkBack roles and labels, focus and announcements, large text, and reduced motion. A reviewer agent, which never edits files, checks React Native changes against both.",
+      "category": "engineering",
+      "license": "MIT",
+      "author": {
+        "name": "The Software House",
+        "url": "https://tsh.io"
+      },
+      "keywords": ["tsh", "stack", "react-native", "mobile", "ios", "android", "typescript", "components", "design-tokens", "expo", "accessibility", "voiceover", "talkback"]
+    },
+    {
       "name": "tsh-stack-nodejs",
       "source": "./plugins/tsh-stack-nodejs",
       "displayName": "TSH Stack: Node.js",
@@ -122,6 +135,19 @@
         "url": "https://tsh.io"
       },
       "keywords": ["tsh", "stack", "postgresql", "postgres", "database", "migrations", "sql", "indexes", "explain"]
+    },
+    {
+      "name": "tsh-stack-mysql",
+      "source": "./plugins/tsh-stack-mysql",
+      "displayName": "TSH Stack: MySQL",
+      "description": "TSH practices for MySQL 8.0, 8.4 and 9.7 with InnoDB, Aurora MySQL included, whatever ORM sits on top: schema migrations that run against live traffic without blocking it or stalling replicas, finding and fixing slow queries from performance_schema and EXPLAIN ANALYZE, and table design with types, collations and constraints that keep bad data out.",
+      "category": "database",
+      "license": "MIT",
+      "author": {
+        "name": "The Software House",
+        "url": "https://tsh.io"
+      },
+      "keywords": ["tsh", "stack", "mysql", "innodb", "aurora", "database", "migrations", "online-ddl", "gh-ost", "sql", "indexes", "explain"]
     },
     {
       "name": "tsh-stack-aws",

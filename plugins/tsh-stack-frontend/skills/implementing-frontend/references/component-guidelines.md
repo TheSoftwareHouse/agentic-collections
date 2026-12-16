@@ -36,7 +36,7 @@ file after a move — sit in the skill's Non-negotiable Rules. The detail:
 | Props drilling through 4+ levels | Use context or a composition pattern |
 | Duplicating an existing component | Extend the existing one with variants |
 | Inline styles for theming | Use the design system's styling approach |
-| `export default` | Named exports for consistency and refactoring |
+| `export default` | Named exports for consistency and refactoring; the only exceptions are named in the skill's rules |
 | `any` type for props | Explicit type definitions |
 | Barrel file for internal utils | Direct imports for single-consumer folders |
 | Re-export shim left at a module's old path "for compatibility" | Update the importers and delete the old file — inside one app there is no consumer to stay compatible with |

@@ -42,6 +42,7 @@ If a contribution genuinely spans two disciplines, put it in the one that owns t
 | Plugin | Owns |
 | :-- | :-- |
 | `tsh-stack-frontend` | Browser-targeted code — TypeScript configuration for bundler-resolved apps, currently React and Vite |
+| `tsh-stack-react-native` | React Native apps on iOS and Android — implementation conventions shared with the web frontend plus device rules and screen-reader accessibility; Expo, NativeWind and React Navigation when the project uses them |
 | `tsh-stack-nodejs` | Server-side JavaScript runtimes — TypeScript configuration for Node, and the frameworks TSH builds on it, currently NestJS |
 | `tsh-stack-python` | Modern Python — implementation and review practices, and data modelling |
 | `tsh-stack-php` | PHP 7.4–8.5 — version-aware design, patterns, refactoring and PSR-12; Symfony 5.4–8.x implementation and review; a PHP code reviewer agent |
@@ -51,6 +52,7 @@ If a contribution genuinely spans two disciplines, put it in the one that owns t
 | `tsh-stack-gcp` | GCP — Terraform resource patterns, Architecture Framework defaults, project cost and labelling audits |
 | `tsh-stack-azure` | Azure — Terraform resource patterns, Well-Architected defaults, subscription cost and tagging audits |
 | `tsh-stack-postgresql` | PostgreSQL — live-table schema migrations, query plans and indexing, and table design with types and constraints, beneath whatever ORM a project uses |
+| `tsh-stack-mysql` | MySQL and Aurora MySQL — online DDL that neither blocks writes nor stalls replicas, query plans and indexing, and table design with types, collations and constraints, beneath whatever ORM a project uses |
 
 Every technology stack gets its own plugin, created when it has real content to ship,
 not before. The family has three shapes: **runtime targets for application code**,
@@ -216,16 +218,18 @@ python3 scripts/lint-descriptions.py        # skill and agent description lint
 `--strict` to treat them as errors. To test the catalog end to end without pushing, see
 `.claude/rules/plugin-manifests-and-marketplace.md`.
 
-When the lint flags a changed description, or you add or rename a model-invocable skill,
-also run the routing evals; they spend API budget on the signed-in account, about USD 0.12
-per case. `evals/README.md` is the one place that documents how to run these checks, what
-their output means, and what CI runs — keep commands there rather than copying them here.
+When you change a skill's or agent's frontmatter, or any eval case, also run the full
+routing suite locally; it spends API budget on the signed-in account, about USD 2 to 3.
+`evals/README.md` is the one place that documents how to run these checks, what their
+output means, and what CI runs — keep commands there rather than copying them here.
 
 The website's install, build and docs-check commands live in `.claude/rules/website.md`.
 
 Before opening a pull request, run the `change-reviewer` agent on the branch and fix
 or answer its findings; a hook blocks `gh pr create` until it has run, for a branch
 that changes `plugins/`, `evals/` or `.claude/` (documentation-only changes pass).
+When the branch changes routing, the same hook blocks it until the routing suite has
+passed locally — see "Run the suite before a pull request" in `evals/README.md`.
 
 ## Where the rest lives
 

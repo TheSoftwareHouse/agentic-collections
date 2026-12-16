@@ -101,6 +101,19 @@ jobs:
       - name: Test the Jira write guard
         run: node --test tests/jira-write-guard/guard-jira-write.test.mjs
 
+  project-context-write-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # The tsh-product-management PreToolUse guard on knowledge-base clones; the tests build
+      # local git repositories and contact no remote.
+      - name: Test the knowledge-base write guard
+        run: node --test tests/project-context-write-guard/guard-project-context-write.test.mjs
+
   project-context-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -119,9 +132,14 @@ jobs:
           curl -fsSL https://claude.ai/install.sh | bash -s 2.1.280
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Offline by construction: temporary HOME, a fake git identity, no credential helper,
-      # no SSH agent, and no clone, fetch, pull or push. See .claude/rules/project-context-contract.md.
+      # no SSH agent, and no clone, fetch or pull from a server; the only pushes go to a local
+      # --bare folder. See .claude/rules/project-context-contract.md.
       - name: Project-context contract tests
         run: python3 tests/project-context/test_project_context.py -v
       - name: Init scaffold smoke test
         # --with-claude also validates the generated marketplace with the pinned CLI.
         run: python3 plugins/tsh-product-management/skills/initializing-project-context/tests/smoke_test.py --with-claude
+      - name: Backlog check tests
+        run: python3 plugins/tsh-product-management/skills/orchestrating-business-analysis/scripts/tests/test_check_backlog.py -v
+      - name: Jira comparison tests
+        run: python3 plugins/tsh-product-management/skills/formatting-jira-issues/scripts/tests/test_compare_with_jira.py -v

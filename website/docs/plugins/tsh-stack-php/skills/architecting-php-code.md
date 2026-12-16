@@ -6,14 +6,14 @@ description: Design, implementation and review of PHP 7.4–8.5 code as a senior
 sources:
   - plugins/tsh-stack-php/skills/architecting-php-code/SKILL.md
   - plugins/tsh-stack-php/skills/architecting-php-code/references/
-sources_hash: "5b2a9513cc5416f59c150df3a482f79087d4353963359990c07df9703f5a5f41"
+sources_hash: "44c682aa7e342cf0f50a87c651f5a214d9f5df115ac161884a63ffd47217813b"
 ---
 
 # architecting-php-code
 
 **Plugin:** [tsh-stack-php](/docs/plugins/tsh-stack-php/)  
 **Invoke:** `/tsh-stack-php:architecting-php-code`. Claude also loads it when the work matches its
-description.  
+description, before it reads or edits the code.  
 **Used by:** the [php-code-reviewer](/docs/plugins/tsh-stack-php/agents/php-code-reviewer) agent,
 which preloads it. [implementing-symfony-applications](/docs/plugins/tsh-stack-php/skills/implementing-symfony-applications)
 builds on its PHP version rules and design principles.

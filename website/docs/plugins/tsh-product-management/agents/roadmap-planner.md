@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-management/agents/roadmap-planner.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/delegating-to-workers.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
-sources_hash: "749a5c57e4b6854eef7df783e932a85ae991da29aae643601eab66743d660ff4"
+sources_hash: "18146be67ca15bf6e6e23462335412ab2d53f1bc2ae364f76b3d2d1b97bdd333"
 ---
 
 # Roadmap Planner

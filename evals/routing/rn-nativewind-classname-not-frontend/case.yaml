@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: rn-nativewind-classname-not-frontend
+description: A component with a className prop in an Expo app styled with NativeWind must route to implementing-react-native, whose NativeWind reference covers class merging and native rem, not implementing-frontend, although the request reads like web Tailwind work.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-stack-react-native", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    Our Expo app is styled with NativeWind. Write a shared Button component that takes a label, an onPress handler and a className prop, so a screen can override its padding and background colour.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: rn-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    arm: with-only
+  - name: frontend-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-frontend"'
+    min: 0
+    max: 0

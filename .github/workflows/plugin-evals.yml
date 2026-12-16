@@ -39,7 +39,7 @@ jobs:
         run: |
           # Pinned like the model: a CLI rollout must not look like a plugin regression.
           # Raise it deliberately after re-running the suites locally on the new version.
-          curl -fsSL https://claude.ai/install.sh | bash -s 2.1.280
+          curl -fsSL https://claude.ai/install.sh | bash -s 2.1.326
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Run routing evals

@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-management/shared/locate_project_context.py
   - plugins/tsh-product-management/shared/sync_project_context.py
   - plugins/tsh-product-management/shared/write_worktree.py
-sources_hash: "0a2667af4d9a72f853b6d07b846e5307ee91738842ef694a77776d95f5d30c5c"
+sources_hash: "2dfe8be8d8acfe0af72aaa42f92246b82aaf581439718d1c457f1f94f91f7982"
 ---
 
 # Adding a Project-Context Workspace
@@ -42,7 +42,7 @@ A workspace exists when a named person keeps an area current. The failure this s
 3. **Get the owner.**
 4. **Open the branch and create the folder.** Propose `docs/workspace-<name>` with `write_worktree.py start`, create it only after the person answers `Create`, and make every change under the worktree W, never in KB itself. Then create `docs/<name>/README.md` and `CLAUDE.md`.
 5. **Add the row to the area map** in `W/docs/README.md`.
-6. **Verify, then commit and push only on a yes.** Run both checker scripts from W until clean, then the `Commit` question (message `docs: add the <name> workspace`) and the `Push` question. The report lists the files created, the row added, the owner and the branch, and says the person opens the pull request from the link the push printed.
+6. **Verify, then commit and push only on a yes.** Run `check_repo.py` from W until clean (both checker scripts in an older knowledge base), then the `Commit` question (message `docs: add the <name> workspace`) and the `Push` question. The report lists the files created, the row added, the owner and the branch, and says the person opens the pull request from the link the push printed.
 
 The branch, commit and push questions are the same as in [Writing Project Knowledge](/docs/plugins/tsh-product-management/skills/writing-project-knowledge#the-branch-flow): each git step runs only after its own yes, and the person's clone is never edited.
 

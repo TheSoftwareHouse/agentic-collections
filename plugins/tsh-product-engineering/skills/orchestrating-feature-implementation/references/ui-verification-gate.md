@@ -19,6 +19,15 @@ has no dev server and no DOM for `ui-capture-worker` to capture: `ui-engineer`
 compares its own Simulator screenshots against the design, and step 7 of the skill
 closes the item on that report. The rest of this file does not apply to it.
 
+**A React Native screen is outside this gate** — a screen of an app whose
+`package.json` depends on `react-native`, Expo included, even when it also builds for
+the web or has an `ios/` Xcode project, which never makes it a native iOS app. It renders on a device, not in the browser the capture worker drives, and a web build of it is not what ships. Delegate
+the task to `ui-engineer` as usual — it still reads the design first — then close
+the item as **VERIFICATION NOT RUN (React Native screen)**: tell the user which
+screens and states need checking on an iOS simulator and an Android emulator, and
+continue only once they acknowledge it, as for an escalation. Never run the browser
+capture against it.
+
 ## Inputs pinned before the first iteration
 
 - **Playwright CLI availability**, checked once, before the first UI delegation:
@@ -196,6 +205,8 @@ user, rerun capture with the same pinned URL, and re-verify:
   item at `VERIFICATION NOT RUN` and resolve with the user.
 - An item may become `ESCALATED` from a blocker only when the user explicitly
   acknowledges it as unresolved.
+- **A React Native screen** is the one blocker with no rerun: it closes on the
+  user's acknowledgement, as the opening of this file says.
 - **Every iteration directory ends with a report, or an explanation.** When a
   capture round is superseded before any reviewer saw it, write a one-line
   `iteration-<N>/report.md` saying so and why. A directory holding artifacts nobody
