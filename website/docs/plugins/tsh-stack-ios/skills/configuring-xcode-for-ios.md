@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Sets up and maintains the build side of an iOS app, from the Xcode project and Swift 6 concurrency settings to Swift Package Manager and xcodebuild in CI.
 sources:
   - plugins/tsh-stack-ios/skills/configuring-xcode-for-ios/
-sources_hash: "c23048431b844aa5f6c7825e05cb19569a0fce4ec48d4bf9b56cd61d1a468e7b"
+sources_hash: "22a9629ba132b0c5f5728f65a4a1d7b76371561c92a366617c3f0245cd4d41f2"
 ---
 
 # Configuring Xcode for iOS
@@ -26,7 +26,7 @@ The defaults are for new projects, not a verdict on existing ones. Local convent
 | **Project and build settings** | Project layout, buildable folders, the JSON project format, `.xcconfig` configurations, schemes, signing basics, generated `Info.plist`, the privacy manifest and String Catalogs |
 | **Swift language mode and concurrency** | Swift 6 mode, `MainActor` default isolation, the two Approachable Concurrency features, package settings, and a staged migration from Swift 5 mode |
 | **Swift Package Manager** | Version requirements, a committed `Package.resolved`, local packages as modules, and leaving CocoaPods |
-| **Formatting, linting and CI** | SwiftFormat pinned through a build-tools package, its configuration and commands, keeping an existing SwiftLint, `xcodebuild` build and test on a Simulator resolved to a UDID and booted first, warnings as errors switched on from CI through the project's own `.xcconfig` so remote packages are not affected, package caching |
+| **Formatting, linting and CI** | SwiftFormat pinned through a build-tools package, its configuration and commands, keeping an existing SwiftLint, `xcodebuild` build and test on a Simulator resolved to a UDID on a pinned runtime and booted first, warnings as errors switched on from CI through the project's own `.xcconfig` so remote packages are not affected, package caching |
 | **Xcode version and upgrades** | Version policy, pinning, deployment-target guidance, what Xcode 27 changed, and the upgrade procedure |
 
 ## How it works

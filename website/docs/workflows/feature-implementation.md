@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "d0d6a60992357b0271960c632ae72be18dbcb97d20bf24e11bae9080d8ba09fc"
+sources_hash: "65ff8fe814037dbf49406619e4656faa4a0cf51a820f8619c58235418d1d89c2"
 ---
 
 # Feature implementation

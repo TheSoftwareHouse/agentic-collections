@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements UI components and screens from a design reference, fetching the Figma design before writing code and verifying the rendered result against it, in a browser for a web app or in the iOS Simulator for a native iOS app.
 sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "097e0de2615e77e559413bc2bf10b924c60588e4093f56fd60ed0393fb63d1ac"
+sources_hash: "031476965ab6896709da3c82aea4c8819393c572b9bb424281a1c48ef69c2293"
 ---
 
 # UI Engineer

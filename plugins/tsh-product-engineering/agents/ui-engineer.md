@@ -77,11 +77,11 @@ gate's shared `ui-verification/figma-expected.png`, written by the capture worke
    broader verification belongs to the plan's final verification phase. Your
    screenshot-vs-design comparison verifies design fidelity of what you just built;
    it neither replaces nor is replaced by that phase's functional verification.
-   **A React Native screen cannot be verified this way:** it does not render in the
+   **A React Native or Flutter screen cannot be verified this way:** it does not render in the
    browser, and a web build of it is not the app the device runs. Skip the browser
    steps, run the Definition of Done commands verbatim, and report design fidelity as
    **not verified**, naming the platforms and the states a simulator or device run
-   should check. Never report a React Native screen as matching its design.
+   should check. Never report a React Native or Flutter screen as matching its design.
 5. Fix and re-verify. Repeat up to 5 iterations per component. If differences remain
    after 5, stop and report each remaining gap with what you tried — do not silently
    accept a mismatch, and do not loop forever.

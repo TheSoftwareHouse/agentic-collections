@@ -35,7 +35,8 @@ capture against it.
 
 A Capacitor, Ionic or Cordova app is a web app in an iOS shell: its screens go
 through the gate as web UI. A screen drawn by another cross-platform UI framework
-inside a Swift host app, such as Compose Multiplatform, closes like a Flutter screen.
+inside a Swift host app, such as Compose Multiplatform, closes like a Flutter screen,
+as **VERIFICATION NOT RUN (Compose Multiplatform screen)**.
 
 ## Inputs pinned before the first iteration
 
@@ -99,7 +100,7 @@ Pin these instead of the Playwright CLI check, the dev server URL and the locale
   that blocker surface first inside a subagent.
 - **The project or workspace, the scheme and the UI test target**, from the plan's
   Technical Context, confirmed by the user. No UI test target yet → the first iOS UI
-  task adds one, as a testable in the shared scheme's Test action (`implementing-ios`
+  task adds one, and a testable in the shared scheme's Test action when the project has one (`implementing-ios`
   in `tsh-stack-ios` carries how); say so in that delegation. A `project.pbxproj`
   that only Xcode should edit makes this a question for the user before the loop.
 - **The Simulator device, by UDID**, whose point width matches the Figma frame's

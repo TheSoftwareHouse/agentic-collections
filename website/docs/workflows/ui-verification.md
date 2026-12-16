@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "ba2136b18aaad6da90a30f69ef38b72fe70a31bc85384adc0b84ce99abce5634"
+sources_hash: "b92612016dac2a107dd71172bd22d682dd69f72c8c6cd9414c5796ecf2ea7846"
 ---
 
 # UI verification
@@ -118,7 +118,7 @@ Every item ends PASSED or ESCALATED, individually. Before the final verification
 A native iOS item pins different inputs in place of the Playwright CLI check, the dev server URL and the locale:
 
 - **Xcode**, checked once before the first UI delegation with `xcodebuild -version` and `xcrun simctl list devices available`. When neither responds, the user is asked; the blocker never surfaces first inside a subagent.
-- **The project or workspace, the scheme and the UI test target**, from the plan's Technical Context, confirmed by the user. When there is no UI test target yet, the first iOS UI task adds one, as a testable in the shared scheme's Test action; a `project.pbxproj` that only Xcode should edit makes that a question for the user before the loop.
+- **The project or workspace, the scheme and the UI test target**, from the plan's Technical Context, confirmed by the user. When there is no UI test target yet, the first iOS UI task adds one, and a testable in the shared scheme's Test action when the project has one; a `project.pbxproj` that only Xcode should edit makes that a question for the user before the loop.
 - **The Simulator device, by UDID**, whose point width matches the Figma frame's width (402 points is an iPhone 17 Pro, for example). When none matches, the user picks the device and the answer goes into the plan.
 - **Per item, the capture test class and the state names** the design defines for that screen. Every `ui-engineer` delegation for the item names both and says that the gate runs after the task, so the engineer writes or extends the capture test and leaves the comparison to the gate.
 - **A dark-appearance or text-size variant** the design defines is its own labeled item, like another locale on the web.
