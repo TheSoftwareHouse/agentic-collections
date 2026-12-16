@@ -161,5 +161,154 @@ class VerdictTest(unittest.TestCase):
                                                    "--exit-code", "1"])[0], 1)
 
 
+class RetryCandidatesTest(unittest.TestCase):
+    def test_graded_failures_are_retried(self):
+        self.assertEqual(budget.retry_candidates(result(graded(True), graded(False)), 1), ["case-1"])
+
+    def test_a_green_suite_retries_nothing(self):
+        self.assertEqual(budget.retry_candidates(result(graded(True)), 0), [])
+
+    def test_more_than_max_retry_failures_are_not_chance(self):
+        many = result(*[graded(False)] * (budget.MAX_RETRY + 1))
+        self.assertEqual(budget.retry_candidates(many, 1), [])
+        enough = result(*[graded(False)] * budget.MAX_RETRY)
+        self.assertEqual(len(budget.retry_candidates(enough, 1)), budget.MAX_RETRY)
+
+    def test_api_errors_and_stopped_runs_are_not_retried(self):
+        for other in [ungraded(CREDIT), ungraded(BAD_KEY), ungraded("interrupted"), INTERRUPTED_GRADED]:
+            self.assertEqual(budget.retry_candidates(result(graded(False), other), 1), [])
+
+    def test_a_graded_run_that_ended_on_an_api_error_is_not_retried(self):
+        # Claude Code can grade a run that ended on an API error (seen on 2.1.287).
+        for error in [BAD_KEY, CREDIT, "exit 1: API Error: 529 Overloaded"]:
+            run = {"passed": False, "error": error, "graders": [{"name": "g", "passed": False}]}
+            self.assertEqual(budget.retry_candidates(result(run), 1), [])
+
+    def test_a_graded_failure_with_no_error_is_retried(self):
+        run = {"passed": False, "error": None, "graders": [{"name": "g", "passed": False}]}
+        self.assertEqual(budget.retry_candidates(result(run), 1), ["case-0"])
+
+    def test_a_suite_that_did_not_finish_is_not_retried(self):
+        self.assertEqual(budget.retry_candidates(result(graded(False)), 2), [])
+        self.assertEqual(budget.retry_candidates(result(graded(False)), 124), [])
+        partial = dict(result(graded(False)), partial=True)
+        self.assertEqual(budget.retry_candidates(partial, 1), [])
+
+    def test_a_failure_only_the_log_shows_is_not_retried(self):
+        self.assertEqual(budget.retry_candidates(result(graded(False)), 1, "Couldn't load 1 case file"), [])
+
+    def test_a_json_that_is_not_a_result_is_not_retried(self):
+        self.assertEqual(budget.retry_candidates(None, 1), [])
+        self.assertEqual(budget.retry_candidates([], 1), [])
+
+
+class RetryVerdictTest(unittest.TestCase):
+    FIRST = result(graded(True), graded(False))  # case-1 failed
+
+    def retried(self, *runs):
+        return {"cases": [{"name": "case-1", "arms": {"with": list(runs)}}]}
+
+    def test_passing_the_second_run_is_green_with_a_warning(self):
+        code, warning, error = budget.retry_verdict(self.FIRST, 1, "", self.retried(graded(True)), 0)
+        self.assertEqual((code, error), (0, None))
+        self.assertIn("case-1 failed the first run and passed the second", warning)
+
+    def test_failing_twice_is_red(self):
+        code, warning, error = budget.retry_verdict(self.FIRST, 1, "", self.retried(graded(False)), 1)
+        self.assertEqual((code, warning), (1, None))
+        self.assertIn("case-1 failed twice", error)
+
+    def test_a_case_missing_from_the_second_run_is_red(self):
+        self.assertEqual(budget.retry_verdict(self.FIRST, 1, "", {"cases": []}, 0)[0], 1)
+        self.assertEqual(budget.retry_verdict(self.FIRST, 1, "", None, 0)[0], 1)
+        self.assertEqual(budget.retry_verdict(self.FIRST, 1, "", None, 137)[0], 137)
+
+    def test_a_second_run_that_did_not_finish_is_red_without_blaming_the_case(self):
+        stopped = {"passed": False, "error": "interrupted", "graders": [{"name": "g", "passed": False}]}
+        for retry, code in [(None, 2), (None, 124), ({"cases": []}, 1),
+                            (dict(self.retried(stopped), partial=True), 124),
+                            (dict(self.retried(graded(False)), partial=True), 2)]:
+            exit_code, warning, error = budget.retry_verdict(self.FIRST, 1, "", retry, code)
+            self.assertEqual((exit_code, warning), (code, None))
+            self.assertNotIn("failed twice", error)
+            self.assertIn("did not settle case-1", error)
+
+    def test_budget_running_out_on_the_second_run_is_green_with_a_warning(self):
+        code, warning, error = budget.retry_verdict(self.FIRST, 1, "", self.retried(ungraded(CREDIT)), 1)
+        self.assertEqual((code, error), (0, None))
+        self.assertIn("no budget left", warning)
+        self.assertIn("re-running case-1", warning)
+
+    def test_another_error_on_the_second_run_is_red(self):
+        self.assertEqual(budget.retry_verdict(self.FIRST, 1, "", self.retried(ungraded(BAD_KEY)), 2)[0], 2)
+
+    def test_a_second_run_that_exits_non_zero_after_passing_is_red_without_blaming_the_case(self):
+        code, _, error = budget.retry_verdict(self.FIRST, 1, "",
+                                              self.retried(graded(True)), 1, "Couldn't load 1 case file")
+        self.assertEqual(code, 1)
+        self.assertNotIn("failed twice", error)
+
+    def test_a_first_pass_that_could_not_be_retried_keeps_its_own_verdict(self):
+        first = result(graded(False), ungraded(BAD_KEY))
+        self.assertEqual(budget.retry_verdict(first, 1, "", self.retried(graded(True)), 0), (1, None, None))
+
+
+class RetryMainTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        for name in ["case-0", "case-1"]:
+            case = self.tmp / "evals-ci" / "routing" / name
+            case.mkdir(parents=True)
+            (case / "case.yaml").write_text(f"name: {name}\n")
+            (case / "mocks").mkdir()
+            (case / "mocks" / "m.json").write_text("{}")
+
+    def run_retry(self, first, code=1):
+        path = self.tmp / "routing.json"
+        path.write_text(json.dumps(first))
+        listing = self.tmp / "retried.txt"
+        exit_code, stdout, _ = run_main(budget, [
+            "retry", "--json", str(path), "--exit-code", str(code), "--from", str(self.tmp / "evals-ci"),
+            "--into", str(self.tmp / "evals-retry"), "--list", str(listing)])
+        self.assertEqual(exit_code, 0)
+        return listing.read_text(), stdout
+
+    def test_stages_the_failed_case_at_the_same_depth_with_its_files(self):
+        listing, stdout = self.run_retry(result(graded(True), graded(False)))
+        self.assertEqual(listing, "case-1\n")
+        self.assertTrue((self.tmp / "evals-retry" / "routing" / "case-1" / "mocks" / "m.json").exists())
+        self.assertFalse((self.tmp / "evals-retry" / "routing" / "case-0").exists())
+        self.assertIn("case-1", stdout)
+
+    def test_nothing_to_retry_writes_an_empty_list(self):
+        listing, _ = self.run_retry(result(graded(True)), code=0)
+        self.assertEqual(listing, "")
+        self.assertFalse((self.tmp / "evals-retry").exists())
+
+    def test_a_case_that_cannot_be_found_retries_nothing(self):
+        first = {"cases": [{"name": "case-9", "arms": {"with": [graded(False)]}}]}
+        self.assertEqual(self.run_retry(first)[0], "")
+
+    def test_verdict_reads_the_second_run(self):
+        first, second = self.tmp / "routing.json", self.tmp / "retry.json"
+        first.write_text(json.dumps(result(graded(True), graded(False))))
+        args = ["verdict", "--json", str(first), "--exit-code", "1", "--retry-json", str(second)]
+        with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}):
+            second.write_text(json.dumps({"cases": [{"name": "case-1", "arms": {"with": [graded(True)]}}]}))
+            code, stdout, _ = run_main(budget, args + ["--retry-exit-code", "0"])
+            self.assertEqual(code, 0)
+            self.assertIn("::warning title=Routing cases passed on a second run::", stdout)
+            second.write_text(json.dumps({"cases": [{"name": "case-1", "arms": {"with": [graded(False)]}}]}))
+            code, stdout, _ = run_main(budget, args + ["--retry-exit-code", "1"])
+            self.assertEqual(code, 1)
+            self.assertIn("::error title=Routing cases still failing after a second run::", stdout)
+
+    def test_retry_json_needs_its_exit_code(self):
+        with self.assertRaises(SystemExit):
+            run_main(budget, ["verdict", "--json", "x", "--exit-code", "1", "--retry-json", "y"])
+
+
 if __name__ == "__main__":
     unittest.main()

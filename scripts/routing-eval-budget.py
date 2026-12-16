@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Keep the routing eval job green when the Anthropic API account has no budget left.
+"""Decide the routing eval job's result: green when the API account has no budget left, and
+not red over a case that misses its routing once and passes a second run.
 
 An empty or capped account is not a plugin regression, but `claude plugin eval` cannot
 tell the two apart: every run ends on an API error, scores 0, and the suite exits 1.
 The usage tier's monthly spend cap is worse — a 429 that Claude Code retries for about
 three minutes per case, so the job hits its timeout. A spend limit the organization
-sets is a 400 and fails at once. Two subcommands, both for .github/workflows/plugin-evals.yml:
+sets is a 400 and fails at once.
+
+Each case runs once, so a case that routes right nearly every time still misses now and
+then, and the more cases a run takes, the likelier one of them does. CI runs a few cases
+that failed once more; a real routing regression fails both times. Three subcommands, all
+for .github/workflows/plugin-evals.yml:
 
     routing-eval-budget.py preflight --model MODEL
         One `max_tokens: 1` request before Claude Code is installed. Writes
@@ -22,6 +28,20 @@ sets is a 400 and fails at once. Two subcommands, both for .github/workflows/plu
         stopped are not counted. Otherwise exits with CODE, so a routing failure, an
         invalid key or the `--max-cost-usd` cap stay red.
 
+    routing-eval-budget.py retry --json PATH --log PATH --exit-code CODE
+                                 --from DIR --into DIR --list PATH
+        Run after the first pass. When the suite ran to the end and its only problems
+        are routing failures (graded runs stopped by the turn cap, not by an error) in
+        at most MAX_RETRY cases, copies those cases from the first pass's eval directory
+        to --into and writes their names to --list. Otherwise writes an empty --list, and
+        the first pass's verdict stands. Always exits 0.
+
+    verdict ... --retry-json PATH --retry-log PATH --retry-exit-code CODE
+        With the second pass's results. Exits 0 with a warning when every retried case
+        passed, or when the budget ran out as above. Otherwise exits non-zero — the
+        second pass's own code, or 1 — naming the cases that failed twice, or saying the
+        second pass did not settle them.
+
 Standard library only.
 """
 
@@ -29,7 +49,9 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
+from pathlib import Path
 import urllib.error
 import urllib.request
 
@@ -139,6 +161,109 @@ def verdict(result, exit_code, log=""):
                f"its spend limit, then re-run this job.")
 
 
+# How many failed cases get a second run. A choice, not a measurement: on 2026-12-16 one
+# pull request's runs failed one or two cases each, and a description that really broke
+# routing tends to fail many at once, which stays red without spending a second pass.
+MAX_RETRY = 5
+
+# A run stopped by the turn cap, or with no error at all, made its routing decision. Any
+# other error, such as an API error, did not, even when the harness graded the run.
+ROUTED = re.compile(r"Reached maximum number of turns")
+
+
+def routing_failure(run):
+    """True when the run made a routing decision and the graders failed it."""
+    error = run.get("error")
+    return bool(run.get("graders")) and not run.get("passed") and (not error or bool(ROUTED.search(str(error))))
+
+
+def retry_candidates(result, exit_code, log=""):
+    """The cases worth a second run: the suite ran to the end (exit 1), the output reports
+    nothing the JSON leaves out, and every failed run is a routing failure — at most
+    MAX_RETRY cases."""
+    if exit_code != 1 or UNSEEN_FAILURE.search(log) or not isinstance(result, dict) or result.get("partial"):
+        return []
+    failed = []
+    for name, run in runs(result):
+        if run.get("error") == "interrupted":
+            return []  # `timeout` stopped the suite: it did not run to the end
+        if run.get("passed"):
+            continue
+        if not routing_failure(run):
+            return []  # an API error or a stopped run: not a routing miss to try again
+        if name not in failed:
+            failed.append(name)
+    return failed if len(failed) <= MAX_RETRY else []
+
+
+def stage_retry(cases, source, into):
+    """Copy each case directory under source to the same path under into, so its relative
+    plugin paths still resolve. Return the names copied; a case not found is left out."""
+    found = {}
+    for case_yaml in sorted(Path(source).rglob("case.yaml")):
+        found.setdefault(case_yaml.parent.name, case_yaml.parent)
+    staged = []
+    for name in cases:
+        if name in found:
+            shutil.copytree(found[name], Path(into) / found[name].relative_to(source))
+            staged.append(name)
+    return staged
+
+
+def case_passed(result, name):
+    """True when result holds the case and every one of its runs passed."""
+    if not isinstance(result, dict):
+        return False
+    outcomes = [run.get("passed") is True for case, run in runs(result) if case == name]
+    return bool(outcomes) and all(outcomes)
+
+
+def retry_verdict(first, first_code, first_log, retry, retry_code, retry_log=""):
+    """Return (exit code, warning or None, error or None) once the failed cases ran again."""
+    retried = retry_candidates(first, first_code, first_log)
+    if not retried:
+        code, warning = verdict(first, first_code, first_log)
+        return code, warning, None
+    names = ", ".join(retried)
+    code, warning = verdict(retry, retry_code, retry_log)
+    if warning:
+        return 0, f"{warning} It stopped while re-running {names}, which had failed their first run.", None
+    # Blame a case only when the second run finished and graded its routing decision.
+    finished = retry_code in (0, 1) and isinstance(retry, dict) and not retry.get("partial")
+    twice = [name for name in retried
+             if finished and any(routing_failure(run) for case, run in runs(retry) if case == name)]
+    if twice:
+        return code or 1, None, (f"{', '.join(twice)} failed twice in a row. A case that fails on both "
+                                 f"runs is a routing regression, not chance: read the graders' "
+                                 f"explanations in the report.")
+    unresolved = [name for name in retried if not case_passed(retry, name)]
+    if unresolved or code != 0:
+        which = ", ".join(unresolved) or names
+        return code or 1, None, (f"The second run did not settle {which} (exit {retry_code}): it was "
+                                 f"stopped, errored or left the case out, so the first run's failure "
+                                 f"stands. Read retry.log in the artifact; if it names a usage limit, "
+                                 f"the budget ran out — top up the account and re-run this job.")
+    return 0, (f"{names} failed the first run and passed the second. One miss is chance; a case that "
+               f"needs the second run again and again is a finding about its description. Measure it "
+               f"with --runs 6 (evals/README.md, \"Measure one case\")."), None
+
+
+def load_json(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def load_text(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except (OSError, TypeError):
+        return ""
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -148,7 +273,34 @@ def main(argv=None):
     ver.add_argument("--json", required=True)
     ver.add_argument("--log", help="the suite's captured output")
     ver.add_argument("--exit-code", type=int, required=True)
+    ver.add_argument("--retry-json", help="the second pass's JSON, when one ran")
+    ver.add_argument("--retry-log", help="the second pass's captured output")
+    ver.add_argument("--retry-exit-code", type=int)
+    ret = sub.add_parser("retry")
+    ret.add_argument("--json", required=True)
+    ret.add_argument("--log")
+    ret.add_argument("--exit-code", type=int, required=True)
+    ret.add_argument("--from", dest="source", required=True, help="the first pass's eval directory")
+    ret.add_argument("--into", required=True, help="where to copy the cases to run again")
+    ret.add_argument("--list", required=True, help="file to write their names to, one per line")
     args = parser.parse_args(argv)
+    if args.command == "verdict" and (args.retry_json is None) != (args.retry_exit_code is None):
+        parser.error("--retry-json and --retry-exit-code go together")
+
+    if args.command == "retry":
+        cases = retry_candidates(load_json(args.json), args.exit_code, load_text(args.log))
+        try:
+            staged = stage_retry(cases, args.source, args.into) if cases else []
+        except OSError as exc:  # never fail here: without a retry the verdict stays red
+            print(f"Cannot stage the cases to run again: {exc}", file=sys.stderr)
+            staged = []
+        if staged != cases:
+            staged = []  # a partial retry could not clear the cases left out
+        with open(args.list, "w", encoding="utf-8") as fh:
+            fh.write("".join(f"{name}\n" for name in staged))
+        if staged:
+            print(f"Running {len(staged)} case(s) that failed once again: {', '.join(staged)}")
+        return 0
 
     if args.command == "preflight":
         problem = preflight(args.model, os.environ.get("ANTHROPIC_API_KEY", ""))
@@ -160,19 +312,21 @@ def main(argv=None):
         set_output("has_budget", "false" if problem else "true")
         return 0
 
-    try:
-        with open(args.json, encoding="utf-8") as fh:
-            result = json.load(fh)
-    except (OSError, ValueError):
+    result = load_json(args.json)
+    if result is None:
         return args.exit_code
-    try:
-        with open(args.log, encoding="utf-8", errors="replace") as fh:
-            log = fh.read()
-    except (OSError, TypeError):
-        log = ""
-    code, warning = verdict(result, args.exit_code, log)
+    log = load_text(args.log)
+    if args.retry_json is None:
+        code, warning = verdict(result, args.exit_code, log)
+        if warning:
+            annotate("warning", "Routing evals incomplete", warning)
+        return code
+    code, warning, error = retry_verdict(result, args.exit_code, log, load_json(args.retry_json),
+                                         args.retry_exit_code, load_text(args.retry_log))
     if warning:
-        annotate("warning", "Routing evals incomplete", warning)
+        annotate("warning", "Routing cases passed on a second run", warning)
+    if error:
+        annotate("error", "Routing cases still failing after a second run", error)
     return code
 
 

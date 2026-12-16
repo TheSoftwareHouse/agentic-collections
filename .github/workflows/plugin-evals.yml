@@ -25,7 +25,9 @@ concurrency:
 jobs:
   routing:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The suite's 11-minute timeout, the second pass's 3 plus 30 seconds to kill it,
+    # setup and the artifact upload.
+    timeout-minutes: 18
     env:
       # Pinned, so a model rollout does not look like a skill regression.
       EVAL_MODEL: claude-sonnet-5-5
@@ -94,6 +96,10 @@ jobs:
         # still writes its JSON. The verdict passes the job when the budget ran out mid-run
         # and nothing else failed; every other non-zero exit stays red. It also reads the
         # output, which reports failures the JSON leaves out.
+        # Each case runs once, so a case that nearly always routes right still misses now
+        # and then. When up to five cases missed their routing and nothing else went wrong,
+        # they run once more: a case that fails again, or that the second run does not
+        # settle, stays red; one that passes is named in a warning. About USD 0.03 a case.
         run: |
           mkdir -p evals/results
           code=0
@@ -104,8 +110,24 @@ jobs:
             --output-dir evals/results/run \
             > evals/results/routing.log 2>&1 || code=$?
           cat evals/results/routing.log
+          python3 scripts/routing-eval-budget.py retry --json evals/results/routing.json \
+            --log evals/results/routing.log --exit-code "$code" \
+            --from evals-ci --into evals-retry --list evals/results/retried-cases.txt
+          retry_args=()
+          if [ -s evals/results/retried-cases.txt ]; then
+            retry_code=0
+            timeout --kill-after=30s 3m claude plugin eval . --eval-dir evals-retry --tag routing \
+              --trust-plugin --no-publish --ablation none \
+              --model "$EVAL_MODEL" --threshold 1 --max-cost-usd 1 \
+              --json evals/results/retry.json --report evals/results/retry.html \
+              --output-dir evals/results/retry-run \
+              > evals/results/retry.log 2>&1 || retry_code=$?
+            cat evals/results/retry.log
+            retry_args=(--retry-json evals/results/retry.json --retry-log evals/results/retry.log
+                        --retry-exit-code "$retry_code")
+          fi
           python3 scripts/routing-eval-budget.py verdict --json evals/results/routing.json \
-            --log evals/results/routing.log --exit-code "$code"
+            --log evals/results/routing.log --exit-code "$code" "${retry_args[@]}"
 
       - name: Upload eval results
         if: always() && steps.key.outputs.has_key == 'true'

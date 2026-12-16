@@ -243,7 +243,7 @@ python3 -m unittest discover -s scripts/tests
 | Workflow | Trigger | Does |
 | :-- | :-- | :-- |
 | `.github/workflows/quality.yml` | every pull request, and pushes to `main` | runs the script unit tests, the lint and the case check with `--github`, `claude plugin validate` on the catalog and each plugin, and the project-context contract tests and init smoke test (`.claude/rules/project-context-contract.md`) |
-| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**`, the eval scripts or the workflow itself; weekly on `main` (Monday 06:00 UTC); by hand from the Actions tab | chooses the cases the change can affect, checks the API account has budget, runs the suite command above on those cases under an 11-minute `timeout` with `--max-cost-usd 8`, and decides the result with `scripts/routing-eval-budget.py`; uploads `evals/results/` as the `routing-eval-results` artifact |
+| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**`, the eval scripts or the workflow itself; weekly on `main` (Monday 06:00 UTC); by hand from the Actions tab | chooses the cases the change can affect, checks the API account has budget, runs the suite command above on those cases under an 11-minute `timeout` with `--max-cost-usd 8`, runs the cases that failed once more ([A second run](#a-second-run-for-a-failed-case)), and decides the result with `scripts/routing-eval-budget.py`; uploads `evals/results/` as the `routing-eval-results` artifact |
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
@@ -273,6 +273,36 @@ USD 92.62. Most of the rest came from branches that changed the workflow or the 
 scripts, which take every case. Branches that changed only plugins would have spent 11
 to 49 percent of their full-suite cost, and a branch with no routing change nothing.
 
+### A second run for a failed case
+
+Each case runs once, and a case that routes right nearly every time still misses now
+and then; the more cases a run takes, the likelier one of them does. On 2026-12-16 the
+job failed four times on one pull request, each time on cases the other runs passed.
+The two measured afterwards, `security-audit-not-review` and
+`frontend-feature-orchestrated`, passed 6 of 6 locally on the pull request's code.
+So when the suite ran to the end, its only problems are routing failures — graded runs
+the turn cap stopped, not an error — and there are at most five of them, the job runs
+just those cases once more, under a 3-minute `timeout` and `--max-cost-usd 1`. Five is
+a choice: a description that really breaks routing tends to fail many cases at once.
+
+| The second run | The job |
+| :-- | :-- |
+| every case passes | passes with a `Routing cases passed on a second run` warning naming them |
+| a case fails its routing again | fails with `Routing cases still failing after a second run`, naming it as failed twice |
+| it is stopped, errors, or leaves a case out | fails with the same title, saying the second run did not settle the case |
+| the budget runs out with a credit or spend-limit error | passes with a warning, as below |
+
+A real routing regression fails both runs. More than five failures, an API error, a
+case file that did not load, the cost cap or the `timeout` get no second run and stay
+red. So does the usage tier's 429 spend cap if it arrives during the second run:
+Claude Code retries it for as long as that run's `timeout`, so no budget error is left
+to show. A case named in the warning again and again is a finding about its
+description: [measure it](#measure-one-case). Nothing counts those warnings for you,
+and the weekly run on `main` has no pull request to show them on, so read them in the
+job summary. The local `--run` has no second run: a case that misses there still
+blocks until it passes. The cases are listed in `retried-cases.txt` and the second
+run's report is `retry.html`, both in the artifact.
+
 What no pull request touches still drifts: a Claude Code built-in that changed
 server-side, or two pull requests that each passed against an older `main`. The
 weekly run on `main` takes every case, for about USD 3.
@@ -291,7 +321,7 @@ Every other non-zero exit stays red: a routing failure, an invalid key, the
 
 The `timeout` exists for the usage tier's monthly spend cap. It answers with a 429,
 and Claude Code retries that for about three minutes per case, which would otherwise
-run into the job's 15-minute limit; a stopped suite still writes its JSON. No credit,
+run into the job's 18-minute limit; a stopped suite still writes its JSON. No credit,
 and a spend limit the organization set, answer with a 400 that fails each case at
 once. If the budget runs out in the last three minutes before the `timeout`, the only
 failed run may still be retrying, with no budget error to show, and the job stays red.
