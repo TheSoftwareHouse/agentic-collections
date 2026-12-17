@@ -287,7 +287,7 @@ a choice: a description that really breaks routing tends to fail many cases at o
 
 | The second run | The job |
 | :-- | :-- |
-| every case passes | passes with a `Routing cases passed on a second run` warning naming them |
+| every case passes | passes with a `Routing cases passed on a second run` warning naming them; the weekly run fails with `Routing cases passed only on a second run` |
 | a case fails its routing again | fails with `Routing cases still failing after a second run`, naming it as failed twice |
 | it is stopped, errors, or leaves a case out | fails with the same title, saying the second run did not settle the case |
 | the budget runs out with a credit or spend-limit error | passes with a warning, as below |
@@ -297,9 +297,9 @@ case file that did not load, the cost cap or the `timeout` get no second run and
 red. So does the usage tier's 429 spend cap if it arrives during the second run:
 Claude Code retries it for as long as that run's `timeout`, so no budget error is left
 to show. A case named in the warning again and again is a finding about its
-description: [measure it](#measure-one-case). Nothing counts those warnings for you,
-and the weekly run on `main` has no pull request to show them on, so read them in the
-job summary. The local `--run` has no second run: a case that misses there still
+description: [measure it](#measure-one-case). Nothing counts those warnings, so the
+weekly run on `main` turns them into a failure: a case that passed there only the
+second time fails the job, and that is the prompt to measure it. The local `--run` has no second run: a case that misses there still
 blocks until it passes. The cases are listed in `retried-cases.txt` and the second
 run's report is `retry.html`, both in the artifact.
 

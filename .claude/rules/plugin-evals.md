@@ -51,8 +51,8 @@ graders: [...]
   "reached maximum number of turns" note that does not fail the case.
 - `runs: 1`: when up to five cases miss their routing and nothing else fails, CI runs
   them once more, and a case that fails twice is a red PR; more than five stay red after
-  one run. One that passes the second time is named in a warning; a case named there
-  again and again is a finding about the description. Measure a suspect case with
+  one run. One that passes the second time is named in a warning on a pull request and
+  fails the weekly run on `main`; either way it is a finding about the description. Measure a suspect case with
   `--runs 6`.
 - `allowed_tools: [Skill]` and nothing else; see "Security" below for what it does and
   does not withhold.

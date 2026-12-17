@@ -213,6 +213,13 @@ class RetryVerdictTest(unittest.TestCase):
         self.assertEqual((code, error), (0, None))
         self.assertIn("case-1 failed the first run and passed the second", warning)
 
+    def test_the_weekly_run_fails_a_case_that_passed_only_the_second_time(self):
+        code, warning, error = budget.retry_verdict(self.FIRST, 1, "", self.retried(graded(True)), 0, strict=True)
+        self.assertEqual((code, warning), (1, None))
+        self.assertIn("case-1 failed the first run and passed the second", error)
+        self.assertEqual(budget.retry_verdict(self.FIRST, 1, "", self.retried(ungraded(CREDIT)), 1,
+                                              strict=True)[0], 0)  # running out of budget stays green
+
     def test_failing_twice_is_red(self):
         code, warning, error = budget.retry_verdict(self.FIRST, 1, "", self.retried(graded(False)), 1)
         self.assertEqual((code, warning), (1, None))
@@ -313,6 +320,10 @@ class RetryMainTest(unittest.TestCase):
             code, stdout, _ = run_main(budget, args + ["--retry-exit-code", "1"])
             self.assertEqual(code, 1)
             self.assertIn("::error title=Routing cases still failing after a second run::", stdout)
+            second.write_text(json.dumps({"cases": [{"name": "case-1", "arms": {"with": [graded(True)]}}]}))
+            code, stdout, _ = run_main(budget, args + ["--retry-exit-code", "0", "--strict"])
+            self.assertEqual(code, 1)
+            self.assertIn("::error title=Routing cases passed only on a second run::", stdout)
 
     def test_retry_json_needs_its_exit_code(self):
         with self.assertRaises(SystemExit):

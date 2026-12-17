@@ -101,6 +101,7 @@ jobs:
         # and then. When up to five cases missed their routing and nothing else went wrong,
         # they run once more: a case that fails again, or that the second run does not
         # settle, stays red; one that passes is named in a warning. About USD 0.03 a case.
+        # The weekly run fails on that case too: nothing else counts those warnings.
         run: |
           mkdir -p evals/results
           code=0
@@ -126,6 +127,7 @@ jobs:
             cat evals/results/retry.log
             retry_args=(--retry-json evals/results/retry.json --retry-log evals/results/retry.log
                         --retry-exit-code "$retry_code")
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then retry_args+=(--strict); fi
           fi
           python3 scripts/routing-eval-budget.py verdict --json evals/results/routing.json \
             --log evals/results/routing.log --exit-code "$code" "${retry_args[@]}"

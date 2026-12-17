@@ -36,9 +36,11 @@ for .github/workflows/plugin-evals.yml:
         to --into and writes their names to --list. Otherwise writes an empty --list, and
         the first pass's verdict stands. Always exits 0.
 
-    verdict ... --retry-json PATH --retry-log PATH --retry-exit-code CODE
+    verdict ... --retry-json PATH --retry-log PATH --retry-exit-code CODE [--strict]
         With the second pass's results. Exits 0 with a warning when every retried case
-        passed, or when the budget ran out as above. Otherwise exits non-zero — the
+        passed, or when the budget ran out as above. With --strict, the weekly run's
+        setting, a case that passed only the second time fails the job instead, so a
+        description that routes right only some of the time surfaces. Otherwise exits non-zero — the
         second pass's own code, or 1 — naming the cases that failed twice, or saying the
         second pass did not settle them.
 
@@ -229,7 +231,7 @@ def case_passed(result, name):
     return bool(outcomes) and all(outcomes)
 
 
-def retry_verdict(first, first_code, first_log, retry, retry_code, retry_log=""):
+def retry_verdict(first, first_code, first_log, retry, retry_code, retry_log="", strict=False):
     """Return (exit code, warning or None, error or None) once the failed cases ran again."""
     retried = retry_candidates(first, first_code, first_log)
     if not retried:
@@ -254,6 +256,11 @@ def retry_verdict(first, first_code, first_log, retry, retry_code, retry_log="")
                                  f"stopped, errored or left the case out, so the first run's failure "
                                  f"stands. Read retry.log in the artifact; if it names a usage limit, "
                                  f"the budget ran out — top up the account and re-run this job.")
+    if strict:
+        return 1, None, (f"{names} failed the first run and passed the second. A pull request lets that "
+                         f"through as chance, so this weekly run is where an unreliable description "
+                         f"shows: measure each with --runs 6 (evals/README.md, \"Measure one case\") "
+                         f"and fix any that misses more than once in six.")
     return 0, (f"{names} failed the first run and passed the second. One miss is chance; a case that "
                f"needs the second run again and again is a finding about its description. Measure it "
                f"with --runs 6 (evals/README.md, \"Measure one case\")."), None
@@ -287,6 +294,8 @@ def main(argv=None):
     ver.add_argument("--retry-json", help="the second pass's JSON, when one ran")
     ver.add_argument("--retry-log", help="the second pass's captured output")
     ver.add_argument("--retry-exit-code", type=int)
+    ver.add_argument("--strict", action="store_true",
+                     help="fail when a case passed only on the second run (the weekly run)")
     ret = sub.add_parser("retry")
     ret.add_argument("--json", required=True)
     ret.add_argument("--log")
@@ -336,11 +345,13 @@ def main(argv=None):
             annotate("warning", "Routing evals incomplete", warning)
         return code
     code, warning, error = retry_verdict(result, args.exit_code, log, load_json(args.retry_json),
-                                         args.retry_exit_code, load_text(args.retry_log))
+                                         args.retry_exit_code, load_text(args.retry_log), args.strict)
     if warning:
         annotate("warning", "Routing cases passed on a second run", warning)
     if error:
-        annotate("error", "Routing cases still failing after a second run", error)
+        annotate("error", "Routing cases passed only on a second run" if code == 1 and args.strict
+                 and "failed the first run and passed the second" in error
+                 else "Routing cases still failing after a second run", error)
     return code
 
 
