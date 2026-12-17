@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "b77bc7457afef035b1123b33ba2fac52c1352dd49fad36222ac10267dee88613"
+sources_hash: "ad874982fc20744a4bd456e32b6c28a6b11118decfe619c5102bc5f949594abb"
 ---
 
 # Troubleshooting
@@ -72,8 +72,8 @@ and verify again. For a Figma blocker, sign in to `figma` through `/mcp`. For a 
 redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
 a login is never bypassed.
 
-**`playwright-cli` is missing.** The UI verification and E2E workflows check for it
-before first use and ask whether to install it for you or wait while you do. If an
+**`playwright-cli` is missing.** The UI verification workflows, and E2E test writing in
+an existing Playwright suite, check for it before first use and ask whether to install it for you or wait while you do. If an
 agent cannot ask, it reports the missing prerequisite instead. See
 [Playwright CLI](/docs/integrations/playwright-cli).
 

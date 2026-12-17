@@ -1,6 +1,6 @@
 ---
 name: writing-test-cases
-description: "Writes test cases from a story's acceptance criteria: each case cites the criterion it checks (PROJ-123#2) and carries the lowest test level that shows the behaviour — unit, integration, e2e or manual — so developers automate most of them and a tester runs the manual ones. Use when test cases or test coverage for stories are asked for, or existing cases are checked against changed criteria. Writing the automated test code is writing-playwright-e2e-tests."
+description: "Writes test cases from a story's acceptance criteria: each case cites the criterion it checks (PROJ-123#2) and carries the lowest test level that shows the behaviour — unit, integration, e2e or manual — so developers automate most of them and a tester runs the manual ones. Use when test cases or test coverage for stories are asked for, or existing cases are checked against changed criteria. Writing the automated test code is writing-e2e-com-tests."
 when_to_use: "Trigger on: 'write test cases for PROJ-123', 'which test cases does this story need', 'what should be tested and at which level', test scenarios from acceptance criteria, checking that every criterion has a case, updating cases after a story's criteria changed. Test code is a test-code skill; an implementation plan is creating-implementation-plans; a failed case to write up is reporting-defects."
 ---
 
@@ -23,7 +23,7 @@ and talk to the person in theirs.
 
 The file is the input for the tests: a developer automates each `gap` row, and each
 `not built` row with its code, from its `Check`, with the case's ID in the test name;
-`writing-playwright-e2e-tests` takes the `e2e` blocks as its scenarios; a tester runs
+`writing-e2e-com-tests` takes the `e2e` blocks as its scenarios; a tester runs
 the `manual` ones. A case that fails when run goes to `reporting-defects`.
 
 ## Non-negotiable Rules

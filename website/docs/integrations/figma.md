@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/reading-workshop-materials.md
-sources_hash: "cbc7fe351b59e21a4fc8af519ee15d1a2fdcef1c8de58d50995ced8530005abc"
+sources_hash: "9bbb719292b1f6b042946225e8c43e676d41b449274b90fe71d4fc36698c6929"
 ---
 
 # Figma
@@ -61,7 +61,7 @@ reports `VERIFICATION NOT RUN`.
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | One UI verification pass against a Figma URL, delegating capture and judgment to the two agents above |
 | [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed web UI task through the UI verification gate; a React Native screen closes as `VERIFICATION NOT RUN` once the user acknowledges it |
 | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) | For a Figma-backed task, fetching the design through the Figma MCP is a hard gate before any markup or styling |
-| [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow, since accessible names inform locators. It does not judge visual styling |
+| [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow. It does not judge visual styling |
 | [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | Reads Figma and FigJam links in workshop materials, such as user flows and annotations. With no Figma MCP connected, design analysis is reported as blocked rather than silently skipped |
 
 Capture and design access are separate: EXPECTED comes from Figma, while ACTUAL comes

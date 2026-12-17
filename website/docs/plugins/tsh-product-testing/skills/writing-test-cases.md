@@ -7,22 +7,22 @@ sources:
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/references/
   - plugins/tsh-product-management/skills/writing-project-knowledge/SKILL.md
-  - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "4470bcfe41c242b1ea691a7ff17b634bf8b39811375cf7201b812b8273133afc"
+sources_hash: "a8f096059c810bfb1916c8a5c91711871b1b482d67fefa46718e4e75b6ca7819"
 ---
 
 # Writing Test Cases
 
 **Plugin:** [`tsh-product-testing`](/docs/plugins/tsh-product-testing/)  
 **Invoke:** `/tsh-product-testing:writing-test-cases` (Claude also loads it when the work matches its description)  
-**Used by:** [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) names it as where its scenarios come from when its `e2e` cases exist; `e2e-engineer` takes a story's written `e2e` cases the same way, without naming the skill. No agent preloads it and no skill delegates to it.
+**Used by:** [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) names it as where its scenarios come from when its `e2e` cases exist; `e2e-engineer` takes a story's written `e2e` cases the same way, without naming the skill. No agent preloads it and no skill delegates to it.
 
 Writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, is positive, negative or boundary, and sits at the lowest test level that shows the behaviour, so developers automate most cases and a tester runs only the manual ones. The file outlives the release as the regression list. A project's own skills or rules for test cases come first, and the skill fills only what they leave out. A project's own format, location, case IDs and form of criterion reference outrank the skill's defaults, and every case still carries its criterion and level; when the format has no place for the level, or is synced to a test management tool, the skill asks before adding a field. Cases are written in the language the project's stories use.
 
 ## Test cases or test code
 
-The skill writes the cases and decides their level, and the file is the input for the tests. A developer automates each `gap` row, and each `not built` row with its code, from the row's check, with the case's ID in the test name. [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) and `e2e-engineer` take the `e2e` cases as their scenarios, a tester runs the `manual` ones, and a case that fails when run goes to [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects).
+The skill writes the cases and decides their level, and the file is the input for the tests. A developer automates each `gap` row, and each `not built` row with its code, from the row's check, with the case's ID in the test name. [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) and `e2e-engineer` take the `e2e` cases as their scenarios, a tester runs the `manual` ones, and a case that fails when run goes to [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects).
 
 ## Key Areas
 
@@ -75,7 +75,7 @@ The skill loads these on demand:
 
 ## Related skills
 
-- [`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests): writes the Playwright tests for the `e2e` cases.
+- [`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests): writes the end-to-end tests for the `e2e` cases, on e2e.com or in the project's existing runner.
 - [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects): writes up a case that failed.
 - [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) in `tsh-product-management`: carries every write into a project knowledge base, when installed.
 

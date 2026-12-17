@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "61ad51d8b9203ee63a901a063a2d5b274bfda0a6c5f9fb3c00570908fe42f3c3"
+sources_hash: "2098d43289109af9205222570052b8992a36453f6b7c4a365ee5e4912f2dec85"
 ---
 
 # First steps
@@ -79,7 +79,7 @@ Pick the line that matches your work. Each links to the full page.
 | Fix a bug at its root cause | [`/tsh-product-engineering:debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | `tsh-product-engineering` |
 | Review a change before merge | [`/tsh-product-engineering:reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) | `tsh-product-engineering` |
 | Check a UI against its Figma design | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | Figma sign-in, [`playwright-cli`](/docs/integrations/playwright-cli), a running app and its exact dev server URL |
-| Write or de-flake Playwright E2E tests | [`/tsh-product-testing:writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
+| Write or stabilise e2e.com E2E tests | [`/tsh-product-testing:writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
 | Write test cases from a story's acceptance criteria, with a test level for each | [`/tsh-product-testing:writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) | `tsh-product-testing`; Atlassian sign-in to read the stories from Jira |
 | Write up a failed test case as a bug, and file it in Jira | [`/tsh-product-testing:reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) | `tsh-product-testing`; Atlassian sign-in to search Jira and file the Bug |
 | Turn workshop material into a Jira-ready backlog | [`/tsh-product-management:analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) with a transcript path, a Figma or FigJam link, a PDF or a folder | Atlassian sign-in for anything Jira |

@@ -27,7 +27,7 @@ sources:
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-decision-records/SKILL.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "48176adfaed207d400c121432fc85ff5743b39be41380096557b43c28437de5f"
+sources_hash: "98e499c23037e314fdf29548e2f5816d38afe497fb868757b3fe9dcf48506c97"
 ---
 
 # For CTOs
@@ -64,7 +64,7 @@ Agentic Collections is not an application. It is plugins — skills, agents, hoo
 
 **Product Engineering**: implementation runs from a committed plan file. Implementer subagents execute its tasks, in parallel where the plan allows, and the work closes with code review and functional verification running in parallel. Before a change is written, its conventions are established in a fixed order: the plan's technical context, the project's own instructions and decision records, existing codebase patterns, and only then external documentation. Every Figma-backed UI task passes a design verification gate, and a bug is fixed at its root cause with a regression test that failed before the fix.
 
-**Product Testing**: test cases written from acceptance criteria, each at the lowest test level that shows its behaviour, so developers automate most of them and a tester runs only the manual ones. Playwright end-to-end tests written from acceptance criteria and proven with three or more consecutive headless passes, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework. A failed test case becomes a defect report that quotes the acceptance criterion it breaks, holds only what was observed, carries a severity justified by its impact, and goes to Jira only after an explicit yes.
+**Product Testing**: test cases written from acceptance criteria, each at the lowest test level that shows its behaviour, so developers automate most of them and a tester runs only the manual ones. e2e.com end-to-end tests for web, iOS and Android written from acceptance criteria, each done only after 3 consecutive strict-cache runs with no model, exploratory testing whose findings are reproduced before they are called bugs, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework. A failed test case becomes a defect report that quotes the acceptance criterion it breaks, holds only what was observed, carries a severity justified by its impact, and goes to Jira only after an explicit yes.
 
 **Platform Engineering**: Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, and secrets management. Infrastructure changes are validated, not applied: every change is checked with `plan`, `validate`, `--dry-run=server` or `template`, the `devops-engineer` agent runs a mutating command only on an explicit instruction naming that command, and every proposal carries a cost estimate.
 
