@@ -3,6 +3,7 @@ import shutil
 import subprocess
 import sys
 import unittest
+from unittest import mock
 
 from helpers import SCRIPTS, FixtureRepo, load_script, run_main
 
@@ -223,6 +224,173 @@ class RoutingEvalsTest(unittest.TestCase):
         self.assertNotIn("change-reviewer", blocked.stderr)
         self.assertEqual(self.gate("--waive")[0], 0)
         self.assertEqual(hook().returncode, 0)
+
+
+class SelectTest(unittest.TestCase):
+    """--select: CI runs only the cases a change can affect."""
+
+    def setUp(self):
+        self.repo = FixtureRepo()
+        self.root = self.repo.root
+        sh(self.root, "git", "init", "-q", "-b", "main")
+        for plugin in ("p", "q"):
+            self.repo.write(f"plugins/{plugin}/.claude-plugin/plugin.json",
+                            json.dumps({"name": plugin, "version": "0.1.0"}) + "\n")
+            self.repo.skill(plugin, f"{plugin}-skill", f"Does {plugin} things.")
+            self.repo.write(f"plugins/{plugin}/skills/{plugin}-skill/references/detail.md", "Detail.\n")
+            self.repo.write(f"plugins/{plugin}/README.md", "Readme.\n")
+        self.case("on-p", ["p"])
+        self.case("on-q", ["q"])
+        self.case("on-both", ["p", "q"])
+        self.case("quarantined", ["p"], tag="known-failure")
+        self.repo.write(".github/workflows/plugin-evals.yml", "name: Plugin evals\n")
+        sh(self.root, "git", "add", "-A")
+        sh(self.root, "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "init")
+
+    def tearDown(self):
+        self.repo.cleanup()
+
+    def case(self, name, plugins, tag="routing"):
+        text = case_yaml(name, "p-skill", "q-skill", tag=tag).replace(
+            'plugins: ["../../../plugins/p"]', "plugins: [" + ", ".join(f'"../../../plugins/{p}"' for p in plugins) + "]")
+        self.repo.write(f"evals/routing/{name}/case.yaml", text)
+
+    def select(self):
+        return gate.select_cases(self.root, "HEAD")[0]
+
+    def test_nothing_changed_selects_nothing(self):
+        self.assertEqual(self.select(), [])
+
+    def test_a_description_change_selects_the_cases_loading_that_plugin(self):
+        self.repo.skill("p", "p-skill", "Does p things, differently.")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-p"])
+
+    def test_body_references_readme_and_a_version_bump_select_nothing(self):
+        path = self.root / "plugins/p/skills/p-skill/SKILL.md"
+        path.write_text(path.read_text() + "More body.\n")
+        self.repo.write("plugins/p/skills/p-skill/references/detail.md", "Changed.\n")
+        self.repo.write("plugins/p/README.md", "Changed.\n")
+        self.repo.write("plugins/p/CHANGELOG.md", "## 0.1.1\n")
+        self.repo.write("plugins/p/.claude-plugin/plugin.json", json.dumps({"name": "p", "version": "0.1.1"}) + "\n")
+        self.assertEqual(self.select(), [])
+
+    def test_hooks_or_a_manifest_change_select_the_plugin(self):
+        self.repo.write("plugins/q/hooks/hooks.json", "{}\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_new_agent_selects_the_plugin(self):
+        self.repo.agent("q", "helper", "Helps.")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_changed_or_new_case_selects_itself_and_quarantined_cases_never_run(self):
+        self.case("on-q", ["q", "q"])
+        self.case("new-case", ["q"])
+        self.case("quarantined", ["q"], tag="known-failure")
+        self.assertEqual(sorted(self.select()), ["new-case", "on-q"])
+
+    def test_the_workflow_or_the_scripts_select_every_case(self):
+        self.repo.write(".github/workflows/plugin-evals.yml", "name: Plugin evals\n# pin\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-p", "on-q"])
+
+    def test_an_unreadable_base_selects_every_case(self):
+        self.assertEqual(len(gate.select_cases(self.root, "no-such-rev")[0]), 3)
+
+    def test_main_prints_and_stages_the_selection(self):
+        self.repo.skill("q", "q-skill", "Does q things, differently.")
+        code, out, err = run_main(gate, ["--root", str(self.root), "--select", "--base", "HEAD", "--into", "staged"])
+        self.assertEqual(code, 0)
+        self.assertEqual(sorted(out.split()), ["on-both", "on-q"])
+        self.assertIn("2 of 3 cases selected", err)
+        staged = sorted(p.parent.name for p in (self.root / "staged/routing").glob("*/case.yaml"))
+        self.assertEqual(staged, ["on-both", "on-q"])
+        self.assertIn('"../../../plugins/q"', (self.root / "staged/routing/on-q/case.yaml").read_text())
+
+    def commit(self, msg):
+        sh(self.root, "git", "add", "-A")
+        sh(self.root, "git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", msg)
+
+    def test_a_skill_moved_between_plugins_selects_both(self):
+        sh(self.root, "git", "mv", "plugins/p/skills/p-skill", "plugins/q/skills/p-skill")
+        self.commit("move")
+        self.assertEqual(sorted(gate.select_cases(self.root, "HEAD~1")[0]), ["on-both", "on-p", "on-q"])
+
+    def test_the_budget_script_selects_every_case(self):
+        self.repo.write("scripts/routing-eval-budget.py", "# changed\n")
+        self.assertEqual(len(self.select()), 3)
+
+    def test_a_hook_before_routing_makes_any_file_in_the_plugin_count(self):
+        self.repo.write("plugins/q/hooks/hooks.json",
+                        json.dumps({"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "x"}]}]}}))
+        self.commit("hook")
+        self.repo.write("plugins/q/shared/context.md", "Injected at session start.\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_late_or_unrelated_tool_hook_keeps_the_exemptions(self):
+        self.repo.write("plugins/q/hooks/hooks.json", json.dumps({"hooks": {
+            "PreToolUse": [{"matcher": "Edit|Write", "hooks": []}], "PostToolUse": [{"hooks": []}]}}))
+        self.commit("hook")
+        self.repo.write("plugins/q/shared/context.md", "Read later.\n")
+        self.assertEqual(self.select(), [])
+
+    def test_a_manifest_with_component_paths_makes_any_file_count(self):
+        self.repo.write("plugins/q/.claude-plugin/plugin.json",
+                        json.dumps({"name": "q", "version": "0.1.0", "skills": "./shared/skills"}))
+        self.commit("paths")
+        self.repo.write("plugins/q/shared/skills/x/SKILL.md", "---\nname: x\ndescription: X.\n---\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_nested_case_is_selected_and_staged_at_its_depth(self):
+        self.repo.write("evals/routing/group/nested/case.yaml",
+                        case_yaml("nested", "q-skill", "p-skill").replace("../../../plugins/p", "../../../../plugins/q"))
+        self.assertEqual(self.select(), ["nested"])
+        run_main(gate, ["--root", str(self.root), "--select", "--base", "HEAD", "--into", "staged"])
+        self.assertTrue((self.root / "staged/routing/group/nested/case.yaml").is_file())
+
+    def test_staging_refuses_a_directory_with_files(self):
+        self.repo.write("staged/routing/old/case.yaml", "stale\n")
+        with self.assertRaises(SystemExit):
+            run_main(gate, ["--root", str(self.root), "--select", "--all", "--into", "staged"])
+
+    def test_a_file_beside_case_yaml_selects_the_case(self):
+        self.repo.write("evals/routing/on-q/mocks/server/tools.json", "{}\n")
+        self.assertEqual(self.select(), ["on-q"])
+
+    def test_a_non_ascii_file_name_still_counts(self):
+        self.repo.write("plugins/q/commands/przegląd.md", "Review.\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_manifest_change_beyond_the_version_selects_the_plugin(self):
+        self.repo.write("plugins/q/.claude-plugin/plugin.json",
+                        json.dumps({"name": "q", "version": "0.1.0", "description": "New."}) + "\n")
+        self.assertEqual(sorted(self.select()), ["on-both", "on-q"])
+
+    def test_a_command_or_an_mcp_server_selects_the_plugin(self):
+        for rel in ("plugins/q/commands/go.md", "plugins/q/.mcp.json"):
+            self.repo.write(rel, "{}\n")
+            self.assertEqual(sorted(self.select()), ["on-both", "on-q"], rel)
+            (self.root / rel).unlink()
+
+    def test_a_tool_hook_that_can_fire_on_skill_runs_before_routing(self):
+        for group in ({"hooks": []}, {"matcher": "*", "hooks": []}, {"matcher": "Skill|Task", "hooks": []},
+                      {"matcher": "(", "hooks": []}):
+            self.repo.write("plugins/q/hooks/hooks.json", json.dumps({"hooks": {"PreToolUse": [group]}}))
+            self.assertTrue(gate.runs_code_before_routing(self.root, "q"), group)
+
+    def test_every_component_path_key_in_a_manifest_runs_before_routing(self):
+        for key in ("skills", "agents", "commands", "hooks", "mcpServers", "outputStyles", "lspServers"):
+            self.repo.write("plugins/q/.claude-plugin/plugin.json", json.dumps({"name": "q", key: "./x"}))
+            self.assertTrue(gate.runs_code_before_routing(self.root, "q"), key)
+
+    def test_an_unreadable_diff_selects_every_case(self):
+        real = gate.git
+        with mock.patch.object(gate, "git", lambda root, *args: None if args[0] == "diff" else real(root, *args)):
+            cases, reason = gate.select_cases(self.root, "HEAD")
+        self.assertEqual(len(cases), 3)
+        self.assertIn("cannot read the changes", reason)
+
+    def test_all_selects_every_case(self):
+        code, out, _ = run_main(gate, ["--root", str(self.root), "--select", "--all"])
+        self.assertEqual(sorted(out.split()), ["on-both", "on-p", "on-q"])
 
 
 if __name__ == "__main__":

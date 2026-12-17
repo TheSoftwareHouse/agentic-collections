@@ -8,7 +8,9 @@ paths:
 
 **Routing cases prove the right skill fires when plugins are installed together; they
 use free, deterministic graders and run on every pull request that touches `plugins/**`
-or `evals/**` once the `ANTHROPIC_API_KEY` repository secret exists.** A new or renamed
+or `evals/**` once the `ANTHROPIC_API_KEY` repository secret exists — only the cases that
+load a plugin whose routing the change touches, or that changed themselves; every case
+when the eval workflow or scripts change, and weekly on `main`.** A new or renamed
 model-invocable skill adds routing cases; a description change re-runs the routing suite. How
 to run both checks, read their output, and lift a quarantine: `evals/README.md`.
 
@@ -47,8 +49,11 @@ graders: [...]
 - **Routing cases use `max_turns: 1`.** A skill legitimately loads its companion skills
   on later turns, so only the first Skill call is a routing decision. The run ends with a
   "reached maximum number of turns" note that does not fail the case.
-- `runs: 1`: a flaky case shows up as a red PR, which is itself a finding about the
-  description. Measure a suspect case with `--runs 6`.
+- `runs: 1`: when up to five cases miss their routing and nothing else fails, CI runs
+  them once more, and a case that fails twice is a red PR; more than five stay red after
+  one run. One that passes the second time is named in a warning on a pull request and
+  fails the weekly run on `main`; either way it is a finding about the description. Measure a suspect case with
+  `--runs 6`.
 - `allowed_tools: [Skill]` and nothing else; see "Security" below for what it does and
   does not withhold.
 - Write the prompt the way a teammate would phrase it. A negative control must belong to
@@ -140,8 +145,9 @@ turns.**
 
 - One routing case-run costs about USD 0.02 to 0.04 on `claude-sonnet-5-5` and Claude
   Code 2.1.326: the 89-case suite cost USD 2.10 in CI and USD 3.27 locally
-  (2026-12-09). CI is capped by `max_turns: 1`, `--max-cost-usd 10` and a 15-minute
-  timeout.
+  (2026-12-09). CI is capped by `max_turns: 1`, `--max-cost-usd 8`, an 11-minute
+  `timeout` on the suite, `--max-cost-usd 1` and a 3-minute `timeout` on the second run of
+  failed cases, and an 18-minute job limit.
 - `max_turns` does not bound a subagent. A run in which Claude delegated to
   `ui-capture-worker` cost USD 1.01 (2026-10-09).
 - `tool_used`, `tool_order`, `regex` and `file_exists` cost nothing. An `llm` or

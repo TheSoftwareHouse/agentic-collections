@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "6bc9a36a55d8137f6dc0295521c8d8bee12694c05c90c60dfeb58ed9c45eca36"
+sources_hash: "ad874982fc20744a4bd456e32b6c28a6b11118decfe619c5102bc5f949594abb"
 ---
 
 # Troubleshooting

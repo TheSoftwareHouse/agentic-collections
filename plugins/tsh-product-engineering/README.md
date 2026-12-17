@@ -24,7 +24,7 @@ conversation, and a delegated review gate at the end.
 | `reviewing-code` | `/tsh-product-engineering:reviewing-code` | TSH's structured review: plan comparison, executed test suites, anti-patterns, a universal security baseline (framework-agnostic OWASP classes, applied on top of the project's own rules and the installed stack skill's checks), and scalability |
 | `auditing-application-security` | `/tsh-product-engineering:auditing-application-security` | A security audit of a whole service or a named surface — maps the attack surface, runs only the scanners the project already has, applies the baseline plus any named standard (OWASP, ASVS, pen-test prep), triages dependency advisories by reachability, and reports ranked by severity. Reviewing one change is `reviewing-code`; cloud and IaC posture is platform's `infrastructure-auditor` |
 | `reviewing-ui` | `/tsh-product-engineering:reviewing-ui` | One UI verification pass: fresh Playwright-CLI capture judged against the Figma design — PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table |
-| `verifying-ui` | preloaded by `ui-reviewer` only — not model-invocable | The judging standard behind UI verification: categories, strict tolerances, PASS gate, report format |
+| `verifying-ui` | model-invoked only — preloaded by `ui-reviewer` | The judging standard behind UI verification: categories, strict tolerances, PASS gate, report format |
 | `capturing-ui-evidence` | model-invoked only | The Playwright-CLI capture contract: artifact directory rules, stabilization, and authentication that reuses the project's own login path before proposing one — preloaded by `ui-capture-worker`. Runs with or without a design reference |
 | `discovering-technical-context` | `/tsh-product-engineering:discovering-technical-context` | Project conventions in priority order: plan context → instructions → codebase patterns → external docs |
 | `capturing-project-checks` | `/tsh-product-engineering:capturing-project-checks` | Writes the project's own verification and security-invariant skills into `.claude/skills/` — checks per kind of change, the full gate as CI runs it, boundaries, and security rules traced to their sources — and names them in `CLAUDE.md`, so reviews, plans, fixes and audits apply the project's bar without a plan |
@@ -36,15 +36,15 @@ conversation, and a delegated review gate at the end.
 | `security-auditor` (agent) | `@tsh-product-engineering:security-auditor` | Read-only security auditor: maps the surface, runs the installed scanners, triages dependencies, and returns a severity-ranked audit report |
 | `feature-verifier` (agent) | `@tsh-product-engineering:feature-verifier` | Executes a plan's verification document against the running app — E2E suites, browser walkthroughs with examined screenshots, API/DB/log checks — with per-scenario evidence |
 
-Every skill but `verifying-ui` is model-invocable, and their descriptions are written
+Every skill is model-invocable, and their descriptions are written
 to route on the work you describe rather than on the skill's name — "implement this
 ticket", "plan this feature", "is this ready to merge", "does this page match the
 design". Each one also names the sibling that owns the adjacent job, so they do not
 compete for the same request. `verifying-ui` and `capturing-ui-evidence` stay out of
 the `/` menu: they are contracts the two UI agents preload, not commands worth
-typing. `verifying-ui` is also `disable-model-invocation: true`, so "does this page
-match the design?" routes to `reviewing-ui`, the pass that applies the standard,
-never to the standard itself.
+typing. Both stay model-invocable, because Claude Code preloads only skills Claude
+can invoke; `verifying-ui`'s description sends "does this page match the design?" to
+`reviewing-ui`, the pass that applies the standard, not to the standard itself.
 
 Release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 
