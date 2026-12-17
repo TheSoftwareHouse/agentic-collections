@@ -19,7 +19,8 @@ runs — and fails when:
 - the case breaks the routing shape in .claude/rules/plugin-evals.md: `runs: 1`,
   `max_turns: 1` (the integer, not `true`), `allowed_tools: [Skill]`, no
   `scaffold_script`, graders that are either `tool_used` on Skill or `regex` over the
-  trace naming a skill or agent, and at least one must-not-fire grader;
+  trace naming a skill or agent — plus, optionally, the order guard `tool_used` on Read
+  with `min: 0`, `max: 0` and no `input_match` — and at least one must-not-fire grader;
 - a case is tagged neither `routing` nor `known-failure`, or both;
 - a `known-failure` case is missing from the Known failures table in
   evals/README.md, or that table lists a case that is not quarantined;
@@ -333,6 +334,15 @@ def check_case(case_dir, root):
             err(f"grader #{n + 1} must be a mapping, not {type(grader).__name__}", "graders")
             continue
         label = grader.get("name", f"#{n + 1}")
+        if grader.get("type") == "tool_used" and grader.get("tool") == "Read":
+            # An order guard: with max_turns 1, any Read happens before a loaded skill could be
+            # acted on, so "Read called 0x" asserts the skill came first. It names no skill and
+            # does not count as the must-not-fire sibling grader.
+            zero = lambda v: type(v) is int and v == 0  # noqa: E731 — False == 0 in Python
+            if not zero(grader.get("min")) or not zero(grader.get("max")) or "input_match" in grader:
+                err(f"grader '{label}': a Read grader is an order guard only: min: 0, max: 0, "
+                    "no input_match", f"{key}.type")
+            continue
         if grader.get("type") == "tool_used" and grader.get("tool") == "Skill":
             field = "input_match"
             low, high = grader.get("min"), grader.get("max")
@@ -352,8 +362,8 @@ def check_case(case_dir, root):
             field, negative = "pattern", grader.get("match") == "not_contains"
             names = read_names(field, str(grader.get(field, "")))
         else:
-            err(f"grader '{label}' must be tool_used on tool Skill, or regex with target: trace",
-                f"{key}.type")
+            err(f"grader '{label}' must be tool_used on tool Skill, regex with target: trace, "
+                "or the Read order guard", f"{key}.type")
             continue
         if names is None:
             err(f"grader '{label}': {field} is not the idiom in .claude/rules/plugin-evals.md; "

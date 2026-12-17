@@ -18,7 +18,7 @@ sources:
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-claude-context/SKILL.md
-sources_hash: "fafd86fec5ce111646bc32de81dfcda652d6a840236a4051f6650ae458f23e23"
+sources_hash: "5a379fdbd14401ea1745c559cc0886b0de528f0c28478f3bd3d3a9c3deac6aec"
 ---
 
 # Workflows overview
@@ -31,8 +31,8 @@ A workflow here is a chain of skills and agents that takes one kind of work from
 
 | Workflow | Starts with | Plugins it needs |
 | :-- | :-- | :-- |
-| [Feature implementation](./feature-implementation) | [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation), which writes a plan first through [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) | `tsh-product-engineering`; `tsh-core` for the Figma MCP server when a task is backed by a design; the Playwright CLI on the machine when a task is UI work or the verification document has browser scenarios |
-| [UI verification](./ui-verification) | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) for one pass, or the UI verification gate inside feature implementation | `tsh-product-engineering` and `tsh-core` (Figma MCP), plus the Playwright CLI on the machine |
+| [Feature implementation](./feature-implementation) | [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation), which writes a plan first through [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) | `tsh-product-engineering`; `tsh-core` for the Figma MCP server when a task is backed by a Figma design (a Claude Design board needs only its local export); the Playwright CLI on the machine when a task is UI work or the verification document has browser scenarios |
+| [UI verification](./ui-verification) | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) for one pass, or the UI verification gate inside feature implementation | `tsh-product-engineering` and, for Figma, `tsh-core` (Figma MCP), or Node.js for a Claude Design board, plus the Playwright CLI on the machine |
 | [Debugging](./debugging) | [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | `tsh-product-engineering` |
 | [Business analysis](./business-analysis) | [`analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) or [`explore-materials`](/docs/plugins/tsh-product-management/skills/explore-materials), both running [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | `tsh-product-management`; `tsh-core` for the Atlassian MCP server (Jira) and the Figma MCP server (designs) |
 | [Project context](./project-context) | [`/tsh-core:init`](/docs/plugins/tsh-core/skills/init) for a repository's own Claude Code context; [`initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context) for a project's shared knowledge base | `tsh-core` for the repository side; `tsh-product-management` for the knowledge-base side |
@@ -44,5 +44,5 @@ How to install each plugin, and at which scope, is on the [installation page](/d
 - **The main conversation orchestrates.** In feature implementation and business analysis it owns the plan or the gate ledger, the delegation and every question to the user. Subagents do the reading and the implementation work, and start with no conversation history, so every delegation carries the file paths they need.
 - **State lives in files, not in the conversation.** Feature implementation works from a plan file at `specifications/<task-id>/<task-name>.plan.md`. Business analysis records each gate approval in `specifications/<workshop-name>/.gates.md` before the action it unlocks.
 - **People decide at named points.** A plan is executed only after the user has read it. Nothing reaches Jira before Gate 2 is recorded. A project-context skill creates a branch, commits or pushes only after its own yes for that step.
-- **Workflows hand over to each other.** A bug whose fix outgrows a minimal change leaves [debugging](./debugging) for a plan. Every Figma-backed UI task in [feature implementation](./feature-implementation) closes through [UI verification](./ui-verification). The domain dictionary that [business analysis](./business-analysis) produces is wired into a repository by `managing-claude-context`, part of [project context](./project-context).
+- **Workflows hand over to each other.** A bug whose fix outgrows a minimal change leaves [debugging](./debugging) for a plan. Every design-backed UI task in [feature implementation](./feature-implementation) closes through [UI verification](./ui-verification). The domain dictionary that [business analysis](./business-analysis) produces is wired into a repository by `managing-claude-context`, part of [project context](./project-context).
 - **Missing plugins are named, not worked around.** A skill that needs another plugin's work — E2E suites, infrastructure, implementation — names the gap to the user instead of improvising it.

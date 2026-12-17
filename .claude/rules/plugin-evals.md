@@ -133,6 +133,23 @@ a must-not-fire. `scripts/check-eval-cases.py` reads skill and agent names out o
 idioms, so keep to them. `arm: with-only` marks the must-fire grader as a plugin-fired indicator when
 someone runs with ablation; CI runs `--ablation none`.
 
+When a case asserts that a skill loads **before** Claude reads the files the request
+points at, add the Read order guard. `allowed_tools: [Skill]` does not withhold Read
+(see "Security"), and with `max_turns: 1` every Read happens before a loaded skill could
+be acted on, so zero Reads means no Read came before the skill. Grep and a Task subagent are offered too and are not guarded; the guard catches the common case, reading the named file. A run that only reads already
+fails the must-fire grader, since it calls no Skill; the guard catches the run that
+reads alongside the Skill call. `design-screens-orchestrated` is the worked example:
+
+```yaml
+- name: design-not-read-first
+  type: tool_used
+  tool: Read
+  min: 0
+  max: 0
+```
+
+It names no skill, so it does not count as the case's must-not-fire grader.
+
 ## Cost
 
 **Every grader in this repo today is deterministic and free; the only spend is the model

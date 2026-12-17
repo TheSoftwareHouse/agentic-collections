@@ -7,10 +7,12 @@ sources:
   - README.md
   - plugins/tsh-core/README.md
   - plugins/tsh-product-engineering/README.md
+  - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
+  - plugins/tsh-product-engineering/skills/creating-implementation-plans/references/design-gaps.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "d8bc5e28977600dcea4612795e1e3cec5828a055bb40e3a196e76cb3a00c231e"
+sources_hash: "a52f6123e8803977e5ea551cc17b2f93e09a4053e928fd32fa9be6f69e562342"
 ---
 
 # Troubleshooting
@@ -66,11 +68,15 @@ you skip it.
 verdict, and it consumes no iteration of the verification loop. The blockers the
 workflow names are a missing or wrong dev server URL, a login redirect, an
 unreachable page, unexpected page content or state, incomplete capture artifacts, a
-missing Figma reference, and the Figma MCP being unavailable to the reviewer. The
+missing Figma reference, the Figma MCP being unavailable to the reviewer, and, for a
+Claude Design board, a design server or board that does not render. The
 report says which one applies. Resolve it, rerun capture with the same pinned URL,
-and verify again. For a Figma blocker, sign in to `figma` through `/mcp`. For a login
+and verify again. For a Figma blocker, sign in to `figma` through `/mcp`. For a Claude Design blocker, the
+workflow asks for a local folder holding the board's export when the Claude Design
+(artifacts) connector is unavailable or will not serve the board runtime; with no export the item stays
+`VERIFICATION NOT RUN`. For a login
 redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
-a login is never bypassed.
+the login that uses them asks for your approval once, and a login is never bypassed.
 
 **`playwright-cli` is missing.** The UI verification and E2E workflows check for it
 before first use and ask whether to install it for you or wait while you do. If an

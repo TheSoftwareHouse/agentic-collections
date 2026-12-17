@@ -38,6 +38,7 @@ this skill's rules only where the local convention is silent.
 | MUST | End every non-trivial plan with a final verification phase: a code-review task and a functional-verification task, executable in parallel. Draft the verification document at `specifications/<task-id>/<task-name>.verification.md` at planning time, and ask the user which functional checks it should include — before implementation starts. |
 | MUST | Mark independent tasks as an explicit parallel group. Tasks qualify only when neither depends on the other's output AND their `**Files:**` lists are disjoint. |
 | MUST | Consult the Current Implementation Analysis before planning new components — reuse or extend existing code first. |
+| MUST | When a task has a design (Figma or Claude Design), read it and answer each gap in order: the UI decision register index (read by path), then how the application already does it (name the file), then — critical gaps (business rule, data, money, permissions, legal copy, irreversible action, contradiction with the plan or ticket) go to the question round, the rest get a recommendation reported later under "Decisions taken without you". A UI task with no link: ask once, in the question round, for a Figma link, a Claude Design link, or "no design: implement with the regular implementer" (recorded as "no design"). |
 | MUST | Plan only the current task. Record prerequisite or follow-up work under Improvements (Out of Scope), not as extra phases. |
 | NEVER | Add approval tables, revision predicates, or status bookkeeping. The user approves by reading the plan and saying so; iterate until they are satisfied. |
 
@@ -47,6 +48,7 @@ this skill's rules only where the local convention is silent.
 | --- | --- | --- |
 | [Plan building blocks](./references/plan-building-blocks.md) | Assembling or revising a plan's structure — every time, before drafting | Every candidate section: why it exists, when to include it, when to drop it, and the Definition of Done rules in full |
 | [Worked example](./references/plan-example.md) | Unsure how a finished plan reads, or calibrating depth for a mid-size task | One complete plan for a small feature — illustrative, not a template to fill |
+| [Design gaps](./references/design-gaps.md) | A task has a design, or a UI task has no design link yet | Gap types, the answer order, the critical rule, the UI decision register, the screen table, downloading a Claude Design export |
 | [Verification document](./references/verification-doc.md) | Drafting the final verification phase's document — every non-trivial plan | The document's building blocks, scenario tags, evidence rules, and a compact worked example |
 
 ## Procedure
@@ -64,24 +66,33 @@ this skill's rules only where the local convention is silent.
    blocks you dropped and why.
 4. **Analyze the current implementation.** List what already exists to reuse, what
    must change, and what is genuinely new — with file paths.
-5. **Break the work into phases and tasks.** Each task gets a near-imperative
+5. **Read the design, when the task has one.** Follow
+   [`./references/design-gaps.md`](./references/design-gaps.md): read the design, build
+   the screen table, and ask its critical gaps together with whatever else the plan
+   leaves open, in one question round by default; every other gap gets a recorded
+   recommendation instead of a question. For a UI task with no link, ask the
+   three-option question in that round. With no design at all, anything the task, its
+   acceptance criteria and the code do not settle is still asked. Its scripts:
+   `${CLAUDE_PLUGIN_ROOT}/skills/creating-implementation-plans/scripts/` and
+   `${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/`.
+6. **Break the work into phases and tasks.** Each task gets a near-imperative
    description naming the files and the behavior to change, a `**Files:**` field, a
    Definition of Done scoped to the task's own files, and optionally a Stop Rule and
    Clues.
-6. **Mark parallel groups.** Group tasks that can run concurrently and say so
+7. **Mark parallel groups.** Group tasks that can run concurrently and say so
    explicitly (for example `Parallel group A: Tasks 2.1–2.3`). The orchestrator will
    launch one subagent per task in the group, so the disjoint-files rule is what
    prevents them from overwriting each other.
-7. **Persist the Technical Context** into the plan: stack and versions, conventions,
+8. **Persist the Technical Context** into the plan: stack and versions, conventions,
    and the verbatim verification commands the Definitions of Done use. When the plan
    takes over a fix that outgrew `debugging-code`, the established root cause goes
    there too: the causal chain with its evidence, and the measured reach of the fix.
-8. **Draft the verification document.** Read
+9. **Draft the verification document.** Read
    [`./references/verification-doc.md`](./references/verification-doc.md), propose
    the candidate checks — browser walkthrough, API calls, database state, log checks,
    data seeding — and ask the user which to include. Save the document next to the
    plan.
-9. **Hand the plan and the verification document to the user.** Ask them to read
+10. **Hand the plan and the verification document to the user.** Ask them to read
    both and iterate together until they say what they mean. The plan file is the
    agreement; there is nothing to sign.
 

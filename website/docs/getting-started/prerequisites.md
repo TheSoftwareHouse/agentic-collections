@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-gcp/.mcp.json
-sources_hash: "ffd0538a328a61126a19a98689c73955557b73f8a22d08dce294f953b529e151"
+sources_hash: "56e05efac68d2cc6ca5307bb27ff43fff48594ce1d46bfe7440ae3daf756f3b7"
 ---
 
 # Prerequisites
@@ -51,6 +51,7 @@ feature that uses it fails.
 | Tool | Needed for | What the source says |
 | :-- | :-- | :-- |
 | `playwright-cli` (Node.js required) | UI evidence in `tsh-product-engineering`, locator exploration in `tsh-product-testing` | Workflows check for it before first use and ask whether to install it for you. See [Playwright CLI](/docs/integrations/playwright-cli). |
+| Node.js | A Claude Design board as the design source in `tsh-product-engineering` | The board's export is served locally and measured against the app by Node scripts the plugin ships. The export comes through the Claude Design (artifacts) connector, or from a local folder of the export, imported as a copy under `.claude-design/` so the original is never changed. See the [plugin page](/docs/plugins/tsh-product-engineering/). |
 | `uv` | The `aws-documentation` server in `tsh-stack-aws` | Without it that one server fails to start and everything else works. See [AWS Documentation](/docs/integrations/aws-documentation). |
 | Node.js 20+ (`npx`) and the gcloud CLI, signed in | The three Google Cloud servers in `tsh-stack-gcp` | `npx` is declared in the plugin's `.mcp.json`; the servers' own READMEs add Node.js 20+ and a signed-in gcloud CLI. See [GCP](/docs/integrations/gcp). |
 

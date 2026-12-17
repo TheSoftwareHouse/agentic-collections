@@ -2,18 +2,18 @@
 title: TSH Product Engineering
 sidebar_label: Overview
 sidebar_position: 0
-description: Spec-driven feature implementation with committed plan files, delegated implementer subagents, a Figma-backed UI verification gate, root-cause debugging and structured pre-merge code review.
+description: Spec-driven feature implementation with committed plan files, delegated implementer subagents, a UI verification gate for Figma and Claude Design, root-cause debugging and structured pre-merge code review.
 sources:
   - plugins/tsh-product-engineering/.claude-plugin/plugin.json
   - plugins/tsh-product-engineering/README.md
-sources_hash: "66f4b1a074fa621615f61de63baed6e01749ab5288665dd2926724895dd7648a"
+sources_hash: "1e8be7ffdc151dbb2472820cf19acb15c1c58708ed249395bf7ba5fb25c1f35d"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
 
 # TSH Product Engineering
 
-`tsh-product-engineering` carries TSH's spec-driven implementation workflow: a plan file the team can read and commit, implementer subagents that keep file churn and MCP traffic out of your conversation, a Figma-backed UI verification gate driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and a delegated review gate at the end.
+`tsh-product-engineering` carries TSH's spec-driven implementation workflow: a plan file the team can read and commit, implementer subagents that keep file churn and MCP traffic out of your conversation, a UI verification gate for Figma and Claude Design designs driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and a delegated review gate at the end.
 
 ## Who installs it and where
 

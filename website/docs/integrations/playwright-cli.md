@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/references/playwright-cli-exploration.md
-sources_hash: "9843b2a8b2835ec8851f13082f3b19e5f0336be1838f79b6cfa799925901facb"
+sources_hash: "d44be29ad6c2ae818304c8b7d721101bc7bbe3a6bac69613dde1b7d65cfdf2ab"
 ---
 
 # Playwright CLI
@@ -54,7 +54,7 @@ locators blind.
 
 | Component | What it does with the CLI |
 | :-- | :-- |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the three ACTUAL artifacts for UI verification |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification, and render a Claude Design board locally for its EXPECTED side |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Check the CLI is available before a capture or the UI verification gate runs |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Standalone screenshot checks of its own implementation |
 | [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence |
@@ -71,14 +71,27 @@ directory under `specifications/<task-id>/ui-verification/`:
 - `a11y-snapshot.yml`, the accessibility snapshot.
 
 When a Figma URL is supplied, the shared reference image is exported through the
-[Figma](/docs/integrations/figma) server, never through the browser. Capture only
+[Figma](/docs/integrations/figma) server, never through the browser. For a Claude Design
+board the CLI renders the board locally and the same bundled script measures the board
+and the app, so the artifacts are `actual.png`, `inventory.json`, `a11y-snapshot.yml`
+and `diff.json`. Capture only
 collects evidence; judging it is the `ui-reviewer` agent's job.
 
-The procedure uses a named session (`open -s <name>`), `resize` to the design width,
+The procedure uses a named session (`open -s <name>`, where the name derives from a
+session prefix that starts with the working tree's folder name, because sessions are
+machine-wide), `resize` to the design width,
 `goto` the full URL, `run-code` to stabilize the render and take the screenshot,
-`snapshot` and `eval` for the other two artifacts, and `close` at the end. Commands
-run from the repository root so the CLI's own `.playwright-cli/` scratch directory
-stays there, where it is git-ignored. Authentication reuses the project's own login
+`snapshot` and `eval` for the other two artifacts, and `close` at the end. Each
+command is its own Bash call with literal absolute paths, with no shell variables and
+no chained commands, because the permission check refuses those. The one exception
+is a login from `.env`: loading the file and filling the form run as one call the user
+approves once. Its output is discarded so no value is echoed, it deletes the snapshot
+files it writes, and the filled form is never snapshotted. A session writes its
+`.playwright-cli/` scratch directory into the folder its `open` ran in, so `open` runs
+from the repository root and every later command of the session, the login included,
+runs from that same folder. `open` does not git-ignore that directory, only
+`playwright-cli install` adds it to `.gitignore`, so it is never committed.
+Authentication reuses the project's own login
 path, and a login is never bypassed or faked.
 
 ## How E2E exploration uses it
