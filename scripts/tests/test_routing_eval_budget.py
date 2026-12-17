@@ -287,9 +287,18 @@ class RetryMainTest(unittest.TestCase):
         self.assertEqual(listing, "")
         self.assertFalse((self.tmp / "evals-retry").exists())
 
-    def test_a_case_that_cannot_be_found_retries_nothing(self):
+    def test_a_case_that_cannot_be_found_retries_nothing_and_says_so(self):
         first = {"cases": [{"name": "case-9", "arms": {"with": [graded(False)]}}]}
-        self.assertEqual(self.run_retry(first)[0], "")
+        listing, stdout = self.run_retry(first)
+        self.assertEqual(listing, "")
+        self.assertIn("::notice title=No second run::Cannot find case-9", stdout)
+
+    def test_a_case_whose_name_differs_from_its_directory_is_found_by_name(self):
+        (self.tmp / "evals-ci" / "routing" / "case-1" / "case.yaml").write_text('name: "renamed"\n')
+        first = {"cases": [{"name": "renamed", "arms": {"with": [graded(False)]}}]}
+        listing, _ = self.run_retry(first)
+        self.assertEqual(listing, "renamed\n")
+        self.assertTrue((self.tmp / "evals-retry" / "routing" / "case-1" / "case.yaml").exists())
 
     def test_verdict_reads_the_second_run(self):
         first, second = self.tmp / "routing.json", self.tmp / "retry.json"

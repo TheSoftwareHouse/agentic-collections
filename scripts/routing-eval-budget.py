@@ -196,12 +196,23 @@ def retry_candidates(result, exit_code, log=""):
     return failed if len(failed) <= MAX_RETRY else []
 
 
+# The JSON names a case by its `name:` field; check-eval-cases.py makes that equal the
+# directory name, but staging looks up both so a mismatch cannot switch the retry off.
+CASE_NAME = re.compile(r"^name:\s*[\"']?([^\"'\s#]+)", re.MULTILINE)
+
+
 def stage_retry(cases, source, into):
     """Copy each case directory under source to the same path under into, so its relative
     plugin paths still resolve. Return the names copied; a case not found is left out."""
     found = {}
     for case_yaml in sorted(Path(source).rglob("case.yaml")):
         found.setdefault(case_yaml.parent.name, case_yaml.parent)
+        try:
+            field = CASE_NAME.search(case_yaml.read_text(encoding="utf-8", errors="replace"))
+        except OSError:
+            field = None
+        if field:
+            found.setdefault(field.group(1), case_yaml.parent)
     staged = []
     for name in cases:
         if name in found:
@@ -295,6 +306,9 @@ def main(argv=None):
             print(f"Cannot stage the cases to run again: {exc}", file=sys.stderr)
             staged = []
         if staged != cases:
+            missing = ", ".join(name for name in cases if name not in staged)
+            print(f"::notice title=No second run::Cannot find {missing} under {args.source}, so "
+                  f"no failed case runs again and the first run's result stands.")
             staged = []  # a partial retry could not clear the cases left out
         with open(args.list, "w", encoding="utf-8") as fh:
             fh.write("".join(f"{name}\n" for name in staged))
