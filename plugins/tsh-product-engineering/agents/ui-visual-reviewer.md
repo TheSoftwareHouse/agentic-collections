@@ -1,7 +1,7 @@
 ---
 name: ui-visual-reviewer
 description: The image-only second judge of a view's design check — looks at each pair's design image and app screenshot, never at measurements or code, and writes every visible difference with its pixel region to visual.json. Use only when a view's pass delegates the visual judgment, beside the numeric ui-reviewer, after capture.
-model: sonnet
+model: haiku
 disallowedTools: Edit
 ---
 
