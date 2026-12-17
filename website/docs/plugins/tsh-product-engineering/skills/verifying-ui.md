@@ -5,14 +5,14 @@ sidebar_position: 8
 description: The judging standard for comparing implemented UI against its Figma design or Claude Design board across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "f0c8898c4161a32c8e9fb4a568b194e8a485c6a6972eaa22a4917eda504113c7"
+sources_hash: "3f44a64599a3d85dce2b7acd5bde74aaa6dac0547ed316037e3d240a1d9ea3e2"
 ---
 
 # Verifying UI
 
 **Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/)  
-**Invoke:** no command (`user-invocable: false` and `disable-model-invocation: true`), so only agents that preload it use it. It is loaded only through the `skills:` preload of the [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) agent.  
-**Used by:** the [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) agent. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) reads it as a file when interpreting a verdict, and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) names it as the judging standard behind the UI gate.
+**Invoke:** internal, no command (`user-invocable: false`). It stays model-invocable because Claude Code preloads only skills Claude can invoke, and the [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) agent preloads it through its `skills:` field. A question about the rules a verdict follows (the tolerances, the PASS gate, the report format) also loads it.  
+**Used by:** the [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) agent. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) loads it when interpreting a verdict, and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) names it as the judging standard behind the UI gate.
 
 The judging standard for comparing an implemented UI against its design, a Figma design or a Claude Design board. The design is the source of truth for every comparison: when in doubt, the design wins. To actually run a verification pass, use [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui).
 

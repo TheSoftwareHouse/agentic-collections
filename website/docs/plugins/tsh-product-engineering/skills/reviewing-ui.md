@@ -5,7 +5,7 @@ sidebar_position: 7
 description: Runs one UI verification pass against Figma or a Claude Design board by delegating fresh capture to ui-capture-worker and the design comparison to ui-reviewer, returning PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/
-sources_hash: "d70040c1008fcb434abb3e618735f5894ffe18ea02d5f4b27e3b53cd9d7c0c47"
+sources_hash: "715aca34b685a6af36490c2b498936f3221d7959c0f24b5ef11a782b61afecb1"
 ---
 
 # Reviewing UI
@@ -49,7 +49,7 @@ With no plan, nothing has downloaded the export or started the design server, so
 
 | Reference | Load when |
 | :-- | :-- |
-| [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui), read as a file because it is not model-invocable and `ui-reviewer` preloads it | Interpreting a verdict, tolerances or the artifact contract |
+| [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui), the standard `ui-reviewer` preloads | Interpreting a verdict, tolerances or the artifact contract |
 | [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | A capture blocker needs diagnosing, or auth inputs must be prepared |
 | The UI verification gate reference in `orchestrating-feature-implementation` | This pass runs inside feature delivery and returned FAIL |
 

@@ -15,7 +15,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "743330feafccb5d489d733908ded35ddddff436e6683055970cbb4a83f2dcddf"
+sources_hash: "23a310f78514b0a3a9f5ee99565bf00d7670d3e5afa829529aa866567c1dc49b"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';

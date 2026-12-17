@@ -140,5 +140,5 @@ The scripts live in `${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/
 ## Related Skills
 
 - [`verifying-ui`](../verifying-ui/SKILL.md) — the judging standard these artifacts
-  feed; preloaded by `ui-reviewer`, not model-invocable.
+  feed; preloaded by `ui-reviewer`.
 - [`reviewing-ui`](../reviewing-ui/SKILL.md) — orchestrates capture plus judgment as one pass.

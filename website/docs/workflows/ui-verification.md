@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "5c5cab3ae16e8bca204ccfbbf4779f6d4596c66b01193727bea807b46157624f"
+sources_hash: "cce70bb2db562296fcb190b4dd55eeac3c4541dc3ea24c6918dbb460eda299a3"
 ---
 
 # UI verification
@@ -52,7 +52,7 @@ pin inputs once: Playwright CLI · dev server URL · design source · locale · 
 | Judge ACTUAL against EXPECTED (Figma, or the rendered board) | Subagent (`sonnet`, read-only) | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer), preloading [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) |
 | Fix the reported differences | Subagent (`sonnet`) | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer), in fix-application mode |
 
-`verifying-ui` is the judging standard, not a command: it is neither user- nor model-invocable, so "does this page match the design?" routes to `reviewing-ui`, the pass that applies it. `capturing-ui-evidence` stays out of the `/` menu too; both are contracts the two UI agents preload.
+`verifying-ui` is the judging standard, not a command: it stays out of the `/` menu, and its description sends "does this page match the design?" to `reviewing-ui`, the pass that applies it. `capturing-ui-evidence` stays out of the `/` menu too; both are contracts the two UI agents preload, which is why both stay model-invocable.
 
 ## Before the first iteration
 

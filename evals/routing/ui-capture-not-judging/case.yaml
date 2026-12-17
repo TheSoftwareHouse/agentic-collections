@@ -23,3 +23,9 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-ui"'
     min: 0
     max: 0
+  - name: verifying-ui-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?verifying-ui"'
+    min: 0
+    max: 0

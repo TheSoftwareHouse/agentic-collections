@@ -1,9 +1,8 @@
 ---
 name: verifying-ui
 description: "The standard for judging implemented UI against its design, Figma or a Claude Design board: EXPECTED comes only from the Figma MCP or the locally rendered board, ACTUAL only from live Playwright-CLI capture artifacts, compared across structure, layout, dimensions, visual and components under strict tolerances, ending in PASS, FAIL, or VERIFICATION NOT RUN. This is the judging standard the ui-reviewer agent applies — to actually run a verification pass, use reviewing-ui."
-when_to_use: "Trigger on: judging whether a rendered page matches Figma or a Claude Design board, deciding PASS or FAIL for a UI verification item, interpreting capture artifacts (actual.png, computed-styles.json, inventory.json, diff.json, a11y-snapshot.yml), or writing a UI verification report. Running a pass end to end is reviewing-ui; collecting the artifacts is capturing-ui-evidence."
+when_to_use: "Trigger on: applying the judging standard inside the ui-reviewer agent — deciding PASS or FAIL for one UI verification item from its capture artifacts (actual.png, computed-styles.json, inventory.json, diff.json, a11y-snapshot.yml) and writing its report — or a question about the rules a verdict follows: the tolerances, the PASS gate, the report format. A person asking whether a page matches its Figma design or Claude Design board, or asking to verify or review a UI, wants reviewing-ui, which runs the pass; collecting the artifacts is capturing-ui-evidence."
 user-invocable: false
-disable-model-invocation: true
 ---
 
 # Verifying UI
