@@ -286,9 +286,10 @@ At close, write any "Decisions taken without you" entries to
 PASS, it copies both images and renders them side by side, takes the verifier's
 `final-results/demo.mp4` (none: `summary.md` says "Demo video: not recorded"), writes
 `final-results/summary.md` and excludes the folder from git; the developer pastes
-`summary.md` into the pull request and attaches images and video by hand. A pair whose
-last iteration is not PASS (an ESCALATED view) stops it before it writes anything:
-report `final-results/` as not built, with its list.
+`summary.md` into the pull request and attaches images and video by hand. With an
+ESCALATED view, add `--include-unresolved`: its pairs go in with their last verdict, listed
+under "Unresolved pairs". Any other pair whose last iteration is not PASS stops the build
+before it writes anything: report `final-results/` as not built, with its list.
 
 When the task closes — every view settled, fix rounds and the user's answers to
 "Decisions taken without you" included — this conversation stops the design server it

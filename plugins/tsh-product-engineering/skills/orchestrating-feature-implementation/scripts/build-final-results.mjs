@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Builds the pull request's evidence folder, <task-dir>/final-results/, from the last iteration of
 // every pair of every view, which must have passed. Nothing is judged here.
-//   build-final-results.mjs <task-dir> [--video <file>] [--decisions <file>]
+//   build-final-results.mjs <task-dir> [--video <file>] [--decisions <file>] [--include-unresolved]
 //   build-final-results.mjs <task-dir> --check
 // Build: copies each pair's design and implementation image, renders them side by side through
 // playwright-cli on a local HTML page, copies the demo video to demo.mp4 (--video; a demo.mp4
 // already in the folder also counts), writes summary.md (--decisions embeds the "Decisions taken
 // without you" text), and adds the folder to the clone's info/exclude once. A pair whose last
-// iteration did not pass stops the build before anything is written. A missing video does not:
+// iteration did not pass stops the build before anything is written, unless --include-unresolved
+// (an ESCALATED view the user accepted): such a pair goes in from its latest iteration that has a
+// verdict.json and an actual.png, with that verdict, and summary.md lists it under "Unresolved
+// pairs". A pair with no such iteration still stops the build. A missing video does not:
 // summary.md then says "Demo video: not recorded".
 // --check: exit 1 unless every pair has its three images and the folder has summary.md, plus
 // demo.mp4 when summary.md links it.
@@ -21,15 +24,16 @@ import { pathToFileURL } from 'node:url';
 import { expectedImage, pairDir } from '../../capturing-ui-evidence/scripts/pair-dirs.mjs';
 import { makeRunner, WAIT_SCRIPT } from '../../capturing-ui-evidence/scripts/playwright-cli.mjs';
 
-const USAGE = 'usage: build-final-results.mjs <task-dir> [--video <file>] [--decisions <file>] | <task-dir> --check';
+const USAGE = 'usage: build-final-results.mjs <task-dir> [--video <file>] [--decisions <file>] [--include-unresolved] | <task-dir> --check';
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); if (i < 0) return false; args.splice(i, 1); return true; };
 const take = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const check = flag('--check');
+const includeUnresolved = flag('--include-unresolved');
 const video = take('--video');
 const decisions = take('--decisions');
 const [taskArg] = args;
-if (!taskArg || args.length !== 1 || (check && (video || decisions))) {
+if (!taskArg || args.length !== 1 || (check && (video || decisions || includeUnresolved))) {
   console.error(USAGE);
   process.exit(2);
 }
@@ -87,12 +91,22 @@ function lastPassing(view, pair) {
     : [];
   const n = iterations.find((i) => existsSync(join(dir, `iteration-${i}`, 'verdict.json')));
   if (n === undefined) return `no iteration with a verdict.json in ${dir}`;
-  const verdict = readJson(join(dir, `iteration-${n}`, 'verdict.json'))?.verdict;
-  if (verdict !== 'PASS') return `last iteration ${n} is ${verdict ?? 'unreadable'}, not PASS, in ${dir}`;
+  const verdict = readJson(join(dir, `iteration-${n}`, 'verdict.json'))?.verdict ?? 'unreadable';
+  if (verdict !== 'PASS') {
+    const why = `last iteration ${n} is ${verdict}, not PASS, in ${dir}`;
+    if (!includeUnresolved) return why;
+    // The latest iteration that has both a verdict and an image to show.
+    const shown = iterations.find((i) => existsSync(join(dir, `iteration-${i}`, 'verdict.json')) && nonEmpty(join(dir, `iteration-${i}`, 'actual.png')));
+    if (shown === undefined) return `${why}; no iteration has an actual.png to include`;
+    if (!nonEmpty(expected)) return `image missing: ${expected}`;
+    const it = join(dir, `iteration-${shown}`);
+    const shownVerdict = readJson(join(it, 'verdict.json'))?.verdict ?? 'unreadable';
+    return { iteration: shown, verdict: shownVerdict, unresolved: `last iteration ${n}: ${verdict}${shown === n ? '' : `; images from iteration ${shown} (${shownVerdict})`}`, expected, actual: join(it, 'actual.png'), visual: readJson(join(it, 'visual.json')) };
+  }
   const it = join(dir, `iteration-${n}`);
   const actual = join(it, 'actual.png');
   for (const f of [expected, actual]) if (!nonEmpty(f)) return `image missing: ${f}`;
-  return { iteration: n, expected, actual, visual: readJson(join(it, 'visual.json')) };
+  return { iteration: n, verdict: 'PASS', expected, actual, visual: readJson(join(it, 'visual.json')) };
 }
 
 const plan = [];
@@ -147,13 +161,15 @@ function sideBySide(item, out) {
 try {
   const rows = [];
   const outOfScope = [];
+  const unresolved = [];
   for (const item of plan) {
     const f = names(item.view, item.pair);
     mkdirSync(dirname(f.design), { recursive: true });
     copyFileSync(item.expected, f.design);
     copyFileSync(item.actual, f.implementation);
     sideBySide(item, f.sideBySide);
-    rows.push(`| ${item.view.id} | ${item.pair.id} | PASS | ${item.iteration} | ![](${item.view.id}/${item.pair.id}-side-by-side.png) |`);
+    rows.push(`| ${item.view.id} | ${item.pair.id} | ${item.verdict} | ${item.iteration} | ![](${item.view.id}/${item.pair.id}-side-by-side.png) |`);
+    if (item.unresolved) unresolved.push(`- ${item.view.id}/${item.pair.id}: ${item.unresolved}`);
     for (const x of (item.visual?.findings ?? []).filter((g) => g.scope === 'out-of-scope')) {
       outOfScope.push(`- ${item.view.id}/${item.pair.id}: ${x.category} at [${x.region.join(', ')}]: ${x.description} (${x.reason ?? 'no reason given'})`);
     }
@@ -162,7 +178,8 @@ try {
   const decisionsText = decisions ? readFileSync(resolve(decisions), 'utf8').trim() : 'None recorded.';
   writeFileSync(join(finalDir, 'summary.md'), [
     '# Final results', '',
-    '| View | Pair | Verdict | Passing iteration | Side by side |', '| :-- | :-- | :-- | :-- | :-- |', ...rows, '',
+    '| View | Pair | Verdict | Iteration | Side by side |', '| :-- | :-- | :-- | :-- | :-- |', ...rows, '',
+    ...(unresolved.length ? ['## Unresolved pairs', '', 'Accepted by the user without a PASS (ESCALATED).', '', ...unresolved, ''] : []),
     '## Out-of-scope findings', '', outOfScope.length ? outOfScope.join('\n') : 'None.', '',
     '## Demo video', '', hasVideo ? VIDEO_LINK : 'Demo video: not recorded.', '',
     '## Decisions taken without you', '', decisionsText, '',

@@ -140,6 +140,46 @@ test('a later failing re-check outranks an earlier PASS', () => {
   assert.doesNotMatch(r.stderr, /settings/);
 });
 
+test('--include-unresolved builds an escalated pair from its last iteration and lists it', () => {
+  const { task } = taskRepo({ withFinal: false });
+  const it3 = join(task, 'ui-verification/Notes-375/iteration-3');
+  mkdirSync(it3);
+  writeFileSync(join(it3, 'verdict.json'), '{"verdict":"FAIL"}\n');
+  writeFileSync(join(it3, 'actual.png'), readFileSync(join(task, 'ui-verification/Notes-375/iteration-1/actual.png')));
+  // A later capture that did not run has a verdict but no image: the FAIL's images are shown.
+  const it4 = join(task, 'ui-verification/Notes-375/iteration-4');
+  mkdirSync(it4);
+  writeFileSync(join(it4, 'verdict.json'), '{"verdict":"VERIFICATION NOT RUN"}\n');
+  const fake = fakeCli();
+  const env = { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log };
+  assert.equal(build(task, [], env).status, 1, 'without the flag it still stops');
+  const r = build(task, ['--include-unresolved'], env);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const out = join(task, 'final-results');
+  assert.deepEqual(readFileSync(join(out, 'notes/375-light-en-default-implementation.png')), readFileSync(join(it3, 'actual.png')));
+  const summary = readFileSync(join(out, 'summary.md'), 'utf8');
+  assert.match(summary, /\| notes \| 375-light-en-default \| FAIL \| 3 \|/);
+  assert.match(summary, /\| settings \| 1280-dark-en-default \| PASS \| 1 \|/);
+  assert.match(summary, /## Unresolved pairs[\s\S]*- notes\/375-light-en-default: last iteration 4: VERIFICATION NOT RUN; images from iteration 3 \(FAIL\)/);
+  assert.doesNotMatch(summary, /settings\/1280-dark-en-default: last iteration/);
+  assert.equal(build(task, ['--check']).status, 0);
+});
+
+test('--include-unresolved still stops on a pair with no image to show; a clean build has no unresolved section', () => {
+  const { task } = taskRepo({ withFinal: false });
+  rmSync(join(task, 'ui-verification/settings-1280-dark-en-default/iteration-1/actual.png'));
+  writeFileSync(join(task, 'ui-verification/settings-1280-dark-en-default/iteration-1/verdict.json'), '{"verdict":"VERIFICATION NOT RUN"}\n');
+  const fake = fakeCli();
+  const env = { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log };
+  const r = build(task, ['--include-unresolved'], env);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /settings\/1280-dark-en-default: last iteration 1 is VERIFICATION NOT RUN, not PASS.*no iteration has an actual\.png/);
+  const clean = taskRepo({ withFinal: false });
+  assert.equal(build(clean.task, ['--include-unresolved'], env).status, 0);
+  assert.doesNotMatch(readFileSync(join(clean.task, 'final-results/summary.md'), 'utf8'), /Unresolved/);
+  assert.equal(build(clean.task, ['--check', '--include-unresolved']).status, 2);
+});
+
 test('a pair with no verdict at all stops the build', () => {
   const { task } = taskRepo({ withFinal: false });
   rmSync(join(task, 'ui-verification/settings-1280-dark-en-default/iteration-1/verdict.json'));

@@ -116,9 +116,9 @@ of it.
    `recheck-views.mjs diff <task-dir>`, then in one message re-check the views it
    lists and delegate a scoped `code-reviewer` for the fix's files; never a second
    full pass. A finding that invalidates the plan is a material deviation.
-9. **Close.** When the plan has `ui-views.json`, run `build-final-results.mjs <task-dir>`
-   (`--decisions <file>` when there are decisions). Report: what shipped, each view's verdict
-   and summary, report paths, `final-results/`, deviations, follow-ups, "Decisions taken without you".
+9. **Close.** With `ui-views.json`, run `build-final-results.mjs <task-dir>` (`--decisions <file>`
+   with decisions, `--include-unresolved` with an ESCALATED view). Report: what shipped, each view's
+   verdict and summary, report paths, `final-results/`, deviations, follow-ups, "Decisions taken without you".
 
 ## Reference Loading
 
