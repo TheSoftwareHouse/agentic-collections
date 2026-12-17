@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.13.0] - 2026-12-14
+## [0.13.0] - 2026-12-17
 
 ### Fixed
 

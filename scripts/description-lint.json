@@ -33,6 +33,16 @@
       "a": "tsh-product-management:formatting-jira-issues",
       "b": "tsh-product-management:orchestrating-business-analysis",
       "reason": "Formatting for Jira vs the whole workflow to Jira; jira-formatting-not-orchestration measured 6 of 6 on 2026-12-09."
+    },
+    {
+      "a": "tsh-product-engineering:reviewing-ui",
+      "b": "tsh-product-engineering:verifying-ui",
+      "reason": "Running a verification pass vs the standard it applies; ui-review-not-standard and ui-standard-rules-not-review prove they route apart."
+    },
+    {
+      "a": "tsh-product-engineering:capturing-ui-evidence",
+      "b": "tsh-product-engineering:verifying-ui",
+      "reason": "Collecting the artifacts vs judging them; ui-capture-not-judging and ui-standard-rules-not-review prove they route apart."
     }
   ]
 }
