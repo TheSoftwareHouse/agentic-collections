@@ -9,8 +9,12 @@ vocabulary, ownership — and the Claude Code plugin the whole team shares.
 | Find a document or its owner | [docs/README.md](docs/README.md) |
 | Check what was decided | [docs/decisions/](docs/decisions/README.md) |
 | Look up a term | [docs/glossary.md](docs/glossary.md) |
+| See what was found but not yet decided | [todo/](todo/README.md) |
+| See what we still have to ask, and what was already answered | [questions/](questions/README.md) |
 | Use the knowledge from a code repository | Connect it once with `/tsh-product-management:initializing-project-context` (*Attach repository*), then `/tsh-product-management:navigating-project-context` |
 | Change a document | A branch and a pull request — in the git host's web editor, or with `/tsh-product-management:writing-project-knowledge` |
-| Check before a pull request | `python3 scripts/check_links.py && python3 scripts/check_tables.py && python3 scripts/check_decisions.py`; the pipeline adds `check_plugin.py`, which compares with the default branch |
+| Check before a pull request | `python3 scripts/check_repo.py` — the same checks the pipeline runs |
+| Let agents edit in the clone itself, on branches | Delete `.tsh-worktree-only` through a pull request. Until then an agent edits only in a worktree beside the clone |
+| Have every push checked first | Once per clone: `git config core.hooksPath .githooks`. The pre-push hook then runs the checks and refuses a push to the default branch |
 
 Repository owner: {{OWNER}}. Created {{DATE}}.

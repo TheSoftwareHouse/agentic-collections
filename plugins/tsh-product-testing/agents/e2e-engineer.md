@@ -22,6 +22,10 @@ because agent steps and locators read on-screen names. When nothing pins it, der
 it from the plan, the config or the existing tests, and state the choice in your
 report.
 
+When the project's written test cases hold `e2e` cases for the story, take them as
+the scenarios, one test per case with its ID in the test name, instead of mapping
+the criteria again.
+
 Given only a Jira issue key, fetch the issue with the Atlassian MCP tools from
 `tsh-core` and take the acceptance criteria from there. Read linked issues when the
 criteria reference them. If the issue has no acceptance criteria, say so rather than

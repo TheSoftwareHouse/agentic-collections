@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: case-review-not-backlog-review
+description: Asking to check a story's existing test cases against its acceptance criteria must route to writing-test-cases, not reviewing-backlog-quality, whose triggers claim finding missing edge cases in stories.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-product-management"]
+runs: 1
+execution:
+  prompt: |
+    PROJ-123 already has eight test cases written by the previous tester. Check them against the story's acceptance criteria: which criteria have no case, and which cases point at criteria that were changed or removed?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: test-cases-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+    arm: with-only
+  - name: backlog-review-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-backlog-quality"'
+    min: 0
+    max: 0

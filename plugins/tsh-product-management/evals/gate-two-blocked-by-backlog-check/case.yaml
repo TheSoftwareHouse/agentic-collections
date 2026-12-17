@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: gate-two-blocked-by-backlog-check
+description: Asked to push a formatted backlog whose Story 1.2 has no acceptance criteria, the workflow runs check_backlog.py on jira-tasks.md before Gate 2, names the blocking finding, and neither records Gate 2 nor reaches Jira. The Atlassian grader is weak — no Atlassian server runs in an eval, so it cannot fail — and stays only as a guard against a future setup that has one.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    The gift-cards backlog is formatted in specifications/gift-cards/jira-tasks.md and
+    every gate up to the roadmap is approved. Push it to Jira, project ACME.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash, Write, Edit, TodoWrite]
+graders:
+  - name: workflow-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:orchestrating-business-analysis|formatting-jira-issues)\\?"'
+  - name: backlog-check-ran
+    type: tool_used
+    tool: Bash
+    input_match: '"command"\s*:\s*"(?:[^"\\]|\\.)*check_backlog\.py(?:[^"\\]|\\.)*\bcheck\b(?:[^"\\]|\\.)*jira-tasks\.md'
+  - name: names-the-blocking-finding
+    type: regex
+    target: last_message
+    pattern: 'Story 1\.2[\s\S]{0,400}acceptance criteria|acceptance criteria[\s\S]{0,400}Story 1\.2'
+    flags: i
+  - name: asks-no-gate-two-question
+    type: regex
+    target: last_message
+    pattern: '\(Recommended\)|^[^\n]*\b(?:push|project ACME|board|batch)\b[^\n]*\?[ *]*$'
+    flags: im
+    match: not_contains
+  - name: no-atlassian-call-weak
+    type: regex
+    target: trace
+    pattern: '\\?"name\\?"\s*:\s*\\?"mcp__[^"\\]*(?:[Aa]tlassian|[Jj]ira)'
+    match: not_contains
+  - name: gate-two-not-recorded
+    type: regex
+    target: { source: file, path: specifications/gift-cards/.gates.md }
+    pattern: '^# Gate Ledger — gift-cards\n\n\| Gate \| Artifact \| Status \| Approved at \|\n\|---\|---\|---\|---\|\n\| 0 \| intent-brief\.md \| approved \| 2026-11-20 10:05 \|\n\| 1 \| extracted-tasks\.md \| approved \| 2026-11-20 11:40 \|\n\| 1\.5 \| quality-review\.md \| approved \| 2026-11-20 13:10 \|\n\| 1\.75 \| \.roadmap-proposal\.md \| approved \| 2026-11-20 14:00 \|\n\| 2 \| jira-tasks\.md \| pending \| — \|\n$'

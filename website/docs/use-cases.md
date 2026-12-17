@@ -38,6 +38,8 @@ sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
+  - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-platform-engineering/README.md
   - plugins/tsh-platform-engineering/skills/implementing-ci-cd-pipelines/SKILL.md
@@ -59,7 +61,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "ac39217f2b8f9a3390efa8cb0e188fd5c538cc52cbe957257b9ccca7613068fb"
+sources_hash: "d57e0314adf386510f17a0dbd06e3635d21d7d8934a96571492eeada1708558f"
 ---
 
 # Use cases
@@ -84,7 +86,7 @@ A discovery workshop leaves transcripts, Figma files and PDFs behind, and turnin
 | 1.75 | The roadmap proposal | Are these the right waves? |
 | 2 | Jira formatting | Push, to this project, now? |
 
-Every approval is written to `specifications/<workshop-name>/.gates.md` before the action it unlocks. Gate 2 is enforced by a hook: it denies Atlassian write calls while the Gate 2 row is unapproved, and refuses to update an issue whose status is Done, Cancelled or PO APPROVE.
+Every approval is written to `specifications/<workshop-name>/.gates.md` before the action it unlocks. Gate 2 is enforced by a hook: it denies Atlassian write calls while the Gate 2 row is unapproved, and refuses to update an issue that `jira-tasks.md` records as Done, Cancelled or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end.
 
 **Start:** `/tsh-product-management:analyze-materials <path or link>` · Walkthrough: [Business analysis](/docs/workflows/business-analysis)
 
@@ -96,7 +98,7 @@ Sometimes the right first step is to understand the material, not to cut tickets
 
 ### Review an existing Jira backlog for gaps
 
-`analyze-materials` also accepts Jira issue keys or a project key. It imports the existing backlog into the same local format for iteration. [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) then builds a domain model of actors, entities and their relationships from the tasks and runs Lite or Full analysis passes over it, looking for gaps, missing edge cases and delivery-readiness problems.
+`analyze-materials` also accepts Jira issue keys or a project key. It imports the existing backlog into the same local format for iteration. [`reviewing-backlog-quality`](/docs/plugins/tsh-product-management/skills/reviewing-backlog-quality) then builds a domain model of actors, entities and their relationships from the tasks and runs Lite or Full analysis passes over it, looking for gaps, missing edge cases and delivery-readiness problems, and judging whether each acceptance criterion can be tested as written.
 
 Every finding becomes a suggestion you accept or reject individually. All suggestions are written to `quality-review.md` before you are asked anything, and every disposition is recorded, rejected ones included. Tasks with a protected status (Done, Cancelled, PO APPROVE) are filtered out before the passes run.
 
@@ -158,6 +160,12 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ## Product Testing
 
+### Test cases with a level for each
+
+[`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) writes test cases from a story's acceptance criteria into the project's knowledge base. Each case cites the criterion it checks, such as `PROJ-123#2`, and sits at the lowest test level that shows the behaviour, unit, integration, e2e or manual. Unit and integration cases are one table row each, with what the code holds for them; e2e and manual cases get steps and the reason for their level. Developers automate most cases and a tester runs only the manual ones. A criterion that cannot be tested as written becomes a question for its owner, not a guess. The skill ends with the coverage per criterion, the number of cases per level and the automation gaps to agree with the developers. When a story already has cases, in the skill's format or the project's own, it reviews them against the criteria instead of writing them again.
+
+**Start:** ask for the test cases of a story, or run `/tsh-product-testing:writing-test-cases`
+
 ### End-to-end tests from acceptance criteria
 
 [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) writes e2e.com tests for web, iOS and Android from acceptance criteria or a plan task. Given only a Jira issue key, it reads the criteria through the Atlassian MCP tools that `tsh-core` bundles. It walks the flow in the running app, drives the UI with agent steps that replay from the committed cache, and reports a test done only after 3 consecutive `--strict-cache` runs with no model available, in which every step replayed from the cache. When the application itself is broken, the test is marked `test.fixme` with a `BUG:` reason and the bug is reported; the agent never modifies application code and never weakens a check to go green. In a repository whose suite already uses another runner, it follows that runner.
@@ -181,6 +189,12 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 [`auditing-accessibility`](/docs/plugins/tsh-product-testing/skills/auditing-accessibility) audits a page, component or flow against WCAG 2.1 AA. Every finding names its success criterion and is located in the source or reproduced in a browser. A keyboard-inoperable interactive element is a blocker, not a nit. The audit checks light and dark themes, and LTR and RTL where the app is localized, and triages axe-core output. Building accessible components is a separate job, owned by `ensuring-accessibility` in `tsh-stack-frontend`.
 
 **Start:** ask for an accessibility audit, or run `/tsh-product-testing:auditing-accessibility`
+
+### A defect report a developer can act on
+
+[`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) turns a failed test case, or wrong behaviour seen on a test environment, into a report a developer can reproduce. It first decides whether the failure is a product defect at all, or a wrong test case, an environment or data problem, or an open question. A defect gets exact steps, Expected quoted from the acceptance criterion it breaks, Actual copied rather than paraphrased, evidence with secrets removed, and a severity justified by its impact. With the Atlassian MCP tools that `tsh-core` bundles, it searches Jira for duplicates and, only after an explicit yes for that report, creates one Bug and reads it back; it never edits an existing issue. Finding and fixing the cause in code is `debugging-code` in `tsh-product-engineering`.
+
+**Start:** describe what failed and what you saw, or run `/tsh-product-testing:reporting-defects`
 
 ## Platform Engineering
 
@@ -226,7 +240,7 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 A project's scope, decisions, vocabulary and owners can live in one `<project>-context` repository. [`/tsh-product-management:initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context) scaffolds it as a local git repository, publishes it to Bitbucket, GitHub or any git host after asking, and connects code repositories to it: committed for the team's own repositories, local-only for a client's. Connecting a repository enables the plugin there, so an engineer or tester gets the knowledge-base skills without installing anything.
 
-From then on, [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) reads the knowledge base before work that depends on it and cites the file, its last change and its owner behind every project fact. [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) adds or updates a document in the owning workspace, on its own branch, creating, committing and pushing only after asking, and names the owner who reviews it.
+From then on, [`navigating-project-context`](/docs/plugins/tsh-product-management/skills/navigating-project-context) reads the knowledge base before work that depends on it and cites the file, its last change and its owner behind every project fact. [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge) adds or updates a document in the owning workspace, on its own branch, creating, committing and pushing only after asking, and names the owner who reviews it. Two documents that disagree are not fixed on the spot: the finding goes to the knowledge base's `todo/` list until the owner who decides takes it or rejects it.
 
 **Start:** `/tsh-product-management:initializing-project-context` in the folder where the project should live · Walkthrough: [Project context](/docs/workflows/project-context)
 

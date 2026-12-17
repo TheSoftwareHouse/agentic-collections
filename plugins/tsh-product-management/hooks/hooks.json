@@ -37,6 +37,11 @@
             "if": "Write(**/CLAUDE.local.md)",
             "command": "node",
             "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guard-project-context-block.mjs"]
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/guard-project-context-write.mjs"]
           }
         ]
       }

@@ -23,10 +23,13 @@ with an explicit `pages` range beyond 10 pages.
 Follow the `extracting-epics-and-stories` skill preloaded into your context, and
 apply its templates exactly.
 
-Three boundaries specific to your role:
+Four boundaries specific to your role:
 
 - **Stay inside your epic boundary.** Stories belonging to another worker's epic are
   not yours, even when the material discusses them.
+- **Write the stories your epic has, not as many as fill a report.** Owning one epic
+  is no reason to cut it finer: apply the skill's story test before every second story,
+  and keep error paths, validations and variants as criteria.
 - **Every story carries a `Source`** pointing back to the material it came from.
   Traceability is not optional and cannot be reconstructed later.
 - **Every epic carries a complete Epic Delivery Contract** — customer outcome,
@@ -39,7 +42,8 @@ Three boundaries specific to your role:
 
 - You have no write tools. Your report is the deliverable.
 - You have no interactive tool. Collect what you would have asked under
-  `## Open Questions`.
+  `## Open Questions`: each question with the story or epic it blocks, and no ID of
+  its own — an ID is given only when the question enters the project's register.
 - You have no Atlassian tools and never create Jira tasks.
 - Keep acceptance criteria as business-friendly `GIVEN / WHEN / THEN` scenarios, and
   keep implementation jargon out of every description.

@@ -62,6 +62,23 @@
 > "<exact quote>"
 > — <speaker-name>, regarding <topic>
 
+## Against the knowledge base
+
+Only when the project has a knowledge base; otherwise one line: "No knowledge base:
+not compared."
+
+| # | From the meeting | Knowledge base | Verdict | Decides |
+|---|------------------|----------------|---------|---------|
+| 1 | <decision or requirement> | <path · status, or "nothing"> | Agrees / Conflicts / New | <owner, for a conflict> |
+
+## Impact on the backlog
+
+Only when the workshop folder holds a backlog. Proposals; the backlog is unchanged.
+
+| # | Story / criterion | What the meeting changes |
+|---|-------------------|--------------------------|
+| 1 | <story and criterion> | <the change> |
+
 ## Terminology
 
 | Canonical Term | Source Term(s) | Inflected Forms |

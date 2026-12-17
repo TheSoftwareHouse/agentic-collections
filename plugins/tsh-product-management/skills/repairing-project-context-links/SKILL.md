@@ -1,7 +1,7 @@
 ---
 name: repairing-project-context-links
 description: "Finds and repairs broken references in a project's `<project>-context` knowledge base — relative links that no longer resolve, filenames that are not kebab-case, and markdown tables that render wrongly — using the repository's own checker scripts. Use when those scripts report violations, before opening a pull request there, or after moving or deleting documents."
-when_to_use: "Trigger on: 'check the links', 'fix the docs' in a `*-context` repository; `check_links.py` or `check_tables.py` reporting failures; a pull request blocked on the quality gate; after renaming or deleting documents; a table that renders with shifted columns."
+when_to_use: "Trigger on: 'check the links', 'fix the docs' in a `*-context` repository; `check_links.py` or `check_tables.py` reporting failures; a pull request blocked on the quality gate, or a push the knowledge base's pre-push hook refused; after renaming or deleting documents; a table that renders with shifted columns."
 ---
 
 # Repairing project-context links
@@ -39,6 +39,14 @@ the corpus is empty or unreadable, not clean: report it and stop.
 3. **Never existed.** No match anywhere. Usually a planned document or a mistake. If
    it is a list entry, drop it. If the document is genuinely planned, leave plain text
    without a link.
+
+A heading link — `#section` or `file.md#section` — reported with "no such heading" points
+at a heading that was renamed or removed. Search the target file for the section's
+current heading and re-point the fragment; if the section is gone, link the file
+without a fragment, or follow case 2 or 3 above.
+
+A link from `docs/` into `todo/` is not broken but forbidden: a document never points
+at a finding nobody has decided. Remove the link and keep the sentence readable.
 
 **Step 4 — Fix naming violations.** Rename to kebab-case **and** update every file
 that referred to the old name, in the same change.

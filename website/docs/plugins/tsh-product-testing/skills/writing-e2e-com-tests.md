@@ -6,7 +6,7 @@ description: TSH's standard for end-to-end tests in any runner, with e2e.com the
 sources:
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/references/
-sources_hash: "1a1322244bb3321da6dba2420799dc15b0e57b2ec29a261729e79909c10b3794"
+sources_hash: "3dcb0239b87d92b628f2bea3e356c7f9945940c63e4d1e01a74812db5d54888e"
 ---
 
 # Writing e2e.com Tests
@@ -56,7 +56,7 @@ When a `*.plan.md` exists, its Technical Context is the primary source.
 ## How it works
 
 1. Establish context: the runner config, existing tests and fixtures, the test script, the installed `e2e` version, and e2e.com's skill.
-2. Map criteria to scenarios in a table of acceptance criterion, scenario type (Happy, Error or Edge) and test name.
+2. Map criteria to scenarios in a table of acceptance criterion, scenario type (Happy, Error or Edge) and test name. When the project's written test cases hold `e2e` cases for the story, those are the rows: one test per case, its ID in the test name.
 3. Walk the flow in the running app, in the `e2e mcp` session or by running one test.
 4. Write the tests: one behavior per test, arrange, act, then every check.
 5. Run and iterate one test at a time, within 5 iterations per test and 15 per suite.
@@ -82,6 +82,7 @@ The report is an `E2E Test Summary` with a coverage table and results per file, 
 
 ## Related skills
 
+- [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases): a story's written `e2e` cases, which become the scenarios here.
 - [`exploring-apps-with-e2e-com`](/docs/plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com): goal-driven exploration and bug bashes, whose confirmed findings become tests written here.
 - [`auditing-accessibility`](/docs/plugins/tsh-product-testing/skills/auditing-accessibility): agent steps and role locators read the same accessibility tree an audit examines.
 

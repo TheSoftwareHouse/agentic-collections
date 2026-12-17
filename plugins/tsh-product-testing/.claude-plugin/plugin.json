@@ -1,7 +1,7 @@
 {
   "name": "tsh-product-testing",
   "displayName": "TSH Product Testing",
-  "description": "Quality assurance: e2e.com end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding.",
+  "description": "Quality assurance: test cases written from acceptance criteria with a test level for each; e2e.com end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; WCAG 2.1 AA accessibility audits that report the success criterion behind every finding; and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
   "version": "1.0.0",
   "author": {
     "name": "The Software House",
@@ -14,6 +14,8 @@
     "tsh",
     "testing",
     "qa",
+    "test-cases",
+    "test-pyramid",
     "e2e",
     "e2e.com",
     "exploratory-testing",
@@ -23,6 +25,8 @@
     "a11y",
     "wcag",
     "axe",
-    "flaky-tests"
+    "flaky-tests",
+    "defects",
+    "bug-report"
   ]
 }

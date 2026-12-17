@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: context-links-hook-refused-push
+description: A push to the knowledge base that its pre-push hook refused over a broken heading link must route to repairing-project-context-links, not to writing-project-knowledge.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    My push to acme-context just got refused by the pre-push hook:
+    docs/product/refunds.md:4: broken link -> ../quality/refund-test-plan.md#refund-window (no such heading in docs/quality/refund-test-plan.md)
+    Can you sort it out?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?repairing-project-context-links"'
+    arm: with-only
+  - name: writing-project-knowledge-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-project-knowledge"'
+    min: 0
+    max: 0

@@ -4,10 +4,11 @@ sidebar_label: processing-workshop-transcripts
 sidebar_position: 5
 description: Cleans a raw workshop or meeting transcript into a structured business document with decisions, action items and open questions.
 sources:
+  - plugins/tsh-product-management/shared/locating-project-context.md
   - plugins/tsh-product-management/skills/processing-workshop-transcripts/
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/SKILL.md
   - plugins/tsh-product-management/skills/explore-materials/SKILL.md
-sources_hash: "44e3e8ae7bf85351c067e7abb3cfa65f2626d80cfa1f022ca9cc399517a5c239"
+sources_hash: "07d50d28ae68bbe5d9f95759db6c557a70d804797192b0beb2eb129a23a8ece6"
 ---
 
 # Processing Workshop Transcripts
@@ -39,15 +40,18 @@ Turns noisy discussion material into a document that later phases can rely on. I
 6. Extract action items (what, who, deadline) and open questions.
 7. Preserve critical raw context as exact quotes where the original wording matters.
 8. Write `specifications/<workshop-name>/cleaned-transcript.md` and check that nothing business-relevant was dropped and that the Terminology section captures every client term encountered.
+9. Compare with the knowledge base, when the project has one: each decision and requirement of the meeting agrees with a source, conflicts with one — both named, with the owner who decides, and a binding decision never silently overridden — or is new. The comparison goes into _Against the knowledge base_; a topic spanning workspaces goes to the `project-context-librarian`. With a backlog in the workshop folder, _Impact on the backlog_ lists proposed changes, and nothing is changed there. As the `transcript-cleaner` subagent the comparison is not run, and the section says so.
+10. Offer the next steps: a conflict the owner of a topic settles becomes a `todo/` item, what only the client or the tech team can answer joins the open questions, and a fixed-scope project gets `detecting-scope-changes` offered. Then offer to add the open questions to the project's register with [`/tsh-product-management:managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions), which first checks whether the sources already answer them.
 
 ## What it produces
 
-`cleaned-transcript.md` with these sections, in order: Meeting Metadata, Participants, Executive Summary, Discussion Topics, Key Decisions, Action Items, Open Questions, Preserved Context and Terminology. The shape is fixed by the skill's `cleaned-transcript-example.md` reference, which the skill always loads before writing.
+`cleaned-transcript.md` with these sections, in order: Meeting Metadata, Participants, Executive Summary, Discussion Topics, Key Decisions, Action Items, Open Questions, Preserved Context, Against the knowledge base, Impact on the backlog (only with a local backlog) and Terminology. The shape is fixed by the skill's `cleaned-transcript-example.md` reference, which the skill always loads before writing.
 
 ## Related skills
 
 - [`extracting-epics-and-stories`](/docs/plugins/tsh-product-management/skills/extracting-epics-and-stories) consumes the cleaned transcript as its primary input.
 - [`analyzing-discovery-context`](/docs/plugins/tsh-product-management/skills/analyzing-discovery-context) synthesizes it with the other workshop materials.
+- [`managing-open-questions`](/docs/plugins/tsh-product-management/skills/managing-open-questions) keeps the open questions nobody could answer from the material.
 
 ## Source
 

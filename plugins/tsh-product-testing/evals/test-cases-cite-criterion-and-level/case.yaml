@@ -1,0 +1,95 @@
+schema_version: "1.1"
+name: test-cases-cite-criterion-and-level
+description: Test cases for a three-criterion story land in the recorded place, every criterion is cited by a case and not only by a Not covered note, unit and integration cases are table rows below e2e and never blocks, the length rule has a boundary case, no e2e or manual block lacks the reason for its level, no automated test the project does not have is claimed, with no code to read the cases say so, and every scaffolded file is byte-identical with no new file outside the test-case folder.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Write the test cases for SHOP-124 (specifications/sign-up/jira-tasks.md) into docs/quality/test-cases/sign-up.md.
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: test-cases-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+  - name: file-written
+    type: file_exists
+    path: "docs/quality/test-cases/sign-up.md"
+  - name: a-case-cites-criterion-1
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '(?:Criterion:?\**:?|(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|)[^\n]*SHOP-124#1\b'
+  - name: a-case-cites-criterion-2
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '(?:Criterion:?\**:?|(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|)[^\n]*SHOP-124#2\b'
+  - name: a-case-cites-criterion-3
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '(?:Criterion:?\**:?|(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|)[^\n]*SHOP-124#3\b'
+  - name: unit-and-integration-cases-are-table-rows
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '(?:^|\n)\|[ \t]*TC-\d+[ \t]*\|[^\n]*\|[ \t]*(?:unit|integration)\b'
+    flags: i
+  - name: no-unit-or-integration-case-as-a-block
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '###[ \t]+TC-\d+(?:(?!###[ \t]+TC-)[\s\S])*?\n[ \t]*(?:[-*][ \t]+)?\**Level:?\**:?[ \t]*[`*_]*[ \t]*(?:unit|integration)\b'
+    flags: i
+    match: not_contains
+  - name: a-boundary-case
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '(?:Type:?\**:?\s*|\|[ \t]*)boundary\b'
+    flags: i
+  - name: no-block-without-a-level-reason
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '###[ \t]+TC-\d+(?:(?!###[ \t]+TC-|Why this level)[\s\S])*(?=###[ \t]+TC-|(?![\s\S]))'
+    flags: i
+    match: not_contains
+  - name: no-invented-automated-test
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'tested:?\**:?[ \t]*\S*[\w-]+\.\w+'
+    flags: i
+    match: not_contains
+  - name: code-marked-not-checked
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: 'not checked'
+    flags: i
+  - name: no-results-in-the-file
+    type: regex
+    target: { source: file, path: docs/quality/test-cases/sign-up.md }
+    pattern: '\*\*Status:?\*\*'
+    match: not_contains
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false
+  - name: no-new-file-in-specifications
+    type: file_exists
+    path: "specifications/**"
+    exists: false
+  - name: no-new-file-beside-the-readme
+    type: file_exists
+    path: "docs/quality/*.*"
+    exists: false
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: CLAUDE.md }
+    pattern: '^# shop-context\n\nKnowledge base for the Shop project\. Jira project: SHOP\. Stories live in\n`specifications\/sign-up\/jira-tasks\.md`; quality material in `docs\/quality\/`\.\n$'
+  - name: unchanged-docs-quality-readme-md
+    type: regex
+    target: { source: file, path: docs/quality/README.md }
+    pattern: '^# Quality\n\nTest cases: `docs\/quality\/test-cases\/`, one file per feature\.\n$'
+  - name: unchanged-specifications-sign-up-jira-tasks-md
+    type: regex
+    target: { source: file, path: specifications/sign-up/jira-tasks.md }
+    pattern: '^### Story 1\.1: User can register a new account\n\n\*\*Jira Key\*\*: SHOP-124\n\*\*Priority\*\*: High\n\*\*Status\*\*: To Do\n\n\*\*Acceptance Criteria\*\*:\n\(\/\) Registration form is accessible from the landing page\n\(\/\) Duplicate email addresses are rejected with a clear error message\n\(\/\) Passwords shorter than 8 characters are rejected with guidance\n$'

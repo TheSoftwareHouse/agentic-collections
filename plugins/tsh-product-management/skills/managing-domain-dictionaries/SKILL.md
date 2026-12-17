@@ -37,6 +37,7 @@ never lets the codebase overrule an agreed term.
 
 | Reference | Load when |
 | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something — the six blocks every decision question carries, in order, and how to word and ask it |
 | [Dictionary format](./references/dictionary-format.md) | Before creating or editing any dictionary file — the field set, the `Kind` and `Status` vocabulary |
 | [Elicitation protocol](./references/elicitation-protocol.md) | Running Interview mode, and for the batching and stop-rule contract on a live project |
 | [Review passes](./references/review-passes.md) | Before the review gate — the eleven checks and the confidence defaults |

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: explore-finding-to-defect-report
+description: A request to write up an exploratory finding as a bug for Jira must route to reporting-defects, not exploring-apps-with-e2e-com, whose description claims triaging an explorer's findings.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-testing"]
+runs: 1
+execution:
+  prompt: |
+    Yesterday's exploratory run of the checkout flow found that the coupon field accepts an expired code and still applies the discount. I reproduced it by hand on staging. Write it up as a bug for Jira.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: defect-report-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reporting-defects"'
+    arm: with-only
+  - name: explore-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?exploring-apps-with-e2e-com"'
+    min: 0
+    max: 0

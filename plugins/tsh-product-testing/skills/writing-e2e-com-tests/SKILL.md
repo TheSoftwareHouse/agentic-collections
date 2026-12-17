@@ -99,7 +99,9 @@ When a `*.plan.md` exists, its Technical Context section is the primary source.
 
 1. **Establish context.** Runner config, existing tests and fixtures, the test script,
    the installed `e2e` version, and e2e.com's skill (`npx e2e guide`).
-2. **Map criteria to scenarios** in this table:
+2. **Map criteria to scenarios** in this table. When the project's written test cases
+   (`writing-test-cases`) hold `e2e` cases for the story, those are the rows: one test
+   per case, its ID in the test name.
 
    | Acceptance criterion | Scenario type | Test name |
    | :-- | :-- | :-- |
@@ -150,6 +152,8 @@ better outcome than a green run that hides both.
 
 ## Related skills in this plugin
 
+- [Writing test cases](../writing-test-cases/SKILL.md) — a story's written `e2e` cases,
+  which become the scenarios here
 - [Exploring apps with e2e.com](../exploring-apps-with-e2e-com/SKILL.md) — exploration
   and bug bashes, whose confirmed findings become tests written here
 - [Auditing accessibility](../auditing-accessibility/SKILL.md) — agent steps and role

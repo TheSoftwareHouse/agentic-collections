@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Writes, debugs and stabilises end-to-end tests on e2e.com for web, iOS and Android from acceptance criteria or a plan task, with agent steps that replay from the committed cache, and proves the suite with 3 consecutive `--strict-cache` runs with no model.
 sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
-sources_hash: "c33824f405974e8b9844709c4b5fe72fee42fcf2c20300f4568db5e96699ac31"
+sources_hash: "21de198a293b3602d3d479b3c4474db981f859835e0076abfd2d05e7b2e74c79"
 ---
 
 # E2E Engineer
@@ -24,6 +24,7 @@ Writes, debugs and stabilises end-to-end tests on e2e.com for web, iOS and Andro
 | Area | What the agent does |
 | :-- | :-- |
 | **Inputs** | Expects a plan file path and task IDs, a ticket, or the acceptance criteria directly. For a plan it reads the Technical Context first. For a multilingual app the delegation should pin the language version under test; when nothing does, the agent derives it from the plan, the config or existing tests and states the choice in the report |
+| **Written test cases** | When the project's written test cases hold `e2e` cases for the story, it takes them as the scenarios, one test per case with its ID in the test name, instead of mapping the criteria again |
 | **Jira issue key** | Given only an issue key, it fetches the issue with the Atlassian MCP tools from [`tsh-core`](/docs/plugins/tsh-core/) and takes the acceptance criteria from there, reading linked issues when the criteria reference them. If the issue has no acceptance criteria it says so instead of inferring them from the summary |
 | **Coverage** | If it cannot determine which behaviours to cover, it says so and writes nothing rather than inventing scenarios |
 | **Conventions** | Reads `e2e.config.ts`, existing tests, fixtures, page objects, the `test:e2e` script and the installed `e2e` version first, and e2e.com's own skill for that version (`npx e2e guide`). Existing patterns outrank any default |

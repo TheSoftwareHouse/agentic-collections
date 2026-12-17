@@ -196,6 +196,10 @@ and press Enter on it. Same list from the shell:
 claude plugin details tsh-product-testing@tsh-agentic-collections
 ```
 
+New to testing with these plugins, or to the team? Start with the
+[QA onboarding](website/docs/getting-started/qa-onboarding.md): what the testing tools
+are for, a first run from zero, and short recipes.
+
 ## Onboarding a whole project team at once
 
 Installing at `--scope project` already does this — it writes your project's

@@ -1,0 +1,10 @@
+This file turns on one rule for Claude Code agents with the tsh-product-management
+plugin: in a clone of {{PROJECT_SLUG}}-context that has a remote, an agent does not edit
+files in the clone itself. It makes each change in a write worktree on its own branch,
+through /tsh-product-management:writing-project-knowledge, after your yes.
+
+The clone then stays on a clean default branch that the project-context skills can bring
+up to date. A clone with no remote yet is exempt, and so is anything you edit yourself.
+
+A team that deliberately works on branches in its clone deletes this file, through a
+pull request; nothing else needs to change.

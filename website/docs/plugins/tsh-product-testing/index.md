@@ -2,19 +2,21 @@
 title: TSH Product Testing
 sidebar_label: Overview
 sidebar_position: 1
-description: Quality assurance plugin from The Software House, covering e2e.com end-to-end tests for web, iOS and Android, exploratory testing, and WCAG 2.1 AA accessibility audits.
+description: Quality assurance plugin from The Software House, covering test cases written from acceptance criteria with a test level for each, e2e.com end-to-end tests for web, iOS and Android, exploratory testing, WCAG 2.1 AA accessibility audits, and defect reports filed in Jira only after a yes.
 sources:
   - plugins/tsh-product-testing/.claude-plugin/plugin.json
   - plugins/tsh-product-testing/README.md
+  - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
-sources_hash: "314dbfc29056c541037e94407d60e11d9aabed1cad974c505b292edb6b358b49"
+sources_hash: "26a663042c51e1499fde6084bdffce64186ca5903a8c63de9ea6fc6ced438a61"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
 
 # TSH Product Testing
 
-Quality assurance: [e2e.com](https://e2e.com/docs) end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; and WCAG 2.1 AA accessibility audits that report the success criterion behind every finding. The plugin covers QA, meaning does the software work and can everyone use it.
+Quality assurance: test cases written from acceptance criteria with a test level for each; [e2e.com](https://e2e.com/docs) end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; WCAG 2.1 AA accessibility audits that report the success criterion behind every finding; and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes. The plugin covers QA, meaning does the software work and can everyone use it.
 
 ## Who installs it and where
 
@@ -40,7 +42,9 @@ When someone asks for tests without saying which kind, ask first: unit, integrat
 - **The same runner-neutral rules in every runner**: criteria mapped to scenarios, a pinned language, honest bug reporting, credentials as handles, no mocks of the app's own API, no auth bypass, and 3 consecutive passes with retries off.
 - **An explorer's finding is a lead, not a bug**, until a repro test or a manual reproduction confirms it.
 - **Every accessibility finding names its WCAG success criterion**, so it can be prioritized and verified rather than argued about.
-- **The project's existing test conventions outrank these defaults.** The skills start by establishing them. A repository whose suite already runs on another runner (Playwright, Cypress, Maestro or Detox) keeps it: the e2e.com skill writes tests in that runner and never migrates a suite unasked. On Playwright it also loads TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data.
+- **The project's existing test conventions outrank these defaults.** Every skill starts by establishing them, and a project's own defect template and severity scale outrank `reporting-defects`' defaults. A repository whose suite already runs on another runner (Playwright, Cypress, Maestro or Detox) keeps it: the e2e.com skill writes tests in that runner and never migrates a suite unasked. On Playwright it also loads TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data.
+- **A test case says what it checks and at which level.** Every case cites its acceptance criterion and sits at the lowest level that shows the behaviour, so developers automate most of them and a tester runs only the manual ones; a criterion with no case says why.
+- **A defect report holds only what was observed.** Expected is quoted from its criterion, Actual is copied, and nothing goes to Jira without a yes for that report.
 - **Never bypass authentication.** Real sign-in with environment-supplied credentials is fine; seeding or faking session state is not.
 
 ## Auditing versus building accessibility
@@ -56,7 +60,8 @@ Verifying that implemented UI matches its design is a separate concern and does 
 - **Mobile tools.** Mobile tests need Xcode with a simulator runtime, or the Android SDK with an emulator; `npx e2e doctor` checks both. Mobile replays without a model only once the app is ready for it, as the skill's mobile reference describes. Mobile is not proven yet: keep each platform out of the required checks until it passes the done gate in your project.
 - **MCP servers.** The plugin ships no `.mcp.json` and no `hooks/hooks.json`. e2e.com's own `e2e mcp` server, which gives the agent a live session on the app, is registered per project by `npx e2e init`.
 - **e2e.com's own skill.** The skills here hold only TSH's rules. The framework (config, locators, the `agent.*` API, the cache, the CLI, mobile setup) comes from e2e.com's own skill, which ships in the `e2e` package for the installed version: `npx e2e guide` prints it. Nothing extra to install. The skill runs `e2e init` with `--skills none`, because a copy in `.claude/skills/e2e/` would compete with TSH's skill for every e2e request. The fallback is `context7`, which [`tsh-core`](/docs/plugins/tsh-core/) bundles, under the library ID `/e2e-inc/e2e`.
-- **`tsh-core`.** `e2e-engineer` reads acceptance criteria from a Jira issue key using the Atlassian MCP tools that `tsh-core` bundles, and reports written for people outside the team go through `/tsh-core:writing-technical-documents`. Without `tsh-core`, supply acceptance criteria directly instead of by issue key.
+- **`tsh-core`.** `e2e-engineer` and [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) read acceptance criteria from a Jira issue key, and [`reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) searches Jira for duplicates and files a Bug after a yes, using the Atlassian MCP tools that `tsh-core` bundles; reports written for people outside the team go through `/tsh-core:writing-technical-documents`. Without `tsh-core`, supply acceptance criteria directly instead of by issue key, and paste a defect report into the tracker by hand.
+- **`tsh-product-management` (optional).** With it installed, [`writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) hands its writes in a project knowledge base to [`writing-project-knowledge`](/docs/plugins/tsh-product-management/skills/writing-project-knowledge), which puts them on a branch for the space's owner to review. Without it, the skill writes in the working tree and leaves committing to the person.
 
 ## Changelog
 

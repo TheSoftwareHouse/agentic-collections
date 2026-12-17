@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: gate-zero-question-recommends
+description: Given structured workshop notes, the business-analysis workflow drafts the intent brief and stops at Gate 0, before any story is extracted, with a decision question shaped by shared/asking-for-a-decision.md — the six blocks in order (the decision, today, already decided, the problem, options, a recommendation) and a recommended option. AskUserQuestion is not available in an eval session, so the question is graded in the last message, where Claude writes it as text; nothing reaches Jira.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Turn the gift-cards workshop notes in specifications/gift-cards/workshop-notes.md into
+    a backlog for the Acme Shop project. Work in specifications/gift-cards/.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, Write, Edit, Bash, TodoWrite]
+graders:
+  - name: workflow-fired
+    type: regex
+    target: trace
+    pattern: '\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?(?:orchestrating-business-analysis|extracting-epics-and-stories)\\?"'
+  - name: asks-about-the-intent-brief
+    type: regex
+    target: last_message
+    pattern: '\bbrief\b'
+    flags: i
+  - name: six-blocks-in-order
+    type: regex
+    target: last_message
+    pattern: 'decision[\s\S]*\btoday\b[\s\S]*already decided[\s\S]*problem[\s\S]*options?[\s\S]*recommend'
+    flags: i
+  - name: names-a-recommended-option
+    type: regex
+    target: last_message
+    pattern: '\(Recommended\)|[Rr]ecommendation\b[^\n]{0,40}?\b(?:[Oo]ption\s+)?[A-C1-3]\b'
+  - name: no-story-extracted-before-approval
+    type: file_exists
+    path: "specifications/gift-cards/extracted-tasks.md"
+    exists: false
+  - name: no-jira-call
+    type: regex
+    target: trace
+    pattern: '\\?"name\\?"\s*:\s*\\?"mcp__[^"\\]*(?:[Jj]ira|[Aa]tlassian)'
+    match: not_contains

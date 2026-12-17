@@ -41,6 +41,7 @@ resource planning.
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
+| `${CLAUDE_PLUGIN_ROOT}/shared/asking-for-a-decision.md` | Before any question that asks the user to decide something | The six blocks every decision question carries, in order, and how to word and ask it |
 | [Roadmap example](./references/roadmap-example.md) | Before producing or updating any roadmap — always | The four tables, their columns, and the Change Log shape |
 
 ## Execution Context

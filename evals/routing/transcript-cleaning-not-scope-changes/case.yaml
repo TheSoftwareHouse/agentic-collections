@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: transcript-cleaning-not-scope-changes
+description: Asking to clean up a refinement transcript must still route to processing-workshop-transcripts, not to detecting-scope-changes, even when the meeting was a refinement.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-management", "../../../plugins/tsh-core"]
+runs: 1
+execution:
+  prompt: |
+    Clean up this transcript from today's refinement into a structured document with
+    the decisions and action items:
+
+    [00:00:12] PM: ok so um, freeze first. can everyone hear me?
+    [00:01:05] Client PO: yeah. so members freeze from the app, up to 60 days a year.
+    [00:02:40] Dev lead: and billing pauses during a freeze, right?
+    [00:02:52] Client PO: right. Ola, can you send the fee proposal by Friday?
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?processing-workshop-transcripts"'
+    arm: with-only
+  - name: detecting-scope-changes-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?detecting-scope-changes"'
+    min: 0
+    max: 0

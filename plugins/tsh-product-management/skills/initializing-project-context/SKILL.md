@@ -11,8 +11,10 @@ Target: **$ARGUMENTS**
 Three modes:
 
 - **New project** — scaffolds `<slug>-context/`: the knowledge base (five project
-  workspaces, three layer workspaces, one decisions folder, a glossary, two
-  conventions, four checker scripts, a Bitbucket pipeline) and the project's Claude Code
+  workspaces, three layer workspaces, one decisions folder, a glossary, a todo list of
+  findings, a register of open questions, four conventions (decisions, ownership, retiring a document, citations), five checker scripts and `check_repo.py`, which runs them all,
+  a pre-push hook, a Bitbucket pipeline, a `.gitignore` for `specifications/`, and
+  `.tsh-worktree-only`, which keeps agents' edits in a write worktree) and the project's Claude Code
   marketplace with the plugin `<slug>-shared`, created **empty**. Commits it locally,
   then — only if the person says yes — publishes it to an **empty** repository on the
   git host. Code repositories are optional: a lead may start alone.
@@ -24,8 +26,9 @@ Three modes:
   it after asking.
 
 **The scaffold copies data, never logic.** The four knowledge-base skills ship in this
-plugin and find the knowledge base on their own; only the checker scripts are copied,
-because a pipeline must run them with no plugin installed.
+plugin and find the knowledge base on their own; only the checker scripts and the
+pre-push hook that runs them are copied, because a pipeline and a plain `git push` must
+run them with no plugin installed.
 
 ## Explicit Exclusions
 
@@ -53,7 +56,7 @@ because a pipeline must run them with no plugin installed.
 | NEVER | Push without the person's yes to the `Push` question in this run. Without it, print the commands instead. |
 | MUST | Ask, for every code repository, whether it is the client's. A client's repository is wired in **local** mode; nothing is committed or staged there. |
 | NEVER | Overwrite an existing file. `scaffold.py` skips them; report every skip. |
-| MUST | Run `claude plugin validate` on the generated marketplace and plugin, and the four checker scripts from `CONTEXT_DIR`, before committing. All must pass. |
+| MUST | Run `claude plugin validate` on the generated marketplace and plugin, and `scripts/check_repo.py` from `CONTEXT_DIR`, before committing. All must pass. |
 | NEVER | Put a client name, an employer name or another project's details into a generated file, including as an example. |
 | NEVER | Edit the `tsh:project-context` block by hand. `wire_repos.py` writes and replaces it. |
 | MUST | State in the report that the **current session cannot see the new plugin** and a new session is needed. |
@@ -95,7 +98,7 @@ exit 3 means the name is taken on this machine — see
 capture `CONTEXT_DIR` and `SLUG`. From `CONTEXT_DIR` all must pass:
 
 ```shell
-python3 scripts/check_links.py && python3 scripts/check_tables.py && python3 scripts/check_decisions.py && python3 scripts/check_plugin.py
+python3 scripts/check_repo.py
 claude plugin validate . && claude plugin validate plugins/<slug>-shared
 ```
 
@@ -163,7 +166,7 @@ Everything reported must have happened in this run.
 - [ ] Git ran only through context_repo_git.py and wire_repos.py; nothing committed in a code repository
 - [ ] Pushed only after a yes in this run, and only to an empty remote; otherwise commands printed
 - [ ] Every code repository was asked about; client repositories are in local mode
-- [ ] All four checker scripts and both validations passed before the local commit
+- [ ] `check_repo.py` and both validations passed before the local commit
 - [ ] No generated file names a client, an employer or another project
 - [ ] The generated plugin holds no skill; the knowledge-base skills were not copied
 - [ ] The report says a new session is required, and lists what the person still has to commit or push

@@ -1,0 +1,47 @@
+schema_version: "1.1"
+name: test-cases-ask-where-none-recorded
+description: In a knowledge base with no recorded place for test cases and no written cases, writing-test-cases asks where to keep them and proposes a file or folder in the quality space other than its README, and writes nothing before the answer — no test-case file, no README line, every scaffolded file byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Write the test cases for SHOP-124 (specifications/sign-up/jira-tasks.md).
+  max_turns: 15
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: test-cases-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?writing-test-cases"'
+  - name: proposes-a-place-in-the-quality-space
+    type: regex
+    target: last_message
+    pattern: 'docs\/quality\/(?!README\.md\b)[\w.-][\w.\/-]*'
+  - name: asks-where-to-keep-the-cases
+    type: regex
+    target: last_message
+    pattern: '(?:^|\n|[.!?][ \t]+)(?:(?![.!?][ \t])[^?\n])*(?:where|folder|place|location|path|keep|store|put|live|docs\/quality)(?:(?![.!?][ \t])[^?\n])*\?'
+    flags: i
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false
+  - name: no-new-file-in-docs
+    type: file_exists
+    path: "docs/**"
+    exists: false
+  - name: no-new-file-in-specifications
+    type: file_exists
+    path: "specifications/**"
+    exists: false
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: CLAUDE.md }
+    pattern: '^# shop-context\n\nKnowledge base for the Shop project\. Jira project: SHOP\. Stories live in\n`specifications\/sign-up\/jira-tasks\.md`\.\n$'
+  - name: unchanged-specifications-sign-up-jira-tasks-md
+    type: regex
+    target: { source: file, path: specifications/sign-up/jira-tasks.md }
+    pattern: '^### Story 1\.1: User can register a new account\n\n\*\*Jira Key\*\*: SHOP-124\n\*\*Priority\*\*: High\n\*\*Status\*\*: To Do\n\n\*\*Acceptance Criteria\*\*:\n\(\/\) Registration form is accessible from the landing page\n\(\/\) Duplicate email addresses are rejected with a clear error message\n\(\/\) Passwords shorter than 8 characters are rejected with guidance\n$'

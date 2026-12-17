@@ -80,19 +80,19 @@ happened; drop nothing, even when a section is empty.
 
 ```markdown
 ## Created
-<CONTEXT_DIR>; <n> files; optional layers: <chosen or "none">; first commit <sha> on main; GUIDE.pdf via <renderer or "not rendered: reason">
+<CONTEXT_DIR>; <n> files; optional layers: <chosen or "none">; first commit <sha> on main; pre-push hook on in this clone <or "not turned on: reason">; GUIDE.pdf via <renderer or "not rendered: reason">
 
 ## Connected
 <repo> — commit mode: write the two files listed, to commit in a pull request · <repo> — local mode: nothing to commit · or "no code repositories yet — connect them later with Attach repository"
 
 ## Verified
-check_links ✔ · check_tables ✔ · check_decisions ✔ · check_plugin ✔ · claude plugin validate marketplace ✔, plugin ✔ · claude plugin list in <slug>-context — <slug>-shared@<slug>-context enabled
+check_repo ✔ (links, tables, decisions, plugin) · claude plugin validate marketplace ✔, plugin ✔ · claude plugin list in <slug>-context — <slug>-shared@<slug>-context enabled
 
 ## Try it now
 **This session will not show the plugin — its skill list was loaded before the plugin existed. Open a new one** in `<slug>-context` or in a connected repository. Then `/tsh-product-management:navigating-project-context`. Teammates accept the trust dialog once on their first session; for a client's repository each runs *Attach repository* once.
 
 ## Still to do
-<Only what applies:> Publish: <pushed to URL | "not published — only you can see it; Add URL when the empty repository exists" | the printed commands> · Commit the commit-mode files in each connected repository · Protect the default branch on the git host: no direct pushes, one approval, the pipeline as a required check — without it nothing stops an unreviewed change to the plugin every teammate installs · Enable Pipelines in the repository settings (Bitbucket) so `bitbucket-pipelines.yml` runs · Assign owners marked TBD before the first real content lands
+<Only what applies:> Publish: <pushed to URL | "not published — only you can see it; Add URL when the empty repository exists" | the printed commands> · Commit the commit-mode files in each connected repository · Protect the default branch on the git host: no direct pushes, one approval, the pipeline as a required check — without it nothing stops an unreviewed change to the plugin every teammate installs · Tell teammates to turn on the pre-push hook once in their clone: `git config core.hooksPath .githooks` (README.md says so too) · Enable Pipelines in the repository settings (Bitbucket) so `bitbucket-pipelines.yml` runs · Assign owners marked TBD before the first real content lands
 ```
 
 The **Try it now** opening sentence is binding: without it, a `/plugin list` in the
