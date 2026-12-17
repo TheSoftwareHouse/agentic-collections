@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+/**
+ * PreToolUse guard for Write calls made by the four read-only reviewer agents
+ * (ui-reviewer, ui-visual-reviewer, code-reviewer, feature-verifier).
+ *
+ * The reviewers judge work and never change it. They get the Write tool only so
+ * they can save their own report, and "write only the report" in an agent's prompt
+ * is a request, not a control. This makes it one: a Write by a reviewer is allowed
+ * only to
+ *   specifications/**\/iteration-*\/report.md
+ *   specifications/**\/iteration-*\/visual.json
+ *   specifications/*\/reports/*.md
+ * (relative to the session's working directory), and denied anywhere else. The path
+ * is resolved first, so `specifications/../src/x.ts` and an absolute path outside
+ * the project are denied like any other.
+ *
+ * Cost: hooks.json runs this for the Write tool only. For any caller that is not
+ * one of the four reviewers (the main conversation, every other agent) the process
+ * starts, reads stdin, and exits with no output before touching the filesystem.
+ *
+ * What it does not cover: a reviewer that writes through Bash (`>`, `sed -i`). That
+ * is caught afterwards by guard-readonly.mjs, which compares the working tree before
+ * and after the read-only pass.
+ *
+ * Contract: reads the PreToolUse payload as JSON on stdin (`tool_name`,
+ * `tool_input.file_path`, and `agent_type` when a subagent makes the call); emits a
+ * deny decision as JSON on stdout, or stays silent (exit 0) for no decision. A
+ * payload that cannot be parsed allows the call: a broken guard must not lock
+ * people out.
+ */
+
+import { readFileSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+
+// The exact `agent_type` a plugin agent's tool call carries is `<plugin-name>:<agent-name>`,
+// also when it runs nested under another subagent (probed in `claude -p` on Claude Code
+// 2.1.341, 2026-12-17). Bare names are not matched: a user's own agent that happens to be
+// called `code-reviewer` is not this plugin's reviewer and is left alone.
+const REVIEWER_AGENT_TYPES = [
+  "tsh-product-engineering:ui-reviewer",
+  "tsh-product-engineering:ui-visual-reviewer",
+  "tsh-product-engineering:code-reviewer",
+  "tsh-product-engineering:feature-verifier",
+];
+
+const ALLOWED = [
+  /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/report\.md$/,
+  /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/visual\.json$/,
+  /^specifications\/[^/]+\/reports\/[^/]+\.md$/,
+];
+
+function deny(reason) {
+  process.stdout.write(
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: reason,
+      },
+    })
+  );
+  process.exit(0);
+}
+
+let payload;
+try {
+  payload = JSON.parse(readFileSync(0, "utf8"));
+} catch {
+  process.exit(0);
+}
+
+if (!REVIEWER_AGENT_TYPES.includes(payload?.agent_type)) process.exit(0);
+
+const filePath = payload.tool_input?.file_path;
+const cwd = payload.cwd || process.cwd();
+const rel =
+  typeof filePath === "string" && filePath !== ""
+    ? relative(resolve(cwd), isAbsolute(filePath) ? resolve(filePath) : resolve(cwd, filePath))
+        .split(sep)
+        .join("/")
+    : null;
+
+if (rel === null || !ALLOWED.some((pattern) => pattern.test(rel))) {
+  deny(
+    `${payload.agent_type} is read-only: it may write only its own report — ` +
+      "specifications/<task-id>/iteration-<N>/report.md, specifications/<task-id>/iteration-<N>/visual.json, " +
+      "or specifications/<task-id>/reports/<name>.md. " +
+      `Refused: ${filePath ?? "(no file_path)"}. Return the finding in your report instead of changing files.`
+  );
+}
+process.exit(0);

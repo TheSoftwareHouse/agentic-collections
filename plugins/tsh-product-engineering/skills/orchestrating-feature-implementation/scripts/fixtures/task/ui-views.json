@@ -1,0 +1,42 @@
+{
+  "uiSource": ["src/ui/**"],
+  "sharedUi": ["src/ui/tokens.css"],
+  "views": [
+    {
+      "id": "notes",
+      "route": "/notes",
+      "source": "claude-design",
+      "files": ["src/ui/notes/**"],
+      "pairs": [
+        {
+          "id": "375-light-en-default",
+          "viewport": 375,
+          "theme": "light",
+          "locale": "en",
+          "state": "default",
+          "steps": "Open /notes.",
+          "signIn": false,
+          "design": "Notes-375.dc.html"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "route": "/settings",
+      "source": "figma",
+      "files": ["src/ui/settings/**"],
+      "pairs": [
+        {
+          "id": "1280-dark-en-default",
+          "viewport": 1280,
+          "theme": "dark",
+          "locale": "en",
+          "state": "default",
+          "steps": "Open /settings.",
+          "signIn": true,
+          "design": "https://figma.example/design/EXAMPLE/Fixture?node-id=1-2"
+        }
+      ]
+    }
+  ]
+}

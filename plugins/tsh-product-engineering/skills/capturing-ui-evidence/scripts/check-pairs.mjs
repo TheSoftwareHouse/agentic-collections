@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Before any judge runs: each pair of a view has both images, both are PNG, both widths equal
+// the pair's viewport; the heights are printed (a difference is a fact for the judges, not a failure).
+// Usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>
+// Pair directories as pair-dirs.mjs resolves them; the actual image is iteration-<N>/actual.png.
+import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { expectedImage, pairDir } from './pair-dirs.mjs';
+import { fail } from './playwright-cli.mjs';
+
+const USAGE = 'usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>';
+const args = process.argv.slice(2);
+const take = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+const viewsFile = take('--views');
+const root = take('--root');
+const iteration = take('--iteration');
+const [viewId] = args;
+if (!viewId || !viewsFile || !root || !/^\d+$/.test(iteration || '') || args.length !== 1) fail(USAGE);
+
+const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+// { w, h } from the IHDR chunk, or a string saying why the file is not a PNG.
+function pngSize(file) {
+  const head = Buffer.alloc(24);
+  const fd = openSync(file, 'r');
+  let n;
+  try { n = readSync(fd, head, 0, 24, 0); } finally { closeSync(fd); }
+  if (n < 24 || !head.subarray(0, 8).equals(SIGNATURE) || head.toString('latin1', 12, 16) !== 'IHDR') return 'not a PNG';
+  return { w: head.readUInt32BE(16), h: head.readUInt32BE(20) };
+}
+
+let views;
+try { views = JSON.parse(readFileSync(resolve(viewsFile), 'utf8')); } catch (e) { fail(`cannot read ${viewsFile}: ${e.message}`); }
+const view = (views.views || []).find((v) => v.id === viewId);
+if (!view) fail(`no view "${viewId}" in ${viewsFile}`);
+if (!Array.isArray(view.pairs) || view.pairs.length === 0) fail(`view "${viewId}" has no pairs`);
+
+let failed = 0;
+for (const pair of view.pairs) {
+  const dir = pairDir(root, view, pair);
+  const expected = expectedImage(root, view, pair);
+  const actual = join(dir, `iteration-${iteration}`, 'actual.png');
+  const problems = [];
+  const sizes = {};
+  for (const [name, file] of [['expected', expected], ['actual', actual]]) {
+    if (!existsSync(file)) { problems.push(`${name} image missing: ${file}`); continue; }
+    const s = pngSize(file);
+    if (typeof s === 'string') { problems.push(`${name} image is ${s}: ${file}`); continue; }
+    sizes[name] = s;
+    if (s.w !== pair.viewport) problems.push(`${name} width ${s.w} is not the viewport ${pair.viewport}`);
+  }
+  const heights = sizes.expected && sizes.actual ? `, heights expected ${sizes.expected.h} actual ${sizes.actual.h}` : '';
+  if (problems.length) {
+    failed++;
+    console.log(`FAIL ${pair.id}: ${problems.join('; ')}${heights}`);
+  } else {
+    console.log(`OK ${pair.id}: ${pair.viewport}px${heights}`);
+  }
+}
+if (failed) {
+  console.error(`${failed} of ${view.pairs.length} pairs of view "${viewId}" are not ready`);
+  process.exit(1);
+}

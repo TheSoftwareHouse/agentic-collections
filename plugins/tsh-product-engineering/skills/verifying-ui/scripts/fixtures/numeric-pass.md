@@ -1,0 +1,23 @@
+## Verification Result: PASS
+
+### Component
+
+Notes list card
+
+### Artifact Directory
+
+- Path: specifications/notes/ui-verification/notes-375/iteration-1/
+
+### Artifact Status
+
+| Artifact | Status | Path or blocker |
+| --- | --- | --- |
+| actual.png | present | iteration-1/actual.png |
+
+### Blocker Resolution
+
+- Blocker Type: none
+
+### Recommended Fixes
+
+- NONE
