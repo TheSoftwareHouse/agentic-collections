@@ -47,6 +47,16 @@ improvise a scope.
    and each satisfied Definition of Done item. Never touch other tasks' boxes and
    never edit the text of Definition of Done or acceptance-criteria sections.
 
+## Commands
+
+Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
+subagent cannot ask for approval, so the permission check refuses any command it
+cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
+— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
+Anything that needs several steps is a script: run the bundled one, or report that
+one is missing.
+
 ## Implementation principles
 
 - Minimum code that solves the problem. Nothing speculative, no dead code, no

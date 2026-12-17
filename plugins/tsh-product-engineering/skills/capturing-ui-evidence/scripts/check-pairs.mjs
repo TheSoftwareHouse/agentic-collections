@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Before any judge runs: each pair of a view has both images, both are PNG, both widths equal
-// the pair's viewport; the heights are printed (a difference is a fact for the judges, not a failure).
+// Before any judge runs: each pair of a view has both images, both are PNG, the expected width equals
+// the pair's viewport (export Figma at scale 1) and the actual width is at least the viewport. The heights,
+// and an actual image wider than the viewport (the page scrolls sideways), are printed as facts for
+// the judges, not failures.
 // Usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>
 // Pair directories as pair-dirs.mjs resolves them; the actual image is iteration-<N>/actual.png.
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
@@ -41,15 +43,17 @@ for (const pair of view.pairs) {
   const expected = expectedImage(root, view, pair);
   const actual = join(dir, `iteration-${iteration}`, 'actual.png');
   const problems = [];
+  const facts = [];
   const sizes = {};
   for (const [name, file] of [['expected', expected], ['actual', actual]]) {
     if (!existsSync(file)) { problems.push(`${name} image missing: ${file}`); continue; }
     const s = pngSize(file);
     if (typeof s === 'string') { problems.push(`${name} image is ${s}: ${file}`); continue; }
     sizes[name] = s;
-    if (s.w !== pair.viewport) problems.push(`${name} width ${s.w} is not the viewport ${pair.viewport}`);
+    if (name === 'actual' && s.w > pair.viewport) facts.push(`actual is ${s.w}px wide: the page scrolls sideways`);
+    else if (s.w !== pair.viewport) problems.push(`${name} width ${s.w} is not the viewport ${pair.viewport}${name === 'expected' ? ' (export the Figma frame at scale 1)' : ''}`);
   }
-  const heights = sizes.expected && sizes.actual ? `, heights expected ${sizes.expected.h} actual ${sizes.actual.h}` : '';
+  const heights = (sizes.expected && sizes.actual ? `, heights expected ${sizes.expected.h} actual ${sizes.actual.h}` : '') + facts.map((f) => `; ${f}`).join('');
   if (problems.length) {
     failed++;
     console.log(`FAIL ${pair.id}: ${problems.join('; ')}${heights}`);

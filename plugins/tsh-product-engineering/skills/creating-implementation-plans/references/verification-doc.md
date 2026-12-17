@@ -33,7 +33,8 @@ file cold can trace what it verifies.
 
 What must be running before any scenario starts: the pinned dev server URL, the
 verbatim start or attach commands, required containers and services, and where
-credentials come from (a named env file, a secrets manager entry — never values).
+credentials come from — the secrets file and its variable names, which the verifier
+fills by name, or a secrets manager entry; never values.
 The verifier treats the URL as pinned: it never switches ports or starts a
 different server.
 
@@ -58,6 +59,23 @@ expected observable result, and the evidence the report must contain:
 
 A scenario may mix tags — seed data `[DB]`, trigger the feature `[API]`, then confirm
 the UI shows it `[BROWSER]` — as long as each step names its evidence.
+
+Two more tags mark a scenario rather than a kind of evidence:
+
+| Tag | Put it on | What it does |
+| --- | --- | --- |
+| `[VIDEO]` | The main-path `[BROWSER]` scenario — one per plan by default; more only when the main path spans several scenarios | The verifier records it, after sign-in, into the task's demo video (`final-results/demo.mp4`) for the pull request. A failed recording is reported and never fails the scenario. |
+| `[MUTATES: <view-id>, …]` | A `[BROWSER]` or `[API]` scenario that changes data a designed view shows (adds to a cart, deletes a row); it names those views' ids from `ui-views.json` | Tells the orchestrator which views the UI check could capture mid-change, since it runs beside the verifier. |
+
+**When a `[MUTATES]` scenario changes data a view's pair depends on**, the UI check
+and the verifier would race on the same account. When the project already has a
+second test account, the verifier signs in with it and the UI check keeps the default
+account. Otherwise ask in the plan's one question round: give a second test account
+(its variables in the secrets file, for the verifier), or choose
+capture-before-verifier — the verifier starts once the UI check of every view the
+scenario names has finished, a longer wait than a second account. With no user to
+ask, capture-before-verifier. Record the answer, and the second account's variable
+names, in the Environment section.
 
 ### Pass criteria and report shape
 
@@ -103,7 +121,7 @@ App: reports web app + API (single dev server)
 - Expect: 200, `content-type: text/csv`, 8 data rows, header row first.
 - Evidence: status, headers, and row count from the real response.
 
-### 2. [BROWSER] Export button downloads the filtered list
+### 2. [BROWSER] [VIDEO] Export button downloads the filtered list
 
 - Visit `/reports`, apply filter status=open, click **Export**.
 - Expect: a download of `reports-<date>.csv`; the button reflects the active filter.

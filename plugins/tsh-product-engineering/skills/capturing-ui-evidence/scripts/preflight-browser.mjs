@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Once per task, before the first capture delegation: proves the installed playwright-cli can do
 // what the flow needs. Prints one line per check, `ok` or `FAIL`; exits 1 when any check fails.
+// The first line, `binary`, names the playwright-cli it tested (PLAYWRIGHT_CLI_BIN, else the one on
+// PATH, else npx): agents run that binary, which may differ from a bare `playwright-cli`.
 // usage: preflight-browser.mjs
 import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { accessSync, constants, cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseDotenv, redact } from './open-session.mjs';
 import { resolveBinary } from './playwright-cli.mjs';
@@ -26,6 +28,15 @@ const versionAtLeast = (v, min) => {
 };
 
 const [bin, ...base] = resolveBinary();
+
+// The absolute path of a command found on PATH, or the command itself when it is not there.
+function onPath(name) {
+  if (isAbsolute(name) || name.includes('/')) return resolve(name);
+  for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
+    try { accessSync(join(dir, name), constants.X_OK); return join(dir, name); } catch { /* next */ }
+  }
+  return name;
+}
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'preflight-')));
 const session = `preflight-${process.pid}`;
 const secretsFile = join(work, 'secrets.env');
@@ -79,6 +90,12 @@ function startFixtureServer() {
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ server, login, url: `http://127.0.0.1:${server.address().port}/` })));
 }
+
+await check('binary', async () => {
+  const path = onPath(bin);
+  if (!existsSync(path)) throw new Error(`${[bin, ...base].join(' ')} not found; install playwright-cli or set PLAYWRIGHT_CLI_BIN`);
+  return [path, ...base].join(' ');
+});
 
 await check('version', async () => {
   const r = await cli(['--version']);

@@ -3,6 +3,8 @@
 //   guard-readonly.mjs snapshot <task-dir>   record a blob hash for every tracked and
 //                                            untracked-not-ignored file outside
 //                                            specifications/ into <task-dir>/guard-readonly.json
+//                                            (a .playwright-cli/ folder at any depth is skipped:
+//                                            browser sessions write it while they run)
 //   guard-readonly.mjs check <task-dir>      list every file added, removed or changed
 //                                            since the snapshot; exit 1 when any
 // Read-only on the repository: it runs `git ls-files` and `git hash-object` only, and
@@ -27,7 +29,7 @@ function hashes(root) {
     ...lines(['ls-files', '-z', '--others', '--exclude-standard']),
   ]);
   const present = [...files]
-    .filter((f) => !f.startsWith('specifications/'))
+    .filter((f) => !f.startsWith('specifications/') && !f.split('/').includes('.playwright-cli'))
     .filter((f) => {
       try { return !lstatSync(join(root, f)).isDirectory(); } catch { return false; } // deleted, or a submodule
     })

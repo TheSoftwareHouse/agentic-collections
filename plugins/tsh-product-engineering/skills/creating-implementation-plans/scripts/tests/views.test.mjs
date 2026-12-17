@@ -43,9 +43,41 @@ test('a duplicate pair id inside one view is reported', () => {
   failsWith(check((d) => { d.views[0].pairs[1].id = d.views[0].pairs[0].id; }), /\$\.views\[0\]\.pairs\[1\]\.id: duplicate pair id/);
 });
 
+// A second view with its own file and its own pair directories.
+const archive = (d) => { const v = structuredClone(d.views[0]); v.id = 'archive'; v.files = ['src/ui/ArchivePage.tsx']; return v; };
+
 test('the same pair id in two views is allowed', () => {
-  const r = check((d) => { const v = structuredClone(d.views[0]); v.id = 'archive'; d.views.push(v); });
+  const r = check((d) => { d.views.push(archive(d)); });
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('a file in two views\' files is reported unless sharedUi covers it', () => {
+  failsWith(check((d) => { const v = archive(d); v.files.push('src/ui/NotesPage.tsx'); d.views.push(v); }),
+    /\$\.views\[1\]\.files: "src\/ui\/NotesPage\.tsx" is also in the files of view "notes"/);
+  // A glob that reaches the other view's file counts too.
+  failsWith(check((d) => { const v = archive(d); v.files = ['src/ui/*.tsx']; d.views.push(v); }), /NotesPage\.tsx" is also in the files of view "notes"/);
+  const r = check((d) => { const v = archive(d); v.files = ['src/ui/*.tsx']; d.views.push(v); d.sharedUi.push('src/ui/NotesPage.tsx'); });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('two pairs that resolve to one pair directory are reported', () => {
+  // Claude Design: the directory is the board name, plus -dark for a dark pair.
+  const cd = (d) => {
+    const v = d.views[0];
+    v.source = 'claude-design';
+    v.pairs[0].design = 'Notes-375.dc.html';
+    v.pairs[1].design = 'Notes-375.dc.html';
+  };
+  assert.equal(check(cd).status, 0, 'light and dark of one board get two directories');
+  failsWith(check((d) => { cd(d); d.views[0].pairs[1].theme = 'light'; }), /\$\.views\[0\]\.pairs\[1\]: resolves to the same pair directory as notes\/375-light-en-default/);
+  failsWith(check((d) => { cd(d); const v = archive(d); d.views.push(v); }), /\$\.views\[1\]\.pairs\[0\]: resolves to the same pair directory as notes\/375-light-en-default: Notes-375$/m);
+  // Figma: <view>-<pair> can collide across views whose ids share a hyphen.
+  failsWith(check((d) => {
+    const v = archive(d);
+    v.id = 'notes-375';
+    v.pairs = [{ ...v.pairs[0], id: 'light-en-default' }];
+    d.views.push(v);
+  }), /resolves to the same pair directory as notes\/375-light-en-default: notes-375-light-en-default/);
 });
 
 test('a glob matching nothing is reported in uiSource, sharedUi and a view', () => {

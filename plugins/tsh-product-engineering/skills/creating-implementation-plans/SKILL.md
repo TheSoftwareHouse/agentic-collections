@@ -35,7 +35,7 @@ this skill's rules only where the local convention is silent.
 | MUST | Name every file each task touches in a `**Files:**` field, each labeled `create`, `modify`, or `reuse`. |
 | MUST | Write every task and every Definition-of-Done item as a `- [ ]` checkbox. Implementer agents are contractually required to tick their own scope, so a plan without checkboxes silently loses all progress tracking — and nobody notices, because ticking nothing raises no error. |
 | MUST | Give every task a Definition of Done with at least one objectively verifiable check. Commands come verbatim from the plan's Technical Context — never assumed from Node/npm — and scoped to the task's own files: targeted unit tests, lint or typecheck on the changed area, plus any test file the task itself creates. Never directory- or project-wide suites — integration interactions belong to phase verification, full passes to the final verification phase. |
-| MUST | End every non-trivial plan with a final verification phase: a code-review task and a functional-verification task, executable in parallel. Draft the verification document at `specifications/<task-id>/<task-name>.verification.md` at planning time, and ask the user which functional checks it should include — before implementation starts. |
+| MUST | End every non-trivial plan with a final verification phase: a code-review task and a functional-verification task, plus a UI-check task (one `ui-view-checker` per view of `ui-views.json`) when any task has a design, all executable in parallel. Draft the verification document at `specifications/<task-id>/<task-name>.verification.md` at planning time, and ask the user which functional checks it should include — before implementation starts. |
 | MUST | Mark independent tasks as an explicit parallel group. Tasks qualify only when neither depends on the other's output AND their `**Files:**` lists are disjoint. |
 | MUST | Consult the Current Implementation Analysis before planning new components — reuse or extend existing code first. |
 | MUST | When a task has a design (Figma or Claude Design), read it and answer each gap in order: the UI decision register index (read by path), then how the application already does it (name the file), then — critical gaps (business rule, data, money, permissions, legal copy, irreversible action, contradiction with the plan or ticket) go to the question round, the rest get a recommendation reported later under "Decisions taken without you". A UI task with no link: ask once, in the question round, for a Figma link, a Claude Design link, or "no design: implement with the regular implementer" (recorded as "no design"). |
@@ -48,8 +48,8 @@ this skill's rules only where the local convention is silent.
 | --- | --- | --- |
 | [Plan building blocks](./references/plan-building-blocks.md) | Assembling or revising a plan's structure — every time, before drafting | Every candidate section: why it exists, when to include it, when to drop it, and the Definition of Done rules in full |
 | [Worked example](./references/plan-example.md) | Unsure how a finished plan reads, or calibrating depth for a mid-size task | One complete plan for a small feature — illustrative, not a template to fill |
-| [Design gaps](./references/design-gaps.md) | A task has a design, or a UI task has no design link yet | Gap types, the answer order, the critical rule, the UI decision register, the screen table, downloading a Claude Design export |
-| [Verification document](./references/verification-doc.md) | Drafting the final verification phase's document — every non-trivial plan | The document's building blocks, scenario tags, evidence rules, and a compact worked example |
+| [Design gaps](./references/design-gaps.md) | A task has a design, or a UI task has no design link yet | Gap types, the answer order, the critical rule, the UI decision register, the screen table, downloading a Claude Design export, the comparison pairs and `ui-views.json` |
+| [Verification document](./references/verification-doc.md) | Drafting the final verification phase's document — every non-trivial plan | The document's building blocks, scenario tags including `[VIDEO]` and `[MUTATES]`, evidence rules, and a compact worked example |
 
 ## Procedure
 
@@ -68,7 +68,8 @@ this skill's rules only where the local convention is silent.
    must change, and what is genuinely new — with file paths.
 5. **Read the design, when the task has one.** Follow
    [`./references/design-gaps.md`](./references/design-gaps.md): read the design, build
-   the screen table, and ask its critical gaps together with whatever else the plan
+   the screen table, write the comparison pairs to `ui-views.json` and check it with
+   `views.mjs`, and ask its critical gaps together with whatever else the plan
    leaves open, in one question round by default; every other gap gets a recorded
    recommendation instead of a question. For a UI task with no link, ask the
    three-option question in that round. With no design at all, anything the task, its
@@ -90,7 +91,9 @@ this skill's rules only where the local convention is silent.
 9. **Draft the verification document.** Read
    [`./references/verification-doc.md`](./references/verification-doc.md), propose
    the candidate checks — browser walkthrough, API calls, database state, log checks,
-   data seeding — and ask the user which to include. Save the document next to the
+   data seeding — and ask the user which to include, in the same question round as
+   step 5 when there is a design. Tag the main-path browser scenario `[VIDEO]` and the
+   scenarios that change data a view shows `[MUTATES: <view-id>, …]`. Save the document next to the
    plan.
 10. **Hand the plan and the verification document to the user.** Ask them to read
    both and iterate together until they say what they mean. The plan file is the

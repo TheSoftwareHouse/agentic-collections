@@ -12,7 +12,8 @@
 //     and writes <root>/<view-id>.summary.md from its iteration-<N>/ verdict.json, visual.json
 //     and report.md files: verdict per pair per iteration, open in-scope differences of the last
 //     iteration, out-of-scope findings listed separately. A pair with no iteration yet is listed
-//     and keeps the view from PASS. Deterministic: same files, same text.
+//     and keeps the view from PASS. Deterministic: same files, same text. When no pair has an
+//     iteration yet, including when <root> does not exist yet, it writes nothing and exits 2.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,11 +153,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const viewId = args[1];
     const viewsFile = opt('--views');
     const root = opt('--root');
-    if (!viewId || viewId.startsWith('--') || !viewsFile || !root || !existsSync(root)) { console.error(usage); process.exit(2); }
+    if (!viewId || viewId.startsWith('--') || !viewsFile || !root) { console.error(usage); process.exit(2); }
     const view = (readJson(resolve(viewsFile))?.views ?? []).find((v) => v.id === viewId);
     if (!view || !Array.isArray(view.pairs) || view.pairs.length === 0) { console.error(`no view "${viewId}" with pairs in ${viewsFile}`); process.exit(2); }
     const text = buildSummary(view, root);
-    if (text === null) { console.error(`no pair of view "${viewId}" has an iteration-<N>/ under ${root}`); process.exit(2); }
+    if (text === null) { console.error(`no pair of view "${viewId}" has an iteration-<N>/ under ${root}${existsSync(root) ? '' : ' (it does not exist yet)'}`); process.exit(2); }
     const out = opt('--out') ?? join(resolve(root), `${viewId}.summary.md`);
     writeFileSync(out, text);
     console.log(out);

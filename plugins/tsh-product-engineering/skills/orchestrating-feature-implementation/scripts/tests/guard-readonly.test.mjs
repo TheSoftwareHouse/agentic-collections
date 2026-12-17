@@ -46,7 +46,7 @@ test('an uncommitted edit, a new untracked file and a deleted file are listed; e
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
-test('changes under specifications/ and in ignored paths are not reported', () => {
+test('changes under specifications/, in .playwright-cli/ and in ignored paths are not reported', () => {
   const d = repo();
   try {
     guard('snapshot', d);
@@ -54,6 +54,9 @@ test('changes under specifications/ and in ignored paths are not reported', () =
     put(d, 'specifications/t1/reports/code-review-1.md', 'r\n');
     put(d, 'specifications/other/x.md', 'x\n');
     put(d, 'dist/out.js', 'built\n');
+    // Browser sessions write .playwright-cli/ wherever they were opened.
+    put(d, '.playwright-cli/page-1.yml', 'snapshot\n');
+    put(d, 'apps/web/.playwright-cli/console.log', 'log\n');
     const r = guard('check', d);
     assert.equal(r.status, 0, r.stdout + r.stderr);
   } finally { rmSync(d, { recursive: true, force: true }); }

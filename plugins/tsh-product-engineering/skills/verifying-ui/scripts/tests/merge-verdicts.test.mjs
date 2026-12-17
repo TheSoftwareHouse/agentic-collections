@@ -120,6 +120,14 @@ test('usage errors exit 2', () => {
   assert.equal(spawnSync(process.execPath, [script, '--summary', 'empty-view', '--views', views], { encoding: 'utf8' }).status, 2, 'no --root');
 });
 
+test('--summary with a root that does not exist yet says no pair has an iteration, not the usage line', () => {
+  const views = writeViews([figmaView('first-capture', ['p'])]);
+  const r = spawnSync(process.execPath, [script, '--summary', 'first-capture', '--views', views, '--root', join(root, 'not-yet')], { encoding: 'utf8' });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /no pair of view "first-capture" has an iteration-<N>\/ under .*not-yet \(it does not exist yet\)/);
+  assert.doesNotMatch(r.stderr, /usage/);
+});
+
 const figmaView = (id, pairs) => ({ id, source: 'figma', pairs: pairs.map((p) => ({ id: p, viewport: 375, design: 'https://figma.example/n' })) });
 function writeViews(views) {
   const file = join(root, `ui-views-${views.map((v) => v.id).join('-')}.json`);

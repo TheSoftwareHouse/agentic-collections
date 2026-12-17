@@ -70,8 +70,11 @@ itself and shows only `<secret>NAME</secret>` in its output and snapshots. Open 
 session through the script, one command, `<scripts>` written out as an absolute path:
 
 ```bash
-node <scripts>/open-session.mjs --session <session-name> --secrets <repo-root>/.env --theme light
+node <scripts>/open-session.mjs --session <session-name> --secrets <secrets-file> --theme light
 ```
+
+`<secrets-file>` is the file the caller pinned; repo-root `.env` is only the default the
+orchestrator proposes.
 
 It refuses a secrets file that git tracks, never prints a value, and lists the variable
 names to fill. Then go to the sign-in page, read the field refs and fill by name, one

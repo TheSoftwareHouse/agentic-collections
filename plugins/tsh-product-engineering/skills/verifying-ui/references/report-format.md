@@ -22,6 +22,7 @@ marked `UNKNOWN` and an explanation of why.
 ### Artifact Directory
 
 - Path: [exact `specifications/.../iteration-<N>/` path or UNKNOWN]
+- Visual judge: [`visual.json` in that directory — written by the visual judge, never read by you]
 
 ### Artifact Status
 
@@ -61,6 +62,8 @@ Rules:
   `Expected` column header (`Expected (Figma)`, or `Expected (board)`) follow that
   source — `figma-expected.png` and `computed-styles.json` for Figma; for Claude
   Design the files listed in [`claude-design-source.md`](./claude-design-source.md).
+- The `Visual judge` line only points at `visual.json`: the visual judge's verdict is
+  its own, and `merge-verdicts.mjs` combines it with yours. Never quote or weigh it.
 - Never omit `Verification Result`, `Component`, `Artifact Directory`,
   `Artifact Status`, or `Blocker Resolution`. If a value cannot be known, write
   `UNKNOWN` and explain why.

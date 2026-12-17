@@ -16,7 +16,8 @@ npm install -g @playwright/cli@latest    # install globally when neither works
 ```
 
 When only the local version is available, run every command as `npx playwright cli <cmd>`
-in place of `playwright-cli <cmd>`.
+in place of `playwright-cli <cmd>`. When the preflight's `binary` line names another
+binary than the `playwright-cli` on PATH, write that path in its place.
 
 **Minimum version 0.1.26.** It is the lowest version every check of
 `<scripts>/preflight-browser.mjs` passes on, and the only one it was tested on; an older
@@ -29,16 +30,17 @@ pre-verification blocker: report it, never work around it.
 ## Sessions
 
 Always use a named session so parallel work cannot cross-contaminate, and always
-close it. Sessions are machine-wide: derive the name from the caller's session prefix
-`<worktree>-<item>` as `SKILL.md` step 2 says, so two worktrees never share a browser.
+close it. Sessions are machine-wide: derive the name `<worktree>-<view>` as `SKILL.md`
+step 2 says, so two worktrees never share a browser.
 
 A session that signs in, or needs a theme, opens through the script, one command:
 
 ```bash
-node <scripts>/open-session.mjs --session <session-name> --secrets <repo-root>/.env --theme light
+node <scripts>/open-session.mjs --session <session-name> --secrets <secrets-file> --theme light
 ```
 
-`--secrets` and `--theme` are each optional. Without the script:
+`<secrets-file>` is the caller's pinned file (`.env` is only the orchestrator's proposed
+default). `--secrets` and `--theme` are each optional. Without the script:
 
 ```bash
 playwright-cli open -s <session-name>
@@ -74,7 +76,7 @@ comes out dark. Set `light` instead.
 
 ```bash
 playwright-cli snapshot -s <session-name>                     # page snapshot with refs (e1, e2, …)
-playwright-cli --raw snapshot -s <session-name> > a11y-snapshot.yml
+node <scripts>/cli-to-file.mjs <artifact-dir>/a11y-snapshot.yml --raw snapshot -s <session-name>
 playwright-cli snapshot --boxes -s <session-name>             # include bounding boxes
 playwright-cli snapshot "#main" -s <session-name>             # snapshot an element
 ```
@@ -114,9 +116,9 @@ how. A capture taken under a banner measures the banner.
 ## Screenshots
 
 ```bash
-playwright-cli screenshot --filename="<artifact-dir>/actual.png" -s <session-name>
-# Fallback with explicit full-page control:
 playwright-cli run-code -s <session-name> "async page => { await page.screenshot({ path: '<artifact-dir>/actual.png', fullPage: true }); }"
+# Viewport only — never for actual.png:
+playwright-cli screenshot --filename="<artifact-dir>/viewport.png" -s <session-name>
 ```
 
 Never leave a screenshot at the default `.playwright-cli/` location — always pass an
@@ -126,11 +128,12 @@ explicit `--filename`/`path`.
 
 ```bash
 playwright-cli eval "document.title" -s <session-name>
-playwright-cli --raw eval -s <session-name> "(() => ({ ... }))()" > "<artifact-dir>/computed-styles.json"
+node <scripts>/cli-to-file.mjs <artifact-dir>/computed-styles.json --raw eval -s <session-name> "(() => ({ ... }))()"
 ```
 
-`--raw` strips page status and snapshot sections, returning only the result value —
-required when piping to a file. The expression returns an object or array; `--raw`
+`cli-to-file.mjs <out-file> <playwright-cli arguments…>` runs the preflight's binary and
+writes its output to `<out-file>`; never a `>` redirection. `--raw` strips page status
+and snapshot sections, returning only the result value — required when writing to a file. The expression returns an object or array; `--raw`
 prints it as plain JSON, whereas a serialised string would be written quoted. Example measurement payload shape:
 
 The payload contract — object shape, required fields, no nulls, CSS-only selectors —

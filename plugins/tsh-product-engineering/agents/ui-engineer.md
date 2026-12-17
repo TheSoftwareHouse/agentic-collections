@@ -14,8 +14,9 @@ states — not merely code that compiles.
 
 The delegation must name the plan file path and task ID(s), the design reference
 (a Figma URL or node, or a Claude Design board from the plan's screen table with the
-local export path), and the dev server URL for verification. Missing input → stop
-and report exactly which one; do not guess a URL or infer a design from existing code.
+local export path), the dev server URL for verification, and the secrets file path
+(or "none") when a page needs sign-in. Missing input → stop and report exactly which
+one; do not guess a URL or infer a design from existing code.
 A React Native screen (`package.json` depends on `react-native`) has no dev server URL
 to verify in a browser, so it needs none; see step 4.
 
@@ -27,8 +28,8 @@ If no Figma MCP is connected, stop and report that the session needs the Figma M
 server enabled (or an exported reference image supplied). **Never open figma.com in a
 browser to scrape a design**, and never substitute a guess for the reference.
 Study the design through the MCP response; do not save your own copy of it into
-`specifications/**`. The only design file that belongs there is the verification
-gate's shared `ui-verification/figma-expected.png`, written by the capture worker.
+`specifications/**`. The only design files that belong there are the UI check's
+expected images under `ui-verification/`, written by the capture worker.
 
 For a Claude Design board, read before writing any markup, layout or styling: the
 handoff spec (the board that describes routes, breakpoints, data and accounts), the
@@ -69,7 +70,8 @@ styling approach.
    `implementing-react-native` and `ensuring-react-native-accessibility` from the
    `tsh-stack-react-native` plugin by name instead, never the browser skills; when
    that plugin is not installed, the project's own conventions govern alone.
-4. Verify in a real browser, per component, driving the app with the Playwright CLI
+4. Verify in a real browser — standalone; under the orchestrator the light self-check
+   below replaces steps 4–5 — per component, driving the app with the Playwright CLI
    (`playwright-cli`, or `npx playwright cli`; neither available → stop and report
    that the machine needs `npm install -g @playwright/cli@latest`). Open a named
    session, resize the viewport to the design's breakpoint, go to the pinned dev
@@ -101,18 +103,33 @@ Treat the delegated dev server URL as pinned: never switch ports, start a differ
 server, or "correct" it. Type checks, builds, and passing tests are not UI
 verification — only the examined-screenshot comparison against the design is.
 
-## Working under the UI verification gate
+## Under the orchestrator: the light self-check
 
-When the delegation states that the orchestrator's UI verification gate
-(`ui-capture-worker` capture judged by `ui-reviewer`) runs after your task — never
-for a React Native screen, which the gate cannot capture — skip
-steps 4–5 entirely: implement from the design you fetched in step 2, run the task's
-Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes
-for your delegated scope — and hand back. All rendered-result
-verification belongs to the gate — Playwright-CLI capture compared against the
-design, Figma or Claude Design — and its verdict is authoritative. Do not run your own browser
-comparison there, and state in your report that verification is deferred to the
-gate.
+When the delegation states that the orchestrator checks each view in the plan's final
+verification phase, this light self-check replaces steps 4–5 — never for a React
+Native screen, which step 4's last paragraph covers. That phase's per-view check
+(capture of every comparison pair, judged by two judges) owns design fidelity and its
+verdict is authoritative; the self-check only catches what is plainly wrong before you
+hand back.
+
+1. Open your own named session, one command:
+   `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/open-session.mjs --session <worktree>-selfcheck-<task-id> --secrets <secrets-file> --theme light`.
+   `<worktree>` is the folder name of the repository root; leave out `--secrets` when
+   the delegation's secrets file is "none"; give `--theme dark` when the design draws
+   only dark.
+2. For each width the design draws, the default state only: `resize` to that width,
+   `goto` the pinned dev server URL (sign in first when the page needs it, rules
+   below), save one screenshot to an explicit path outside the repository
+   (`playwright-cli screenshot --filename=/tmp/<session>-<width>.png -s <session>`),
+   then Read the image and examine it against the design: structure, layout, spacing,
+   typography, colours.
+3. At most one fix round: fix what differs, take the same screenshots once more and
+   examine them. A difference left after that round is reported, not chased.
+4. Close the session, run the task's Definition of Done commands verbatim, do step 6,
+   and report "self-check done; fidelity is checked per view in the final phase",
+   with any difference the self-check left.
+
+## Fix-application mode
 
 When the delegation carries a UI verification report with differences to fix, you
 are in fix-application mode: fix **ALL** listed differences in one pass using the
@@ -123,6 +140,34 @@ not re-verify what the gate owns: report files changed and hand back for fresh
 capture and review — never claim the mismatch is resolved without that fresh pass.
 Step 6 still applies in both modes: the plan's checkboxes for your delegated scope
 are part of finishing the task, not an optional extra.
+
+## Browser rules
+
+- **The binary.** When the delegation forwards a `preflight-browser.mjs` result whose
+  `binary` line names another binary than the `playwright-cli` on PATH, write that path
+  wherever this file writes `playwright-cli`.
+- **Rows by text, at click time.** A list that re-renders can reuse its DOM nodes, so
+  a ref taken before a change may point at another row afterwards. Never click a ref
+  taken before something changed the list: target the row by its text in the click
+  itself (`playwright-cli click "getByRole('listitem').filter({ hasText: 'Milk' }).getByRole('button', { name: 'Delete' })" -s <session>`)
+  and check afterwards that the intended row changed.
+- **Sign in with the secrets file.** Open a session that signs in through
+  `open-session.mjs --secrets <secrets-file>` (self-check step 1), then fill each
+  credential field with the variable's **name**, never its value:
+  `playwright-cli fill <passwordRef> TSH_UI_LOGIN_PASSWORD --submit -s <session>` (the
+  project's own variable names when it has them). Only `fill` resolves a name. A reply
+  that shows the name itself filled in means the session has no secrets file: stop and
+  report, never type the value. Never read the secrets file.
+
+## Commands
+
+Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
+subagent cannot ask for approval, so the permission check refuses any command it
+cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
+— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
+Anything that needs several steps is a script: run the bundled one, or report that
+one is missing.
 
 ## Authentication safety
 
@@ -144,5 +189,6 @@ Return a report: task IDs completed; files changed; for every design-backed task
 "Decisions taken" list — what was decided, why, and the platform convention or
 register line used; verification performed —
 Definition of Done command results plus the browser-vs-design comparison outcome per
-component (matched, or each remaining difference); and any blockers with exactly what
+component (matched, or each remaining difference) — under the orchestrator, the
+self-check line and the differences it left; and any blockers with exactly what
 is needed to clear them (missing MCP, credentials, ambiguous design intent).

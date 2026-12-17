@@ -51,12 +51,20 @@ test('--check passes on the complete fixture', () => {
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
-test('--check fails when the video is missing', () => {
+test('--check fails when summary.md links a video that is missing', () => {
   const { task } = taskRepo({ withFinal: true });
   unlinkSync(join(task, 'final-results/demo.mp4'));
   const r = build(task, ['--check']);
   assert.equal(r.status, 1);
   assert.match(r.stdout, /video missing/);
+});
+
+test('--check accepts no video when summary.md says it was not recorded', () => {
+  const { task } = taskRepo({ withFinal: true });
+  unlinkSync(join(task, 'final-results/demo.mp4'));
+  writeFileSync(join(task, 'final-results/summary.md'), '# Final results\n\n## Demo video\n\nDemo video: not recorded.\n');
+  const r = build(task, ['--check']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
 test('--check fails when one side-by-side is missing', () => {
@@ -107,14 +115,60 @@ test('build copies the last passing iteration, renders the pages, writes summary
   assert.doesNotMatch(status, /final-results/);
 });
 
-test('a pair with no passing iteration, or a missing video, stops the build before anything is written', () => {
+test('a pair whose last iteration did not pass stops the build before anything is written', () => {
   const { task } = taskRepo({ withFinal: false });
   writeFileSync(join(task, 'ui-verification/Notes-375/iteration-2/verdict.json'), '{"verdict":"FAIL"}\n');
   const fake = fakeCli();
   const env = { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log };
   const r = build(task, [], env);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /notes\/375-light-en-default: no iteration with a PASS verdict/);
+  assert.match(r.stderr, /notes\/375-light-en-default: last iteration 2 is FAIL, not PASS/);
+  assert.ok(!existsSync(join(task, 'final-results')));
+});
+
+test('a later failing re-check outranks an earlier PASS', () => {
+  const { task } = taskRepo({ withFinal: false });
+  const it3 = join(task, 'ui-verification/Notes-375/iteration-3');
+  mkdirSync(it3);
+  writeFileSync(join(it3, 'verdict.json'), '{"verdict":"VERIFICATION NOT RUN"}\n');
+  // A later iteration without a verdict.json (a capture still running) does not count.
+  mkdirSync(join(task, 'ui-verification/Notes-375/iteration-4'));
+  const fake = fakeCli();
+  const r = build(task, [], { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /notes\/375-light-en-default: last iteration 3 is VERIFICATION NOT RUN, not PASS/);
+  assert.doesNotMatch(r.stderr, /settings/);
+});
+
+test('a pair with no verdict at all stops the build', () => {
+  const { task } = taskRepo({ withFinal: false });
+  rmSync(join(task, 'ui-verification/settings-1280-dark-en-default/iteration-1/verdict.json'));
+  const fake = fakeCli();
+  const r = build(task, [], { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /settings\/1280-dark-en-default: no iteration with a verdict\.json/);
+});
+
+test('a missing video does not stop the build: summary.md says it was not recorded', () => {
+  const { task } = taskRepo({ withFinal: false });
+  const fake = fakeCli();
+  const r = build(task, [], { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /no demo video/);
+  const out = join(task, 'final-results');
+  assert.ok(!existsSync(join(out, 'demo.mp4')));
+  assert.ok(existsSync(join(out, 'notes/375-light-en-default-side-by-side.png')));
+  const summary = readFileSync(join(out, 'summary.md'), 'utf8');
+  assert.match(summary, /Demo video: not recorded\./);
+  assert.doesNotMatch(summary, /\[demo\.mp4\]/);
+  assert.equal(build(task, ['--check']).status, 0);
+});
+
+test('a --video file that does not exist still stops the build', () => {
+  const { task } = taskRepo({ withFinal: false });
+  const fake = fakeCli();
+  const r = build(task, ['--video', join(tmp(), 'absent.mp4')], { PLAYWRIGHT_CLI_BIN: fake.bin, FAKE_LOG: fake.log });
+  assert.equal(r.status, 1);
   assert.match(r.stderr, /video missing/);
   assert.ok(!existsSync(join(task, 'final-results')));
 });

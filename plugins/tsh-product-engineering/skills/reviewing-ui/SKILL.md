@@ -1,21 +1,31 @@
 ---
 name: reviewing-ui
-description: "Runs one UI verification pass against Figma or a Claude Design board: delegates fresh Playwright-CLI capture of the running app to ui-capture-worker, then the design comparison to ui-reviewer, and returns PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table. Read-only — it never fixes code. Use when asked to verify implemented UI against a Figma design or a Claude Design board, or check whether a page matches its design."
-when_to_use: "Trigger on: 'verify this UI against Figma', 'verify this UI against the Claude Design board', 'does this page match the design', 'review the UI', re-verifying a component after a fix, or the per-iteration verification step of the UI verification gate. Judging code quality is reviewing-code; the full verify-fix loop lives in orchestrating-feature-implementation's UI verification gate."
+description: "Runs one UI verification pass against Figma or a Claude Design board: delegates fresh Playwright-CLI capture of the running app to ui-capture-worker, then the design comparison to two judges in parallel — ui-reviewer on measurements, ui-visual-reviewer on the images — and returns PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table. Read-only — it never fixes code. Use when asked to verify implemented UI against a Figma design or a Claude Design board, or check whether a page matches its design."
+when_to_use: "Trigger on: 'verify this UI against Figma', 'verify this UI against the Claude Design board', 'does this page match the design', 'review the UI', re-verifying a component after a fix, or one iteration of a view's check in the final verification phase. Judging code quality is reviewing-code; the full verify-fix loop of a view is the ui-view-checker agent's, run by orchestrating-feature-implementation."
 ---
 
 # Reviewing UI
 
-One verification pass comparing the current implementation against its design — a Figma
-node or a Claude Design board — run from the main conversation. This pass is **delegate-only and read-only**: capture
-belongs to the `ui-capture-worker` subagent, judgment to the `ui-reviewer` subagent,
-and no code changes happen here.
+One verification pass comparing a view of the running app against its design — Figma
+nodes or Claude Design boards — across every comparison pair the design draws. This
+pass is **delegate-only and read-only**: capture belongs to `ui-capture-worker`, the
+numeric judgment to `ui-reviewer`, the image-only judgment to `ui-visual-reviewer`,
+the verdict to `merge-verdicts.mjs`, and no code changes happen here. It is run by the
+`ui-view-checker` agent (one per view, final verification phase), by the orchestrator
+when nesting is unavailable, and from the main conversation on its own.
 
-Inputs from `$ARGUMENTS`: the design — a Figma URL (or pinned node link), or a Claude
-Design board (board name and width, route, state steps, sign-in need — from the plan's
-screen table, or from the user when there is no plan) — the exact full dev server URL,
-the component or section name, and optionally a task id or artifact directory. Ask the user for whatever is missing — do not infer the dev server URL
-from config files, running processes, or port scans.
+Inputs, inside a task: the task dir `specifications/<task-id>/`, the view id, its
+`ui-views.json`, the pinned inputs (dev server URL, secrets file path or "none", the
+`preflight-browser.mjs` result, the task id; a Claude Design view adds the design
+server URL, the export path (`.claude-design/<slug>@<version>/`), the export's version
+and the Claude Design link), how to select a locale when the view has more than one,
+the iteration number, the task scope and the forwarded decisions. **Standalone (no `ui-views.json`):** from `$ARGUMENTS` or the
+user — the design (a Figma node URL, or a Claude Design board name and width), the
+exact full dev server URL, the route, theme, locale, state with its steps, and the
+sign-in need. Ask for whatever is missing — never infer the dev server URL from config
+files, running processes, or port scans. Then write one view with this one ad-hoc pair
+to `specifications/<page-slug>/ui-views.json` (`files`, `uiSource`, `sharedUi` empty)
+so the same scripts run.
 
 **Standalone Claude Design pass (no plan).** Nothing has downloaded the export or
 started the design server, so this skill does both, and undoes both when the pass ends:
@@ -37,89 +47,101 @@ started the design server, so this skill does both, and undoes both when the pas
      folder name; with neither, the folder name and `local`.
 2. Pass the copy, not the user's folder, to everything below.
 3. Start `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/serve-design.mjs <copy-dir>`
-   in the background; read the URL from its first output line; a board's URL is
-   `<url>/project/<board>.dc.html`.
+   in the background; its first output line is the design server URL, from which
+   `pair-dirs.mjs --design-server <url>` builds each board's URL.
 4. Run the pass below. Then this conversation, which started the server, stops it,
    and only after that runs
    `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/design-copy.mjs remove <copy-dir>`
    — also when the pass ends `VERIFICATION NOT RUN`. It deletes `.claude-design/` too
    when no other copy is left.
 
-Inside the gate the orchestrator does this once per task; never start a second server.
+Inside a task the orchestrator does this once per task; never start a second server.
 
 ## Applicability and Precedence
 
-Local repository rules outrank this skill. During feature delivery, the
-verify-fix loop in
-[`orchestrating-feature-implementation`](../orchestrating-feature-implementation/references/ui-verification-gate.md)
-owns iteration budgets and escalation; this skill is the single pass it repeats.
+Local repository rules outrank this skill. During feature delivery, the view's loop —
+iteration budget, fixes, escalation — belongs to `ui-view-checker` and the final UI
+check in
+[`orchestrating-feature-implementation`](../orchestrating-feature-implementation/references/ui-verification-gate.md);
+this skill is the single pass they repeat.
 
 ## Non-negotiable Rules
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Treat the user-confirmed full dev server URL as a pinned session input: confirm it once, then forward it unchanged to every capture and review delegation. Never rediscover, normalize, or port-swap it. |
-| MUST | Delegate capture to `ui-capture-worker` and judgment to `ui-reviewer`. Never perform either side in the main conversation, and never substitute code review, type checks, builds, or ad-hoc browser inspection for the delegated pass. |
-| MUST | Enforce the hard ordering gate: `ui-reviewer` is invoked only after a completed `ui-capture-worker` pass for the current iteration AND the artifacts for the design source are confirmed present in the iteration directory — Figma: `actual.png`, `computed-styles.json`, `a11y-snapshot.yml`; Claude Design: what `check-evidence.mjs --source claude-design` requires. A reviewer invoked without them returns `VERIFICATION NOT RUN` — that is a process error, not a verdict. |
-| NEVER | Claim capture is unavailable without an actual failed delegation, and never raise a Figma blocker (Figma item) from this conversation's own tool access — the `ui-reviewer` runtime determines whether the Figma MCP is available to it. |
-| MUST | Require the reviewer's report to contain `Verification Result`, `Component`, `Artifact Directory`, per-artifact status, and blocker guidance. An empty or field-missing response is invalid: rerun once with the same pinned URL, the same artifact directory, and a stricter handoff; still invalid → treat as `VERIFICATION NOT RUN`. |
-| MUST | Save the reviewer's returned report verbatim as `iteration-<N>/report.md` (the reviewer is read-only and cannot write it). |
-| NEVER | Treat `VERIFICATION NOT RUN` as PASS or FAIL. It is a blocker state: resolve the blocker with the user, rerun capture, then rerun review on fresh artifacts. |
-| NEVER | Bypass an authentication or access gate, ask the user to paste credentials into chat, or let a delegate do either. The default resolution is the repo-root `.env` contract the capture worker returns. |
+| MUST | Treat the user-confirmed full dev server URL, the secrets file path and the design server URL as pinned inputs: forward them unchanged to every delegation. Never rediscover, normalize, or port-swap a URL. |
+| MUST | Delegate capture to `ui-capture-worker`, the numeric judgment to `ui-reviewer` and the image judgment to `ui-visual-reviewer`. Never perform any of them yourself, and never substitute code review, type checks, builds, or ad-hoc browser inspection for the delegated pass. |
+| MUST | Enforce the hard ordering gate: no judge starts before this iteration's capture completed and `check-pairs.mjs` and `check-evidence.mjs` printed `OK` for every pair. A judge invoked without them returns `VERIFICATION NOT RUN` — a process error, not a verdict. |
+| NEVER | Claim capture is unavailable without an actual failed delegation, and never raise a Figma blocker from this conversation's own tool access — the `ui-reviewer` runtime determines whether the Figma MCP is available to it. |
+| MUST | Keep the judges independent and fresh: each pass starts new judges, neither sees the other's report, and the visual judge gets only the two images per pair. |
+| MUST | Let each judge write and check its own file — `report.md` (`check-report.mjs`) and `visual.json` (`check-visual-report.mjs`) in the iteration directory. Never write or repair a judge's file. A judge whose file `merge-verdicts.mjs` rejects is rerun once with a stricter handoff naming the problems; still rejected → that pair is `VERIFICATION NOT RUN`. |
+| MUST | Take every verdict from `merge-verdicts.mjs`: a pair passes only when both judges pass, and the view passes only when every pair passes. |
+| NEVER | Treat `VERIFICATION NOT RUN` as PASS or FAIL. It is a blocker state: resolve it, rerun capture, then rerun both judges on fresh artifacts. |
+| NEVER | Bypass an authentication or access gate, ask the user to paste credentials into chat, or let a delegate do either. Sign-in runs through the secrets file the capture worker opens with `open-session.mjs`; no credential value is ever typed. |
+
+## Commands
+
+Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
+subagent cannot ask for approval, so the permission check refuses any command it
+cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
+— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
+Anything that needs several steps is a script: run the bundled one, or report that
+one is missing.
 
 ## Procedure
 
-1. **Pin the inputs.** Check the Playwright CLI once per session:
-   `playwright-cli --version`, falling back to `npx --no-install playwright cli
-   --version` (never `npx playwright-cli`, a deprecated npm package); when neither responds, ask the user whether to install it now
-   (`npm install -g @playwright/cli@latest`) or wait while they install it. Then:
-   Figma URL, exact full dev server URL (user-confirmed — ask
-   once and pin it for the session), component name, task id when known. Derive the
-   shared verification root `specifications/<task-id>/ui-verification/` (or
-   `specifications/<page-slug>/…` without a task id) and the next
-   `iteration-<N>/` directory. Claude Design item: instead of the Figma URL, pin the
-   board name and width, its board URL on the design server (started by the orchestrator, or by the
-   standalone steps above — never by a delegate), the export's version, and the
-   board's state steps and sign-in need; the directories
-   are `<root>/<board>/expected/` and `<root>/<board>/iteration-<N>/`.
-2. **Delegate capture.** One self-contained `ui-capture-worker` delegation: the
-   pinned full URL, the Figma URL, the shared root and `figma-expected.png` path,
-   the iteration directory, and any prepared auth inputs (`.env` contract or
-   storage-state path), and the session prefix `<worktree>-<item>`
-   (`capturing-ui-evidence` step 2). Claude Design item: the board name and width, the
-   board URL, the app URL, the state steps, the sign-in need, the `expected/` and
-   `iteration-<N>/` directories and the export's version instead of the Figma URL and
-   `figma-expected.png` path. Require its structured capture summary back.
-3. **Gate on artifacts.** Figma item: confirm all three ACTUAL files exist in the
-   iteration directory and the shared `figma-expected.png` exists, then run
-   `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/check-evidence.mjs <iteration-dir> --source figma`.
-   Claude Design item: run
-   `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/check-evidence.mjs <iteration-dir> --source claude-design --expected-dir <expected-dir> --version <version>`.
-   Either must print `OK`. Capture blocked → step 5.
-4. **Delegate judgment.** One `ui-reviewer` delegation: the Figma URL, the same
-   pinned URL unchanged, the component name, and the exact artifact directory.
-   Claude Design item: the board name, the `expected/` directory and the
-   `iteration-<N>/` directory. Both sources: the recorded decisions that bear on the
-   item, quoted with their source (`register`, `code: <file>`, `user` or `recommendation —
-   reported`; only `user` and `register` can exclude a difference), and any
-   explicit user ruling, verbatim. Demand the full report contract. Save the report as `report.md` in the
-   iteration directory, then run
-   `node ${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/check-report.mjs <iteration-dir>/report.md`
-   on it, and a failing check is an invalid report (rerun once, as in the rules). Relay the verdict, the complete difference table, and recommended
-   fixes to the caller or user.
-5. **On blockers** (`VERIFICATION NOT RUN`): resolve with the user — missing or
-   wrong URL, unexpected page content, missing Figma reference, a design server or
-   board that does not render, or a login redirect
-   (relay the capture worker's derived `TSH_UI_LOGIN_*` var names and its exact
-   `.env` message; after the user confirms saving `.env`, rerun capture so it
-   reloads the file). Blockers consume no iteration budget. Ask the user to enable
-   the Figma MCP or supply an exported reference image only after a delegated
-   `ui-reviewer` pass itself reports the Figma side blocked.
+`<capture>` is `${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/`, `<verify>`
+is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
+
+1. **Pin the inputs.** Standalone, run `node <capture>/preflight-browser.mjs` once per
+   session; any `FAIL` line goes to the user (a version below the minimum:
+   `npm install -g @playwright/cli@latest`). `<ui-verification>` is
+   `<task dir>/ui-verification/`; each pair's directory comes from
+   `node <capture>/pair-dirs.mjs <view-id> --views <ui-views.json> --root <ui-verification> [--design-server <url>]`
+   — Claude Design `<ui-verification>/<board>/` (light) or `<board>-dark/` (dark), Figma
+   `<ui-verification>/<view>-<pair-id>/` — and `iteration-<N>/` is one above the
+   highest existing number across the view's pairs.
+2. **Delegate capture.** One `ui-capture-worker` delegation for the whole view: view
+   id, `ui-views.json` path, `<ui-verification>`, iteration N, the pinned inputs, the
+   locale selection when there is one, and the Figma URL per pair for a Figma view or
+   the design server URL and export version for a Claude Design view. It derives its
+   session name itself, captures every pair in one session and returns one line per
+   pair from `check-pairs.mjs`, plus blockers.
+3. **Gate on artifacts.** Run
+   `node <capture>/check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>`,
+   then per pair `node <capture>/check-evidence.mjs <iteration-dir> --source figma`
+   (Claude Design: `--source claude-design --expected-dir <pair-dir>/expected --version <version>`).
+   Every line must be `OK`. Capture blocked → step 6.
+4. **Delegate both judges in one message**, within the caller's concurrency limit (a
+   view checker: two agents at once). Per pair, one `ui-reviewer`: the iteration
+   directory, the expected image, the source (Figma URL, or board name, `expected/`
+   directory, Claude Design link and export version), the pinned URL, the view name, and the `<iteration-dir>/report.md` path
+   to write. Per view, one `ui-visual-reviewer`: the view id; per pair the pair id,
+   expected and actual image paths, viewport, theme, locale and state, its
+   `check-pairs.mjs` line, and the `<iteration-dir>/visual.json` path; the task scope.
+   Both: the recorded decisions that bear on the view, quoted with their source
+   (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and
+   `register` can exclude a difference), and any explicit user ruling, verbatim. Ask
+   each for verdict, table and path only.
+5. **Merge.** Per pair: `node <verify>/merge-verdicts.mjs <iteration-dir>` writes
+   `verdict.json` and prints the verdict with its reason. Then
+   `node <verify>/merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification>`
+   writes `<ui-verification>/<view-id>.summary.md`. Relay the verdict per pair, the
+   open differences from the summary and its path to the caller or user.
+6. **On blockers** (`VERIFICATION NOT RUN`): missing or wrong URL, unexpected page
+   content, missing Figma reference, a design server or board that does not render, or
+   a login the secrets file does not pass (relay the capture worker's derived
+   `TSH_UI_LOGIN_*` var names and its exact `.env` message; after the user saves
+   `.env`, rerun capture). In the main conversation resolve them with the user; a
+   view checker returns them to the orchestrator. Blockers consume no iteration
+   budget. Ask the user to enable the Figma MCP or supply an exported reference image
+   only after a delegated `ui-reviewer` pass itself reports the Figma side blocked.
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [`verifying-ui`](../verifying-ui/SKILL.md) — the standard `ui-reviewer` preloads | Interpreting a verdict, tolerances, or the artifact contract | The judging standard the reviewer applies |
-| [`capturing-ui-evidence`](../capturing-ui-evidence/SKILL.md) | A capture blocker needs diagnosing, or auth inputs must be prepared | The capture contract, playwright-cli commands, the `.env` auth contract |
-| [UI verification gate](../orchestrating-feature-implementation/references/ui-verification-gate.md) | This pass runs inside feature delivery and returned FAIL | The verify-fix loop, 5-iteration budget, escalation gate |
+| [`verifying-ui`](../verifying-ui/SKILL.md) — the standard `ui-reviewer` preloads | Interpreting a verdict, tolerances, or the artifact contract | The judging standard, and how the two judges' verdicts combine |
+| [`capturing-ui-evidence`](../capturing-ui-evidence/SKILL.md) | A capture blocker needs diagnosing, or sign-in must be prepared | The capture contract, playwright-cli commands, the secrets-file sign-in |
+| [Final UI check](../orchestrating-feature-implementation/references/ui-verification-gate.md) | This pass runs inside feature delivery and returned FAIL | The per-view loop, 5-iteration budget, escalation gate, re-check by diff |

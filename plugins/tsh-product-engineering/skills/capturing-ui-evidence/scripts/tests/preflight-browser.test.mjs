@@ -21,6 +21,7 @@ else { console.error('unavailable'); process.exit(1); }
   chmodSync(bin, 0o755);
   const r = node(script('preflight-browser.mjs'), [], { env: { ...process.env, PLAYWRIGHT_CLI_BIN: bin }, cwd: dir, timeout: 60000 });
   assert.equal(r.status, 1);
+  assert.match(r.stdout, new RegExp(`^ok   binary: ${bin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm'));
   assert.match(r.stdout, /^FAIL version: 0\.1\.18 is older than the minimum 0\.1\.26/m);
   assert.match(r.stdout, /^FAIL commands: missing: .*set-color-scheme/m);
   assert.match(r.stdout, /^FAIL secrets file/m);
@@ -36,6 +37,6 @@ test('real browser: every check passes and the fixture password is in no capture
   const out = r.stdout + r.stderr;
   assert.equal(r.status, 0, out);
   assert.deepEqual(out.trim().split('\n').map((l) => l.split(':')[0]),
-    ['ok   version', 'ok   commands', 'ok   secrets file', 'ok   colour scheme', 'ok   video']);
+    ['ok   binary', 'ok   version', 'ok   commands', 'ok   secrets file', 'ok   colour scheme', 'ok   video']);
   for (const value of Object.values(secrets)) assert.ok(!out.includes(value), 'a fixture secret value appeared in the output');
 });

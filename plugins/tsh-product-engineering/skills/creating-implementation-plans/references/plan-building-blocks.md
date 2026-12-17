@@ -87,7 +87,8 @@ Format, per UI task: the **source** (`Figma`, `Claude Design` or `no design` —
 task with `no design` goes to the regular implementer), the **link**, the **version**
 (Claude Design) or **read date** (Figma), the **local path** when downloaded
 (`.claude-design/<slug>@<version>/`), the **screen table**, and the **gaps** with each
-answer and its source. Gap types, answer order and the table's columns:
+answer and its source. The comparison pairs go to `ui-views.json` next to the plan.
+Gap types, answer order, the table's columns and the pairs:
 [design gaps](./design-gaps.md).
 
 ## Technical Context
@@ -193,8 +194,9 @@ re-checks.
 **Include when:** Always, as the last phase of every non-trivial plan. A plan trivial
 enough to skip it is trivial enough not to need a plan.
 
-It contains exactly two tasks, a canonical parallel pair — the reviewer is read-only
-while the verifier exercises the running app, so they are disjoint by construction:
+It holds two tasks, plus a third — the UI check — when any task is design-backed
+(Figma or Claude Design). They run in parallel: the reviewer is read-only, the
+verifier exercises the running app, and the UI check fixes only each view's own files:
 
 - **Code review** — delegated to `code-reviewer` with the plan path and the full
   changed-file list. It runs static checks, unit and integration suites, and the
@@ -207,12 +209,19 @@ while the verifier exercises the running app, so they are disjoint by constructi
   [the verification-document reference](./verification-doc.md)). It executes the
   document's scenarios against the running app: browser walkthroughs with examined
   screenshots, real API calls, database and log checks, seeding where the document
-  says so.
+  says so, and the demo video of the scenarios tagged `[VIDEO]`.
+- **UI check** *(only when a task is design-backed)* — one `ui-view-checker` per view
+  in `specifications/<task-id>/ui-views.json`, written at planning (see
+  [design gaps](./design-gaps.md#7-comparison-pairs-and-ui-viewsjson)). Each checks
+  every comparison pair of its view against the design with two judges, one numeric
+  and one image-only, and fixes the view's own files within the iteration budget.
+  Done when every view passes and `final-results/` is built, or `final-results/` is
+  reported as not built, with its list.
 
 A project with a **committed E2E suite** lists running it as scenario zero of the
-verification document — on the verifier's side, so it runs exactly once. This phase
-verifies feature behavior; design fidelity against Figma was already verified by
-the UI verification gate per component and is not repeated here.
+verification document — on the verifier's side, so it runs exactly once. Design
+fidelity is checked here, once per view, by the UI check; implementation tasks run
+only a light self-check.
 
 ## Security Considerations
 
