@@ -3,6 +3,8 @@
 spec/
 specifications/
 evals/results/
+evals-ci/
+evals-retry/
 plugins/*/evals/results/
 __pycache__/
 
