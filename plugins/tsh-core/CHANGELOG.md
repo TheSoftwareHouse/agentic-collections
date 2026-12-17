@@ -14,7 +14,7 @@ describes.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.14.1] - 2026-12-09
+## [0.14.1] - 2026-12-17
 
 ### Changed
 
