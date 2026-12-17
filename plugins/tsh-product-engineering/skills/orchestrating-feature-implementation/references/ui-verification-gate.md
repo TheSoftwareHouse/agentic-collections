@@ -81,13 +81,13 @@ to its capture worker and judges: the dev server URL, the secrets file path (or
 
 `SKILL.md` step 7 launches them with `code-reviewer` and `feature-verifier`, after
 `guard-readonly.mjs snapshot`. Each `ui-view-checker` gets: the task dir, its view id,
+its full report's path (`<ui-verification>/<view>.summary.md`, which its scripts write),
 the `ui-views.json` path, the pinned inputs — a Claude Design view also the design
 server URL, the export path (`.claude-design/<slug>@<version>/`), its version and the
 Claude Design link — the locale selection, the iterations left (5 at first), the task
 scope (plan path, the view's task IDs and what each changes, so the visual judge can
-tell in-scope from out-of-scope) and the forwarded decisions. It writes nothing
-itself: its capture worker, judges and scripts write the files, the summary included.
-It returns at most ~20 lines.
+tell in-scope from out-of-scope) and the forwarded decisions. It writes nothing itself:
+its capture worker, judges and scripts write the files. It returns at most ~20 lines.
 
 - **Concurrency.** At most 4 delegations from this conversation at once — code
   reviewer, verifier and two view checkers; further views start as slots free. A view

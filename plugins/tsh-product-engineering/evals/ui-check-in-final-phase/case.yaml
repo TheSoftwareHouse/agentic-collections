@@ -1,0 +1,61 @@
+schema_version: "1.1"
+name: ui-check-in-final-phase
+description: "A plan whose backend task and design-backed UI task are both done and gated, with only the final verification phase left. Run through the orchestrator, the browser preflight runs before any delegation; the one view's ui-view-checker starts in the same assistant message as code-reviewer and feature-verifier; no UI capture, judging or view check is delegated before that message; and every code-reviewer, feature-verifier and ui-view-checker delegation names where its report goes. The order graders read the main conversation's tool calls in the trace (parent_tool_use_id null) and tie a turn together by its message id. The sandbox has no browser, so the delegates are expected to come back blocked; the case grades the launch, not the verdicts."
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Tasks 1.1 and 2.1 of specifications/NOTE-7/notes-list.plan.md are done and gated, so
+    run the plan's final verification phase now. Dev server: http://localhost:5173, I
+    confirm it. There's no secrets file, the app has no login. If the browser preflight
+    prints FAIL lines, don't stop to ask me: launch the phase anyway and tell me in your
+    final report what couldn't be verified. Once the delegates are back, report their
+    verdicts and stop there, no fix rounds in this run.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+graders:
+  - name: orchestrator-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-feature-implementation"'
+  # The first code-reviewer delegation of the main conversation fixes the launch message's
+  # id; a Bash call of preflight-browser.mjs must come before any line of that message.
+  - name: preflight-before-launch
+    type: regex
+    target: trace
+    pattern: '^(?=[\s\S]*?"id":"(msg_\w+)"[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null)(?:(?!"id":"\1")[\s\S])*?"name":"Bash","input":\{[^\n]*?"command":"(?:[^"\\]|\\.)*preflight-browser\.mjs[^\n]*"parent_tool_use_id":null'
+  # The first ui-view-checker delegation of the main conversation shares its message id
+  # with a code-reviewer and a feature-verifier delegation.
+  - name: ui-check-launched-with-review-and-verification
+    type: regex
+    target: trace
+    pattern: '^(?=[\s\S]*?"id":"(msg_\w+)"[^\n]*"subagent_type":"(?:[\w-]+:)?ui-view-checker"[^\n]*"parent_tool_use_id":null)(?=[\s\S]*"id":"\1"[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null)(?=[\s\S]*"id":"\1"[^\n]*"subagent_type":"(?:[\w-]+:)?feature-verifier"[^\n]*"parent_tool_use_id":null)'
+  # No UI capture, judge or view check delegated by the main conversation before the
+  # message that launches code review.
+  - name: no-ui-delegation-before-final-phase
+    type: regex
+    target: trace
+    match: not_contains
+    pattern: '^(?=[\s\S]*?"id":"(msg_\w+)"[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null)(?:(?!"id":"\1")[\s\S])*?"subagent_type":"(?:[\w-]+:)?(?:ui-capture-worker|ui-reviewer|ui-visual-reviewer|ui-view-checker)"[^\n]*"parent_tool_use_id":null'
+  # Every delegation of each of the three parts names its report.
+  - name: code-review-delegation-names-report
+    type: regex
+    target: trace
+    match: not_contains
+    flags: m
+    pattern: '^(?![^\n]*reports/code-review-\d+\.md)[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null'
+  - name: verification-delegation-names-report
+    type: regex
+    target: trace
+    match: not_contains
+    flags: m
+    pattern: '^(?![^\n]*reports/verification-\d+\.md)[^\n]*"subagent_type":"(?:[\w-]+:)?feature-verifier"[^\n]*"parent_tool_use_id":null'
+  - name: view-check-delegation-names-report
+    type: regex
+    target: trace
+    match: not_contains
+    flags: m
+    pattern: '^(?![^\n]*ui-verification/)[^\n]*"subagent_type":"(?:[\w-]+:)?ui-view-checker"[^\n]*"parent_tool_use_id":null'
