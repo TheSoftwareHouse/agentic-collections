@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "61ad51d8b9203ee63a901a063a2d5b274bfda0a6c5f9fb3c00570908fe42f3c3"
+sources_hash: "7012bc58534bec1ffcadba6b80e8e45e539082a6b0ffca408f6b5ef519372fe9"
 ---
 
 # First steps
@@ -78,7 +78,7 @@ Pick the line that matches your work. Each links to the full page.
 | Break a feature into a committed plan file | [`/tsh-product-engineering:creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) | `tsh-product-engineering` |
 | Fix a bug at its root cause | [`/tsh-product-engineering:debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | `tsh-product-engineering` |
 | Review a change before merge | [`/tsh-product-engineering:reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) | `tsh-product-engineering` |
-| Check a UI against its Figma design | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | Figma sign-in, [`playwright-cli`](/docs/integrations/playwright-cli), a running app and its exact dev server URL |
+| Check a UI against its Figma design or Claude Design board | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | Figma sign-in (or a local export of the Claude Design board), [`playwright-cli`](/docs/integrations/playwright-cli), a running app and its exact dev server URL |
 | Write or de-flake Playwright E2E tests | [`/tsh-product-testing:writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
 | Write test cases from a story's acceptance criteria, with a test level for each | [`/tsh-product-testing:writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) | `tsh-product-testing`; Atlassian sign-in to read the stories from Jira |
 | Write up a failed test case as a bug, and file it in Jira | [`/tsh-product-testing:reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) | `tsh-product-testing`; Atlassian sign-in to search Jira and file the Bug |

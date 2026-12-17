@@ -114,6 +114,23 @@ jobs:
       - name: Test the knowledge-base write guard
         run: node --test tests/project-context-write-guard/guard-project-context-write.test.mjs
 
+  ui-verification-script-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # The tests that drive a real browser skip when no playwright-cli is installed; the rest
+      # run against a stand-in binary. The glob is expanded by the shell.
+      - name: Test the UI evidence scripts
+        run: node --test "plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/tests/"*.test.mjs
+      - name: Test the UI report check
+        run: node --test "plugins/tsh-product-engineering/skills/verifying-ui/scripts/tests/"*.test.mjs
+      - name: Test the plan register check
+        run: node --test "plugins/tsh-product-engineering/skills/creating-implementation-plans/scripts/tests/"*.test.mjs
+
   project-context-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10

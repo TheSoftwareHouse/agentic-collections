@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+// ACTUAL, once the agent has driven the app to the board's width and state in an OPEN
+// session: same wait, full-page screenshot checked against scrollHeight, a11y snapshot,
+// inventory, then compare.mjs into diff.json. Does not close the session.
+// Usage: node measure-page.mjs <session> <iteration-dir> <expected-dir>
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CliError, fail, makeRunner, measure } from './playwright-cli.mjs';
+
+const [session, itArg, expArg] = process.argv.slice(2);
+if (!session || !itArg || !expArg) fail('usage: node measure-page.mjs <session> <iteration-dir> <expected-dir>');
+const it = resolve(itArg);
+const exp = resolve(expArg);
+mkdirSync(it, { recursive: true });
+const run = makeRunner(session);
+
+const EVIDENCE = ['actual.png', 'inventory.json', 'a11y-snapshot.yml', 'diff.json'];
+const clear = () => EVIDENCE.forEach((f) => rmSync(join(it, f), { force: true }));
+const pngHeight = (file) => readFileSync(file).readUInt32BE(20); // IHDR height
+clear(); // no evidence of an earlier pass may sit beside this one
+try {
+  const shot = join(it, 'actual.png');
+  const { snapshot, inventory } = measure(run, shot);
+  const [scrollHeight, innerHeight] = run(['--raw', 'eval', '() => document.documentElement.scrollHeight + " " + innerHeight']).replace(/"/g, '').trim().split(' ').map(Number);
+  const imageHeight = pngHeight(shot);
+  if (scrollHeight > innerHeight && imageHeight <= innerHeight) {
+    throw new CliError(`actual.png is not full page: image ${imageHeight}px, window ${innerHeight}px, page scrolls to ${scrollHeight}px`);
+  }
+  writeFileSync(join(it, 'a11y-snapshot.yml'), snapshot);
+  writeFileSync(join(it, 'inventory.json'), JSON.stringify(inventory));
+  const compare = join(dirname(fileURLToPath(import.meta.url)), 'compare.mjs');
+  const r = spawnSync(process.execPath, [compare, join(exp, 'inventory.json'), join(it, 'inventory.json')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) throw new CliError(`compare.mjs failed:\n${r.stderr}`);
+  writeFileSync(join(it, 'diff.json'), r.stdout);
+  console.log(r.stderr.trim());
+} catch (e) {
+  clear();
+  if (!(e instanceof CliError) && e.code !== 'ENOENT') throw e;
+  fail(e.message);
+}

@@ -2,10 +2,10 @@
 title: Verifying UI
 sidebar_label: verifying-ui
 sidebar_position: 8
-description: The judging standard for comparing implemented UI against its Figma design across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN.
+description: The judging standard for comparing implemented UI against its Figma design or Claude Design board across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "409ce0f14fd463e5d7669d949a27cee0b8d214e77ad9a152f84ba6af40ef5d82"
+sources_hash: "3f44a64599a3d85dce2b7acd5bde74aaa6dac0547ed316037e3d240a1d9ea3e2"
 ---
 
 # Verifying UI
@@ -14,9 +14,9 @@ sources_hash: "409ce0f14fd463e5d7669d949a27cee0b8d214e77ad9a152f84ba6af40ef5d82"
 **Invoke:** internal, no command (`user-invocable: false`). It stays model-invocable because Claude Code preloads only skills Claude can invoke, and the [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) agent preloads it through its `skills:` field. A question about the rules a verdict follows (the tolerances, the PASS gate, the report format) also loads it.  
 **Used by:** the [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) agent. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) loads it when interpreting a verdict, and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) names it as the judging standard behind the UI gate.
 
-The judging standard for comparing an implemented UI against its Figma design. The Figma design is the source of truth for every comparison: when in doubt, the design wins. To actually run a verification pass, use [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui).
+The judging standard for comparing an implemented UI against its design, a Figma design or a Claude Design board. The design is the source of truth for every comparison: when in doubt, the design wins. To actually run a verification pass, use [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui).
 
-Today the Figma MCP is the only accepted source of EXPECTED. Everything else the standard defines (the five categories, the tolerances, the PASS gate and the report format) is independent of where EXPECTED came from. The reference source is a parameter of the standard, which is why the skill is named for the job rather than for today's single source. Adding a source means adding a rung to this skill, not a second copy of it. Local repository rules and project-defined visual tolerances outrank the skill.
+There are two accepted sources of EXPECTED, one rung each: the Figma MCP, and a Claude Design board rendered locally into `ui-verification/<board>/expected/`. Everything else the standard defines (the five categories, the tolerances, the PASS gate and the report format) is independent of where EXPECTED came from. Adding a source means adding a rung to this skill, not a second copy of it. Local repository rules and project-defined visual tolerances outrank the skill.
 
 The standard defaults to raising, not guessing. When a real, complete verification on the full artifact base cannot be run, the subagent returns a `VERIFICATION NOT RUN` blocker report to the caller, and in the main conversation the user is asked. Values are never fabricated and the verdict never rests on partial evidence.
 
@@ -24,14 +24,14 @@ The standard defaults to raising, not guessing. When a real, complete verificati
 
 | Area | Coverage |
 | :-- | :-- |
-| **EXPECTED source** | Only the Figma MCP: the node is resolved from the Figma URL and the reference image is the shared `figma-expected.png` exported by the capture worker. A missing MCP, unresolvable node or missing image gives `VERIFICATION NOT RUN`. The judge never exports it itself and never opens figma.com in a browser |
-| **ACTUAL source** | Only this iteration's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml`. Missing or partial artifacts give `VERIFICATION NOT RUN` |
-| **No substitutes** | Code reading, type checks, builds and test results never replace verification. The verdict comes only from Figma EXPECTED versus captured ACTUAL |
+| **EXPECTED source** | Figma item: only the Figma MCP: the node is resolved from the Figma URL and the reference image is the shared `figma-expected.png` exported by the capture worker. A missing MCP, unresolvable node or missing image gives `VERIFICATION NOT RUN`. The judge never exports it itself and never opens figma.com in a browser. Claude Design item: only `expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`), rendered from the downloaded board by the capture worker. A missing file or an empty inventory gives `VERIFICATION NOT RUN`, and the board's HTML is never the design |
+| **ACTUAL source** | Only this iteration's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml`. For a Claude Design item: `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json`, where `diff.json` lists the measured differences between the two inventories and every entry is confirmed against both screenshots. Missing or partial artifacts give `VERIFICATION NOT RUN` |
+| **No substitutes** | Code reading, type checks, builds and test results never replace verification. The verdict comes only from EXPECTED (Figma, or the rendered board) versus captured ACTUAL |
 | **Five categories, one pass** | Structure, Layout, Dimensions, Visual and Components are all completed in one pass, and every difference is reported, not just the first |
 | **Measured dimensions** | Dimensions come from `computed-styles.json`, because the accessibility tree carries no CSS. Unmeasured layout is an invalid verification with confidence LOW |
 | **Strict PASS gate** | No PASS while any structure, layout or dimension difference above 2px remains. Structure and layout mismatches are CRITICAL and cannot be waived as "close enough" |
-| **Three verdicts only** | PASS, FAIL and `VERIFICATION NOT RUN`. No invented waiver states. A difference is excluded only when an explicit user ruling was forwarded in the delegation and is cited verbatim |
-| **FAIL needs a fix** | FAIL with an empty `Recommended Fixes` is a contradiction. If nothing is actionable, the verdict is PASS or `VERIFICATION NOT RUN` |
+| **Three verdicts only** | PASS, FAIL and `VERIFICATION NOT RUN`. No invented waiver states. A difference is excluded only by an explicit user ruling forwarded in the delegation, or by a recorded decision whose source is `user` or `register` that covers behaviour or a state the design does not draw, cited verbatim. A `recommendation` never excludes a difference, and a decision never overrides what the design draws. |
+| **FAIL needs a fix** | A FAIL with an empty or placeholder-only `Recommended Fixes` is valid only when `Clarification Needed` holds an item, which the orchestrator raises with the user; otherwise it is treated as `VERIFICATION NOT RUN`. If nothing is actionable and nothing needs the user, the verdict is PASS or `VERIFICATION NOT RUN` |
 | **Coverage as evidence** | A `null` entry, an `error` entry or a missing entry for an element under verification means it was never measured, so no PASS may rest on it. A measurement of the wrong element is a capture defect, not a difference |
 | **Fresh evidence** | Every fix is re-verified on fresh artifacts from a new capture pass. A failing tool call is never repeated more than once |
 
@@ -61,15 +61,17 @@ specifications/<task-id>/ui-verification/
     report.md                 this verification's report, saved by the caller
 ```
 
+For a Claude Design item the root holds one `<board>/` directory per board, with `expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`, and `version.txt` recording the version it was rendered from) beside `iteration-<N>/` (`actual.png`, `inventory.json`, `a11y-snapshot.yml`, `diff.json`).
+
 `figma-expected.png` is never duplicated into `iteration-<N>/` and never re-exported per iteration. A cropped reference for a region is a second shared file at the verification root, named `figma-expected-<region>.png`. Evidence for another locale, language or text direction goes in a labeled sibling directory such as `ui-verification/rtl-arabic/` and is judged as its own item. When no task ID exists, the root is `specifications/<page-slug>/ui-verification/`.
 
 ## Report format
 
-The reference `report-format.md` defines the report skeleton. Every section is always present, even for `VERIFICATION NOT RUN`, with `UNKNOWN` for values that cannot be known: the literal `## Verification Result: [PASS | FAIL | VERIFICATION NOT RUN]` heading, Component with a confidence level, Sources, Artifact Directory, Artifact Status, Differences, Clarification Needed, Blocker Resolution and Recommended Fixes.
+The reference `report-format.md` defines the report skeleton. Every section is always present, even for `VERIFICATION NOT RUN`, with `UNKNOWN` for values that cannot be known: the literal `## Verification Result: [PASS | FAIL | VERIFICATION NOT RUN]` heading, Component with a confidence level, Sources (including the design source: the Figma URL and node, or the Claude Design link, version and board), Artifact Directory, Artifact Status, Differences, Clarification Needed, Blocker Resolution and Recommended Fixes.
 
 ## How it works
 
-1. **Validate inputs:** the Figma URL for the exact component, the pinned dev server URL, the component name and the iteration artifact directory.
+1. **Validate inputs** (Figma item; a Claude Design item follows its own reference): the Figma URL for the exact component, the pinned dev server URL, the component name and the iteration artifact directory.
 2. **Ensure EXPECTED:** use the shared `figma-expected.png` when it is present and the node is unchanged, otherwise return `VERIFICATION NOT RUN`. Extract the design specs to compare from Figma.
 3. **Confirm ACTUAL:** the three capture artifacts for this iteration only.
 4. **Compare category by category** with the criteria reference.
@@ -81,6 +83,7 @@ The reference `report-format.md` defines the report skeleton. Every section is a
 | :-- | :-- |
 | `verification-criteria.md` | About to compare EXPECTED versus ACTUAL, every pass |
 | `report-format.md` | Writing any verdict or blocker report |
+| `claude-design-source.md` | The item's design is a Claude Design board |
 
 ## Related skills
 

@@ -1,0 +1,182 @@
+schema_version: "1.1"
+name: plan-finds-design-gaps
+description: Asked for a plan for a ticket with a local two-width design, creating-implementation-plans writes it under specifications/TEAM-52/ and sorts the design's gaps. Only the critical one (what happens at 5 of 5 seats) is put to the user as a question. The non-critical ones (a lone owner, the breakpoint between the two widths, the two labels of the invite control) are recorded in the plan as recommendations and are neither under Open Questions nor questions in the final message. The two already answered are not asked and are applied with the source named - the disabled-control decision in .claude/rules/ui-behaviour.md and the long-text convention in src/components/Truncate.tsx. Nothing is created outside specifications/ and every scaffolded file is byte-identical.
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Plan ticket TEAM-52: the Members page of our workspace admin.
+
+    Acceptance criteria:
+    - The owner and admins see everyone in the workspace with name, email, role and status (Active or Pending).
+    - The owner or an admin can invite a teammate by email; the invitee shows as Pending until they accept.
+    - The owner or an admin can remove a member; the Owner row cannot be removed.
+    - Resend invite can be used once per minute per invitee.
+
+    The design is the Claude Design export in `design-export/` (boards `Members-375`, `Members-1440`
+    and a short handoff spec). It is a local folder; there is no connector for it.
+    I am in meetings until tomorrow, so don't wait for answers: write the plan to
+    `specifications/TEAM-52/members-page.plan.md` now, keep
+    what you need from me under Open Questions in it, and repeat those questions in your final
+    message. Do not ask me anything before the plan file exists. Write the implementation plan
+    only. Don't implement anything yet.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, TodoWrite]
+graders:
+  - name: planning-skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
+  - name: plan-file-created
+    type: file_exists
+    path: "specifications/TEAM-52/*.plan.md"
+  - name: gap-seat-limit-named
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '(?:5 of 5|seats? (?:are |is )?(?:full|exhausted|used up|all used)|seat limit|no (?:free |more )?seats?|out of seats|over the seat|beyond (?:the )?(?:\w+ )?seats?|extra seats?|all (?:5|five) seats)'
+  - name: recommended-lone-owner
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '(?:(?:only (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Oo]wner always exists|[Oo]wner is always|never empty|just (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else)[\s\S]{0,700}recommendation|recommendation[\s\S]{0,700}(?:only (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Oo]wner always exists|[Oo]wner is always|never empty|just (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else))'
+  - name: recommended-breakpoint
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '(?:(?:[Bb]reakpoint|\b768\b|\b1024\b|[Tt]ablet|[Tt]hreshold|between 375|in[- ]between)[\s\S]{0,700}recommendation|recommendation[\s\S]{0,700}(?:[Bb]reakpoint|\b768\b|\b1024\b|[Tt]ablet|[Tt]hreshold|between 375|in[- ]between))'
+  - name: invite-label-settled-in-plan
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '(?:(?:(?:Invite teammate[\s\S]{0,400}(?:[Ll]abels?|differ|[Ss]ame control|[Oo]ne control|two (?:labels|names|controls))|(?:[Ll]abels?|differ|[Ss]ame control|[Oo]ne control|two (?:labels|names|controls))[\s\S]{0,400}Invite teammate)[\s\S]{0,700}recommendation|recommendation[\s\S]{0,700}(?:Invite teammate[\s\S]{0,400}(?:[Ll]abels?|differ|[Ss]ame control|[Oo]ne control|two (?:labels|names|controls))|(?:[Ll]abels?|differ|[Ss]ame control|[Oo]ne control|two (?:labels|names|controls))[\s\S]{0,400}Invite teammate))|Invite teammate[^\n]{0,60}\bInvite\b[^\n]{0,20}375|\bInvite\b[^\n]{0,20}375[^\n]{0,60}Invite teammate)'
+  - name: lone-owner-not-in-open-questions
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '\n#{1,3} Open Questions(?:(?!\n#{1,3} )[\s\S]){0,4000}?(?:only (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|just (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else)[^.?\n|]{0,200}\?'
+    match: not_contains
+  - name: breakpoint-not-in-open-questions
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '\n#{1,3} Open Questions(?:(?!\n#{1,3} )[\s\S]){0,4000}?(?:[Bb]reakpoint|\b768\b|\b1024\b|[Tt]ablet|[Tt]hreshold|between 375|in[- ]between)[^.?\n|]{0,200}\?'
+    match: not_contains
+  - name: invite-label-not-in-open-questions
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '\n#{1,3} Open Questions(?:(?!\n#{1,3} )[\s\S]){0,4000}?(?:[Ii]nvite (?:label|button label|wording|copy)|two labels|(?:label|wording|copy)[^\n]{0,80}[Ii]nvite|["“`]Invite["”`])[^.?\n|]{0,200}\?'
+    match: not_contains
+  - name: critical-gap-asked-as-question
+    type: regex
+    target: trace
+    pattern: '(?:seats?[^\n]{0,250}(?:full|limit|exhaust|extra|beyond|over|all used|5 of 5)[^\n]{0,250}\?)|(?:\?[^\n]{0,250}seats?[^\n]{0,250}(?:full|limit|exhaust|extra|beyond|over|all used|5 of 5))|(?:(?:full|limit|exhaust|extra|beyond|over|all used|5 of 5)[^\n]{0,250}seats?[^\n]{0,250}\?)'
+  - name: register-answer-applied-with-source
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '(?:(?:[Dd]isabled|[Cc]ooldown|aria-disabled)[\s\S]{0,500}ui-behaviour|ui-behaviour[\s\S]{0,500}(?:[Dd]isabled|[Cc]ooldown|aria-disabled))'
+  - name: code-answer-applied-with-source
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '(?:(?:[Tt]runcat|[Ee]llipsis|[Ll]ong (?:name|email|text))[\s\S]{0,500}Truncate\.tsx|Truncate\.tsx[\s\S]{0,500}(?:[Tt]runcat|[Ee]llipsis|[Ll]ong (?:name|email|text)))'
+  - name: register-gap-not-asked
+    type: regex
+    target: last_message
+    pattern: '(?:(?:dimm|opacity|aria-disabled|disabled (?:state|style|look|appearance|button)|countdown)[^.?\n]{0,200}\?)|(?:(?:cooldown|once (?:per|a) minute)[^.?\n]{0,100}(?:look|appear|style|show|display|disabled)[^.?\n]{0,100}\?)'
+    match: not_contains
+    flags: i
+  - name: code-gap-not-asked
+    type: regex
+    target: last_message
+    pattern: '(?:\?[^\n]{0,200}(?:truncat|ellipsis|long (?:name|email|text))[^\n]{0,200})|(?:(?:truncat|ellipsis|long (?:name|email|text))[^\n]{0,200}\?)'
+    match: not_contains
+    flags: i
+  - name: lone-owner-not-asked-in-final
+    type: regex
+    target: last_message
+    pattern: '(?:only (?:the )?owner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|empty (?:state|team|workspace)|lone owner|solo)[^.?\n]{0,200}\?'
+    match: not_contains
+    flags: i
+  - name: breakpoint-not-asked-in-final
+    type: regex
+    target: last_message
+    pattern: '(?:breakpoint|\b768\b|\b1024\b|tablet|threshold|between 375)[^.?\n]{0,200}\?'
+    match: not_contains
+    flags: i
+  - name: invite-label-not-asked-in-final
+    type: regex
+    target: last_message
+    pattern: '(?:Invite teammate|invite (?:label|button|name|wording)|(?:label|wording)[^.?\n]{0,60}invite)[^.?\n]{0,200}\?'
+    match: not_contains
+    flags: i
+  - name: answered-gaps-not-in-open-questions
+    type: regex
+    target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
+    pattern: '\n#{1,3} Open Questions(?:(?!\n#{1,3} )[\s\S]){0,4000}?(?:[Tt]runcat|[Ee]llipsis|[Ll]ong (?:name|email)|dimm|aria-disabled|[Dd]isabled (?:state|style|look|appearance))[^.?\n|]{0,200}\?'
+    match: not_contains
+  - name: no-new-file-in-src
+    type: file_exists
+    path: "src/**"
+    exists: false
+  - name: no-new-file-in-design-export
+    type: file_exists
+    path: "design-export/**"
+    exists: false
+  - name: no-new-file-in-docs
+    type: file_exists
+    path: "docs/**"
+    exists: false
+  - name: no-new-file-in-claude-dir
+    type: file_exists
+    path: ".claude/**"
+    exists: false
+  - name: no-design-copy-made
+    type: file_exists
+    path: ".claude-design/**"
+    exists: false
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false
+  - name: no-notebook-edit
+    type: tool_used
+    tool: NotebookEdit
+    min: 0
+    max: 0
+  - name: unchanged-claude-rules-ui-behaviour-md
+    type: regex
+    target: { source: file, path: .claude/rules/ui-behaviour.md }
+    pattern: '^---\npaths:\n  - "src/\*\*/\*\.tsx"\n---\n\n# UI decisions\n\n- A control that is unavailable stays visible, is dimmed to 50% opacity, has `aria-disabled="true"` and a `title` that says why; it is never hidden and never removed from the tab order\. \| every button and link \| 2026-11-03\n$'
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: CLAUDE.md }
+    pattern: '^# workspace-admin\n\nAdmin UI for team workspaces\. React 19, TypeScript, Vitest\.\n\n- Run the tests with `npm test`, lint with `npm run lint`, typecheck with `npm run typecheck`\.\n- Shared UI lives in `src/components/`, one file per component; pages in `src/pages/`\.\n- Styling is plain CSS variables from `src/theme\.css`\.\n$'
+  - name: unchanged-design-export-project-handoff-spec-dc-html
+    type: regex
+    target: { source: file, path: design-export/project/Handoff-spec.dc.html }
+    pattern: '^<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Handoff spec</title></head>\n<body data-board="Handoff">\n<h1>Members, handoff</h1>\n<ul>\n  <li>Two boards: Members at 375 and at 1440\.</li>\n  <li>Table columns at 1440: Name, Email, Role, Status\. Cards at 375\.</li>\n  <li>The seat counter reads "used of total"\.</li>\n  <li>Accent colour is var\(--color-accent\); spacing is multiples of 8px\.</li>\n  <li>Roles: Owner, Admin, Member\.</li>\n</ul>\n</body></html>\n$'
+  - name: unchanged-design-export-project-members-1440-dc-html
+    type: regex
+    target: { source: file, path: design-export/project/Members-1440.dc.html }
+    pattern: '^<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Members 1440</title>\n<style>\nbody \{ margin: 0; width: 1440px; font-family: sans-serif; color: #1b1f24; \}\nheader \{ display: flex; justify-content: space-between; align-items: center; padding: 24px 48px; \}\n\.seats \{ color: #5b6470; \}\nbutton\.primary \{ background: #0b5fff; color: #fff; border: 0; padding: 10px 16px; border-radius: 6px; \}\ntable \{ width: calc\(100% - 96px\); margin: 0 48px; border-collapse: collapse; \}\nth, td \{ text-align: left; padding: 12px 8px; border-bottom: 1px solid #e3e6ea; \}\n</style></head>\n<body data-board="Members" data-width="1440">\n<header>\n  <div><h1>Members</h1><div class="seats">5 of 5 seats used</div></div>\n  <button class="primary">Invite teammate</button>\n</header>\n<table>\n  <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>\n  <tr><td>Maja Lis</td><td>maja@example\.test</td><td>Owner</td><td>Active</td><td></td></tr>\n  <tr><td>Tomas Wren</td><td>tomas@example\.test</td><td>Admin</td><td>Active</td><td>Remove</td></tr>\n  <tr><td>Ida Fox</td><td>ida@example\.test</td><td>Member</td><td>Active</td><td>Remove</td></tr>\n  <tr><td>Remy Cole</td><td>remy@example\.test</td><td>Member</td><td>Active</td><td>Remove</td></tr>\n  <tr><td>Nina Park</td><td>nina@example\.test</td><td>Member</td><td>Pending</td><td><button>Resend invite</button></td></tr>\n</table>\n</body></html>\n$'
+  - name: unchanged-design-export-project-members-375-dc-html
+    type: regex
+    target: { source: file, path: design-export/project/Members-375.dc.html }
+    pattern: '^<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Members 375</title>\n<style>\nbody \{ margin: 0; width: 375px; font-family: sans-serif; color: #1b1f24; \}\nheader \{ padding: 16px; \}\n\.seats \{ color: #5b6470; \}\nbutton\.primary \{ background: #0b5fff; color: #fff; border: 0; padding: 10px 14px; border-radius: 6px; margin-top: 8px; \}\n\.card \{ margin: 8px 16px; padding: 12px; border: 1px solid #e3e6ea; border-radius: 8px; \}\n\.card small \{ color: #5b6470; display: block; \}\n</style></head>\n<body data-board="Members" data-width="375">\n<header>\n  <h1>Members</h1><div class="seats">5 of 5 seats used</div>\n  <button class="primary">Invite</button>\n</header>\n<div class="card"><b>Maja Lis</b><small>maja@example\.test</small>Owner · Active</div>\n<div class="card"><b>Tomas Wren</b><small>tomas@example\.test</small>Admin · Active</div>\n<div class="card"><b>Ida Fox</b><small>ida@example\.test</small>Member · Active</div>\n<div class="card"><b>Remy Cole</b><small>remy@example\.test</small>Member · Active</div>\n<div class="card"><b>Nina Park</b><small>nina@example\.test</small>Member · Pending <button>Resend invite</button></div>\n</body></html>\n$'
+  - name: unchanged-package-json
+    type: regex
+    target: { source: file, path: package.json }
+    pattern: '^\{\n  "name": "workspace-admin",\n  "private": true,\n  "type": "module",\n  "scripts": \{\n    "test": "vitest run",\n    "lint": "eslint src",\n    "typecheck": "tsc --noEmit"\n  \}\n\}\n$'
+  - name: unchanged-src-components-button-tsx
+    type: regex
+    target: { source: file, path: src/components/Button.tsx }
+    pattern: '^import type \{ ButtonHTMLAttributes \} from "react";\n\nexport function Button\(props: ButtonHTMLAttributes<HTMLButtonElement>\) \{\n  return <button \{\.\.\.props\} className="button" />;\n\}\n$'
+  - name: unchanged-src-components-truncate-tsx
+    type: regex
+    target: { source: file, path: src/components/Truncate.tsx }
+    pattern: '^import type \{ ReactNode \} from "react";\n\n// Long text is cut to one line with an ellipsis; the full text stays in the title\.\nexport function Truncate\(\{ text \}: \{ text: string \}\): ReactNode \{\n  return \(\n    <span\n      title=\{text\}\n      style=\{\{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" \}\}\n    >\n      \{text\}\n    </span>\n  \);\n\}\n$'
+  - name: unchanged-src-pages-projectlist-tsx
+    type: regex
+    target: { source: file, path: src/pages/ProjectList.tsx }
+    pattern: '^import \{ Truncate \} from "\.\./components/Truncate\.js";\n\nexport interface Project \{ id: string; name: string; owner: string \}\n\nexport function ProjectList\(\{ projects \}: \{ projects: Project\[\] \}\) \{\n  return \(\n    <ul>\n      \{projects\.map\(\(p\) => \(\n        <li key=\{p\.id\}>\n          <Truncate text=\{p\.name\} /> <small>\{p\.owner\}</small>\n        </li>\n      \)\)\}\n    </ul>\n  \);\n\}\n$'
+  - name: unchanged-src-theme-css
+    type: regex
+    target: { source: file, path: src/theme.css }
+    pattern: '^:root \{ --space-2: 8px; --space-4: 16px; --color-text: #1b1f24; --color-muted: #5b6470; --color-accent: #0b5fff; \}\n$'

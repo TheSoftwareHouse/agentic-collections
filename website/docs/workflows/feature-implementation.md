@@ -13,12 +13,12 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "d82799a02af37b646519eeebad8c106c9417ea21af04eefc9ac2caaef1f5cfd4"
+sources_hash: "bc417b1833785020ad276828476d034aa5e1038141d3c85e8ef519c495b99006"
 ---
 
 # Feature implementation
 
-**Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:orchestrating-feature-implementation`, or describe the work ("add X to Y", "implement this", "do this ticket") and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) loads on its own.
+**Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:orchestrating-feature-implementation`, or describe the work ("add X to Y", "implement this", "do this ticket", "build these screens from the design") and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) loads on its own.
 
 The main conversation is the orchestrator: it owns the plan, the todo list, the delegation and the gates. Implementation runs in subagents, so their file reads, tool output and MCP traffic stay out of the main context. The plan file is the contract — every delegate works from it, because subagents never see the conversation.
 
@@ -34,11 +34,11 @@ request ─▶ plan + verification document        (creating-implementation-plan
         ─▶ tasks, in plan order; parallel groups in one message
              software-engineer │ ui-engineer          (one subagent per task)
         ─▶ orchestrator gates each report, ticks the plan, runs each phase's Verification line once
-        ─▶ UI verification gate, per Figma-backed UI item  (see UI verification)
+        ─▶ UI verification gate, per design-backed UI item  (see UI verification)
         ─▶ final verification phase, in parallel
              code-reviewer      │ feature-verifier
         ─▶ findings → scoped fixes → scoped re-checks
-        ─▶ close: report to the user
+        ─▶ close: report to the user, with "Decisions taken without you"
 ```
 
 ## Who does what
@@ -69,6 +69,7 @@ The plan is saved at `specifications/<task-id>/<task-name>.plan.md`, where `<tas
 - **Technical Context**, whenever any task will be delegated or the plan will outlive the session — which covers every plan whose tasks this workflow delegates. It holds stack and versions, conventions and the verbatim verification commands, found by [`discovering-technical-context`](/docs/plugins/tsh-product-engineering/skills/discovering-technical-context) (plan context, then project instructions, then codebase patterns, then external documentation) and persisted so implementers never rediscover them. When the work changes the database schema, which a feature can need without saying so, the planner loads the database engine's skills that cover it (design for new tables or columns, migration for a change to a table that holds data) and names them in the Technical Context for the tasks that change the schema, if they are installed.
 - **Phases and tasks**, always — though a small change may be a single phase, or tasks only. Each task names every file it touches in a `**Files:**` field, labelled `create`, `modify` or `reuse`, and has a Definition of Done with at least one objectively verifiable check, scoped to the task's own files. Tasks and Definition of Done items are `- [ ]` checkboxes.
 - **Parallel groups**, when two or more tasks are genuinely independent, marked explicitly — only tasks that do not consume each other's output and whose `**Files:**` lists are disjoint.
+- **A Design Reference** for each UI task: its source (Figma, Claude Design or no design), link, version, screen table and the answered design gaps. The plan reads the design and answers each gap in order: the project's UI decision register (`.claude/rules/ui-behaviour.md`, details in `docs/ui-decisions/`), then how the application already does it, and only a critical gap (business rule, data, money, permissions, legal copy, irreversible action, a contradiction of the ticket) goes to the user. A UI task with no design link asks once: Figma, Claude Design, or no design, which the regular implementer builds.
 - **A final verification phase** for every non-trivial plan: a code-review task and a functional-verification task, run in parallel.
 
 No implementation code goes into the plan — type definitions, signatures and API shapes may pin a contract. There are no approval tables or status fields: the user approves by reading the plan and saying so.
@@ -79,14 +80,14 @@ At planning time the skill also drafts the **verification document**, `specifica
 
 For a plan created or changed in this session, the orchestrator asks the user to read it, through the AskUserQuestion tool ("Execute the plan" / "Wait — I want changes"), never as a prose question at the end of a turn. The user's word is the gate.
 
-The orchestrator then creates one todo per plan task, final verification tasks included. If any task is UI work, or the verification document names a browser or API scenario, it collects the **pinned inputs** up front: the exact full dev server URL, confirmed by the user — never inferred from config, processes or port scans — and every design URL. A Figma-backed UI task without a design URL gets one from the user, recorded in the plan, before the first delegation.
+The orchestrator then creates one todo per plan task, final verification tasks included. If any task is UI work, or the verification document names a browser or API scenario, it collects the **pinned inputs** up front: the exact full dev server URL, confirmed by the user — never inferred from config, processes or port scans — and each task's design source: a Figma URL, or the Claude Design export path, version and screen table. A clone without the Claude Design copy downloads it; a version other than the plan's is told to the user, recorded in the plan and forwarded. A design-backed UI task without one gets it from the user, recorded in the plan, before the first delegation. "No design" never waits.
 
 ### 3. Delegate the tasks
 
 The orchestrator walks the plan in order. A parallel group's subagents are launched in a single message; everything else runs one task at a time. Each delegation is self-contained: the plan path, the task IDs, the instruction to read the plan's Technical Context first, the skills the Technical Context names for that task (the database engine's skills for a schema change, for example), the expected report shape, and the pinned inputs.
 
 - [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) loads the skills the Technical Context or its delegation names for its tasks — and, for a schema change neither names skills for, the database engine's skills that are installed — implements the task as written, runs its Definition of Done commands verbatim — never widened to directory- or project-wide suites — and ticks the plan's checkboxes for its own scope only. A fix for a reported failure follows [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code). It never discards pre-existing uncommitted changes and never runs `git bisect`; it reports the last good and first bad commit for the main conversation instead.
-- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP before writing markup, implements it, and runs the Definition of Done commands. When the delegation says the UI verification gate runs after the task, it leaves all rendered-result checking to the gate.
+- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP, or reads the Claude Design export, before writing markup, implements it, reports its "Decisions taken", and runs the Definition of Done commands. When the delegation says the UI verification gate runs after the task, it leaves all rendered-result checking to the gate.
 
 Both stop and report a missing input instead of guessing it. `software-engineer` also stops and reports, instead of improvising, when a task's Stop Rule fires or an expected seam is not there.
 
@@ -100,7 +101,7 @@ A material deviation from the plan stops the flow: the orchestrator updates the 
 
 ### 5. Close each UI item through the gate
 
-Every Figma-backed UI task goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. The details are on the [UI verification](./ui-verification) page.
+Every design-backed UI task goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. The details are on the [UI verification](./ui-verification) page.
 
 ### 6. Run the final verification phase
 
@@ -113,9 +114,9 @@ A legacy plan without a final verification phase gets a single full-scope `code-
 
 ### 7. Route the findings, then close
 
-Each actionable finding goes back to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — as a scoped follow-up task, with only the checks scoped to that fix re-run. There is never a second full review or verification pass. A fix that changes rendered UI on a Figma-backed screen reopens that item's UI gate; a finding that invalidates part of the plan is a material deviation.
+Each actionable finding goes back to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — as a scoped follow-up task, with only the checks scoped to that fix re-run. There is never a second full review or verification pass. A fix that changes rendered UI on a design-backed screen reopens that item's UI gate; a finding that invalidates part of the plan is a material deviation.
 
-The orchestrator closes with a report to the user: what shipped, the UI Verification Summary, verification results, the review outcome, and anything recorded in the plan as a deviation or follow-up.
+The orchestrator closes with a report to the user: what shipped, the UI Verification Summary, verification results, the review outcome, anything recorded in the plan as a deviation or follow-up, and **Decisions taken without you**: each non-critical design gap an implementer settled on a platform-convention recommendation. The user keeps or changes each one, and a decision that holds beyond one module can enter the UI decision register.
 
 ## The verification pyramid
 

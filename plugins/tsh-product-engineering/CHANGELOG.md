@@ -12,6 +12,50 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.14.0] - 2026-12-17
+
+### Added
+
+- **Give a Claude Design board instead of a Figma link.** The plan records the board's
+  local export; the board is rendered locally and measured against the running app with
+  the same script at the same width, so the reviewer reads measured differences. Both
+  sources share the UI verification gate. Deterministic scripts check the capture
+  evidence and the reviewer's report for Figma and Claude Design alike, and the gate
+  runs them.
+- **The plan reads the design and lists its gaps.** Each gap is answered in order: the
+  project's UI decision register, then how the application already does it, and only a
+  critical one (business rule, data, money, permissions, legal copy, irreversible
+  action, a contradiction of the ticket) is asked. Every other gap gets a
+  recommendation that is built and reported.
+- **"Decisions taken without you" at the end of a task.** It lists each recommendation
+  the implementers applied; you keep or change each one.
+- **A UI decision register.** `.claude/rules/ui-behaviour.md` is the index; the details
+  live in `docs/ui-decisions/`. Planning and `ui-engineer` read it before deciding.
+- **A UI task with no design link asks once**: Figma, Claude Design, or no design. With
+  no design the regular implementer builds it and the gate does not run.
+- The downloaded Claude Design copy sits in `.claude-design/`, is never committed (a
+  `.gitignore` of `*` inside the folder keeps it out of every clone), and is removed
+  when the task closes. A local export folder is imported as such a copy, and the
+  original is never changed or deleted.
+- The measured board-versus-app diff now also covers cards and other containers that
+  paint a background, border or shadow, or space their children with a gap. Images and
+  icons are still judged on the screenshots.
+
+### Fixed
+
+- A request to build several screens from a Figma link or a Claude Design export now
+  loads `orchestrating-feature-implementation` before the design files are read. A single
+  component built from a design does not load it.
+- The reference-only Figma prefetch no longer contradicts the capture worker's "no URL
+  is a blocker" rule: a run that only exports the design reference needs no app URL.
+- The documented command for `computed-styles.json` now writes JSON (an object or an
+  array). It used to write a JSON-encoded string: the measurements were there, but the
+  evidence check rejected them.
+- A standalone `/reviewing-ui` pass now checks Figma evidence with `check-evidence.mjs`
+  too, as the gate does.
+- The `.env` sign-in during UI capture no longer prints the typed values or leaves them
+  in playwright-cli's snapshot files.
+
 ## [0.13.0] - 2026-12-17
 
 ### Fixed

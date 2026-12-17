@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: design-screens-figma-orchestrated
+description: Building several screens of a web app from a Figma link must route to orchestrating-feature-implementation, which gets a plan in place first — not to creating-implementation-plans on its own, and not to reviewing-ui, which checks a page that already exists against its design. implementing-frontend may load alongside it; it must not displace it. The Figma variant of design-screens-orchestrated; the routing session starts no Figma MCP server, so a run that fetches the design first calls no Skill and fails orchestration-fired.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    Implement the Sign in, Listings (including the mobile filter sheet and the menu) and Booking screens in this Next.js app from the Figma file: https://www.figma.com/design/<file>/App?node-id=1-2
+    The frames are named <Screen>-<width>. The data layer and auth already exist, so build the UI on top of them.
+    Match the design at the widths it shows and work out the others yourself. Anything the design leaves undefined goes into QUESTIONS.md.
+    Run the dev server on port 3100. Build and lint must pass.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: orchestration-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-feature-implementation"'
+    arm: with-only
+  - name: plan-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
+    min: 0
+    max: 0
+  - name: reviewing-ui-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-ui"'
+    min: 0
+    max: 0
