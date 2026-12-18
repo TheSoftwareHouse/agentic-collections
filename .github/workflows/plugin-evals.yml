@@ -5,19 +5,33 @@ on:
     paths:
       - plugins/**
       - evals/**
+      - scripts/routing-eval-budget.py
+      - scripts/run-routing-evals.py
+      - scripts/check-eval-cases.py
       - .github/workflows/plugin-evals.yml
+  # Pull requests run only the cases they can affect, so the whole suite runs weekly on main:
+  # it catches what no pull request touched, such as two merges that each passed alone.
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  # The event name keeps a manual run on main from cancelling the weekly one, and back.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   routing:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The suite's 11-minute timeout, the second pass's 3 plus 30 seconds to kill it,
+    # setup and the artifact upload.
+    timeout-minutes: 18
+    env:
+      # Pinned, so a model rollout does not look like a skill regression.
+      EVAL_MODEL: claude-sonnet-5-5
     steps:
       - name: Check for ANTHROPIC_API_KEY
         id: key
@@ -33,9 +47,38 @@ jobs:
 
       - uses: actions/checkout@v4
         if: steps.key.outputs.has_key == 'true'
+        with:
+          # The pull request's merge commit and its first parent, the base branch.
+          fetch-depth: 2
+
+      # The account has a monthly budget, so a pull request runs only the cases it can
+      # affect: a case changes only when it changed or a plugin it loads changed what
+      # routing sees. A change to this workflow or the eval scripts, the weekly run and a
+      # manual run take every case.
+      - name: Choose the routing cases this change can affect
+        id: select
+        if: steps.key.outputs.has_key == 'true'
+        run: |
+          mkdir -p evals/results
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then scope="--base HEAD^1"; else scope="--all"; fi
+          python3 scripts/run-routing-evals.py --select $scope --into evals-ci > evals/results/selected-cases.txt
+          count=$(wc -l < evals/results/selected-cases.txt | tr -d ' ')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" -eq 0 ]; then
+            echo "::notice::Routing evals skipped: this change touches nothing a routing case reads."
+          fi
+
+      # An account without credit, or at its spend limit, is not a plugin regression: the
+      # job skips the suite and passes with a warning instead of failing.
+      - name: Check the API account has budget
+        id: budget
+        if: steps.select.outputs.count != '' && steps.select.outputs.count != '0'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 scripts/routing-eval-budget.py preflight --model "$EVAL_MODEL"
 
       - name: Install Claude Code
-        if: steps.key.outputs.has_key == 'true'
+        if: steps.budget.outputs.has_budget == 'true'
         run: |
           # Pinned like the model: a CLI rollout must not look like a plugin regression.
           # Raise it deliberately after re-running the suites locally on the new version.
@@ -43,17 +86,51 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Run routing evals
-        if: steps.key.outputs.has_key == 'true'
+        if: steps.budget.outputs.has_budget == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        # --max-cost-usd is a safety net, not a budget: at ~USD 0.12 per case it must stay
-        # above the number of non-quarantined routing cases, or the suite aborts mid-run on
-        # every PR. Raise it as cases are added; 10 covers ~80 cases.
-        run: >
-          claude plugin eval . --eval-dir evals --tag routing
-          --trust-plugin --no-publish --ablation none
-          --model claude-sonnet-5-5 --threshold 1 --max-cost-usd 10
-          --json evals/results/routing.json --report evals/results/routing.html
+        # --max-cost-usd is a safety net against a runaway run, not the budget: a case costs
+        # about USD 0.025 (the 124-case suite USD 3.07 on 2026-12-12), so 8 is about 2.5
+        # times the whole suite. Raise it only if the whole suite nears it.
+        # `timeout` stops the suite before the job's own limit, because Claude Code retries
+        # the usage tier's spend-cap 429 for about three minutes per case; a stopped suite
+        # still writes its JSON. The verdict passes the job when the budget ran out mid-run
+        # and nothing else failed; every other non-zero exit stays red. It also reads the
+        # output, which reports failures the JSON leaves out.
+        # Each case runs once, so a case that nearly always routes right still misses now
+        # and then. When up to five cases missed their routing and nothing else went wrong,
+        # they run once more: a case that fails again, or that the second run does not
+        # settle, stays red; one that passes is named in a warning. About USD 0.03 a case.
+        # The weekly run fails on that case too: nothing else counts those warnings.
+        run: |
+          mkdir -p evals/results
+          code=0
+          timeout --kill-after=1m 11m claude plugin eval . --eval-dir evals-ci --tag routing \
+            --trust-plugin --no-publish --ablation none \
+            --model "$EVAL_MODEL" --threshold 1 --max-cost-usd 8 \
+            --json evals/results/routing.json --report evals/results/routing.html \
+            --output-dir evals/results/run \
+            > evals/results/routing.log 2>&1 || code=$?
+          cat evals/results/routing.log
+          python3 scripts/routing-eval-budget.py retry --json evals/results/routing.json \
+            --log evals/results/routing.log --exit-code "$code" \
+            --from evals-ci --into evals-retry --list evals/results/retried-cases.txt
+          retry_args=()
+          if [ -s evals/results/retried-cases.txt ]; then
+            retry_code=0
+            timeout --kill-after=30s 3m claude plugin eval . --eval-dir evals-retry --tag routing \
+              --trust-plugin --no-publish --ablation none \
+              --model "$EVAL_MODEL" --threshold 1 --max-cost-usd 1 \
+              --json evals/results/retry.json --report evals/results/retry.html \
+              --output-dir evals/results/retry-run \
+              > evals/results/retry.log 2>&1 || retry_code=$?
+            cat evals/results/retry.log
+            retry_args=(--retry-json evals/results/retry.json --retry-log evals/results/retry.log
+                        --retry-exit-code "$retry_code")
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then retry_args+=(--strict); fi
+          fi
+          python3 scripts/routing-eval-budget.py verdict --json evals/results/routing.json \
+            --log evals/results/routing.log --exit-code "$code" "${retry_args[@]}"
 
       - name: Upload eval results
         if: always() && steps.key.outputs.has_key == 'true'

@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.13.0] - 2026-12-16
+## [0.14.0] - 2026-12-18
 
 ### Added
 
@@ -55,6 +55,26 @@ alone reaches nobody.
   from 8 of 12 (2.1.323) to 12 of 12; both "after" figures on 2.1.348.
   A one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
   orchestrator out, 6 of 6; an unconditional "load it first" took it to 2 of 6.
+
+## [0.13.0] - 2026-12-17
+
+### Fixed
+
+- **`ui-reviewer` now preloads `verifying-ui`, its judging standard.** From 0.8.1 the
+  skill carried `disable-model-invocation: true`, and Claude Code never preloads such a
+  skill into an agent. The reviewer judged with only what its own prompt repeats, and
+  its reports usually lacked the per-artifact status and artifact directory that `reviewing-ui`
+  requires; it counts such a report as invalid, reruns the review once, and then stops
+  the pass as `VERIFICATION NOT RUN`. With the flag gone the reviewer starts with the
+  standard, reads its tolerance table and report skeleton, and writes those sections.
+  Its verdicts on the same evidence did not change in testing: its prompt already holds
+  the rules that decide them.
+
+### Changed
+
+- **A question about the rules a UI verdict follows now loads `verifying-ui`:** the
+  tolerances, the PASS gate, the report format. The skill stays out of the `/` menu,
+  and a request to check a page against its design still routes to `reviewing-ui`.
 
 ## [0.12.4] - 2026-12-10
 

@@ -6,7 +6,7 @@ description: Spec-driven feature implementation with committed plan files, deleg
 sources:
   - plugins/tsh-product-engineering/.claude-plugin/plugin.json
   - plugins/tsh-product-engineering/README.md
-sources_hash: "a0825f7add06ed32e0218a7900a59da502e13bec97107922ec5296ba933b28c9"
+sources_hash: "8e2e4191eaa2a3e12bd8f051fab5c5cb386b1e8d0f63311c5acf1e910ece0443"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -25,9 +25,9 @@ Once installed, skills are invoked as `/tsh-product-engineering:<skill>` and age
 
 <PluginComponents plugin="tsh-product-engineering" />
 
-Every skill except `verifying-ui` is model-invocable, and the descriptions are written to route on the work you describe, such as "implement this ticket", "plan this feature", "is this ready to merge" or "does this page match the design". Each skill also names the sibling that owns the adjacent job, so they do not compete for the same request.
+Every skill is model-invocable, and the descriptions are written to route on the work you describe, such as "implement this ticket", "plan this feature", "is this ready to merge" or "does this page match the design". Each skill also names the sibling that owns the adjacent job, so they do not compete for the same request.
 
-`verifying-ui` and `capturing-ui-evidence` stay out of the `/` menu (`user-invocable: false`). They are contracts that the UI agents preload, not commands worth typing. `verifying-ui` is also `disable-model-invocation: true`, so "does this page match the design?" routes to [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui), the pass that applies the standard, and never to the standard itself.
+`verifying-ui` and `capturing-ui-evidence` stay out of the `/` menu (`user-invocable: false`). They are contracts that the UI agents preload, not commands worth typing. Both stay model-invocable, because Claude Code preloads only skills Claude can invoke. The description of `verifying-ui` sends "does this page match the design?" to [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui), the pass that applies the standard, not to the standard itself.
 
 ## How the pieces fit
 

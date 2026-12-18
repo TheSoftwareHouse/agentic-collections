@@ -8,7 +8,7 @@ honest. All three run from the repository root.
 | Check | Command | Cost | Runs in CI |
 | :-- | :-- | :-- | :-- |
 | Description lint | `python3 scripts/lint-descriptions.py` | free, under a second | every pull request |
-| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.02 to 0.04 per case, billed to your account | pull requests touching `plugins/` or `evals/` |
+| Routing evals | the `claude plugin eval` command [below](#run-the-suite) | about USD 0.02 to 0.04 per case, billed to your account | pull requests touching `plugins/` or `evals/`: only the cases the change can affect |
 | Case check | `python3 scripts/check-eval-cases.py` | free, under a second | every pull request |
 | Routing evals, locally | `python3 scripts/run-routing-evals.py --run` | the whole suite, about USD 2 to 3 (USD 2.10 for 89 cases in CI on 2026-12-09) | no; a hook requires it before `gh pr create` when the branch changes routing |
 
@@ -137,7 +137,8 @@ any skill or agent, or adds, changes or removes a case. Uncommitted files count.
 branch that changes only skill bodies, references, READMEs, changelogs or the website
 needs none.
 
-`--run` runs every non-quarantined routing case once, as CI does. A fix to a
+`--run` runs every non-quarantined routing case once; CI runs only the cases a pull
+request can affect ([In CI](#in-ci)). A fix to a
 description or a case changes what every case may route to, so the next `--run`
 runs the whole suite again. Only when nothing routing-relevant changed — a case that
 failed once and should simply be tried again — does `--run` re-run just the cases that
@@ -242,12 +243,88 @@ python3 -m unittest discover -s scripts/tests
 | Workflow | Trigger | Does |
 | :-- | :-- | :-- |
 | `.github/workflows/quality.yml` | every pull request, and pushes to `main` | runs the script unit tests, the lint and the case check with `--github`, `claude plugin validate` on the catalog and each plugin, and the project-context contract tests and init smoke test (`.claude/rules/project-context-contract.md`) |
-| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**` or the workflow itself | runs the suite command above; uploads `evals/results/` as the `routing-eval-results` artifact |
+| `.github/workflows/plugin-evals.yml` | pull requests touching `plugins/**`, `evals/**`, the eval scripts or the workflow itself; weekly on `main` (Monday 06:00 UTC); by hand from the Actions tab | chooses the cases the change can affect, checks the API account has budget, runs the suite command above on those cases under an 11-minute `timeout` with `--max-cost-usd 8`, runs the cases that failed once more ([A second run](#a-second-run-for-a-failed-case)), and decides the result with `scripts/routing-eval-budget.py`; uploads `evals/results/` as the `routing-eval-results` artifact |
 
 The eval workflow needs the `ANTHROPIC_API_KEY` repository secret. Without it — on
 a fork, or before the secret is configured — the job prints a notice and passes
-without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280; raise a pin
-only after running the suite locally on the new version.
+without running. `plugin-evals.yml` pins Claude Code 2.1.326 and `quality.yml` 2.1.280;
+raise a pin only after running the suite locally on the new version.
+
+The account has a monthly budget, so a pull request runs only the cases it can
+affect. `python3 scripts/run-routing-evals.py --select` picks them, and the list is
+in the artifact as `selected-cases.txt`. A case can change only when:
+
+- a file in the case's directory was added, changed or removed, or
+- a plugin it loads changed what the model routes on: a skill's or agent's
+  frontmatter, a skill or agent added, removed or moved to another plugin, the
+  manifest beyond its `version`, or anything else that loads into the session, such
+  as hooks or an MCP server.
+
+A skill's body, its `references/`, `scripts/` and other files, a plugin's `shared/`,
+`README.md`, `CHANGELOG.md` and behavioural `evals/` select nothing, because none of
+them is read before the routing decision. That exemption does not hold for a plugin
+whose manifest points at other component paths, or that has a hook firing before a
+tool runs, other than a `PreToolUse` hook whose matcher misses `Skill`: there any
+changed file counts. A change to the workflow or to `scripts/run-routing-evals.py`,
+`scripts/check-eval-cases.py` or `scripts/routing-eval-budget.py` runs every case.
+When nothing is selected, the job passes with a notice. Measured on the 31 paid runs
+between 2026-12-09 and 2026-12-12, the selection would have cost USD 45.48 instead of
+USD 92.62. Most of the rest came from branches that changed the workflow or the eval
+scripts, which take every case. Branches that changed only plugins would have spent 11
+to 49 percent of their full-suite cost, and a branch with no routing change nothing.
+
+### A second run for a failed case
+
+Each case runs once, and a case that routes right nearly every time still misses now
+and then; the more cases a run takes, the likelier one of them does. On 2026-12-16 the
+job failed four times on one pull request, each time on cases the other runs passed.
+The two measured afterwards, `security-audit-not-review` and
+`frontend-feature-orchestrated`, passed 6 of 6 locally on the pull request's code.
+So when the suite ran to the end, its only problems are routing failures — graded runs
+the turn cap stopped, not an error — and there are at most five of them, the job runs
+just those cases once more, under a 3-minute `timeout` and `--max-cost-usd 1`. Five is
+a choice: a description that really breaks routing tends to fail many cases at once.
+
+| The second run | The job |
+| :-- | :-- |
+| every case passes | passes with a `Routing cases passed on a second run` warning naming them; the weekly run fails with `Routing cases passed only on a second run` |
+| a case fails its routing again | fails with `Routing cases still failing after a second run`, naming it as failed twice |
+| it is stopped, errors, or leaves a case out | fails with the same title, saying the second run did not settle the case |
+| the budget runs out with a credit or spend-limit error | passes with a warning, as below |
+
+A real routing regression fails both runs. More than five failures, an API error, a
+case file that did not load, the cost cap or the `timeout` get no second run and stay
+red. So does the usage tier's 429 spend cap if it arrives during the second run:
+Claude Code retries it for as long as that run's `timeout`, so no budget error is left
+to show. A case named in the warning again and again is a finding about its
+description: [measure it](#measure-one-case). Nothing counts those warnings, so the
+weekly run on `main` turns them into a failure: a case that passed there only the
+second time fails the job, and that is the prompt to measure it. The local `--run` has no second run: a case that misses there still
+blocks until it passes. The cases are listed in `retried-cases.txt` and the second
+run's report is `retry.html`, both in the artifact.
+
+What no pull request touches still drifts: a Claude Code built-in that changed
+server-side, or two pull requests that each passed against an older `main`. The
+weekly run on `main` takes every case, for about USD 3.
+
+An account with no money left is not a plugin regression either, so it does not turn
+the job red:
+
+| When the budget runs out | The job |
+| :-- | :-- |
+| before the job starts: no credit, or a spend limit reached | a one-token request finds it before Claude Code is installed; the suite is skipped and the job passes with a `Routing evals not run` warning |
+| during the run | passes with a `Routing evals incomplete` warning naming how many case runs passed first, as long as no graded case failed, every run that ended on an API error names credit or a usage limit, and the output reports no case file that failed to load. Runs the `timeout` stopped are not counted |
+
+In either case, top up the account or raise its spend limit, then re-run the job.
+Every other non-zero exit stays red: a routing failure, an invalid key, the
+`--max-cost-usd` cap, or a timeout with no budget error behind it.
+
+The `timeout` exists for the usage tier's monthly spend cap. It answers with a 429,
+and Claude Code retries that for about three minutes per case, which would otherwise
+run into the job's 18-minute limit; a stopped suite still writes its JSON. No credit,
+and a spend limit the organization set, answer with a 400 that fails each case at
+once. If the budget runs out in the last three minutes before the `timeout`, the only
+failed run may still be retrying, with no budget error to show, and the job stays red.
 
 ## Add or change a case
 

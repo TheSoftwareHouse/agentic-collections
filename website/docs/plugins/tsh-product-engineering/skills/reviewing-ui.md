@@ -5,7 +5,7 @@ sidebar_position: 7
 description: Runs one UI verification pass against Figma by delegating fresh capture to ui-capture-worker, with the Playwright CLI for a web app or an XCUITest capture test on the iOS Simulator for a native iOS app, and the design comparison to ui-reviewer, returning PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/
-sources_hash: "adae6a04616310c41d5190695f390413c241de39647e8e3ce9e910e55ad6ffae"
+sources_hash: "baea55a460b9e0de73d40e4731d7a01b96005c215e17dc35b1d18811153338bb"
 ---
 
 # Reviewing UI
@@ -45,7 +45,7 @@ The skill takes from its arguments: the Figma URL (or pinned node link), the exa
 
 | Reference | Load when |
 | :-- | :-- |
-| [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui), read as a file because it is not model-invocable and `ui-reviewer` preloads it | Interpreting a verdict, tolerances or the artifact contract |
+| [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui), the standard `ui-reviewer` preloads | Interpreting a verdict, tolerances or the artifact contract |
 | [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | A capture blocker needs diagnosing, or auth inputs must be prepared |
 | The UI verification gate reference in `orchestrating-feature-implementation` | This pass runs inside feature delivery and returned FAIL |
 
