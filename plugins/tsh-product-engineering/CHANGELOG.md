@@ -12,6 +12,41 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.15.0] - 2026-12-18
+
+### Changed
+
+- **Design fidelity is checked once per view, at the end of the task.** A design-backed
+  UI task no longer runs a capture-and-review loop after every task. In the final
+  verification phase each view gets its own `ui-view-checker`, launched in the same
+  message as `code-reviewer` and `feature-verifier`; it runs the view's capture, judging
+  and fixes itself and returns one short result. When nested agents are unavailable, the
+  orchestrator runs that view's loop through `reviewing-ui` instead.
+- **Two judges per pair.** `ui-reviewer` judges the measurements and the new
+  `ui-visual-reviewer` judges only the images, in parallel. A pair passes only when both
+  pass; a script merges the two verdicts. The image-only judge runs on Haiku, chosen by
+  a measurement on seeded defects.
+- **After a fix, a script names the views to check again**, from git's hashes of the
+  files each view depends on, and the fix's files get a scoped code review instead of a
+  second full pass.
+- **Every reviewer writes its full report to a file** under `specifications/<task-id>/`
+  and returns only the verdict, the difference table and the path. A plugin hook allows
+  a reviewer's Write only to its report paths.
+- **Sign-in during capture uses a secrets file.** The browser session opens with the
+  file in its environment and each field is filled by the variable's name, so no
+  credential value is typed, read back or printed. A secrets file git tracks is refused.
+- **`playwright-cli` 0.1.26 or newer is required.** Before the first browser delegation,
+  a preflight script checks the version, each command the flow uses, the masked sign-in
+  and a short recording, and any failure reaches you before an agent starts.
+
+### Added
+
+- **`final-results/` for the pull request:** design, implementation and side-by-side
+  images for every pair, the demo video the verifier records, and one `summary.md`. A
+  view you accept without a pass can go in with `--include-unresolved`, listed as
+  unresolved.
+- Behavioural evals `visual-judge-region` and `ui-check-in-final-phase`.
+
 ## [0.14.0] - 2026-12-17
 
 ### Added

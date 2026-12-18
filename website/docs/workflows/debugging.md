@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/references/plan-building-blocks.md
   - plugins/tsh-product-engineering/agents/software-engineer.md
-sources_hash: "7f7a371d907b7b8d64a201c754f98c3ef1189a95447976a33d087f61a48c7d3d"
+sources_hash: "e34987e68f3514a796085a0b8c06f627ba68b56a0cb1270c2795fe8656e982b6"
 ---
 
 # Debugging
@@ -38,7 +38,7 @@ A project's own incident runbook, bug-fix workflow or test conventions outrank t
 | Feature implementation meets a bug whose cause is not established | The main conversation — [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) routes it to `debugging-code` |
 | A delegated fix for a reported failure — a review or verification finding, a failing test, a stack trace | [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer), which preloads `debugging-code` |
 
-The subagent works under tighter limits. It cannot ask the user anything, so every step that needs a symptom it was not given, the user's agreement or a plan — and a failure it cannot reproduce — is a deviation it reports. It never runs `git bisect`, because bisect checks out other commits in a tree other agents may be editing; it reports the last good and first bad commit, and the main conversation runs the bisect. Its reach assessment stays inside the delegated scope. It returns the step 9 report block in full.
+The subagent works under tighter limits. It cannot ask the user anything, so every step that needs a symptom it was not given, the user's agreement or a plan — and a failure it cannot reproduce — is a deviation it reports. It never runs `git bisect`, because bisect checks out other commits in a tree other agents may be editing; it reports the last good and first bad commit, and the main conversation runs the bisect. Its reach assessment stays inside the delegated scope. It runs one command per Bash call, with absolute paths and no chaining, since a subagent cannot ask for approval. It returns the step 9 report block in full.
 
 ## Step by step
 

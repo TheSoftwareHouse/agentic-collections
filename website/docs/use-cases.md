@@ -34,6 +34,9 @@ sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
+  - plugins/tsh-product-engineering/agents/ui-visual-reviewer.md
+  - plugins/tsh-product-engineering/agents/ui-view-checker.md
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com/SKILL.md
@@ -61,7 +64,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "c35c4af5b01c952845cb4de7a63fe444e01e10f50a810a83d6bcc1e1c06c78b1"
+sources_hash: "e13d8d713a7e13acb646ed8a934572088019c95c3d4921752757daeee2a06754"
 ---
 
 # Use cases
@@ -122,15 +125,15 @@ Every finding becomes a suggestion you accept or reject individually. All sugges
 
 Subagents never see your conversation, so a plan that lives only in chat cannot be reviewed in a pull request or executed by an implementer. [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) writes the plan as a file at `specifications/<task-id>/<task-name>.plan.md`: phased tasks that each name their files and a verifiable Definition of Done, technical context persisted for the implementers, and explicit parallel groups.
 
-[`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) executes it from the main conversation. Non-trivial work starts only after you have read the plan. Each task goes to the [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) or [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) subagent, in parallel only when the plan marks the tasks as one group and their files are disjoint. Every task report is gated, and the flow stops on any material deviation from the plan. The work closes with [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) and [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) running in parallel: one reviews the code, the other executes the plan's verification document against the running app, with per-scenario evidence. For a UI task, the plan reads its design (Figma or a Claude Design board), lists what the design leaves open and answers each gap from the project's UI decision register and existing code, asking you only when a gap is critical. What was decided without you is reported when the task closes.
+[`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) executes it from the main conversation. Non-trivial work starts only after you have read the plan. Each task goes to the [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) or [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) subagent, in parallel only when the plan marks the tasks as one group and their files are disjoint. Every task report is gated, and the flow stops on any material deviation from the plan. The work closes with [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) and [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) running in parallel: one reviews the code, the other executes the plan's verification document against the running app, with per-scenario evidence. For a design-backed UI task, a [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker) per view runs in the same step. For a UI task, the plan reads its design (Figma or a Claude Design board), lists what the design leaves open and answers each gap from the project's UI decision register and existing code, asking you only when a gap is critical. What was decided without you is reported when the task closes.
 
 **Start:** ask Claude to "implement this ticket", or run `/tsh-product-engineering:orchestrating-feature-implementation` · Walkthrough: [Feature implementation](/docs/workflows/feature-implementation)
 
 ### UI that matches the design
 
-A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design or the Claude Design board. For a board, the same script measures the board rendered locally and the app, and the reviewer reads the measured differences. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
+A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, and two judges run in parallel against the Figma design or the Claude Design board: [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) on the measurements and [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) on the images alone. For a board, the same script measures the board rendered locally and the app, and the numeric judge reads the measured differences. A pair passes only when both judges pass. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
 
-During feature implementation, every design-backed UI task goes through this gate, iterated up to five times per item, before final verification starts. Figma fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design. A Claude Design board needs no Figma sign-in, only its local export.
+During feature implementation, every view of a design-backed UI task goes through this gate once, in the final verification phase. One `ui-view-checker` per view runs the capture, both judges and the fixes, up to five iterations. The task closes with a `final-results/` folder for the pull request. Figma fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design. A Claude Design board needs no Figma sign-in, only its local export.
 
 **Start:** ask "does this page match the design?", or run `/tsh-product-engineering:reviewing-ui` · Walkthrough: [UI verification](/docs/workflows/ui-verification)
 

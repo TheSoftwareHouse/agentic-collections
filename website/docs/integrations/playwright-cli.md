@@ -44,25 +44,32 @@ Alternatively, use a project-local install reached through `npx playwright cli` 
 one `tsh-product-engineering` uses. Never use
 `npx playwright-cli`, which fetches a deprecated package.
 
-You do not have to remember this. Before the first capture or exploration, the
-workflow runs `playwright-cli --version`, with an `npx` fallback, and when neither
-answers it asks whether to install the CLI for you or wait while you do it yourself.
-An agent that cannot ask reports the missing prerequisite instead.
+UI verification needs version **0.1.26 or newer**. It is the lowest version every check
+of the preflight script passes on, and the only one it was tested on. You do not have
+to remember this. Once per task, before the first browser delegation, the workflow runs
+the preflight script `preflight-browser.mjs`. It prints one line per check: the CLI
+version, each command the flow uses, a masked sign-in on a local login page, the colour
+scheme and a short recording. When the CLI is missing or too old, the workflow asks
+whether to install it for you or wait while you do it yourself. Any failed check
+reaches you before an agent starts, because a subagent cannot ask. A locator check in an
+existing Playwright suite runs `playwright-cli --version` first, with an `npx` fallback,
+and asks the same way. An agent that cannot ask reports the missing prerequisite instead,
+and never guesses locators blind.
 
 ## What uses it
 
 | Component | What it does with the CLI |
 | :-- | :-- |
 | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification, and render a Claude Design board locally for its EXPECTED side |
-| [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Check the CLI is available before a capture or the UI verification gate runs |
+| [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Run the preflight before a capture or the UI verification gate runs |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Standalone screenshot checks of its own implementation |
-| [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence |
+| [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence and a recording of the scenarios tagged for video |
 
 ## How UI evidence is captured
 
 `capturing-ui-evidence` is the mechanical capture contract. It drives the CLI against
-the dev server URL you confirmed once, and writes three artifacts into the iteration
-directory under `specifications/<task-id>/ui-verification/`:
+the dev server URL you confirmed once, and writes three artifacts into each pair's
+iteration directory under `specifications/<task-id>/ui-verification/`:
 
 - `actual.png`, a full-page screenshot,
 - `computed-styles.json`, the computed styles of the measured elements,
@@ -73,24 +80,29 @@ When a Figma URL is supplied, the shared reference image is exported through the
 board the CLI renders the board locally and the same bundled script measures the board
 and the app, so the artifacts are `actual.png`, `inventory.json`, `a11y-snapshot.yml`
 and `diff.json`. Capture only
-collects evidence; judging it is the `ui-reviewer` agent's job.
+collects evidence; judging it is the job of `ui-reviewer` on the measurements and
+`ui-visual-reviewer` on the images.
 
-The procedure uses a named session (`open -s <name>`, where the name derives from a
-session prefix that starts with the working tree's folder name, because sessions are
-machine-wide), `resize` to the design width,
-`goto` the full URL, `run-code` to stabilize the render and take the screenshot,
-`snapshot` and `eval` for the other two artifacts, and `close` at the end. Each
-command is its own Bash call with literal absolute paths, with no shell variables and
-no chained commands, because the permission check refuses those. The one exception
-is a login from `.env`: loading the file and filling the form run as one call the user
-approves once. Its output is discarded so no value is echoed, it deletes the snapshot
-files it writes, and the filled form is never snapshotted. A session writes its
-`.playwright-cli/` scratch directory into the folder its `open` ran in, so `open` runs
-from the repository root and every later command of the session, the login included,
+The procedure uses one named session per view (the name is `<worktree>-<view>`, where
+the worktree is the repository root's folder name, because sessions are machine-wide),
+opened through the `open-session.mjs` script. Then `resize` to the pair's viewport,
+`goto` the full URL, `run-code` to stabilize the render and take the full-page
+screenshot, `snapshot` and `eval` for the other two artifacts, and `close` at the end.
+Each command is its own Bash call with literal absolute paths, with no shell variables
+and no chained commands, because the permission check refuses those.
+
+Sign-in uses a secrets file. The session opens with the file in its environment, and
+the agent fills each credential field by the variable's name, never its value. The
+tool looks the value up itself and shows only the name in its output, so no value is
+typed, read back or printed. The script refuses a secrets file that git tracks, and
+credentials never travel through the chat. Authentication reuses the project's own
+login path, and a login is never bypassed or faked.
+
+A session writes its `.playwright-cli/` scratch directory into the folder its `open`
+ran in, so `open` runs from the repository root and every later command of the session
 runs from that same folder. `open` does not git-ignore that directory, only
-`playwright-cli install` adds it to `.gitignore`, so it is never committed.
-Authentication reuses the project's own login
-path, and a login is never bypassed or faked.
+`playwright-cli install` adds it to `.gitignore`, and its files can hold what the page
+showed, so it is never committed.
 
 ## Before you run a capture
 
