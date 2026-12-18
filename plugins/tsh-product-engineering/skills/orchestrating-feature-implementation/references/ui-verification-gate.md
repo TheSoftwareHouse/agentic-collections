@@ -111,9 +111,9 @@ Pin these instead of the Playwright CLI check, the dev server URL and the locale
   ruling verbatim to every reviewer delegation, like any ruling below.
 - **Per item: the capture test class and the state map** — each state the design
   defines, with the Figma node that draws it (the default state's is the item's
-  URL). A state drawn in no node of its own is a user question before the loop.
-  Every `ui-engineer` delegation for the item names the class and the states, for
-  the capture test it writes or extends.
+  URL). A state with no node of its own is a user question before the loop: record
+  the node named, or drop the state from the map and the test. Every `ui-engineer`
+  delegation for the item names the class and states for the test it writes.
 - **A dark-appearance or text-size variant** the design defines is its own labeled
   item under `ui-verification/<label>/`, like another locale on the web.
 

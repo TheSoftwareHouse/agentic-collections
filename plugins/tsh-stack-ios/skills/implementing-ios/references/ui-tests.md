@@ -88,6 +88,10 @@ final class OrdersCaptureTests: XCTestCase {
 }
 ```
 
+A SwiftUI container is found as `otherElements[...]` only when it is marked
+`.accessibilityElement(children: .contain)` next to its identifier; otherwise query
+the element type that carries the identifier, such as `staticTexts[...]`.
+
 `.keepAlways` matters: the default lifetime drops attachments from a passing test.
 `app.debugDescription` records the view hierarchy with each element's type,
 identifier, label and frame in points. Dismiss the keyboard before attaching unless

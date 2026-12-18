@@ -14,8 +14,8 @@ which actor code runs on by default. Writing concurrent code itself — actors,
 
 Language mode and Approachable Concurrency go in `Shared.xcconfig`, which every
 target inherits; default isolation goes in an app-target file, assigned to the app
-target alone for every configuration (target → Build Settings, or the target's row
-under Project → Info → Configurations):
+target alone for every configuration (the target's row under Project → Info →
+Configurations):
 
 ```text
 // Shared.xcconfig — project level, every target

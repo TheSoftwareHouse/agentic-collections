@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Conventions for any change to native iOS app code in Swift, SwiftUI-first, from where state lives to networking, persistence and UIKit interop.
 sources:
   - plugins/tsh-stack-ios/skills/implementing-ios/
-sources_hash: "5d978d64f6ca8db52374298ecd5da83ac8299175310c0c36d500cb6bc0d15ab3"
+sources_hash: "1f89e6cff0ab3efc831dcb578308235582052db645e90e581adc394bfb7d3d3c"
 ---
 
 # Implementing iOS
@@ -27,10 +27,10 @@ Local conventions outrank the skill: an existing app keeps its architecture (TCA
 | **Screens** | A screen model with separate loading, error and data properties, and every loading screen renders loading, failed, empty and loaded; views stay a function of state, with no logic, networking or persistence |
 | **Architecture** | Views, screen models and services, grouped by feature and moved into local Swift packages as the app grows; dependency injection through initializers and `@Entry` environment values, with no container |
 | **Navigation** | Value-based `NavigationStack` routing with a `Hashable` route enum and a router per stack; routes carry identifiers, and deep links are parsed into routes |
-| **Concurrency** | Main-actor default isolation, `@concurrent` for heavy work, actors for shared state, a `Mutex` or `OSAllocatedUnfairLock` held in a `let` so a class is `Sendable` without `@unchecked`, task lifetime tied to `.task`, no `DispatchQueue` or completion handlers in new code, and `Sendable` escape hatches only with a stated proof |
+| **Concurrency** | Main-actor default isolation, `@concurrent` for heavy work, actors for shared state, a `Mutex` or `OSAllocatedUnfairLock` held in a `let` so a class (`nonisolated` in a main-actor-default target) is `Sendable` without `@unchecked`, task lifetime tied to `.task`, no `DispatchQueue` or completion handlers in new code, and `Sendable` escape hatches only with a stated proof |
 | **Networking and storage** | A `URLSession` API client with `nonisolated` DTOs and typed errors, which maps a cancelled request to `CancellationError` so no cancelled load shows as a failure; SwiftData behind a store service for structured data, `UserDefaults` for small preferences, the Keychain for every secret |
 | **UI basics** | String Catalogs, asset catalog colours, Dynamic Type, VoiceOver labels on icon-only controls and grouped elements, and a `#Preview` per state |
-| **UI tests** | `XCUIApplication` tests in a UI testing bundle, kept few, in a nonisolated `XCTestCase` class whose test methods and attach helper are `@MainActor`, the bundle a testable in the shared scheme's Test action, when there is one, or `xcodebuild test` refuses to run it: launch arguments read once at the composition root inside `#if DEBUG` swap in fake services so each state is reached deterministically, never through a live backend; namespaced accessibility identifiers; `waitForExistence(timeout:)`, never `sleep`; a screenshot and the view hierarchy (`app.debugDescription`) attached with `.keepAlways` at every checked step; capture tests, one per design state, for a workflow's UI verification gate; and the `simctl bootstatus`, `xcodebuild test` and `xcresulttool export attachments` commands that run them and export the evidence |
+| **UI tests** | `XCUIApplication` tests in a UI testing bundle, kept few, in a nonisolated `XCTestCase` class whose test methods and attach helper are `@MainActor`, the bundle a testable in the shared scheme's Test action, when there is one, or `xcodebuild test` refuses to run it: launch arguments read once at the composition root inside `#if DEBUG` swap in fake services so each state is reached deterministically, never through a live backend; namespaced accessibility identifiers; `waitForExistence(timeout:)`, never `sleep`; a screenshot and the view hierarchy (`app.debugDescription`) attached with `.keepAlways` at every checked step; capture tests, one per design state, for a workflow's UI verification gate; and the `simctl bootstatus`, `xcodebuild test` and `xcresulttool export attachments` commands that run them and export the evidence; a SwiftUI container found by identifier is marked `.accessibilityElement(children: .contain)` |
 | **UIKit interop** | `UIHostingController` and `UIHostingConfiguration` for SwiftUI inside UIKit, representables for UIKit inside SwiftUI, and working inside a UIKit app |
 
 ## How it works

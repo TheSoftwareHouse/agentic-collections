@@ -5,7 +5,7 @@ sidebar_position: 1
 description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a native iOS app, running the project's XCUITest capture test on the iOS Simulator and exporting its screenshots and view hierarchies.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "da5b368781090aff4889b5576a01140c02d3d07dd2253198d2463da249afd084"
+sources_hash: "bdb5d795e57acc848363fe906cd37d84053ec8073c01c7cbe79e7e55134335a8"
 ---
 
 # Capturing UI Evidence

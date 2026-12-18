@@ -73,11 +73,13 @@ Run every command from the repository root.
    timeout, and a timed-out run is not a failed test: run it with a long timeout
    (up to 600000 ms) or in the background and wait for it to exit.
    A non-zero exit → escalate with the failing test and its message.
-4. **Export the attachments and name them:**
+4. **Export the attachments and name them.** `SKILL_DIR` is the folder above
+   `references/` in the path you read this file from; write it out in full, because
+   `${CLAUDE_PLUGIN_ROOT}` is not set in the shell:
 
    ```bash
    xcrun xcresulttool export attachments --path "$RESULT" --output-path "$RESULT-attachments"
-   python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/name_capture_attachments.py "$RESULT-attachments" "$ARTIFACT_DIR" --states <state>,<state>
+   python3 -I SKILL_DIR/scripts/name_capture_attachments.py "$RESULT-attachments" "$ARTIFACT_DIR" --states <state>,<state>
    ```
 
    `xcresulttool` names each export by a UUID and lists the attachment's own name in

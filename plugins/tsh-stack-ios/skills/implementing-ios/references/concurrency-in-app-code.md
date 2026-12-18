@@ -120,7 +120,7 @@ in Swift 6 anyway, so the migration is free.
 - Models crossing actors are `struct`s. A class that must cross is `final`, has only
   immutable `Sendable` stored properties, or is an `actor`.
 - **Shared mutable state in a class sits behind a lock the compiler can check**: a
-  `final class …: Sendable` whose state is one `private let` `Mutex<State>`
+  `nonisolated final class …: Sendable` (in a MainActor-default target) whose state is one `private let` `Mutex<State>`
   (`Synchronization`, iOS 18+) or `OSAllocatedUnfairLock<State>` is `Sendable`
   without `@unchecked`, and is the preferred shape.
 - Closures passed to other isolation domains are `@Sendable` and capture only
