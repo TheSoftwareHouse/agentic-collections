@@ -14,7 +14,8 @@ sources:
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
-sources_hash: "59afa26808ea407f75e7b99fd2c8a1bcae32205b388591cd22896c0e95f20e84"
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/recheck-and-scope.md
+sources_hash: "1781b796944307d624a2982331d4bc268ed28ec60809897d53bd5d71f9361a82"
 ---
 
 # Feature implementation
@@ -38,7 +39,8 @@ request ─▶ plan + verification document        (creating-implementation-plan
         ─▶ final verification phase, in parallel (one message)
              code-reviewer │ feature-verifier │ ui-view-checker, one per design-backed view
                                                 (see UI verification)
-        ─▶ findings → scoped fixes → scoped re-checks (recheck-views.mjs names the views)
+        ─▶ findings → scoped fixes → scoped re-checks (recheck-views.mjs names the views
+           whose own files changed, and shared components to check once per width)
         ─▶ close: final-results/ for the pull request, report to the user,
            with "Decisions taken without you"
 ```
@@ -107,17 +109,17 @@ Design fidelity is not checked after each UI task. The orchestrator takes a snap
 
 - [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) gets the plan path, the full list of changed files and the sentence assigning functional and E2E verification to the parallel verifier. It runs static checks, unit and integration suites and the build itself — an implementation report is a claim, not evidence — and applies [`reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code): plan comparison, coverage per test layer, high-risk anti-patterns, the security baseline, scalability, and any stack skill installed in the session. It writes its full report to `specifications/<task-id>/reports/` and returns a verdict, findings ordered blocker / major / minor and the report's path.
 - [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) gets the verification document, the pinned inputs, the secrets file path and its report and video paths, and executes the scenarios against the running application in order: E2E suite runs, browser walkthroughs driven with the Playwright CLI and screenshots it examines, real API calls, database and log checks. It records the `[VIDEO]` scenarios as the demo video, `final-results/demo.mp4`, and returns pass or fail per scenario with evidence.
-- One [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker) per design-backed view runs that view's whole design check: capture of every pair, two judges, fixes by `ui-engineer`, again, up to five iterations, and returns one short result. The step-by-step flow is on the [UI verification](./ui-verification) page.
+- One [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker) per design-backed view runs that view's whole design check: capture of every pair, two judges, fixes by `ui-engineer`, again, up to five iterations and stopping early when an iteration makes no progress, and returns one short result. The step-by-step flow is on the [UI verification](./ui-verification) page.
 
-The verifier and the view checkers share the app's data. When a verification scenario is tagged `[MUTATES]` for a view, the verifier starts once that view's checker has returned, unless the plan recorded a second test account for the verifier.
+The verifier and the view checkers share the app's data. When a verification scenario is tagged `[MUTATES]` for a view, the verifier starts once that view's checker has returned (it is otherwise never held back for the view checks), unless the plan recorded a second test account for the verifier.
 
 A legacy plan without a final verification phase gets a single full-scope `code-reviewer` delegation instead. When every delegate has returned, `guard-readonly.mjs check` lists any file a read-only delegate changed, and the orchestrator names it to the user rather than reverting it.
 
 ### 6. Route the findings, then close
 
-Each actionable finding goes back to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — as a scoped follow-up task. After every fix, `recheck-views.mjs diff` names the views to check again, and in one message those views are re-checked and a scoped `code-reviewer` reviews the fix's files. A shared UI file re-checks every view. There is never a second full review or verification pass, and a finding that invalidates part of the plan is a material deviation. A view checker's request for a fix in a shared file is applied only by the orchestrator, while no view checker runs.
+Each actionable finding goes back to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — as a scoped follow-up task. Shared-file fixes that view checkers ask for (`SHARED FIX NEEDED`) are collected and applied in one batch, at most one round per task; a file the task did not change is reported, never fixed. After every fix, `recheck-views.mjs diff` names the views whose own files changed and the shared components to check once per width, and in one message those are re-checked while a scoped `code-reviewer` reviews the fix's files and a scoped `feature-verifier` re-runs only the scenarios that exercise them. A passed view is not re-checked because a shared file changed. There is never a second full review or verification pass, and a finding that invalidates part of the plan is a material deviation.
 
-The orchestrator closes by building `final-results/` for the pull request (each ESCALATED or React Native view is named in `--include-unresolved <view-id>[,<view-id>…]`), runs `cleanup-task.mjs` to remove the saved sign-ins and any leftover self-check screenshots, then reports to the user: what shipped, each view's verdict and summary, the report paths, anything recorded in the plan as a deviation or follow-up, and **Decisions taken without you**: each non-critical design gap an implementer settled on a platform-convention recommendation. The user keeps or changes each one, and a decision that holds beyond one module can enter the UI decision register.
+The orchestrator closes by building `final-results/` for the pull request (each ESCALATED or React Native view is named in `--include-unresolved <view-id>[,<view-id>…]`), runs `cleanup-task.mjs` to remove the saved sign-ins and any leftover self-check screenshots, then reports to the user: what shipped, each view's verdict and summary, the report paths, anything recorded in the plan as a deviation or follow-up, the shared components the task changed with every view each appears in, and **Decisions taken without you**: each non-critical design gap an implementer settled on a platform-convention recommendation. The user keeps or changes each one, and a decision that holds beyond one module can enter the UI decision register. The user also picks which out-of-scope differences and unfixed shared items go into the design-discrepancy register, `specifications/design-discrepancies.md`.
 
 ## The verification pyramid
 

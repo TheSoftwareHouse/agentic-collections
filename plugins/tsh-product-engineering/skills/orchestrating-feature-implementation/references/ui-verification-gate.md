@@ -84,9 +84,11 @@ to its capture worker and judges: the dev server URL, the secrets file path (or
 its full report's path (`<ui-verification>/<view>.summary.md`, which its scripts write),
 the `ui-views.json` path, the pinned inputs — a Claude Design view also the design
 server URL, the export path (`.claude-design/<slug>@<version>/`), its version and the
-Claude Design link — the locale selection, the iterations left (5 at first), the task
-scope (plan path, the view's task IDs and what each changes, so the visual judge can
-tell in-scope from out-of-scope) and the forwarded decisions. It writes nothing itself:
+Claude Design link — the locale selection, the iterations left (5 at first), the run's
+first iteration number (one above the highest `iteration-<N>/` in the view's pair
+directories, or 1), the pairs to check on a re-check, the task scope (plan path, the view's task IDs and what each changes), the task's changed files
+and the `specifications/design-discrepancies.md` path when it exists — both for the
+judges' [in-scope call](./recheck-and-scope.md) — and the forwarded decisions. It writes nothing itself:
 its capture worker, judges and scripts write the files. It returns at most ~20 lines.
 
 - **Concurrency.** At most 4 delegations from this conversation at once — code
@@ -94,12 +96,14 @@ its capture worker, judges and scripts write the files. It returns at most ~20 l
   checker runs at most 2 nested agents at once (the two judges).
 - **Data isolation.** The view checkers and `feature-verifier` share the app's data.
   The verification document tags `[MUTATES: <view-id>, …]` on scenarios that change
-  data those views show; its Environment section records the planner's answer. Second
-  test account: all three parts start in one message; the verifier signs in with the
-  second account's variables, the UI check keeps the default account. Capture before
-  the verifier — also when nothing is recorded: `feature-verifier` starts once the view
-  checkers of every view a `[MUTATES]` scenario names have returned; tell the user this
-  is a longer wait than a second account. A later re-check of such a view sees the
+  data those views show; its Environment section records the planner's answer. No
+  `[MUTATES]` tag, or a second test account: all three parts start in one message; with
+  that account, the verifier signs in with its variables for the `[MUTATES]` scenarios,
+  and the UI check keeps the default account.
+  Tags and no second account (also when nothing is recorded): `feature-verifier` starts
+  once the view checkers of every view a `[MUTATES]` scenario names have returned; tell
+  the user this is a longer wait than a second account. Nothing else delays the
+  verifier — never "until the code settles". A later re-check of such a view sees the
   verifier's data: a pair whose state no longer matches is a blocker, never a FAIL.
 - **Forward decisions to every view checker**, for its judges and fixes: the decisions
   recorded for the view (the plan's Design Reference block, the UI decision register),
@@ -122,13 +126,14 @@ its capture worker, judges and scripts write the files. It returns at most ~20 l
 | Verdict | What this conversation does |
 | :-- | :-- |
 | PASS | Mark the view PASSED, with its iterations, in the plan and todo; the checker has run `recheck-views.mjs record`. |
-| FAIL, budget spent | The escalation gate for that view. A `Clarification Needed` item goes to the user first. |
+| FAIL, budget spent or no progress | The escalation gate for that view. A `Clarification Needed` item goes to the user first. |
 | VERIFICATION NOT RUN | Resolve the blocker with the user (Blockers), then relaunch with the iterations left (budget minus `used`). |
-| SHARED FIX NEEDED | The file it names is outside the view's own files: the shared-file rule. |
+| SHARED FIX NEEDED | Its kept items need files outside the view's own: the [one shared round](./recheck-and-scope.md#shared-fixes-one-batch-one-round). Every return's kept shared items are collected for it, whatever the verdict. |
 | NESTING UNAVAILABLE | Run this view's loop here (the fallback). Every view checker would answer the same: run the remaining views' loops here too. |
 
-A relaunched view checker continues the view's iteration numbering. A re-check after a
-fix starts from 5 iterations left; Continue at the escalation gate, from the user's count.
+A relaunched view checker continues the view's iteration numbering. Its iterations are
+as [re-check by diff](./recheck-and-scope.md#re-check-by-diff-after-every-fix) sets
+them; Continue at the escalation gate, from the user's count.
 
 ## The loop, per view — never batch views
 
@@ -141,17 +146,19 @@ views in one judgment or one report.
 iteration = 0
 while iteration < 5:                      # or the iterations left it was given
     iteration += 1
-    fix ALL in-scope differences from the latest iteration (skip on the first pass)
+    fix ALL in-scope Critical and Major differences of the last iteration (skip on the first pass)
     one pass exactly as reviewing-ui defines:
-        ui-capture-worker, every pair     → <pair-dir>/iteration-<N>/
+        ui-capture-worker, pairs to check → <pair-dir>/iteration-<N>/
         check-pairs.mjs on the view
         ui-reviewer per pair ∥ ui-visual-reviewer for the view → numeric-design-review.md, visual.json
-        merge-verdicts.mjs per pair       → verdict.json; --summary → <view>.summary.md
-    every pair PASS: recheck-views.mjs record — view closed
-    any FAIL: continue — do NOT stop, do NOT accept the current state
+        merge-verdicts.mjs per pair       → verdict.json; --summary --since <run's first N>
+    every checked pair PASS: recheck-views.mjs record — view closed
+    any FAIL and a pair marked NO PROGRESS in --summary's progress section (open
+        in-scope Critical+Major count not lower than before): stop — FAIL, no further fix
+    any other FAIL: continue — do NOT stop, do NOT accept the current state
     any VERIFICATION NOT RUN: resolve the blocker with the user; NO iteration
         consumed — rerun the pass, same iteration count
-after 5 completed FAIL iterations: the structured escalation gate below
+after 5 completed FAIL iterations, or no progress: the structured escalation gate below
 ```
 
 `<pair-dir>` follows `capturing-ui-evidence/scripts/pair-dirs.mjs`: Claude Design
@@ -189,8 +196,9 @@ Hard rules:
   is valid only when `Clarification Needed` holds an item, raised with the user; the
   view stays FAIL until they answer. A FAIL that recommends no code change, or blames
   the evidence, is VERIFICATION NOT RUN: no iteration consumed, re-capture next.
-- A single FAIL is never terminal and never "good enough". Never report a view
-  complete while its latest result is FAIL.
+- A single FAIL is never terminal and never "good enough"; only the budget and the
+  summary's `NO PROGRESS` mark end a loop. Never report a view complete while its latest
+  result is FAIL. Minor differences never make a FAIL.
 - Every iteration regenerates fresh ACTUAL artifacts; the expected image is refreshed
   only if the Figma node (the board's version) changed. Never reuse pre-fix evidence.
 - Type checks, builds, tests, and code review are NOT UI verification; "it compiles"
@@ -199,34 +207,22 @@ Hard rules:
 ## Routing fixes
 
 On FAIL, the fix goes to `ui-engineer` in fix-application mode with the view's
-**complete** open differences from both judges and the instruction to fix **ALL** of
-them, in the view's own files only; then fresh capture, fresh judges. Confidence:
+**complete** open in-scope Critical and Major differences from both judges and the
+instruction to fix **ALL** of them, in the view's own files only; then fresh capture,
+fresh judges. Minor ones wait for the close. Confidence:
 **HIGH** — fix as reported; **MEDIUM** — fix the obvious, ask the user about the rest;
 **LOW** — ask the user before any change; a view checker returns such flagged items to
 you as a blocker for the user. Judges that keep returning LOW confidence or tool
 errors: ask the user whether they can verify manually, record it in the plan's
 Changelog, and continue or escalate.
 
-## The shared-file rule
+## Shared files and re-checks
 
-A view checker edits only its view's `files` — `views.mjs check` guarantees no other
-view lists them — never a `sharedUi` file (tokens, shared components, global styles),
-so two parallel loops never edit the same file; it
-returns `SHARED FIX NEEDED` with the file, the differences and the pairs instead.
-Only this conversation applies it: wait until no view checker runs, delegate the fix
-to `ui-engineer` alone, then re-check by diff — a shared file re-checks every view.
-
-## Re-check by diff, after every fix
-
-After any fix — a shared file, a code-review or verifier finding, a changed "Decisions
-taken without you" entry, or the view checkers' fixes the read-only check lists — run
-`node ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-feature-implementation/scripts/recheck-views.mjs diff <task-dir>`.
-Its JSON names the `views` to check again (own file → that view; `sharedUi` or an
-unlisted `uiSource` file → every view), the `files` changed since the records, and
-`unrecorded` views (ESCALATED or acknowledged — they stay as the user accepted them).
-In one message, launch a view checker per listed view and a scoped `code-reviewer`
-for the fix's report's files plus `files`, with the next `reports/code-review-<n>.md`.
-Uncommitted work counts; nothing is stashed or committed; never a second full pass.
+A view checker never edits a file outside its view's `files` (tokens, shared
+components, global styles): it keeps those items and returns them. Shared items run in one
+batch, at most one round per task; after every fix, `recheck-views.mjs diff` decides
+what runs again — a passed view only when its own files changed, a shared file once per
+width as a component check. Read [`recheck-and-scope.md`](./recheck-and-scope.md).
 
 ## Blockers (`VERIFICATION NOT RUN`)
 
@@ -277,7 +273,10 @@ are incomplete verifications, never valid escalations.
 
 Every view ends **PASSED**, explicitly **ESCALATED**, or **VERIFICATION NOT RUN (React
 Native screen)**, individually, marked in the plan and todo. The UI result is reported apart from code review: views, verdicts,
-iterations, design gaps and how they were handled, deviations with the user's decisions.
+iterations, design gaps and how they were handled, deviations with the user's decisions,
+the in-scope Minor differences ("fix in one batch or accept"), each changed shared
+component's places and the actions for unfixed shared items. Then the user picks what
+goes to the [design-discrepancy register](./recheck-and-scope.md#the-design-discrepancy-register).
 
 At close, write any "Decisions taken without you" entries to
 `<task-dir>/reports/decisions.md` and, when the plan has `ui-views.json`, run

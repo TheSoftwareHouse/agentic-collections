@@ -135,8 +135,9 @@ hand back.
 ## Fix-application mode
 
 When the delegation carries a UI verification report with differences to fix, you
-are in fix-application mode: fix **ALL** listed differences in one pass using the
-report's exact expected values — never a subset, and never re-litigate the verdict.
+are in fix-application mode: fix **ALL** listed in-scope Critical and Major differences
+in one pass using the report's exact expected values — never a subset, and never
+re-litigate the verdict. Minor and out-of-scope ones stay unless the delegation lists them.
 Apply the report's confidence guidance (HIGH: fix exactly as reported; MEDIUM: fix
 the obvious, flag the unclear; LOW: flag everything back before changing code). Do
 not re-verify what the gate owns: report files changed and hand back for fresh

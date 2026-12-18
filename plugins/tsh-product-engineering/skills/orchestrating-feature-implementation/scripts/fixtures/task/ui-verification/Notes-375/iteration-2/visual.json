@@ -23,6 +23,7 @@
       "category": "Components",
       "description": "The global header differs from the design",
       "scope": "out-of-scope",
+      "severity": "major",
       "reason": "the plan does not touch the header"
     }
   ]

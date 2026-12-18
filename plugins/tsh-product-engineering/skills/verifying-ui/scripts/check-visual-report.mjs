@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Checks a visual judge's visual.json: the schema, verdict/finding consistency (FAIL needs an
-// in-scope finding, PASS has none), every region inside the actual image, an out-of-scope
-// finding carries a reason, and the recorded image sizes equal the real PNG sizes (read from
-// the IHDR chunk, no image library).
+// Checks a visual judge's visual.json: the schema, verdict/finding consistency (every finding has
+// a severity of critical, major or minor; FAIL needs an in-scope critical or major finding; PASS
+// has none, though it may carry in-scope minor findings), every region inside the actual image,
+// an out-of-scope finding carries a reason, and the recorded image sizes equal the real PNG sizes
+// (read from the IHDR chunk, no image library).
 // Usage: node check-visual-report.mjs <visual.json> --expected <png> --actual <png>
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const VERDICTS = ['PASS', 'FAIL', 'VERIFICATION NOT RUN'];
 const CATEGORIES = ['Structure', 'Layout', 'Dimensions', 'Visual', 'Components'];
+const SEVERITIES = ['critical', 'major', 'minor'];
+// An in-scope critical or major finding: what makes a visual FAIL, and what the summary counts.
+export const isBlockingFinding = (f) => f.scope === 'in-scope' && (f.severity === 'critical' || f.severity === 'major');
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 // { w, h } of a PNG buffer, or null when it is not a PNG with a readable IHDR.
@@ -48,7 +52,7 @@ export function checkVisualReport(report, { expected, actual }) {
     problems.push('"findings" must be an array');
     return problems;
   }
-  let inScope = 0;
+  let blocking = 0;
   report.findings.forEach((f, i) => {
     const at = `finding ${i + 1}`;
     if (f === null || typeof f !== 'object') { problems.push(`${at} is not an object`); return; }
@@ -65,14 +69,15 @@ export function checkVisualReport(report, { expected, actual }) {
     }
     if (!CATEGORIES.includes(f.category)) problems.push(`${at}: category "${f.category}" is not one of ${CATEGORIES.join(', ')}`);
     if (!isStr(f.description)) problems.push(`${at}: "description" must be a non-empty string`);
-    if (f.scope === 'in-scope') inScope += 1;
-    else if (f.scope === 'out-of-scope') {
+    if (!SEVERITIES.includes(f.severity)) problems.push(`${at}: severity "${f.severity}" is not one of ${SEVERITIES.join(', ')}`);
+    if (isBlockingFinding(f)) blocking += 1;
+    if (f.scope === 'out-of-scope') {
       if (!isStr(f.reason)) problems.push(`${at}: an out-of-scope finding needs a "reason"`);
-    } else problems.push(`${at}: scope "${f.scope}" is not in-scope or out-of-scope`);
+    } else if (f.scope !== 'in-scope') problems.push(`${at}: scope "${f.scope}" is not in-scope or out-of-scope`);
   });
 
-  if (report.verdict === 'FAIL' && inScope === 0) problems.push('verdict is FAIL but no finding is in-scope');
-  if (report.verdict === 'PASS' && inScope > 0) problems.push(`verdict is PASS but ${inScope} finding(s) are in-scope`);
+  if (report.verdict === 'FAIL' && blocking === 0) problems.push('verdict is FAIL but no in-scope finding is critical or major');
+  if (report.verdict === 'PASS' && blocking > 0) problems.push(`verdict is PASS but ${blocking} in-scope finding(s) are critical or major`);
   return problems;
 }
 

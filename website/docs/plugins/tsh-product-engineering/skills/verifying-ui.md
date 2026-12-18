@@ -5,7 +5,7 @@ sidebar_position: 8
 description: The judging standard for comparing implemented UI against its Figma design or Claude Design board across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN; it is the numeric judge's standard, and a pair passes only when the image-only judge passes too.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "9319a3f4b4dbc52926b3ddde05c33d1a40e2531697bfaecf05b768e0185b7468"
+sources_hash: "2430644c8bb2d88ba6f337e246ed4374a1f5c27210c6e8d2425c17ae5254f86c"
 ---
 
 # Verifying UI
@@ -29,7 +29,7 @@ The standard defaults to raising, not guessing. When a real, complete verificati
 | **No substitutes** | Code reading, type checks, builds and test results never replace verification. The verdict comes only from EXPECTED (Figma, or the rendered board) versus captured ACTUAL |
 | **Five categories, one pass** | Structure, Layout, Dimensions, Visual and Components are all completed in one pass, and every difference is reported, not just the first |
 | **Measured dimensions** | Dimensions come from `computed-styles.json`, because the accessibility tree carries no CSS. Unmeasured layout is an invalid verification with confidence LOW |
-| **Strict PASS gate** | No PASS while any structure, layout or dimension difference above 2px remains. Structure and layout mismatches are CRITICAL and cannot be waived as "close enough" |
+| **Strict PASS gate** | No PASS while any in-scope structure, layout or dimension difference above 2px remains. Structure and layout mismatches are CRITICAL and cannot be waived as "close enough" |
 | **Three verdicts only** | PASS, FAIL and `VERIFICATION NOT RUN`. No invented waiver states. A difference is excluded only by an explicit user ruling forwarded in the delegation, or by a recorded decision whose source is `user` or `register` that covers behaviour or a state the design does not draw, cited verbatim. A `recommendation` never excludes a difference, and a decision never overrides what the design draws. |
 | **FAIL needs a fix** | A FAIL with an empty or placeholder-only `Recommended Fixes` is valid only when `Clarification Needed` holds an item, which the orchestrator raises with the user; otherwise it is treated as `VERIFICATION NOT RUN`. If nothing is actionable and nothing needs the user, the verdict is PASS or `VERIFICATION NOT RUN` |
 | **Coverage as evidence** | A `null` entry, an `error` entry or a missing entry for an element under verification means it was never measured, so no PASS may rest on it. A measurement of the wrong element is a capture defect, not a difference |
@@ -48,7 +48,7 @@ The reference `verification-criteria.md` is loaded before every comparison. Cate
 | Visual: typography, colors, radii, shadows, backgrounds | Listed as CRITICAL in the criteria list, but not one of the CRITICAL categories the PASS gate names (Structure, Layout, Dimensions). Wrong colors or typography are severity Major | Colors and typography: exact match |
 | Components: correct variants, design tokens, states | not CRITICAL | not stated as a numeric tolerance |
 
-Severity definitions are Critical (structure or layout differences, wrong component used), Major (dimensions off by more than 2px, wrong colors or typography) and Minor (1 to 2px rendering variance, acceptable). The reference also defines a content and data clarification gate: when everything else is acceptable and the remaining differences are content that may plausibly vary by environment, seed data, locale or user state, the result stays FAIL, the items go under `Clarification Needed`, and they become fixes only after the user confirms. It ends with a checklist to complete before reporting PASS and the confidence levels HIGH, MEDIUM and LOW.
+Severity definitions are Critical (structure or layout differences, wrong component used), Major (dimensions off by more than 2px, wrong colors or typography) and Minor (1 to 2px rendering variance, acceptable). Minor and out-of-scope differences are listed and never block PASS. The reference also defines a content and data clarification gate: when everything else is acceptable and the remaining differences are content that may plausibly vary by environment, seed data, locale or user state, the result stays FAIL, the items go under `Clarification Needed`, and they become fixes only after the user confirms. It ends with a checklist to complete before reporting PASS and the confidence levels HIGH, MEDIUM and LOW.
 
 ## Two judges, one verdict
 

@@ -52,8 +52,8 @@ The same entries go into `final-results/summary.md`: write them to
 
 The user answers per entry: OK, or change. For a change, the orchestrator delegates
 the scoped fix to the owning implementer, then re-verifies only that part: it runs
-`recheck-views.mjs diff`, re-checks the views it lists and sends the fix's files to a
-scoped `code-reviewer` ([re-check by diff](./ui-verification-gate.md#re-check-by-diff-after-every-fix));
+`recheck-views.mjs diff` and launches what it lists, with a scoped `code-reviewer` and
+`feature-verifier` for the fix's files ([re-check by diff](./recheck-and-scope.md#re-check-by-diff-after-every-fix));
 then it rebuilds `final-results/`. No second full review or verification pass. Only
 after this round does it stop the design server and delete the design copy.
 

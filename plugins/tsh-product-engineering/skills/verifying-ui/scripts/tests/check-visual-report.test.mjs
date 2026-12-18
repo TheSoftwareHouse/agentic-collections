@@ -25,8 +25,9 @@ writeFileSync(join(dir, 'expected.png'), pngHeader(375, 800));
 writeFileSync(join(dir, 'actual.png'), pngHeader(375, 812));
 writeFileSync(join(dir, 'not-a-png.png'), 'hello');
 
-const inScope = { region: [10, 20, 100, 40], category: 'Layout', description: 'The card is 8px too low.', scope: 'in-scope' };
-const outOfScope = { region: [0, 0, 375, 56], category: 'Components', description: 'Header icon differs.', scope: 'out-of-scope', reason: 'Task 2 does not touch the header.' };
+const inScope = { region: [10, 20, 100, 40], category: 'Layout', description: 'The card is 8px too low.', scope: 'in-scope', severity: 'major' };
+const minor = { region: [10, 70, 100, 20], category: 'Dimensions', description: 'The title is 1px taller.', scope: 'in-scope', severity: 'minor' };
+const outOfScope = { region: [0, 0, 375, 56], category: 'Components', description: 'Header icon differs.', scope: 'out-of-scope', severity: 'critical', reason: 'Task 2 does not touch the header.' };
 
 function visual(overrides = {}) {
   return {
@@ -72,18 +73,30 @@ test('region of the wrong shape or with no area', () => {
   }
 });
 
-test('FAIL without an in-scope finding', () => {
-  for (const findings of [[], [outOfScope]]) {
+test('FAIL without an in-scope critical or major finding', () => {
+  for (const findings of [[], [outOfScope], [minor], [outOfScope, minor]]) {
     const r = run(visual({ findings }));
-    assert.equal(r.code, 1);
-    assert.match(r.out, /FAIL but no finding is in-scope/);
+    assert.equal(r.code, 1, JSON.stringify(findings));
+    assert.match(r.out, /FAIL but no in-scope finding is critical or major/);
   }
+  assert.equal(run(visual({ findings: [{ ...inScope, severity: 'critical' }, minor] })).code, 0);
 });
 
-test('PASS with an in-scope finding', () => {
-  const r = run(visual({ verdict: 'PASS' }));
-  assert.equal(r.code, 1);
-  assert.match(r.out, /PASS but 1 finding/);
+test('PASS with an in-scope critical or major finding; PASS may carry in-scope minor findings', () => {
+  for (const severity of ['major', 'critical']) {
+    const r = run(visual({ verdict: 'PASS', findings: [{ ...inScope, severity }] }));
+    assert.equal(r.code, 1, severity);
+    assert.match(r.out, /PASS but 1 in-scope finding\(s\) are critical or major/);
+  }
+  assert.deepEqual(run(visual({ verdict: 'PASS', findings: [minor, outOfScope] })), { code: 0, out: 'OK' });
+});
+
+test('every finding needs a severity of critical, major or minor', () => {
+  for (const severity of [undefined, '', 'Major', 'high']) {
+    const r = run(visual({ verdict: 'PASS', findings: [{ ...outOfScope, severity }] }));
+    assert.equal(r.code, 1, String(severity));
+    assert.match(r.out, /finding 1: severity ".*" is not one of critical, major, minor/);
+  }
 });
 
 test('out-of-scope without a reason', () => {

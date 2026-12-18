@@ -26,9 +26,26 @@ alone reaches nobody.
   `ui-visual-reviewer` judges only the images, in parallel. A pair passes only when both
   pass; a script merges the two verdicts. The image-only judge runs on Haiku, chosen by
   a measurement on seeded defects.
-- **After a fix, a script names the views to check again**, from git's hashes of the
-  files each view depends on, and the fix's files get a scoped code review instead of a
+- **A passed view is checked again only when its own files change.** After a fix, a
+  script names those views from git's hashes of the files each view depends on, and the
+  fix's files get a scoped code review and a scoped feature verification instead of a
   second full pass.
+- **A changed shared component or global style is checked once per width, at one
+  place**, not in every view that uses it. The close report lists every view it appears
+  in, the ones checked automatically, and asks you to check the rest in manual testing
+  and human review.
+- **Shared fixes run in one batch, at most one round per task.** View checkers never
+  edit a shared file; one `ui-engineer` applies every shared fix after they finish. A
+  file the task did not change is never fixed, only reported.
+- **Every loop stops when an iteration makes no progress**, with the open differences
+  reported, instead of spending the remaining budget.
+- **Differences in what the task did not build are reported as actions, never fixed in
+  the loop.** Only differences in elements the task created or changed can fail a view.
+- **Minor differences no longer block a pass.** They are listed in the summary; only
+  Critical and Major ones in the task's own work fail a view.
+- **`feature-verifier` runs in parallel with the view checks**, never deferred behind
+  them (unless data isolation requires it), and after a fix re-runs only the scenarios
+  that the fix's files touch.
 - **Every reviewer writes its full report to a file** under `specifications/<task-id>/`
   and returns only the verdict, the difference table and the path. A plugin hook allows
   a reviewer's Write only to its report paths. The numeric judge's report is now
@@ -51,6 +68,9 @@ alone reaches nobody.
 
 ### Added
 
+- **A design-discrepancy register**, `specifications/design-discrepancies.md`. At close
+  you choose which out-of-scope differences and unfixed shared items to record; later
+  tasks report those as "known, see register" instead of as new findings.
 - **`final-results/` for the pull request:** design, implementation and side-by-side
   images for every pair, the demo video the verifier records, and one `summary.md`. The
   views you accept without a pass, and React Native screens, go in when named in

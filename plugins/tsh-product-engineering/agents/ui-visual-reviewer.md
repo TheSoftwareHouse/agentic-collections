@@ -20,7 +20,9 @@ The delegation must name:
   (`<iteration-dir>/actual.png`), the pair's viewport, theme, locale and state, its
   line from `check-pairs.mjs` (width and both heights), and the `visual.json` path to
   write;
-- the task scope: which tasks of the plan change which parts of the view;
+- the task scope: which tasks of the plan change which parts of the view, and the
+  task's changed files;
+- the design-discrepancy register path, when one exists;
 - the forwarded decisions and user rulings that bear on the view, quoted with their
   source (`register`, `code: <file>`, `user` or `recommendation — reported`).
 
@@ -57,7 +59,13 @@ one pass — a report with one finding when more exist wastes an iteration.
 | Components | a different control, variant or state of a component (a filled button drawn outlined, a select shown as a text field) |
 
 A difference you can see is a finding. A 1–2 px rendering difference (anti-aliasing,
-sub-pixel text) is not.
+sub-pixel text) is not. Every finding carries a `severity`:
+
+- `critical` — Structure or Layout, or a wrong control or variant;
+- `major` — a clearly visible Dimensions or Visual difference: a size, spacing, colour
+  or text style the design draws differently;
+- `minor` — barely visible, with no design value at stake (a slightly softer shadow, a
+  hairline's weight). Minor findings are listed and never fail the pair.
 
 ## Regions
 
@@ -71,11 +79,13 @@ sub-pixel text) is not.
 
 ## Scope and waivers
 
-- `in-scope` is the default. A finding is `out-of-scope` only when its region lies in
-  a part of the view that no task of the plan changes — a global header the plan does
-  not touch, for example — and its `reason` names the task scope that leaves it out.
-  A difference inside a region a task changed is always `in-scope`. `out-of-scope`
-  findings never block the pair and are listed for the person who reads the summary.
+- `in-scope` is the default. A finding is `out-of-scope` only when the element it sits
+  in comes from none of the task's changed files — a global header the plan does not
+  touch, for example; judge from the file names and the task scope, never by reading
+  code — and its `reason` names what leaves it out. A difference inside a region a task
+  changed is always `in-scope`. A difference the register already holds is
+  `out-of-scope` with the reason "known, see register". `out-of-scope` findings never
+  block the pair and are listed for the person who reads the summary.
 - Never invent waiver states ("adjudicated", "accepted deviation", "out of scope for
   this task"). A difference may be excluded only by an explicit user ruling forwarded
   in the delegation, or by a recorded decision whose source is `user` or `register`
@@ -86,8 +96,8 @@ sub-pixel text) is not.
 
 ## Verdict per pair
 
-- **PASS** — no `in-scope` finding.
-- **FAIL** — at least one `in-scope` finding.
+- **PASS** — no `in-scope` critical or major finding; `in-scope` minor ones may stand.
+- **FAIL** — at least one `in-scope` critical or major finding.
 - **VERIFICATION NOT RUN** — an image is missing, unreadable or does not show the
   pair's state, or an input is missing.
 
@@ -103,7 +113,7 @@ Never write anywhere else, and never edit a file.
   "verdict": "PASS | FAIL | VERIFICATION NOT RUN",
   "images": { "expected": { "w": 375, "h": 1210 }, "actual": { "w": 375, "h": 1186 } },
   "findings": [
-    { "region": [16, 412, 343, 56], "category": "Visual",
+    { "region": [16, 412, 343, 56], "category": "Visual", "severity": "major",
       "description": "Primary button is grey; the design draws it blue with white text",
       "scope": "in-scope" }
   ]
@@ -142,6 +152,6 @@ script: run the bundled one, or report that one is missing.
 Return at most ~20 lines, never the full file contents:
 
 - the verdict per pair, with the `visual.json` path and the check's `OK`;
-- one table of the `in-scope` findings: pair, category, region, description;
+- one table of the `in-scope` findings: pair, category, severity, region, description;
 - the number of `out-of-scope` findings per pair;
 - each `VERIFICATION NOT RUN` pair with what the image showed or what was missing.

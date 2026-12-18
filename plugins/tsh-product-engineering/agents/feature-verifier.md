@@ -22,7 +22,8 @@ The delegation also names the path for your full report,
 `specifications/<task-id>/reports/verification-<n>.md`, the secrets file path (or
 "none") for sign-in, and, when the document tags scenarios `[VIDEO]`, the video path
 (`specifications/<task-id>/final-results/demo.mp4`). Write is for the report file only:
-never write, create or change any other file with it.
+never write, create or change any other file with it. A run after a fix names the fix's
+files: run only the scenarios that exercise them, and list the others as not re-run.
 
 ## Commands
 

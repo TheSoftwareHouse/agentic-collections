@@ -83,7 +83,18 @@ Structure comes first.
 | --- | --- | --- |
 | **Critical** | Structure/layout differences, wrong component used | Must fix immediately |
 | **Major** | Dimensions off by >2px, wrong colors/typography | Must fix before merge |
-| **Minor** | 1–2px browser rendering variance | Acceptable, document if recurring |
+| **Minor** | 1–2px browser rendering variance, or a barely visible difference with no design value at stake (a slightly softer shadow) | Listed, never blocks PASS: fix in one batch or accept |
+
+A pair is FAIL only with at least one in-scope Critical or Major difference.
+
+## Scope
+
+A difference is in scope only in an element whose source the task created or changed;
+the task's changed files arrive in the delegation. A difference in an element no changed
+file builds is out of scope: listed (numeric report: `Scope` column `out-of-scope`),
+never blocking, never fixed. One the design-discrepancy register already holds is listed as
+"known, see register". With no changed-files list (a standalone pass), everything is in
+scope.
 
 ## Content/data clarification gate
 

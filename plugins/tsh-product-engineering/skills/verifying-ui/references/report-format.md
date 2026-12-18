@@ -71,6 +71,13 @@ Rules:
   lower-severity items because critical ones exist — the engineer needs the complete
   list to fix everything in one iteration.
 - Include exact values from both Figma and the implementation for every difference.
+- `Severity` is `Critical`, `Major` or `Minor`; the `NONE` row has `N/A`. `FAIL` needs
+  at least one in-scope Critical or Major row — also a FAIL held only by
+  `Clarification Needed`; a `PASS` may carry Minor rows. `Recommended Fixes` holds only
+  in-scope Critical and Major ones.
+- When the delegation names the task's changed files, add a last column, `Scope`:
+  `in-scope` or `out-of-scope` per row ([criteria](./verification-criteria.md#scope)).
+  Without the column every row counts as in-scope.
 - When `Clarification Needed` is used, keep the overall result `FAIL` until the user
   confirms the content/data differences are acceptable, and do not promote those
   items into `Recommended Fixes` before that confirmation.

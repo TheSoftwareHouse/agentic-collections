@@ -41,7 +41,7 @@ of it.
 | MUST | Mirror plan tasks in the todo list and update both after each completed task. |
 | MUST | Stop on any material deviation from the plan: update the plan file, tell the user what changed and why, and let them re-read before continuing. A critical design gap an implementer returns unimplemented is one — [`decisions-taken-without-you.md`](./references/decisions-taken-without-you.md) classifies it. |
 | MUST | Check every view of a design-backed UI task (Figma or Claude Design) in the final phase, never after its task: one `ui-view-checker` per view runs fresh capture, both judges and the fix loop, up to 5 iterations. Read [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md) before the first UI delegation. The task closes only when every view is PASSED, user-acknowledged ESCALATED, or — for a React Native screen, which the browser check cannot capture — user-acknowledged VERIFICATION NOT RUN. |
-| MUST | Close by executing the plan's final verification phase exactly once, in three parallel parts: after `guard-readonly.mjs snapshot`, launch `code-reviewer`, `feature-verifier` (with its report and video paths) and one `ui-view-checker` per view in a single message, unless data isolation delays the verifier — at most 4 delegations at once, further views queued — stating verbatim in the reviewer's delegation that functional and E2E verification runs in the parallel verifier; run `guard-readonly.mjs check` once they have returned. A legacy plan without that phase gets a single full-scope `code-reviewer` delegation instead. |
+| MUST | Close by executing the plan's final verification phase exactly once, in three parallel parts: after `guard-readonly.mjs snapshot`, launch `code-reviewer`, `feature-verifier` (with its report and video paths) and one `ui-view-checker` per view in a single message — the verifier is never deferred, unless the data-isolation rule delays it — at most 4 delegations at once, further views queued — stating verbatim in the reviewer's delegation that functional and E2E verification runs in the parallel verifier; run `guard-readonly.mjs check` once they have returned. A legacy plan without that phase gets a single full-scope `code-reviewer` delegation instead. |
 | NEVER | Re-run full suites between tasks, or add any review or verification pass after the final verification phase has passed. Findings route back as scoped fixes with scoped re-checks — never a second full pass. |
 | NEVER | Treat task-tier trust as the final word — it holds only because the final phase re-runs everything once — or a clean build as a substitute for UI verification against the design. |
 
@@ -73,8 +73,7 @@ of it.
    user to read it before execution. Their word is the gate — there are no approval
    fields to fill. Ask through the AskUserQuestion tool (options like "Execute the
    plan" / "Wait — I want changes"), never as a prose question at the end of a turn:
-   plain text blocks nothing and is easy to scroll past, so the flow silently stalls
-   while both sides think they are waiting for the other.
+   plain text blocks nothing, so the flow silently stalls with both sides waiting.
 3. **Create todos.** One per plan task, including the final verification phase's
    tasks, in plan order, parallel groups noted.
 4. **Collect pinned inputs up front.** If any task is UI work, or the verification
@@ -110,29 +109,30 @@ of it.
    `NESTING UNAVAILABLE` → run that view's loop here through `reviewing-ui`. All
    returned → `guard-readonly.mjs check <task-dir>`.
 8. **Route the findings.** Send each actionable finding to the implementer that owns
-   it (`ui-engineer` for UI, `software-engineer` otherwise) as a scoped follow-up; a
-   view checker's `SHARED FIX NEEDED` is applied only from here, while none runs.
-   After every fix — shared file, code review, verifier, a changed decision — run
-   `recheck-views.mjs diff <task-dir>`, then in one message re-check the views it
-   lists and delegate a scoped `code-reviewer` for the fix's files; never a second
-   full pass. A finding that invalidates the plan is a material deviation.
+   it (`ui-engineer` for UI, `software-engineer` otherwise) as a scoped follow-up.
+   Every shared item a view checker kept is collected and applied in one batch once none
+   runs — one shared round per task; a file the task did not change is reported, never
+   fixed. After every fix, run `recheck-views.mjs diff <task-dir>`, then launch in one
+   message what it lists with a scoped `code-reviewer` and a scoped `feature-verifier`
+   for the fix's files; never a second full pass. A plan-breaking finding is a material deviation.
 9. **Close.** With `ui-views.json`, run `build-final-results.mjs <task-dir>` (`--decisions <file>`
    with decisions, `--include-unresolved <view-id>[,<view-id>…]` naming each ESCALATED or React Native view).
    Report: what shipped, each view's verdict and summary, report paths, `final-results/`, deviations, follow-ups, "Decisions taken without you".
+   Then the user picks which out-of-scope and unfixed shared differences you append to `specifications/design-discrepancies.md`.
 
 ## Reference Loading
 
 | Reference | Load when | Covers |
 | --- | --- | --- |
-| [UI verification gate](./references/ui-verification-gate.md) | The plan contains a design-backed UI task, before the first UI delegation — and again before the final phase and before closing | Pinned inputs, the view checkers and their fallback, data isolation, the per-view loop, blockers, the escalation gate, the shared-file rule, re-check by diff, `final-results/` |
+| [UI verification gate](./references/ui-verification-gate.md) | The plan contains a design-backed UI task, before the first UI delegation — and again before the final phase and before closing | Pinned inputs, the view checkers and their fallback, data isolation, the per-view loop, blockers, the escalation gate, the no-progress exit, `final-results/` |
+| [Scope and re-checks](./references/recheck-and-scope.md) | Before the final phase, when a view checker returns `SHARED FIX NEEDED` or any fix lands, and before closing | In-scope, re-check by diff, component checks, the one shared round, the design-discrepancy register |
 | [Decisions taken without you](./references/decisions-taken-without-you.md) | An implementer reports an assumption or a design gap, and before closing the task | The critical-gap rule, collecting assumptions, the closing section and the user's answer, the UI decision register |
 
 ## Related Skills
 
-All of these ship in this plugin — if this skill loaded, they are installed. The plan
-rule above depends on the first: it is a prerequisite, not a bonus. So do
-`feature-verifier` and the UI agents in the routing table. Browser delegates run on
-the Playwright CLI; the UI check judges only against the plan's design source.
+All of these ship in this plugin — if this skill loaded, they are installed, as are
+`feature-verifier` and the UI agents; the plan rule above depends on the first. Browser
+delegates run on the Playwright CLI; the UI check judges only against the plan's design source.
 
 - [`creating-implementation-plans`](../creating-implementation-plans/SKILL.md) —
   authors the plan and the verification document this workflow executes.

@@ -46,7 +46,8 @@ directory containing this pass's `actual.png`, `computed-styles.json`, and
 `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`,
 `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path
 (`<pair-dir>/figma-expected.png`, or `<pair-dir>/expected/expected.png`), the source
-(Figma or Claude Design) and the **`numeric-design-review.md` path** to write (`<iteration-dir>/numeric-design-review.md`).
+(Figma or Claude Design) and the **`numeric-design-review.md` path** to write (`<iteration-dir>/numeric-design-review.md`),
+the task's changed files, and the design-discrepancy register path when one exists.
 Missing input → report `VERIFICATION NOT RUN` naming exactly
 what is missing.
 
@@ -110,6 +111,12 @@ what is missing.
 - Follow `verifying-ui`'s report skeleton exactly, including the literal
   `## Verification Result: <verdict>` heading and the `Blocker Resolution` section.
   A caller that has to guess your verdict from prose will reject the report.
+- Severity is `Critical`, `Major` or `Minor`, as `verifying-ui` defines. FAIL needs at
+  least one in-scope Critical or Major row — a FAIL held only by `Clarification Needed`
+  too; Minor rows never fail the item and stay out of `Recommended Fixes`. Given the
+  task's changed files, add the `Scope` column: a difference in an element whose source
+  is in none of them is `out-of-scope` and never fixed; one the register already holds
+  is `out-of-scope` with "known, see register".
 - Never invent waiver states ("adjudicated", "accepted deviation"): exclude a
   difference only by an explicit user ruling forwarded in the delegation, or by a
   recorded decision whose source is `user` or `register` that covers behaviour or a

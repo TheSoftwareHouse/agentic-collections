@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "8df299a470799e76f42f0b29252ad3d53016c8ea0de5914540de046776983e31"
+sources_hash: "97a70b4eaef39f60d3842421a21e4cd2464b137073044eec094ff505b497e10e"
 ---
 
 # UI Capture Worker
@@ -36,7 +36,7 @@ For a Claude Design view it also carries the **design server URL** the caller st
 
 ## One session for the whole view
 
-It captures every pair of the view in one run and one browser session named `<worktree>-<view>`. It opens the session once through the `open-session.mjs` script of `capturing-ui-evidence`, loads the saved sign-in state, `/tmp/<worktree>-<task-id>-auth/<view>.json`, and then, for each pair in turn, resizes to the pair's viewport, sets the pair's theme when it differs from the session's, reaches the state by the pair's `steps` and captures into that pair's iteration directory. It signs in once, with the secrets-file login, when a pair needs it, and saves the state to that file for the pairs after it. On the first run the file does not exist and the load fails with `ENOENT`, the one failed command that is not a blocker: it signs in instead. The orchestrator deletes the state folder when the task closes. It closes the session at the end of the run, also after an abort. When the preflight result names another binary than the `playwright-cli` on PATH, it uses that one.
+It captures every pair of the view, or only the pairs the delegation names, in one run and one browser session named `<worktree>-<view>`. It opens the session once through the `open-session.mjs` script of `capturing-ui-evidence`, loads the saved sign-in state, `/tmp/<worktree>-<task-id>-auth/<view>.json`, and then, for each pair in turn, resizes to the pair's viewport, sets the pair's theme when it differs from the session's, reaches the state by the pair's `steps` and captures into that pair's iteration directory. It signs in once, with the secrets-file login, when a pair needs it, and saves the state to that file for the pairs after it. On the first run the file does not exist and the load fails with `ENOENT`, the one failed command that is not a blocker: it signs in instead. The orchestrator deletes the state folder when the task closes. It closes the session at the end of the run, also after an abort. When the preflight result names another binary than the `playwright-cli` on PATH, it uses that one.
 
 ## Responsibilities and boundaries
 

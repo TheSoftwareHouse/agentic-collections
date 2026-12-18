@@ -2,13 +2,14 @@
 title: UI verification
 sidebar_label: UI verification
 sidebar_position: 3
-description: How implemented UI is judged against its Figma design or Claude Design board — one view checker per view in the final verification phase, fresh Playwright-CLI capture of every comparison pair, two judges in parallel (measurements and images), a verdict of PASS, FAIL or VERIFICATION NOT RUN, a per-view verify-fix loop with an iteration budget and an escalation gate, and a final-results folder for the pull request.
+description: How implemented UI is judged against its Figma design or Claude Design board — one view checker per view in the final verification phase, fresh Playwright-CLI capture of every comparison pair, two judges in parallel (measurements and images), a verdict of PASS, FAIL or VERIFICATION NOT RUN, a per-view verify-fix loop with an iteration budget, a no-progress exit and an escalation gate, scope and re-check rules, a design-discrepancy register, and a final-results folder for the pull request.
 sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/
   - plugins/tsh-product-engineering/skills/verifying-ui/
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/recheck-and-scope.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/scripts/build-final-results.mjs
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/scripts/recheck-views.mjs
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/scripts/guard-readonly.mjs
@@ -19,7 +20,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "23f333a8514ab9ee941cca235cd58573638ecd8a7644e3f5c97df982a44be736"
+sources_hash: "591c8b8d93022f70994cd3a28f3332ebd361de77e25e217c08ae0025dd3c4985"
 ---
 
 # UI verification
@@ -40,6 +41,7 @@ implementation: ui-engineer builds each task, light self-check only
 
 final verification phase — one message, at most 4 delegations at once
    code-reviewer │ feature-verifier │ ui-view-checker per view (one loop each, in parallel)
+   (feature-verifier is never held back for the view checks)
 
    ui-view-checker, for one view, iteration N = 1…5
       ui-capture-worker, every pair ─▶ <pair-dir>/iteration-N/  (check-pairs.mjs, check-evidence.mjs)
@@ -47,12 +49,17 @@ final verification phase — one message, at most 4 delegations at once
            ─▶ numeric-design-review.md  ─▶ visual.json
       merge-verdicts.mjs ─▶ verdict.json per pair, <view>.summary.md
          every pair PASS      → recheck-views.mjs record, view closed
-         any FAIL             → ui-engineer fixes ALL differences, view's own files only → next iteration
+         any FAIL, no progress → stop, open differences reported
+         any FAIL             → ui-engineer fixes ALL in-scope Critical and Major differences,
+                                view's own files only → next iteration
          VERIFICATION NOT RUN → blocker goes back, no iteration used
          after 5 FAIL iterations → escalation question to the user
 
-after any fix: recheck-views.mjs diff names the views to check again
-               + a scoped code-reviewer on the fix's files
+shared files: view checkers return SHARED FIX NEEDED → one batch, one round per task
+after any fix: recheck-views.mjs diff names the views whose own files changed,
+               the pairs of changed shared files, re-checked once per width by one view checker
+               + a scoped code-reviewer and a scoped feature-verifier on the fix's files
+close: the user picks what goes into specifications/design-discrepancies.md
 close: build-final-results.mjs ─▶ final-results/ for the pull request
 ```
 
@@ -61,18 +68,18 @@ close: build-final-results.mjs ─▶ final-results/ for the pull request
 | Part | Runs in | Component |
 | :-- | :-- | :-- |
 | One verification pass: pin inputs, delegate capture, check artifacts, delegate both judges, merge | Main conversation (standalone), or inside a view checker | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) — delegate-only and read-only |
-| The final UI check: launch one view checker per view, the shared-file rule, re-check by diff, escalation, `final-results/` | Main conversation | The final UI check reference of [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) |
+| The final UI check: launch one view checker per view, scope and re-check by diff, the one shared round, escalation, the discrepancy register, `final-results/` | Main conversation | The final UI check reference of [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) |
 | One view's loop: capture, both judges, fix, again, within the iteration budget | Subagent (`sonnet`, no `Write` or `Edit` tool), one per view | [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker), preloading [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) |
 | Capture ACTUAL evidence for every pair of the view; export the Figma reference, or render a Claude Design board | Nested subagent (`haiku`, no `Write` or `Edit` tool) | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), preloading [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) |
 | Judge ACTUAL against EXPECTED from the measurements | Nested subagent (`sonnet`, writes its own `numeric-design-review.md`) | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer), preloading [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) |
 | Judge the two images alone, with a pixel region per difference | Nested subagent (`haiku`, writes its own `visual.json`) | [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) |
-| Fix the reported differences | Nested subagent (`sonnet`) | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer), in fix-application mode |
+| Fix the reported in-scope Critical and Major differences | Nested subagent (`sonnet`) | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer), in fix-application mode |
 
 `verifying-ui` is the numeric judge's standard, not a command: it stays out of the `/` menu, and its description sends "does this page match the design?" to `reviewing-ui`, the pass that applies it. `capturing-ui-evidence` stays out of the `/` menu too; both are contracts the agents preload, which is why both stay model-invocable. When nested agents are unavailable, a view checker answers `NESTING UNAVAILABLE` and the orchestrator runs that view's loop itself through `reviewing-ui`: slower and dearer, never broken.
 
 ## Views and pairs
 
-The plan reads the design and writes `specifications/<task-id>/ui-views.json`. A **view** is a screen the plan's UI tasks change. Its **pairs** are the combinations of width, theme, locale and state the design actually draws, one per drawn combination, never the cartesian product. Each view lists the `files` it depends on, and the file also lists `sharedUi` globs (tokens, shared components, global styles) whose change affects every view. A Figma pair's design is a full-width frame drawn at the pair's viewport: the export is checked to be exactly the viewport wide. A Figma link to a single component is not a pair but a gap the plan records, to be resolved with the frame that holds it (standalone, `reviewing-ui` finds that frame or asks for one). A state or width the design does not draw is a design gap answered at planning, never a pair. The plan always sits at `specifications/<task-id>/` at the repository root, because the reviewers' write guard and `guard-readonly.mjs` accept reports nowhere else. A UI task with no design link is built by the regular implementer and is not checked.
+The plan reads the design and writes `specifications/<task-id>/ui-views.json`. A **view** is a screen the plan's UI tasks change. Its **pairs** are the combinations of width, theme, locale and state the design actually draws, one per drawn combination, never the cartesian product. Each view lists the `files` it depends on, and the file also lists `sharedUi` globs (tokens, shared components, global styles) that many views use; a change to one is checked once per viewport width, at one view that uses it, not in every view. A Figma pair's design is a full-width frame drawn at the pair's viewport: the export is checked to be exactly the viewport wide. A Figma link to a single component is not a pair but a gap the plan records, to be resolved with the frame that holds it (standalone, `reviewing-ui` finds that frame or asks for one). A state or width the design does not draw is a design gap answered at planning, never a pair. The plan always sits at `specifications/<task-id>/` at the repository root, because the reviewers' write guard and `guard-readonly.mjs` accept reports nowhere else. A UI task with no design link is built by the regular implementer and is not checked.
 
 ## Before the first capture
 
@@ -95,7 +102,7 @@ Each pass follows [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/
 1. **Capture.** One [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) run covers every pair of the view. It ensures each Figma pair's `figma-expected.png` through the Figma MCP before opening the browser, opens one named session for the whole view, and for each pair resizes to the pair's viewport, sets its theme, goes to the pinned URL, reaches the pair's state, stabilises the render, and writes three files into the pair's `iteration-<N>/`: a full-page `actual.png` (its height checked against the page's `scrollHeight`), `a11y-snapshot.yml`, and `computed-styles.json` measuring every container and control under verification. It never judges what it captured.
 2. **Gate on the artifacts.** `check-pairs.mjs` checks each pair's two images (PNG, expected width equal to the viewport) and prints the heights as facts, and `check-evidence.mjs` checks each iteration directory, catching an empty inventory, a file that is not a PNG and a stale `diff.json`. Every line must be `OK` before a judge starts.
 3. **Judge, twice, in parallel.** [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) takes EXPECTED only from the Figma MCP and the pair's `figma-expected.png`, and ACTUAL only from this iteration's artifacts. It compares all five categories in one pass — Structure, Layout, Dimensions, Visual, Components — measures dimensions from `computed-styles.json`, and reports every difference with exact expected and actual values. [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) looks only at the two images of each pair, never at measurements or code, and writes every visible difference with its pixel region in `actual.png` to `visual.json`. It runs on `haiku`. Neither judge sees the other's report, and both are fresh every pass.
-4. **Merge.** Each judge writes and checks its own file, `numeric-design-review.md` with `check-report.mjs` and `visual.json` with `check-visual-report.mjs`. A file the merge rejects reruns that judge once, then the pair is `VERIFICATION NOT RUN`. `merge-verdicts.mjs` writes `verdict.json` per pair: a pair passes only when both judges pass, and the view passes only when every pair passes. A summary script writes `<view>.summary.md` with the verdict per pair per iteration, the open in-scope differences and the out-of-scope findings listed apart.
+4. **Merge.** Each judge writes and checks its own file, `numeric-design-review.md` with `check-report.mjs` and `visual.json` with `check-visual-report.mjs`. A file the merge rejects reruns that judge once, then the pair is `VERIFICATION NOT RUN`. `merge-verdicts.mjs` writes `verdict.json` per pair: a pair passes only when both judges pass, and the view passes only when every pair passes. A summary script writes `<view>.summary.md` with the verdict per pair per iteration, the open in-scope differences and the out-of-scope findings listed apart. Minor differences are listed in their own section and never fail a pair.
 
 A plugin hook, `guard-reviewer-write.mjs`, allows each reviewer's Write only to its own report type: `ui-reviewer` to `iteration-*/numeric-design-review.md`, `ui-visual-reviewer` to `iteration-*/visual.json`, and `code-reviewer` and `feature-verifier` to `reports/*.md` under `specifications/`. Writing through Bash is caught afterwards by `guard-readonly.mjs`, which compares the working tree before and after the read-only delegates.
 
@@ -107,7 +114,7 @@ Run standalone, `reviewing-ui` ends here (for a Claude Design board with no plan
 
 | Verdict | Means |
 | :-- | :-- |
-| **PASS** | Both judges pass. The numeric judge's evidence proves a match: zero Structure, Layout or Dimension differences beyond 1–2px rendering tolerance, each backed by a measured value or a structural fact from this iteration, and the full-page screenshot compared side by side with the design. The visual judge records no in-scope difference |
+| **PASS** | Both judges pass, with no in-scope Critical or Major difference open (Minor ones are listed and never block). The numeric judge's evidence proves a match: zero Structure, Layout or Dimension differences beyond 1–2px rendering tolerance, each backed by a measured value or a structural fact from this iteration, and the full-page screenshot compared side by side with the design. The visual judge records no in-scope difference |
 | **FAIL** | There is something concrete to fix, or a question for the user. A FAIL with no recommended fix is valid only when `Clarification Needed` holds an item, which the orchestrator raises with the user; otherwise it is treated as `VERIFICATION NOT RUN` |
 | **VERIFICATION NOT RUN** | The evidence cannot be trusted or is missing, or either judge's file is rejected — a blocker, not a verdict. It consumes no iteration |
 
@@ -117,7 +124,7 @@ There are no other verdicts and no invented waivers. A difference is excluded on
 
 Inside feature implementation each view's loop is run by its own view checker, so views are never batched into one review. The loop runs for up to five iterations:
 
-- **FAIL** → the view checker delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, with the view's complete open differences from both judges and the instruction to fix **all** of them, in the view's own files only. Then fresh capture and fresh judges; the fix is never assumed to have worked. The confidence decides how far the fix goes: HIGH — fix exactly as reported; MEDIUM — fix the obvious, ask about the unclear; LOW — ask the user before any change. A view checker cannot ask the user, so it returns such items to the orchestrator as a blocker.
+- **FAIL** → the view checker delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, with the view's complete open in-scope Critical and Major differences from both judges and the instruction to fix **all** of them, in the view's own files only (Minor and out-of-scope ones stay unless listed). Then fresh capture and fresh judges; the fix is never assumed to have worked. The confidence decides how far the fix goes: HIGH — fix exactly as reported; MEDIUM — fix the obvious, ask about the unclear; LOW — ask the user before any change. A view checker cannot ask the user, so it returns such items to the orchestrator as a blocker.
 - **VERIFICATION NOT RUN** → blockers that need no person (a judge file the merge rejects, an incomplete capture) get one rerun inside the loop; everything else, such as a login the secrets file cannot pass, a design that does not render or a failed preflight, goes back to the orchestrator and the user at once, and capture reruns with the same pinned URL. A blocker pass still gets its own `iteration-<N>/` directory, so directory numbers may run ahead of the iteration count.
 - **PASS** → the view is closed, and the view checker records the hashes of the files the view depends on.
 
@@ -125,11 +132,19 @@ A view checker runs at most two nested agents at once, the two judges, and the o
 
 The named browser session and its login survive the loop. Sessions are machine-wide, so the capture worker names it `<worktree>-<view>`, starting with the working tree's folder name, and parallel worktrees never share a browser; a Claude Design board render uses `<worktree>-<view>-<board>-exp`. Every iteration delegates a fresh capture worker with the same recipe and fresh judges, never a resumed agent: a resumed nested agent reports to the orchestrator instead of its view checker, and the loop stalls. Fresh judges also keep an earlier verdict out of the next pass.
 
+### Scope: what the task built
+
+A difference counts only in an element whose source the task created or changed: every plan task's `**Files:**` plus the diff against the branch's starting commit and any untracked files, forwarded by the orchestrator through the view checker to both judges. A difference elsewhere is `out-of-scope`: never blocking, never fixed, and listed for the close. A difference the design-discrepancy register already holds is reported as "known, see register", never again as new. A pair fails only on an in-scope Critical or Major difference.
+
 ### Shared files and fixes after the check
 
-A view checker edits only its own view's files and never a `sharedUi` file, so two parallel loops never edit the same file. When a fix needs a file outside them, it stops and returns `SHARED FIX NEEDED` with the file, the differences and the pairs. Only the orchestrator applies it, while no view checker runs.
+A view checker edits only its own view's files and never a `sharedUi` file, so two parallel loops never edit the same file. When a fix needs a file outside them, it keeps it for its return, loops on the rest, and when nothing else is left returns `SHARED FIX NEEDED` with each file, the differences and the pairs. The orchestrator collects every one and, once no view checker runs, applies them in one batch: a file the task did not change is never fixed and becomes an action in the final report; everything else goes to one `ui-engineer` in one delegation, after which each view that reported an item re-checks all its pairs, with at least one iteration, before any escalation. There is at most one shared round per task; anything still open after it goes to the final report.
 
-After any fix, from a shared file, a code-review or verifier finding, or a changed "Decisions taken without you" entry, `recheck-views.mjs diff` names the views to check again, from git's hashes of the files each view depends on: a view's own file re-checks that view, a `sharedUi` file or a UI source file no view lists re-checks every view. In one message the orchestrator launches a view checker per listed view and a scoped `code-reviewer` for the fix's files. Uncommitted work counts, and there is never a second full pass. A view the user accepted without a pass stays as accepted.
+A passed view stays passed: it is checked again only when a file in its own `files` changed since it passed. After any fix, from a shared file, a code-review or verifier finding, or a changed "Decisions taken without you" entry, `recheck-views.mjs diff` names those views, from git's hashes of the files each view depends on, and the changed shared or unlisted UI files as components, each with the pairs to check once per viewport width. In one message the orchestrator launches one view checker per view to check (never two on one view), a scoped `code-reviewer` for the fix's files, and a scoped `feature-verifier` that runs only the scenarios exercising those files. A view checker for a shared component is an ordinary re-check, limited to the given pairs, judged in full in the view's own pair folders; when every pair of a component passes, every recorded view that uses the file is recorded as passed. Uncommitted work counts, and there is never a second full pass. A view the user accepted without a pass stays as accepted.
+
+### The no-progress exit
+
+Every loop has a hard stop beyond its budget. When an iteration leaves as many in-scope Critical and Major differences open as the previous one, the pair is marked `NO PROGRESS`, and the view checker returns FAIL with the open differences without further fixes. The comparison is limited to the current run, from the run's first iteration.
 
 ### The escalation gate
 
@@ -143,7 +158,11 @@ The decision is recorded in the plan's Changelog. `ESCALATED` is narrow: unresol
 
 ### Closing
 
-Every view ends PASSED, ESCALATED or, for a React Native screen, `VERIFICATION NOT RUN`, individually. The orchestrator then closes the task with `cleanup-task.mjs`, one script that removes the saved sign-ins and `ui-engineer`'s self-check screenshots. A Claude Design task also has the orchestrator, which started the design server, stop it before deleting the copy, which also deletes `.claude-design/` once no other copy is left; the rendered `expected/` evidence stays in `specifications/`. A fix round after the close signs in and downloads again. The UI result is reported apart from code review: views, verdicts, iterations, design gaps and how they were handled, and deviations from the design with the user's decisions.
+Every view ends PASSED, ESCALATED or, for a React Native screen, `VERIFICATION NOT RUN`, individually. The orchestrator then closes the task with `cleanup-task.mjs`, one script that removes the saved sign-ins and `ui-engineer`'s self-check screenshots. A Claude Design task also has the orchestrator, which started the design server, stop it before deleting the copy, which also deletes `.claude-design/` once no other copy is left; the rendered `expected/` evidence stays in `specifications/`. A fix round after the close signs in and downloads again. The UI result is reported apart from code review: views, verdicts, iterations, design gaps and how they were handled, and deviations from the design with the user's decisions. For every shared component the task changed, the report lists each view it appears in, the views checked automatically, and asks for the rest to be covered in manual tests and human review.
+
+### The design-discrepancy register
+
+At close the orchestrator shows the user every out-of-scope finding and every shared item left unfixed, and asks which to record. The accepted ones are appended, from the main conversation, to `specifications/design-discrepancies.md` at the repository root, one row each with date, task, view, pair and element, expected versus actual, and a status (`to clarify`, `ticket` or `design change`). A later task forwards the file to every view checker and both judges.
 
 ## `final-results/` for the pull request
 
@@ -163,6 +182,7 @@ Capture never bypasses, fakes or injects authentication state. It reuses what th
 | Clarification Needed | Whether environment-dependent content should match the design |
 | MEDIUM or LOW confidence | Which unclear differences to fix |
 | Escalation | Continue, accept as ESCALATED, or redirect |
+| Close | Which out-of-scope differences and unfixed shared items go into the design-discrepancy register |
 
 ## What it leaves behind
 

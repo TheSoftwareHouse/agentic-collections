@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/verifying-ui/SKILL.md
-sources_hash: "4f34666f0fe5a38ad925d2d081feb12bd1b1f485f7959985b9afeeebd0bea387"
+sources_hash: "148b6da10b350dd3e325bf3bcaea703a6ce6abaef5fc634b50e621b7360bef99"
 ---
 
 # UI Reviewer
@@ -27,7 +27,7 @@ The numeric design judge of the UI verification loop. It performs read-only veri
 
 ## Inputs it requires
 
-The delegation lists, per pair, what follows, and a pair is judged on its own artifacts. It must name, for a Figma item, the Figma URL of the pair's frame, a full-width frame drawn at the pair's viewport and never a component-only node, which the plan records as a gap, or, for a Claude Design item, the board name, the board's `expected/` directory, the Claude Design link and the export version (both go into the report's `Design source`; the version is the one `expected/version.txt` must match). For both, it names the recorded decisions that bear on the item, quoted with their source (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and `register` can exclude a difference). It also names the user-confirmed full dev server URL (context only, since it never navigates to it), the component or section name, and the exact iteration artifact directory containing this pass's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path (`<pair-dir>/figma-expected.png` or `<pair-dir>/expected/expected.png`), the source (Figma or Claude Design) and the `numeric-design-review.md` path to write (`<iteration-dir>/numeric-design-review.md`). Missing input produces a `VERIFICATION NOT RUN` report naming exactly what is missing.
+The delegation lists, per pair, what follows, and a pair is judged on its own artifacts. It must name, for a Figma item, the Figma URL of the pair's frame, a full-width frame drawn at the pair's viewport and never a component-only node, which the plan records as a gap, or, for a Claude Design item, the board name, the board's `expected/` directory, the Claude Design link and the export version (both go into the report's `Design source`; the version is the one `expected/version.txt` must match). For both, it names the recorded decisions that bear on the item, quoted with their source (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and `register` can exclude a difference). It also names the user-confirmed full dev server URL (context only, since it never navigates to it), the component or section name, and the exact iteration artifact directory containing this pass's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path (`<pair-dir>/figma-expected.png` or `<pair-dir>/expected/expected.png`), the source (Figma or Claude Design) and the `numeric-design-review.md` path to write (`<iteration-dir>/numeric-design-review.md`), the task's changed files, and the design-discrepancy register path when one exists. Missing input produces a `VERIFICATION NOT RUN` report naming exactly what is missing.
 
 ## Sources of truth
 
@@ -41,6 +41,7 @@ The delegation lists, per pair, what follows, and a pair is judged on its own ar
 - Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI).
 - Never owns user interaction. Every blocker is returned as a `VERIFICATION NOT RUN` report to the caller.
 - Never repeats a failing tool call more than once. After a second failure it returns a blocker report.
+- Rates every difference `Critical`, `Major` or `Minor`. FAIL needs at least one in-scope Critical or Major row (or `Clarification Needed`); Minor rows never fail an item and stay out of `Recommended Fixes`. Given the task's changed files, it adds a `Scope` column: a difference in an element whose source is in none of them is `out-of-scope` and never fixed, and one the register already holds is `out-of-scope` as "known, see register".
 - Completes all five categories (Structure, Layout, Dimensions, Visual, Components) in one pass and reports every difference.
 - Backs every dimension claim with a measured value from `computed-styles.json` and every structure claim with `a11y-snapshot.yml`, because the accessibility tree has no CSS. For a Claude Design item the measured values are `inventory.json` and `diff.json`, and every `diff.json` entry is confirmed against both screenshots.
 - Never reports PASS while any structure, layout or above-2px dimension difference remains.

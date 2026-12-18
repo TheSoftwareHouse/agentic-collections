@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/verifying-ui/SKILL.md
-sources_hash: "55902009728236b98e5071e8e4b2ef9d12602f6ee498eceb8b25cc9ded8c7103"
+sources_hash: "dadf78c0e9e6f7ea46a0fa1adb1443cf1f863c3e79deeb39d16d6fea0e74547d"
 ---
 
 # UI Visual Reviewer
@@ -33,7 +33,8 @@ The delegation must name the view id and, per pair: the pair id, the expected im
 - **An image that does not show the pair's state** (a login page, an error page, a blank or cut-off screenshot, the wrong theme) is not a difference: that pair is `VERIFICATION NOT RUN`, and it says what the image shows instead. Different heights are a fact, not a finding: it reports where the content starts to diverge.
 - **Five categories in one pass.** It looks at every pair through Structure, Layout, Dimensions, Visual and Components, top to bottom, and reports every difference at once, because a report with one finding when more exist wastes an iteration. A 1 to 2 px rendering difference is not a finding.
 - **Every finding carries a region** `[x, y, w, h]` in `actual.png` pixels, wholly inside the image, with a small margin around the difference. For a missing element, the region is where the app should show it.
-- **Scope.** Findings are `in-scope` by default. A finding is `out-of-scope` only when its region lies in a part of the view that no task of the plan changes, with a `reason` naming the task scope. Out-of-scope findings never block the pair.
+- **Severity.** Every finding is `critical` (Structure, Layout, or a wrong control or variant), `major` (a clearly visible size, spacing, colour or text style the design draws differently) or `minor` (barely visible, no design value at stake). Minor findings are listed and never fail the pair.
+- **Scope.** Findings are `in-scope` by default. A finding is `out-of-scope` only when the element it sits in comes from none of the task's changed files (judged from file names and the task scope, never by reading code), or when the design-discrepancy register already holds it (reason: "known, see register"), with a `reason` naming what leaves it out. Out-of-scope findings never block the pair.
 - **No invented waivers.** A difference is excluded only by an explicit user ruling forwarded in the delegation, or by a recorded decision whose source is `user` or `register` that covers behaviour or a state the design does not draw, quoted verbatim as the `reason`. A `recommendation` never excludes a difference, and a decision never overrides what the design draws.
 - **One Write, checked by a script.** It writes one `visual.json` per pair to exactly the path the delegation names, and never writes anywhere else or edits a file; a plugin hook allows it to write only a `visual.json` inside an `iteration-<N>/` directory, never another reviewer's report type. It then runs `check-visual-report.mjs` from `verifying-ui` on each file, which must print `OK`. After two failed corrections it returns the problems with that pair as `VERIFICATION NOT RUN`.
 - Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI).
@@ -41,7 +42,7 @@ The delegation must name the view id and, per pair: the pair id, the expected im
 
 ## What it returns
 
-Per pair, a verdict: **PASS** when there is no `in-scope` finding, **FAIL** when there is at least one, and **VERIFICATION NOT RUN** when an image is missing, unreadable or does not show the pair's state, or an input is missing. In the file, each finding has a region, a category, a one-sentence description of what the design shows and what the app shows, and its scope. To the caller it returns at most about 20 lines: the verdict per pair with the `visual.json` path and the check's `OK`, one table of the `in-scope` findings (pair, category, region, description), the number of `out-of-scope` findings per pair, and each `VERIFICATION NOT RUN` pair with what the image showed or what was missing.
+Per pair, a verdict: **PASS** when there is no `in-scope` critical or major finding, **FAIL** when there is at least one, and **VERIFICATION NOT RUN** when an image is missing, unreadable or does not show the pair's state, or an input is missing. In the file, each finding has a region, a category, a severity, a one-sentence description of what the design shows and what the app shows, and its scope. To the caller it returns at most about 20 lines: the verdict per pair with the `visual.json` path and the check's `OK`, one table of the `in-scope` findings (pair, category, severity, region, description), the number of `out-of-scope` findings per pair, and each `VERIFICATION NOT RUN` pair with what the image showed or what was missing.
 
 ## Used by
 

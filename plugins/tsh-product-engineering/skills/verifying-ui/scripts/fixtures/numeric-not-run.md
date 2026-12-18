@@ -14,6 +14,10 @@ Notes list card
 | --- | --- | --- |
 | actual.png | blocked | the page redirected to a sign-in form |
 
+### Differences
+
+UNKNOWN: no actual.png to measure.
+
 ### Blocker Resolution
 
 - Blocker Type: login

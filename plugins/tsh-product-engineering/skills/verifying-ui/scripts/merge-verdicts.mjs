@@ -7,19 +7,26 @@
 //     counts as VERIFICATION NOT RUN for that judge, with the problems recorded.
 //     The actual image is <iteration-dir>/actual.png; the expected image is --expected, else
 //     the first of <iteration-dir>/../figma-expected.png, ../expected/expected.png.
-//   node merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification> [--out <file>]
+//   node merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification> [--since <N>] [--out <file>]
 //     Finds each pair's directory as check-pairs.mjs does (capturing-ui-evidence's pair-dirs.mjs)
 //     and writes <root>/<view-id>.summary.md from its iteration-<N>/ verdict.json, visual.json
-//     and numeric-design-review.md files: verdict per pair per iteration, open in-scope differences of the last
-//     iteration, out-of-scope findings listed separately. A pair with no iteration yet is listed
+//     and numeric-design-review.md files: verdict per pair per iteration with its count of open
+//     in-scope Critical/Major differences (numeric Differences rows by their Severity cell plus
+//     visual in-scope findings by severity; "-" when the iteration is not PASS or FAIL); one
+//     progress line per pair, from iterations N and later only (--since N, the checker's first
+//     iteration of this run; default 1): PASS, PROGRESS or NO PROGRESS (the last count lower, or
+//     not, than the latest earlier one that has a count), FIRST ITERATION, UNKNOWN, NOT CHECKED
+//     SINCE N, or NO ITERATION. A re-check or a Continue starts a fresh comparison. The
+//     open in-scope Critical/Major differences of the last iteration; its in-scope Minor ones in
+//     their own section; out-of-scope findings separately. A pair with no iteration yet is listed
 //     and keeps the view from PASS. Deterministic: same files, same text. When no pair has an
 //     iteration yet, including when <root> does not exist yet, it writes nothing and exits 2.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pairDir } from '../../capturing-ui-evidence/scripts/pair-dirs.mjs';
-import { checkReport } from './check-report.mjs';
-import { checkVisualReportFiles } from './check-visual-report.mjs';
+import { checkReport, differenceRows, isBlockingRow } from './check-report.mjs';
+import { checkVisualReportFiles, isBlockingFinding } from './check-visual-report.mjs';
 
 const NOT_RUN = 'VERIFICATION NOT RUN';
 
@@ -75,27 +82,47 @@ export function mergeIteration(iterationDir, expectedArg) {
 const dirs = (parent, test) => readdirSync(parent).filter((n) => test(n) && statSync(join(parent, n)).isDirectory());
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
 const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
-const PLACEHOLDER = /^(n\/?a|none|no fixes( needed)?|nothing( to fix)?)(\s*[-—–:.].*)?$/i;
+const JUDGED = ['PASS', 'FAIL'];
+const minorFinding = (f) => f.scope === 'in-scope' && f.severity === 'minor';
+const rowText = (r) => `${cell(r.property)}: expected ${cell(r.expected || '?')}, actual ${cell(r.actual || '?')}`;
+const severityName = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-// Non-placeholder lines of the numeric report's "Recommended Fixes" section.
-function recommendedFixes(reportPath) {
-  if (!existsSync(reportPath)) return [];
-  const out = [];
-  let inside = false;
-  for (const line of readFileSync(reportPath, 'utf8').split(/\r?\n/)) {
-    if (/^#{1,6}\s/.test(line)) inside = /^#{1,6}\s+Recommended Fixes\s*$/.test(line);
-    else if (inside) {
-      const t = line.trim();
-      if (!t || /^`{3,}/.test(t) || /^\|[\s:|-]+\|?$/.test(t)) continue;
-      const text = t.replace(/^(?:[-*]\s+)/, '').replace(/[`_*]/g, '').trim();
-      if (!PLACEHOLDER.test(text)) out.push(t.replace(/^(?:[-*]\s+)/, ''));
-    }
+// What one iteration's judges found, read only from a judge whose verdict.json entry is PASS or
+// FAIL (its file passed its check). count: open in-scope Critical/Major differences, or null when
+// the merged verdict is neither PASS nor FAIL.
+function judged(itDir, v) {
+  const numericOk = JUDGED.includes(v?.numeric?.verdict);
+  const visualOk = JUDGED.includes(v?.visual?.verdict);
+  const reportPath = join(itDir, 'numeric-design-review.md');
+  const rows = numericOk && existsSync(reportPath) ? differenceRows(readFileSync(reportPath, 'utf8')).rows : [];
+  const visual = visualOk ? readJson(join(itDir, 'visual.json')) : null;
+  const findings = Array.isArray(visual?.findings) ? visual.findings : [];
+  const count = JUDGED.includes(v?.verdict)
+    ? rows.filter(isBlockingRow).length + findings.filter(isBlockingFinding).length
+    : null;
+  return { rows, findings, count };
+}
+
+// The no-progress line of one pair, read from the open Critical/Major count of its iterations
+// numbered `since` or higher: the iterations of the current run.
+function progressLine(pair, all, since) {
+  const counted = all.filter((c) => Number(c.n) >= since);
+  if (counted.length === 0) {
+    const latest = all[all.length - 1];
+    return `- ${pair}: NOT CHECKED SINCE ${since} (last: iteration ${latest.n}, ${latest.verdict})`;
   }
-  return out;
+  const last = counted[counted.length - 1];
+  const at = (c) => `iteration ${c.n}: ${c.count ?? '-'} open Critical/Major`;
+  if (last.verdict === 'PASS') return `- ${pair}: PASS (${at(last)})`;
+  if (last.count === null) return `- ${pair}: UNKNOWN (${at(last)}, ${last.verdict}; no count to compare)`;
+  const prev = counted.slice(0, -1).reverse().find((c) => c.count !== null);
+  if (!prev) return `- ${pair}: FIRST ITERATION (${at(last)})`;
+  const word = last.count < prev.count ? 'PROGRESS' : 'NO PROGRESS';
+  return `- ${pair}: ${word} (${at(last)}; iteration ${prev.n}: ${prev.count})`;
 }
 
 // view: one entry of ui-views.json's views; root: the ui-verification directory.
-export function buildSummary(view, root) {
+export function buildSummary(view, root, since = 1) {
   const pairs = view.pairs.map((p) => ({ pair: String(p.id), dir: pairDir(root, view, p) }));
   const iterationsOf = (dir) => (existsSync(dir) ? dirs(dir, (n) => /^iteration-\d+$/.test(n)) : [])
     .sort((a, b) => Number(a.slice(10)) - Number(b.slice(10)));
@@ -103,44 +130,60 @@ export function buildSummary(view, root) {
 
   const lines = [`# ${view.id}`, ''];
   const open = [];
+  const minor = [];
   const outOfScope = [];
   const rows = [];
+  const progress = [];
   const last = [];
   for (const { pair, dir } of pairs) {
     const iterations = iterationsOf(dir);
     if (iterations.length === 0) {
-      rows.push(`| ${cell(pair)} | - | no iteration | - | - |`);
+      rows.push(`| ${cell(pair)} | - | no iteration | - | - | - |`);
       last.push('no iteration');
+      progress.push(`- ${pair}: NO ITERATION`);
       open.push(`- ${pair}: no iteration-<N>/ in ${dir}`);
       continue;
     }
+    const counted = [];
     iterations.forEach((it, i) => {
-      const v = readJson(join(dir, it, 'verdict.json'));
-      rows.push(`| ${cell(pair)} | ${it.slice(10)} | ${v?.verdict ?? 'no verdict.json'} | ${v?.numeric?.verdict ?? '-'} | ${v?.visual?.verdict ?? '-'} |`);
-      if (i !== iterations.length - 1) return;
-      last.push(v?.verdict ?? 'no verdict.json');
+      const n = it.slice(10);
       const itDir = join(dir, it);
-      const visual = readJson(join(itDir, 'visual.json'));
-      const findings = Array.isArray(visual?.findings) ? visual.findings : [];
-      if (v?.verdict !== 'PASS') {
-        for (const f of findings.filter((x) => x.scope === 'in-scope')) {
-          open.push(`- ${pair} (iteration ${it.slice(10)}), visual, ${f.category} at [${f.region}]: ${cell(f.description)}`);
-        }
-        if (v?.numeric?.verdict === 'FAIL') {
-          for (const fix of recommendedFixes(join(itDir, 'numeric-design-review.md'))) open.push(`- ${pair} (iteration ${it.slice(10)}), numeric: ${cell(fix)}`);
-        }
-        if (v && v.verdict === NOT_RUN) open.push(`- ${pair} (iteration ${it.slice(10)}): ${cell(v.reason)}`);
-        if (!v) open.push(`- ${pair} (iteration ${it.slice(10)}): no verdict.json; run merge-verdicts.mjs on it`);
+      const v = readJson(join(itDir, 'verdict.json'));
+      const { rows: diffRows, findings, count } = judged(itDir, v);
+      counted.push({ n, count, verdict: v?.verdict ?? 'no verdict.json' });
+      rows.push(`| ${cell(pair)} | ${n} | ${v?.verdict ?? 'no verdict.json'} | ${v?.numeric?.verdict ?? '-'} | ${v?.visual?.verdict ?? '-'} | ${count ?? '-'} |`);
+      for (const r of diffRows.filter((x) => x.scope === 'out-of-scope')) {
+        outOfScope.push(`- ${pair} (iteration ${n}), numeric, ${severityName(r.severity)}: ${rowText(r)}`);
       }
       for (const f of findings.filter((x) => x.scope === 'out-of-scope')) {
-        outOfScope.push(`- ${pair} (iteration ${it.slice(10)}), ${f.category} at [${f.region}]: ${cell(f.description)} (reason: ${cell(f.reason ?? 'none given')})`);
+        outOfScope.push(`- ${pair} (iteration ${n}), ${f.category} at [${f.region}]: ${cell(f.description)} (reason: ${cell(f.reason ?? 'none given')})`);
       }
+      if (i !== iterations.length - 1) return;
+      last.push(v?.verdict ?? 'no verdict.json');
+      for (const r of diffRows.filter((x) => x.scope === 'in-scope' && x.severity === 'minor')) {
+        minor.push(`- ${pair} (iteration ${n}), numeric: ${rowText(r)}`);
+      }
+      for (const f of findings.filter(minorFinding)) {
+        minor.push(`- ${pair} (iteration ${n}), visual, ${f.category} at [${f.region}]: ${cell(f.description)}`);
+      }
+      if (v?.verdict === 'PASS') return;
+      for (const f of findings.filter(isBlockingFinding)) {
+        open.push(`- ${pair} (iteration ${n}), visual, ${severityName(f.severity)}, ${f.category} at [${f.region}]: ${cell(f.description)}`);
+      }
+      for (const r of diffRows.filter(isBlockingRow)) {
+        open.push(`- ${pair} (iteration ${n}), numeric, ${severityName(r.severity)}: ${rowText(r)}`);
+      }
+      if (v && v.verdict === NOT_RUN) open.push(`- ${pair} (iteration ${n}): ${cell(v.reason)}`);
+      if (!v) open.push(`- ${pair} (iteration ${n}): no verdict.json; run merge-verdicts.mjs on it`);
     });
+    progress.push(progressLine(pair, counted, since));
   }
   const overall = last.every((v) => v === 'PASS') ? 'PASS' : last.includes('FAIL') ? 'FAIL' : last.includes(NOT_RUN) ? NOT_RUN : 'INCOMPLETE';
   lines.push(`Verdict of the last iteration of every pair: ${overall}`, '');
-  lines.push('## Verdict per pair per iteration', '', '| Pair | Iteration | Verdict | Numeric judge | Visual judge |', '| --- | --- | --- | --- | --- |', ...rows, '');
+  lines.push('## Verdict per pair per iteration', '', '| Pair | Iteration | Verdict | Numeric judge | Visual judge | Open Critical/Major |', '| --- | --- | --- | --- | --- | --- |', ...rows, '');
+  lines.push('## Progress per pair (last iteration against the previous one)', '', `Iterations compared: ${since} and later.`, '', ...progress, '');
   lines.push('## Open in-scope differences (last iteration)', '', ...(open.length ? open : ['None.']), '');
+  lines.push('## Minor differences — fix in one batch or accept', '', ...(minor.length ? minor : ['None.']), '');
   lines.push('## Out-of-scope findings', '', ...(outOfScope.length ? outOfScope : ['None.']), '');
   return lines.join('\n');
 }
@@ -148,15 +191,17 @@ export function buildSummary(view, root) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const usage = 'usage: node merge-verdicts.mjs <iteration-dir> [--expected <png>] | --summary <view-id> --views <ui-views.json> --root <ui-verification> [--out <file>]';
+  const usage = 'usage: node merge-verdicts.mjs <iteration-dir> [--expected <png>] | --summary <view-id> --views <ui-views.json> --root <ui-verification> [--since <iteration>] [--out <file>]';
   if (args[0] === '--summary') {
     const viewId = args[1];
     const viewsFile = opt('--views');
     const root = opt('--root');
-    if (!viewId || viewId.startsWith('--') || !viewsFile || !root) { console.error(usage); process.exit(2); }
+    const sinceArg = opt('--since');
+    const since = sinceArg === undefined ? 1 : Number(sinceArg);
+    if (!viewId || viewId.startsWith('--') || !viewsFile || !root || !Number.isInteger(since) || since < 1) { console.error(usage); process.exit(2); }
     const view = (readJson(resolve(viewsFile))?.views ?? []).find((v) => v.id === viewId);
     if (!view || !Array.isArray(view.pairs) || view.pairs.length === 0) { console.error(`no view "${viewId}" with pairs in ${viewsFile}`); process.exit(2); }
-    const text = buildSummary(view, root);
+    const text = buildSummary(view, root, since);
     if (text === null) { console.error(`no pair of view "${viewId}" has an iteration-<N>/ under ${root}${existsSync(root) ? '' : ' (it does not exist yet)'}`); process.exit(2); }
     const out = opt('--out') ?? join(resolve(root), `${viewId}.summary.md`);
     writeFileSync(out, text);

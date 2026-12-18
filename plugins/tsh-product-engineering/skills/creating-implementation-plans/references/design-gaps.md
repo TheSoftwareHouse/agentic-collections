@@ -185,7 +185,7 @@ Write the pairs, with the screen table's routes and steps, to
 ```ts
 type UiViews = {
   uiSource: string[];          // globs of the project's UI source files
-  sharedUi: string[];          // globs whose change re-checks every view (tokens, shared components, global styles)
+  sharedUi: string[];          // globs of files many views use (tokens, shared components, global styles)
   views: Array<{
     id: string;                // kebab-case, e.g. "cart"
     route: string;
@@ -206,11 +206,11 @@ type UiViews = {
 ```
 
 One view per screen the plan's UI tasks change. `files` comes from those tasks'
-`**Files:**` fields; `sharedUi` names what every view uses, so a change there
-re-checks them all; `uiSource` covers all the project's UI source, so a change to a
-file no view lists re-checks every view too. The file drives the re-check after a fix,
-so a view whose `files` miss a file it depends on is not re-checked when that file
-changes.
+`**Files:**` fields; `sharedUi` names what many views use, and `uiSource` covers all
+the project's UI source. A changed file in a view's `files` re-checks that view; a
+changed `sharedUi` file, or a `uiSource` file no view lists, is checked once per viewport
+width, on one pair of a view that uses it. The file drives the re-check after a fix, so a view
+whose `files` miss a file it depends on is not re-checked when that file changes.
 
 Validate it, one command, from the repository root:
 `node <plan-scripts>/views.mjs check <repo-root>/specifications/<task-id>/ui-views.json --root <repo-root>`.

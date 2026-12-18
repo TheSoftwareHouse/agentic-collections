@@ -8,13 +8,18 @@ import { fileURLToPath } from 'node:url';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'check-report.mjs');
 
-function report({ verdict = 'PASS', drop = [], fixes = '- Set the card padding to 24px.', clarification = '- NONE', heading } = {}) {
+const TABLE_HEAD = '| Property | Expected | Actual | Severity |\n| --- | --- | --- | --- |\n';
+const NONE_ROW = '| NONE | N/A | N/A | N/A |';
+const MAJOR_ROW = '| Card padding | 24px | 16px | Major |';
+const diffTable = (...rows) => TABLE_HEAD + rows.join('\n');
+
+function report({ verdict = 'PASS', drop = [], fixes = '- Set the card padding to 24px.', clarification = '- NONE', heading, differences } = {}) {
   const sections = {
     Component: 'Order summary card\n\n**Confidence:** HIGH',
     Sources: '- Design source: example link\n- Verified page URL: http://localhost:3000/cart',
     'Artifact Directory': '- Path: specifications/t/ui-verification/iteration-1/',
     'Artifact Status': '| Artifact | Status | Path or blocker |\n| --- | --- | --- |\n| actual.png | present | iteration-1/actual.png |',
-    Differences: '| Property | Expected | Actual | Severity |\n| --- | --- | --- | --- |\n| NONE | N/A | N/A | N/A |',
+    Differences: differences ?? diffTable(verdict === 'FAIL' ? MAJOR_ROW : NONE_ROW),
     'Clarification Needed': clarification,
     'Blocker Resolution': '- Blocker Type: none\n- Blocking Step: NONE\n- Next Required Action: none',
     'Recommended Fixes': fixes,
@@ -123,6 +128,58 @@ test('FAIL with no fixes is still rejected when Clarification Needed holds nothi
     assert.equal(r.code, 1, clarification);
     assert.match(r.out, /empty, NONE or only placeholders, and "Clarification Needed" holds no item: treat it as VERIFICATION NOT RUN/);
   }
+});
+
+test('FAIL needs an in-scope Critical or Major difference row', () => {
+  for (const differences of [diffTable(NONE_ROW), diffTable('| Title line height | 24px | 25px | Minor |'), 'UNKNOWN']) {
+    const r = run(report({ verdict: 'FAIL', differences }));
+    assert.equal(r.code, 1, differences);
+    assert.match(r.out, /verdict is FAIL but no in-scope Differences row is Critical or Major/);
+  }
+  assert.match(run(report({ verdict: 'FAIL', drop: ['Differences'] })).out, /no in-scope Differences row is Critical or Major/);
+  for (const sev of ['Critical', 'major', 'MAJOR', '**Major**']) {
+    assert.equal(run(report({ verdict: 'FAIL', differences: diffTable(`| Card padding | 24px | 16px | ${sev} |`) })).code, 0, sev);
+  }
+});
+
+test('FAIL with only Clarification Needed still needs a Critical or Major row', () => {
+  const ask = '- Is the delivery fee a flat amount or per item? The design does not say.';
+  assert.equal(run(report({ verdict: 'FAIL', fixes: '- NONE', clarification: ask, differences: diffTable(NONE_ROW) })).code, 1);
+});
+
+test('PASS may carry Minor rows but no in-scope Critical or Major row', () => {
+  assert.deepEqual(run(report({ verdict: 'PASS', fixes: '- NONE', differences: diffTable('| Title line height | 24px | 25px | minor |') })), { code: 0, out: 'OK' });
+  const r = run(report({ verdict: 'PASS', fixes: '- NONE', differences: diffTable(MAJOR_ROW, '| Gap | 8px | 9px | Minor |') }));
+  assert.equal(r.code, 1);
+  assert.match(r.out, /verdict is PASS but 1 in-scope Differences row\(s\) are Critical or Major/);
+});
+
+test('every severity is Critical, Major or Minor, and N/A only on the NONE row', () => {
+  for (const [row, msg] of [
+    ['| Card padding | 24px | 16px | High |', /severity "High" is not Critical, Major or Minor/],
+    ['| Card padding | 24px | 16px | N/A |', /severity "N\/A" is not Critical, Major or Minor/],
+    ['| Card padding | 24px | 16px |  |', /severity "" is not Critical, Major or Minor/],
+    ['| NONE | N/A | N/A | Minor |', /the NONE row's severity must be N\/A/],
+  ]) {
+    const r = run(report({ verdict: 'PASS', fixes: '- NONE', differences: diffTable(row) }));
+    assert.equal(r.code, 1, row);
+    assert.match(r.out, msg);
+  }
+  const noColumn = run(report({ verdict: 'PASS', fixes: '- NONE', differences: '| Property | Expected | Actual |\n| --- | --- | --- |\n| NONE | N/A | N/A |' }));
+  assert.match(noColumn.out, /no "Severity" column/);
+});
+
+test('an optional Scope column takes an out-of-scope row out of the verdict rule', () => {
+  const head = '| Property | Expected | Actual | Severity | Scope |\n| --- | --- | --- | --- | --- |\n';
+  const outRow = '| Header height | 56px | 64px | Major | out-of-scope |';
+  assert.equal(run(report({ verdict: 'PASS', fixes: '- NONE', differences: head + outRow })).code, 0);
+  assert.match(run(report({ verdict: 'FAIL', differences: head + outRow })).out, /no in-scope Differences row is Critical or Major/);
+  assert.equal(run(report({ verdict: 'FAIL', differences: `${head}${outRow}\n| Card padding | 24px | 16px | Critical | in-scope |` })).code, 0);
+  assert.match(run(report({ verdict: 'FAIL', differences: `${head}| Card padding | 24px | 16px | Major | maybe |` })).out, /scope "maybe" is not in-scope or out-of-scope/);
+});
+
+test('VERIFICATION NOT RUN carries no severity rule', () => {
+  assert.equal(run(report({ verdict: 'VERIFICATION NOT RUN', fixes: '- NONE', differences: 'UNKNOWN: nothing captured.' })).code, 0);
 });
 
 test('duplicated verdict heading', () => {

@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/cleanup-task.mjs
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "6dd880e969a1c4dab3c78e3394466c0268248b3fc644f3e5f89e0b0d3368bb4e"
+sources_hash: "4fba9c5546c106322fab2dc5c4a99bc6b9e7fffd705fe225481abfbfa03cb6fb"
 ---
 
 # UI Engineer
@@ -57,7 +57,7 @@ When the delegation states that the orchestrator checks each view in the plan's 
 
 ### Fix-application mode
 
-When the delegation carries a UI verification report with differences, the agent fixes all listed differences in one pass using the report's exact expected values, never a subset and never re-litigating the verdict. It applies the report's confidence guidance: HIGH means fix exactly as reported, MEDIUM means fix the obvious and flag the unclear, LOW means flag everything back before changing code. It does not re-verify what the gate owns: it reports the files changed and hands back for a fresh capture and review, and never claims the mismatch is resolved without that pass. Updating its plan checkboxes still applies in both modes.
+When the delegation carries a UI verification report with differences, the agent fixes all listed in-scope Critical and Major differences in one pass using the report's exact expected values, never a subset and never re-litigating the verdict. Minor and out-of-scope differences stay unless the delegation lists them. It applies the report's confidence guidance: HIGH means fix exactly as reported, MEDIUM means fix the obvious and flag the unclear, LOW means flag everything back before changing code. It does not re-verify what the gate owns: it reports the files changed and hands back for a fresh capture and review, and never claims the mismatch is resolved without that pass. Updating its plan checkboxes still applies in both modes.
 
 ### Browser rules
 

@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-engineering/hooks/hooks.json
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/cleanup-task.mjs
-sources_hash: "18801fe14a56c6d162c71b032b37faa1bc64465cae600f080ab3334eee1a12f6"
+sources_hash: "6b4641904856f74205e6288d7698e2e7cd043da91800057cb5f1bbface39949d"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -39,7 +39,7 @@ Every skill is model-invocable, and the descriptions are written to route on the
 | Plan | [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) writes the plan file and the verification document | none |
 | Implement | [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) runs the plan from the main conversation | [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer), [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) |
 | Final verification | the orchestrator's final phase | [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer), [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) and one [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker) per designed view, in parallel |
-| Verify UI | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one capture-and-judge pass, repeated by each view checker until the view passes | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), then two judges in parallel: [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) on measurements and [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) on the images |
+| Verify UI | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one capture-and-judge pass, repeated by each view checker until the view passes or an iteration makes no progress | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), then two judges in parallel: [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) on measurements and [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) on the images |
 | Fix a bug | [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | loaded by `software-engineer` |
 | Record the project's checks | [`capturing-project-checks`](/docs/plugins/tsh-product-engineering/skills/capturing-project-checks) writes the project's verification and security-invariant skills, which the stages above then read | none |
 | Audit security | [`auditing-application-security`](/docs/plugins/tsh-product-engineering/skills/auditing-application-security) audits a whole service or a named surface, not one change | [`security-auditor`](/docs/plugins/tsh-product-engineering/agents/security-auditor), read-only |

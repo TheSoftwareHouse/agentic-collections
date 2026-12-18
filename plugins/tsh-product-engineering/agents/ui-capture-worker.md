@@ -62,7 +62,8 @@ yourself. Follow `capturing-ui-evidence`'s Claude Design reference.
 
 ## One session for the whole view
 
-Capture every pair of the view in one run and one browser session, named
+Capture every pair of the view — only the pairs the delegation names, when it names
+some — in one run and one browser session, named
 `<worktree>-<view>`: `<worktree>` is the folder name of the repository root, and you
 derive the name yourself. Open it once with
 `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/open-session.mjs --session <name> --secrets <file> --theme <theme>`

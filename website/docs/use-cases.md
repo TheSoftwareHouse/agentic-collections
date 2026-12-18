@@ -64,7 +64,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "7c8346d8f49235e635ff0efad44a7f17caaf5395c321a09c2675968858ee2850"
+sources_hash: "fadb49d488131420b90a1ce8f11b5953180fe8fa7404aae168c51558a4c2a288"
 ---
 
 # Use cases
@@ -133,7 +133,7 @@ Subagents never see your conversation, so a plan that lives only in chat cannot 
 
 A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, and two judges run in parallel against the Figma design or the Claude Design board: [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) on the measurements and [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) on the images alone. For a board, the same script measures the board rendered locally and the app, and the numeric judge reads the measured differences. A pair passes only when both judges pass. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
 
-During feature implementation, every view of a design-backed UI task goes through this gate once, in the final verification phase. One `ui-view-checker` per view runs the capture, both judges and the fixes, up to five iterations. The task closes with a `final-results/` folder for the pull request. Figma fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design. A Claude Design board needs no Figma sign-in, only its local export.
+During feature implementation, every view of a design-backed UI task goes through this gate once, in the final verification phase. One `ui-view-checker` per view runs the capture, both judges and the fixes, up to five iterations and stopping early when an iteration makes no progress. The task closes with a `final-results/` folder for the pull request. Figma fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design. A Claude Design board needs no Figma sign-in, only its local export.
 
 **Start:** ask "does this page match the design?", or run `/tsh-product-engineering:reviewing-ui` · Walkthrough: [UI verification](/docs/workflows/ui-verification)
 

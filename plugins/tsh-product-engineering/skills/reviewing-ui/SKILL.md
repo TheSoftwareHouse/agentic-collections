@@ -73,11 +73,11 @@ this skill is the single pass they repeat.
 | --- | --- |
 | MUST | Treat the user-confirmed full dev server URL, the secrets file path and the design server URL as pinned inputs: forward them unchanged to every delegation. Never rediscover, normalize, or port-swap a URL. |
 | MUST | Delegate capture to `ui-capture-worker`, the numeric judgment to `ui-reviewer` and the image judgment to `ui-visual-reviewer`. Never perform any of them yourself, and never substitute code review, type checks, builds, or ad-hoc browser inspection for the delegated pass. |
-| MUST | Enforce the hard ordering gate: no judge starts before this iteration's capture completed and `check-pairs.mjs` and `check-evidence.mjs` printed `OK` for every pair. A judge invoked without them returns `VERIFICATION NOT RUN` — a process error, not a verdict. |
+| MUST | Enforce the hard ordering gate: no judge starts before this iteration's capture completed and `check-pairs.mjs` and `check-evidence.mjs` printed `OK` for every pair checked. A judge invoked without them returns `VERIFICATION NOT RUN` — a process error, not a verdict. |
 | NEVER | Claim capture is unavailable without an actual failed delegation, and never raise a Figma blocker from this conversation's own tool access — the `ui-reviewer` runtime determines whether the Figma MCP is available to it. |
 | MUST | Keep the judges independent and fresh: each pass starts new judges, neither sees the other's report, and the visual judge gets only the two images per pair. |
 | MUST | Let each judge write and check its own file — `numeric-design-review.md` (`check-report.mjs`) and `visual.json` (`check-visual-report.mjs`) in the iteration directory. Never write or repair a judge's file. A judge whose file `merge-verdicts.mjs` rejects is rerun once with a stricter handoff naming the problems; still rejected → that pair is `VERIFICATION NOT RUN`. |
-| MUST | Take every verdict from `merge-verdicts.mjs`: a pair passes only when both judges pass, and the view passes only when every pair passes. |
+| MUST | Take every verdict from `merge-verdicts.mjs`: a pair passes only when both judges pass, and the view passes only when every checked pair passes. |
 | NEVER | Treat `VERIFICATION NOT RUN` as PASS or FAIL. It is a blocker state: resolve it, rerun capture, then rerun both judges on fresh artifacts. |
 | NEVER | Bypass an authentication or access gate, ask the user to paste credentials into chat, or let a delegate do either. Sign-in runs through the secrets file the capture worker opens with `open-session.mjs`; no credential value is ever typed. |
 
@@ -108,8 +108,8 @@ is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
    id, `ui-views.json` path, `<ui-verification>`, iteration N, the pinned inputs, the
    locale selection when there is one, and the Figma URL per pair for a Figma view or
    the design server URL and export version for a Claude Design view. It derives its
-   session name itself, captures every pair in one session and returns one line per
-   pair from `check-pairs.mjs`, plus blockers.
+   session name itself, captures every pair (a re-check: the pairs it names) in one
+   session and returns one line per pair from `check-pairs.mjs`, plus blockers.
 3. **Gate on artifacts.** Run
    `node <capture>/check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>`,
    then per pair `node <capture>/check-evidence.mjs <iteration-dir> --source figma`
@@ -122,13 +122,13 @@ is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
    to write. Per view, one `ui-visual-reviewer`: the view id; per pair the pair id,
    expected and actual image paths, viewport, theme, locale and state, its
    `check-pairs.mjs` line, and the `<iteration-dir>/visual.json` path; the task scope.
-   Both: the recorded decisions that bear on the view, quoted with their source
+   Both: the task's changed files, the design-discrepancy register path; the recorded
+   decisions that bear on the view, quoted with their source
    (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and
-   `register` can exclude a difference), and any explicit user ruling, verbatim. Ask
-   each for verdict, table and path only.
+   `register` can exclude a difference), and any explicit user ruling, verbatim. Ask each for verdict, table and path only.
 5. **Merge.** Per pair: `node <verify>/merge-verdicts.mjs <iteration-dir>` writes
    `verdict.json` and prints the verdict with its reason. Then
-   `node <verify>/merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification>`
+   `node <verify>/merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification> [--since <first iteration of the run>]`
    writes `<ui-verification>/<view-id>.summary.md`. Relay the verdict per pair, the open
    differences from the summary and its path to the caller or user. Standalone, finish
    with `node <capture>/cleanup-task.mjs <task dir>`.

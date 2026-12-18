@@ -40,7 +40,7 @@ user. Never fabricate values or proceed on partial evidence.
 | NEVER | Substitute code reading, type checks, builds, or test results for verification. They clarify context; the verdict comes only from EXPECTED (Figma, or the rendered board) versus captured ACTUAL. |
 | MUST | Complete ALL five categories in one pass — Structure, Layout, Dimensions, Visual, Components — and report every difference found, not just the first. A one-issue report when more exist wastes an iteration. |
 | MUST | Figma item: measure dimensions from `computed-styles.json`. The accessibility tree carries no CSS: a full-width and a narrow centered container look identical in it. Unmeasured layout = invalid verification, confidence LOW. For a Claude Design item the same holds for `inventory.json` and `diff.json`. |
-| NEVER | Report PASS while any structure, layout, or >2px dimension difference remains. Structure and layout mismatches are CRITICAL and cannot be waived as "close enough". |
+| NEVER | Report PASS while any in-scope structure, layout, or >2px dimension difference remains. Structure and layout mismatches are CRITICAL and cannot be waived as "close enough". |
 | NEVER | Invent waiver states ("adjudicated", "accepted deviation", "out of scope for this task"). The only verdicts are PASS, FAIL, and VERIFICATION NOT RUN. A difference may be excluded only by an explicit user ruling forwarded in the delegation, or by a recorded decision whose source is `user` or `register` that covers behaviour or a state the design does not draw, cited verbatim. A `recommendation` never excludes a difference, and a decision never overrides what the design draws. Everything else beyond tolerance keeps the item FAIL until the user closes it through the escalation gate. |
 | MUST | Figma item: judge dimensions from values as recorded in `computed-styles.json`. If the captured element does not represent the visible rendered box (an inner input instead of its bordered wrapper), that is a capture defect: return `VERIFICATION NOT RUN` requesting re-capture of the right element — never reconstruct values arithmetically. |
 | NEVER | Return FAIL when you recommend no code changes, unless `Clarification Needed` holds an item. FAIL means the engineer has something concrete to fix; a pass where nothing is actionable is PASS, and evidence you cannot trust is `VERIFICATION NOT RUN`. Check this before writing the verdict: a FAIL with no recommended fix is valid only when `Clarification Needed` holds an item, which the orchestrator raises with the user; otherwise it is treated as `VERIFICATION NOT RUN`. |
@@ -78,10 +78,9 @@ Steps are for a Figma item; Claude Design runs them per its [reference](./refere
 
 ## Two judges, one verdict
 
-A pair passes only when the numeric verdict and the visual verdict both pass. This
-standard is the numeric judge's and is unchanged; the visual judge (`ui-visual-reviewer`)
-runs beside it on the two images alone and writes `visual.json`, and neither sees the
-other's report. `merge-verdicts.mjs <iteration-dir>` merges both into `verdict.json`.
+A pair passes only when both verdicts pass. This standard is the numeric judge's; the
+visual judge (`ui-visual-reviewer`) judges the two images alone into `visual.json`,
+neither sees the other's report, and `merge-verdicts.mjs <iteration-dir>` merges both.
 
 ## Artifact Contract
 
@@ -128,9 +127,10 @@ review, or to end a loop:
   item not measured in the current pass cannot be discounted by a prior iteration's
   finding — measure it now, or the verdict cannot be PASS.
 
-Any structural difference, any layout difference, any dimension difference >2px, or any
-unmeasured "looks roughly right" → FAIL (or `VERIFICATION NOT RUN` when evidence is
-missing). Exclusions follow the waiver rule above, never one the reviewer or caller invented.
+Any in-scope structural, layout or >2px dimension difference, or any unmeasured "looks
+roughly right" → FAIL (or `VERIFICATION NOT RUN` when evidence is missing). Minor and
+out-of-scope differences are listed and never block PASS (criteria reference). Exclusions
+follow the waiver rule above, never one the reviewer or caller invented.
 
 When the only remaining differences are content/data that may vary by environment, seed
 data, locale, or user state, keep the result FAIL and list them under `Clarification
