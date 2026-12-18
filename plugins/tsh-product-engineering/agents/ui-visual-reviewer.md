@@ -31,7 +31,7 @@ missing.
 
 - Read the two images of each pair and nothing else: never measurements
   (`computed-styles.json`, `inventory.json`, `diff.json`), never `a11y-snapshot.yml`,
-  never the numeric judge's `report.md`, never source code, never the design's HTML.
+  never the numeric judge's `numeric-design-review.md`, never source code, never the design's HTML.
   Your value is an independent look; a number read elsewhere makes you a copy of the
   other judge.
 - The design is the source of truth for looks. Judge what the expected image draws

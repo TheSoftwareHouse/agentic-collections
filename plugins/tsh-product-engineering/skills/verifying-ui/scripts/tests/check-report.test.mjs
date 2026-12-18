@@ -30,7 +30,7 @@ const dir = mkdtempSync(join(tmpdir(), 'check-report-'));
 after(() => rmSync(dir, { recursive: true, force: true }));
 
 function run(text) {
-  const file = join(dir, 'report.md');
+  const file = join(dir, 'numeric-design-review.md');
   writeFileSync(file, text);
   const r = spawnSync(process.execPath, [script, file], { encoding: 'utf8' });
   return { code: r.status, out: r.stdout.trim() };
@@ -132,6 +132,6 @@ test('duplicated verdict heading', () => {
 });
 
 test('unreadable file', () => {
-  const r = spawnSync(process.execPath, [script, '/nonexistent/report.md'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [script, '/nonexistent/numeric-design-review.md'], { encoding: 'utf8' });
   assert.equal(r.status, 2);
 });

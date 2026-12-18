@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-engineering/hooks/hooks.json
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/cleanup-task.mjs
-sources_hash: "8d3e7e2fe3abad9b27d466568619f9d29c75bc3f0680749dd9c7a4bc3af525f7"
+sources_hash: "18801fe14a56c6d162c71b032b37faa1bc64465cae600f080ab3334eee1a12f6"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';

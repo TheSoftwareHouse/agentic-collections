@@ -46,7 +46,7 @@ directory containing this pass's `actual.png`, `computed-styles.json`, and
 `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`,
 `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path
 (`<pair-dir>/figma-expected.png`, or `<pair-dir>/expected/expected.png`), the source
-(Figma or Claude Design) and the **`report.md` path** to write (`<iteration-dir>/report.md`).
+(Figma or Claude Design) and the **`numeric-design-review.md` path** to write (`<iteration-dir>/numeric-design-review.md`).
 Missing input → report `VERIFICATION NOT RUN` naming exactly
 what is missing.
 
@@ -78,7 +78,7 @@ what is missing.
 ## Boundaries
 
 - Stay read-only: never modify implementation code, tests, or design artifacts. Your
-  one Write is the full report, to the `report.md` path the delegation names — never
+  one Write is the full report, to the `numeric-design-review.md` path the delegation names — never
   any other file. `Edit` is not available to you.
 - You are a subagent and never own user interaction: return every blocker as a
   `VERIFICATION NOT RUN` report to the caller instead of asking the user.
@@ -128,11 +128,11 @@ what is missing.
 
 ## Output
 
-Write the full report to the `report.md` path the delegation names, exactly as
+Write the full report to the `numeric-design-review.md` path the delegation names, exactly as
 `verifying-ui`'s report format defines — every section present, in order, even for
 `VERIFICATION NOT RUN`; `UNKNOWN` for values that cannot be known, with the reason.
 Then run
-`node ${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/check-report.mjs <report.md>`
+`node ${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/check-report.mjs <numeric-design-review.md>`
 and fix the report until it passes (a `VERIFICATION NOT RUN` report is checked the
 same way).
 

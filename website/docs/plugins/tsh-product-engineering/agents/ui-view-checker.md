@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/SKILL.md
-sources_hash: "3dcdcd302582a0d38302a7bc7ea5a52b5304878bb7473d5775fc320d1ea96c7d"
+sources_hash: "e8f05a00ced3aeb09e41e23c3fc1ff93a2d29be723542f7857194397781b13cb"
 ---
 
 # UI View Checker
@@ -38,7 +38,7 @@ It forwards every one of them unchanged and never rediscovers a URL. A missing i
 ## Responsibilities
 
 - **Runs the loop.** Each pass is one `reviewing-ui` pass: one `ui-capture-worker` for every pair, then the capture checks, then [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) per pair in parallel with one [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) for the view, then `merge-verdicts.mjs` per pair. Any failing pair costs one iteration and leads to a fix unless the budget is spent. When every pair passes, it records the pass and returns PASS.
-- **Fresh judges every pass.** It never resumes a judge, and each sees only that iteration's files. It resumes the capture worker when it can, and otherwise delegates a fresh one with the same inputs.
+- **A fresh agent for every step, in the foreground.** It never resumes a nested agent: a resumed agent runs in the background and its result goes to the orchestrator, not to the checker, so the loop would stall. Every capture, judge and fix is a new delegation it waits for, a re-capture is a fresh capture worker with the same recipe, and the judges see only that iteration's files.
 - **At most two nested agents at once.** Capture and fixes run alone.
 - **Short returns.** Every delegation names the file the agent writes and asks for the verdict, table and path only. It reads the verdicts from `merge-verdicts.mjs`, never from the judges' messages.
 - **Fixes touch the view's own files only.** On FAIL it delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, to fix all open differences, edit only files matching the view's `files` globs and no `sharedUi` file, and leave verification to the loop. When `ui-engineer` names a file outside those globs, it stops and returns the file, the differences it would fix and the pairs affected, so the orchestrator applies shared fixes alone and two view loops never edit the same file.

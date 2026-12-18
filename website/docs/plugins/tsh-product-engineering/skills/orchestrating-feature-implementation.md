@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements a feature, ticket or plan end to end from the main conversation by delegating each plan task to implementer subagents and closing with a final verification phase that runs code review, functional verification and one UI view check per design-backed view in parallel.
 sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/
-sources_hash: "870a74fefaac581f8fca8f00cf77d346c690796ce74323f243d5eb5922eebab6"
+sources_hash: "1ee7884b7fedd5ba56e498795ed57de87d317c538ad721a16a69ece006c8fac5"
 ---
 
 # Orchestrating Feature Implementation
@@ -72,7 +72,7 @@ The reference `ui-verification-gate.md` is loaded before the first UI delegation
 - **Forwarded decisions:** every view checker gets the view's recorded decisions quoted with their source and any explicit user ruling verbatim. A difference may be excluded only by an explicit user ruling forwarded in the delegation, or by a recorded decision whose source is `user` or `register` that covers behaviour or a state the design does not draw, cited verbatim. A `recommendation` never excludes a difference, and a decision never overrides what the design draws.
 - **What a view checker returns:** PASS (the view is marked PASSED), FAIL after the budget (the escalation gate), `VERIFICATION NOT RUN` (the blocker is resolved with the user, then it is relaunched with the iterations left), `SHARED FIX NEEDED` (the shared-file rule) or `NESTING UNAVAILABLE` (this conversation runs the loop through `reviewing-ui`).
 - **The loop, per view, never batched:** fix all in-scope differences from the latest iteration, run one pass as `reviewing-ui` defines it (`ui-capture-worker` for every pair, `check-pairs.mjs`, then `ui-reviewer` per pair and `ui-visual-reviewer` for the view in parallel, then `merge-verdicts.mjs`), and stop when every pair passes. A FAIL continues the loop. `VERIFICATION NOT RUN` is a blocker that consumes no iteration budget.
-- **Reuse rules:** the sign-in survives the loop through a saved state, and the capture worker is resumed for the next iteration while the judges are always fresh.
+- **Loop rules:** the sign-in survives the loop through a saved state; every capture, judge and fix is a fresh delegation, never a resumed agent, because a resumed nested agent never reports back to its checker.
 - **Hard rules:** the judges write and check their own files, and a file the merge script rejects reruns that judge once. A FAIL with no recommended fix is valid only when `Clarification Needed` holds an item, which is raised with the user; otherwise it is `VERIFICATION NOT RUN`. A type check, build, unit test or code review never closes a view.
 - **The shared-file rule:** a view checker edits only its view's own files and never a `sharedUi` file, so two parallel loops never edit the same file. It returns `SHARED FIX NEEDED` instead, and only the orchestrator applies it, while no view checker runs.
 - **Re-check by diff:** after any fix, `recheck-views.mjs diff` names the views to check again from git's hashes of the files each view depends on. A shared file re-checks every view, and a scoped `code-reviewer` reviews the fix's files.

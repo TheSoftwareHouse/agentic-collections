@@ -7,7 +7,7 @@
  * they can save their own report, and "write only the report" in an agent's prompt
  * is a request, not a control. This makes it one: a Write by a reviewer is allowed
  * only to its own report type
- *   ui-reviewer                       specifications/**\/iteration-*\/report.md
+ *   ui-reviewer                       specifications/**\/iteration-*\/numeric-design-review.md
  *   ui-visual-reviewer                specifications/**\/iteration-*\/visual.json
  *   code-reviewer, feature-verifier   specifications/*\/reports/*.md
  * (relative to the session's working directory), and denied anywhere else, so one
@@ -34,8 +34,8 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
 const NUMERIC_REPORT = {
-  pattern: /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/report\.md$/,
-  path: "specifications/<task-id>/…/iteration-<N>/report.md",
+  pattern: /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/numeric-design-review\.md$/,
+  path: "specifications/<task-id>/…/iteration-<N>/numeric-design-review.md",
 };
 const VISUAL_REPORT = {
   pattern: /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/visual\.json$/,

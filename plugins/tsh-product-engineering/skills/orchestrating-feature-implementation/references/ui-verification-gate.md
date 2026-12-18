@@ -145,7 +145,7 @@ while iteration < 5:                      # or the iterations left it was given
     one pass exactly as reviewing-ui defines:
         ui-capture-worker, every pair     → <pair-dir>/iteration-<N>/
         check-pairs.mjs on the view
-        ui-reviewer per pair ∥ ui-visual-reviewer for the view → report.md, visual.json
+        ui-reviewer per pair ∥ ui-visual-reviewer for the view → numeric-design-review.md, visual.json
         merge-verdicts.mjs per pair       → verdict.json; --summary → <view>.summary.md
     every pair PASS: recheck-views.mjs record — view closed
     any FAIL: continue — do NOT stop, do NOT accept the current state
@@ -166,21 +166,21 @@ iteration passes runs
 `node ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-feature-implementation/scripts/recheck-views.mjs record <task-dir> <view>`
 itself. Its delegations count toward the limit of 4.
 
-Two reuse rules keep later iterations fast without touching quality:
+Two rules for later iterations:
 
 - **The sign-in survives the loop.** The capture worker closes its session
   `<worktree>-<view>` at the end of every run, after `state-save` to
   `/tmp/<worktree>-<task-id>-auth/<view>.json`; the next run loads that state.
-- **Resume the capture worker; keep the judges fresh.** For iteration N+1, prefer
-  resuming the capture worker (SendMessage): "same recipe, write to iteration-<N+1>/".
-  Both judges are fresh per pass, always, so no earlier verdict leaks into the next.
+- **Fresh agents, never resumed.** Every capture, judge and fix is a new delegation: a
+  resumed agent runs in the background and, nested, never reports back to its checker.
+  Fresh judges also keep an earlier verdict out of the next pass.
 
 Hard rules:
 
-- **The judges write their own reports** — `report.md` checked by `check-report.mjs`,
+- **The judges write their own reports** — `numeric-design-review.md` checked by `check-report.mjs`,
   `visual.json` by `check-visual-report.mjs`; nobody copies a returned report into a
   file. You may add a clearly marked `> **Orchestrator note.**` block above a
-  `report.md` — never edited into its body.
+  `numeric-design-review.md` — never edited into its body.
 - **Reject a report that breaks the contract.** `merge-verdicts.mjs` counts a missing
   or invalid report as VERIFICATION NOT RUN for that judge and records why. Rerun that
   judge once on the same artifacts with a stricter handoff naming the problems; a
@@ -252,7 +252,7 @@ escalation gate. Resolve it with the user, rerun with the same pinned URL, re-ve
   it as unresolved. **A React Native screen** is the one blocker with no rerun.
 - **Every iteration directory ends with a verdict.** A capture round superseded before
   any judge saw it gets its `verdict.json` from `merge-verdicts.mjs <iteration-dir>`
-  (missing reports → VERIFICATION NOT RUN) — never a hand-written `report.md`.
+  (missing reports → VERIFICATION NOT RUN) — never a hand-written `numeric-design-review.md`.
 - **Directory numbers may outrun the iteration count.** A blocker pass gets its own
   `iteration-<N>/`; the budget counts only judged passes. Say so when they diverge.
 

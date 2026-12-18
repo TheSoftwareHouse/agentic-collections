@@ -52,12 +52,15 @@ while used < budget:
 budget spent with FAIL          → return FAIL with the open differences
 ```
 
-- **Fresh judges every pass.** Never resume a judge; each sees only this iteration's
-  files. Resume the capture worker with SendMessage when you can ("same recipe,
-  iteration N+1"); otherwise delegate a fresh one with the same inputs.
+- **A fresh agent for every step, in the foreground.** Never resume a nested agent with
+  SendMessage: a resumed agent runs in the background and its result goes to the
+  orchestrator, not to you, so your loop stalls. Every capture, judge and fix is a new
+  Agent call you wait for; a re-capture is a fresh capture worker with the same recipe
+  and inputs. Never end your turn while a nested agent runs. Judges see only this
+  iteration's files.
 - **At most two nested agents at once.** Launch the visual judge and the first pair's
-  numeric judge in one message; start each further pair's numeric judge as soon as a
-  running one returns. Capture and fixes run alone.
+  numeric judge in one message; when both have returned, launch the next two numeric
+  judges the same way. Capture and fixes run alone.
 - **Ask for short returns.** Every delegation names the file the agent writes and asks
   for verdict, table and path only. Each judge writes and checks its own file; you read
   the verdicts from `merge-verdicts.mjs`, never from their messages.
@@ -71,7 +74,7 @@ On FAIL, delegate one fix to `ui-engineer` in fix-application mode with: the pla
 and the view's task IDs, the design of each failing pair from `ui-views.json` — for a
 Claude Design view also the export path (`.claude-design/<slug>@<version>/`) — the
 pinned dev server URL and secrets file, the summary path and every failing pair's
-`report.md` and `visual.json` path, with the instruction to fix **all** open
+`numeric-design-review.md` and `visual.json` path, with the instruction to fix **all** open
 differences, edit only the view's own files and no `sharedUi` file, and leave
 verification to this loop. A difference that only a file outside those globs can fix
 is left unchanged and named back with the file.

@@ -57,7 +57,7 @@ Steps are for a Figma item; Claude Design runs them per its [reference](./refere
 
 1. **Validate inputs.** Figma URL of the pair's full-width frame, the user-confirmed pinned dev
    server URL (used unchanged — never rediscovered or port-swapped), the component name, the
-   iteration artifact directory and the `report.md` path to write.
+   iteration artifact directory and the `numeric-design-review.md` path to write.
 2. **Ensure EXPECTED.** Check for `figma-expected.png` in the pair directory
    (`<ui-verification>/<view>-<pair-id>/`, never the root), exported by the capture worker. Present and
    the Figma URL/node unchanged → use it. Missing or node changed → `VERIFICATION NOT RUN`
@@ -74,7 +74,7 @@ Steps are for a Figma item; Claude Design runs them per its [reference](./refere
    differences".
 5. **Report.** Follow [`./references/report-format.md`](./references/report-format.md)
    exactly, with exact EXPECTED and ACTUAL values for every difference; write it to the
-   `report.md` path and run `scripts/check-report.mjs` on it.
+   `numeric-design-review.md` path and run `scripts/check-report.mjs` on it.
 
 ## Two judges, one verdict
 
@@ -93,12 +93,12 @@ specifications/<task-id>/ui-verification/<view>-<pair-id>/   # Figma pair
     actual.png                # full-page screenshot of the running app
     computed-styles.json      # measured widths, heights, paddings, margins, gaps
     a11y-snapshot.yml         # accessibility snapshot: hierarchy, order, grouping
-    report.md                 # this verification's report, written by the numeric judge
+    numeric-design-review.md  # this verification's report, written by the numeric judge
     visual.json, verdict.json # the visual judge's report; merge-verdicts.mjs output
 
 specifications/<task-id>/ui-verification/<board>/    # Claude Design pair; a dark pair: <board>-dark/
   expected/        expected.png, inventory.json, a11y-snapshot.yml, version.txt   # once per board version
-  iteration-<N>/   actual.png, inventory.json, a11y-snapshot.yml, diff.json, report.md, visual.json, verdict.json
+  iteration-<N>/   actual.png, inventory.json, a11y-snapshot.yml, diff.json, numeric-design-review.md, visual.json, verdict.json
 ```
 
 `figma-expected.png` is never duplicated into `iteration-<N>/` and never re-exported

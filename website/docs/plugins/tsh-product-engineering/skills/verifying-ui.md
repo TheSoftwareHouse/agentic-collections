@@ -5,7 +5,7 @@ sidebar_position: 8
 description: The judging standard for comparing implemented UI against its Figma design or Claude Design board across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN; it is the numeric judge's standard, and a pair passes only when the image-only judge passes too.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "4393cfa84e2ae4e4a614000638ee41e077f19e2013d87364653b1377cf431725"
+sources_hash: "9319a3f4b4dbc52926b3ddde05c33d1a40e2531697bfaecf05b768e0185b7468"
 ---
 
 # Verifying UI
@@ -63,25 +63,25 @@ specifications/<task-id>/ui-verification/<view>-<pair-id>/    Figma pair
     actual.png                full-page screenshot of the running app
     computed-styles.json      measured widths, heights, paddings, margins, gaps
     a11y-snapshot.yml         accessibility snapshot: hierarchy, order, grouping
-    report.md                 this verification's report, written by the numeric judge
+    numeric-design-review.md  this verification's report, written by the numeric judge
     visual.json, verdict.json the visual judge's report; the merge script's output
 ```
 
-For a Claude Design pair the directory is `<board>/` (a dark pair: `<board>-dark/`), with `expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`, and `version.txt` recording the version it was rendered from) beside `iteration-<N>/` (`actual.png`, `inventory.json`, `a11y-snapshot.yml`, `diff.json`, `report.md`, `visual.json`, `verdict.json`).
+For a Claude Design pair the directory is `<board>/` (a dark pair: `<board>-dark/`), with `expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`, and `version.txt` recording the version it was rendered from) beside `iteration-<N>/` (`actual.png`, `inventory.json`, `a11y-snapshot.yml`, `diff.json`, `numeric-design-review.md`, `visual.json`, `verdict.json`).
 
 `figma-expected.png` is never duplicated into `iteration-<N>/` and never re-exported per iteration. A Figma pair's node is a full-width frame drawn at the pair's viewport and `figma-expected.png` is that whole frame; a component-only node is a plan gap, never a pair or a crop. Evidence for another locale, language or text direction goes in a labeled sibling directory such as `ui-verification/rtl-arabic/` and is judged as its own item. When no task ID exists, the root is `specifications/<page-slug>/ui-verification/`.
 
 ## Report format
 
-The reference `report-format.md` defines the report skeleton. The judge writes it to the `report.md` path it was given and checks it with `check-report.mjs`. Every section is always present, even for `VERIFICATION NOT RUN`, with `UNKNOWN` for values that cannot be known: the literal `## Verification Result: [PASS | FAIL | VERIFICATION NOT RUN]` heading, Component with a confidence level, Sources (including the design source: the Figma URL and node, or the Claude Design link, version and board), Artifact Directory (with a line pointing at `visual.json`, which the numeric judge never reads), Artifact Status, Differences, Clarification Needed, Blocker Resolution and Recommended Fixes.
+The reference `report-format.md` defines the report skeleton. The judge writes it to the `numeric-design-review.md` path it was given and checks it with `check-report.mjs`. Every section is always present, even for `VERIFICATION NOT RUN`, with `UNKNOWN` for values that cannot be known: the literal `## Verification Result: [PASS | FAIL | VERIFICATION NOT RUN]` heading, Component with a confidence level, Sources (including the design source: the Figma URL and node, or the Claude Design link, version and board), Artifact Directory (with a line pointing at `visual.json`, which the numeric judge never reads), Artifact Status, Differences, Clarification Needed, Blocker Resolution and Recommended Fixes.
 
 ## How it works
 
-1. **Validate inputs** (Figma item; a Claude Design item follows its own reference): the Figma URL of the pair's full-width frame, the pinned dev server URL, the component name, the iteration artifact directory and the `report.md` path to write.
+1. **Validate inputs** (Figma item; a Claude Design item follows its own reference): the Figma URL of the pair's full-width frame, the pinned dev server URL, the component name, the iteration artifact directory and the `numeric-design-review.md` path to write.
 2. **Ensure EXPECTED:** use the pair's `figma-expected.png` when it is present and the node is unchanged, otherwise return `VERIFICATION NOT RUN`. Extract the design specs to compare from Figma.
 3. **Confirm ACTUAL:** the three capture artifacts for this iteration only.
 4. **Compare category by category** with the criteria reference.
-5. **Report** in the exact skeleton, with expected and actual values for every difference, written to the `report.md` path and checked with `check-report.mjs`.
+5. **Report** in the exact skeleton, with expected and actual values for every difference, written to the `numeric-design-review.md` path and checked with `check-report.mjs`.
 
 ## Reference Loading
 

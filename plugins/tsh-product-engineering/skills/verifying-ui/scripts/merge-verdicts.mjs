@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Merges the two judges' verdicts for one pair's iteration, and summarises a view.
 //   node merge-verdicts.mjs <iteration-dir> [--expected <png>]
-//     report.md (numeric judge, validated by check-report.mjs) + visual.json (visual judge,
+//     numeric-design-review.md (numeric judge, validated by check-report.mjs) + visual.json (visual judge,
 //     validated by check-visual-report.mjs) -> verdict.json. PASS only when both PASS; either
 //     VERIFICATION NOT RUN -> VERIFICATION NOT RUN; otherwise FAIL. A missing or invalid input
 //     counts as VERIFICATION NOT RUN for that judge, with the problems recorded.
@@ -10,7 +10,7 @@
 //   node merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification> [--out <file>]
 //     Finds each pair's directory as check-pairs.mjs does (capturing-ui-evidence's pair-dirs.mjs)
 //     and writes <root>/<view-id>.summary.md from its iteration-<N>/ verdict.json, visual.json
-//     and report.md files: verdict per pair per iteration, open in-scope differences of the last
+//     and numeric-design-review.md files: verdict per pair per iteration, open in-scope differences of the last
 //     iteration, out-of-scope findings listed separately. A pair with no iteration yet is listed
 //     and keeps the view from PASS. Deterministic: same files, same text. When no pair has an
 //     iteration yet, including when <root> does not exist yet, it writes nothing and exits 2.
@@ -64,7 +64,7 @@ function findExpected(iterationDir, explicit) {
 
 export function mergeIteration(iterationDir, expectedArg) {
   const dir = resolve(iterationDir);
-  const numeric = numericVerdict(join(dir, 'report.md'));
+  const numeric = numericVerdict(join(dir, 'numeric-design-review.md'));
   const visual = visualVerdict(join(dir, 'visual.json'), findExpected(dir, expectedArg), join(dir, 'actual.png'));
   const verdict = mergeVerdicts(numeric.verdict, visual.verdict);
   const result = { verdict, numeric, visual, reason: reasonFor(verdict, numeric, visual) };
@@ -127,7 +127,7 @@ export function buildSummary(view, root) {
           open.push(`- ${pair} (iteration ${it.slice(10)}), visual, ${f.category} at [${f.region}]: ${cell(f.description)}`);
         }
         if (v?.numeric?.verdict === 'FAIL') {
-          for (const fix of recommendedFixes(join(itDir, 'report.md'))) open.push(`- ${pair} (iteration ${it.slice(10)}), numeric: ${cell(fix)}`);
+          for (const fix of recommendedFixes(join(itDir, 'numeric-design-review.md'))) open.push(`- ${pair} (iteration ${it.slice(10)}), numeric: ${cell(fix)}`);
         }
         if (v && v.verdict === NOT_RUN) open.push(`- ${pair} (iteration ${it.slice(10)}): ${cell(v.reason)}`);
         if (!v) open.push(`- ${pair} (iteration ${it.slice(10)}): no verdict.json; run merge-verdicts.mjs on it`);

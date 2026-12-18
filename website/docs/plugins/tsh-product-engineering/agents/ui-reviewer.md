@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/verifying-ui/SKILL.md
-sources_hash: "22785f69e6f85dd275d65bcea8fa558d956a323f9b3d6c725a78f4da91f4b923"
+sources_hash: "4f34666f0fe5a38ad925d2d081feb12bd1b1f485f7959985b9afeeebd0bea387"
 ---
 
 # UI Reviewer
@@ -27,7 +27,7 @@ The numeric design judge of the UI verification loop. It performs read-only veri
 
 ## Inputs it requires
 
-The delegation lists, per pair, what follows, and a pair is judged on its own artifacts. It must name, for a Figma item, the Figma URL of the pair's frame, a full-width frame drawn at the pair's viewport and never a component-only node, which the plan records as a gap, or, for a Claude Design item, the board name, the board's `expected/` directory, the Claude Design link and the export version (both go into the report's `Design source`; the version is the one `expected/version.txt` must match). For both, it names the recorded decisions that bear on the item, quoted with their source (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and `register` can exclude a difference). It also names the user-confirmed full dev server URL (context only, since it never navigates to it), the component or section name, and the exact iteration artifact directory containing this pass's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path (`<pair-dir>/figma-expected.png` or `<pair-dir>/expected/expected.png`), the source (Figma or Claude Design) and the `report.md` path to write (`<iteration-dir>/report.md`). Missing input produces a `VERIFICATION NOT RUN` report naming exactly what is missing.
+The delegation lists, per pair, what follows, and a pair is judged on its own artifacts. It must name, for a Figma item, the Figma URL of the pair's frame, a full-width frame drawn at the pair's viewport and never a component-only node, which the plan records as a gap, or, for a Claude Design item, the board name, the board's `expected/` directory, the Claude Design link and the export version (both go into the report's `Design source`; the version is the one `expected/version.txt` must match). For both, it names the recorded decisions that bear on the item, quoted with their source (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and `register` can exclude a difference). It also names the user-confirmed full dev server URL (context only, since it never navigates to it), the component or section name, and the exact iteration artifact directory containing this pass's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path (`<pair-dir>/figma-expected.png` or `<pair-dir>/expected/expected.png`), the source (Figma or Claude Design) and the `numeric-design-review.md` path to write (`<iteration-dir>/numeric-design-review.md`). Missing input produces a `VERIFICATION NOT RUN` report naming exactly what is missing.
 
 ## Sources of truth
 
@@ -37,7 +37,7 @@ The delegation lists, per pair, what follows, and a pair is judged on its own ar
 
 ## Responsibilities and boundaries
 
-- Stays read-only. Its one Write is the full report, to the `report.md` path the delegation names, never any other file; `Edit` is not available to it, and a plugin hook allows it to write only a `report.md` inside an `iteration-<N>/` directory, never another reviewer's report type.
+- Stays read-only. Its one Write is the full report, to the `numeric-design-review.md` path the delegation names, never any other file; `Edit` is not available to it, and a plugin hook allows it to write only a `numeric-design-review.md` inside an `iteration-<N>/` directory, never another reviewer's report type.
 - Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI).
 - Never owns user interaction. Every blocker is returned as a `VERIFICATION NOT RUN` report to the caller.
 - Never repeats a failing tool call more than once. After a second failure it returns a blocker report.
@@ -54,7 +54,7 @@ The delegation lists, per pair, what follows, and a pair is judged on its own ar
 
 ## What it returns
 
-It writes the full report to the `report.md` path the delegation names, exactly as the `verifying-ui` report format defines it, with every section present and in order, even for `VERIFICATION NOT RUN`, and `UNKNOWN` for values that cannot be known, with the reason. It then runs the `check-report.mjs` script of `verifying-ui` on the file and fixes the report until it passes. To the caller it returns only the verdict (the literal `## Verification Result: <verdict>` line), the Differences table and the report path, never the full report text. The design, the Figma node or the Claude Design board, is the source of truth for every comparison: when in doubt, the design wins.
+It writes the full report to the `numeric-design-review.md` path the delegation names, exactly as the `verifying-ui` report format defines it, with every section present and in order, even for `VERIFICATION NOT RUN`, and `UNKNOWN` for values that cannot be known, with the reason. It then runs the `check-report.mjs` script of `verifying-ui` on the file and fixes the report until it passes. To the caller it returns only the verdict (the literal `## Verification Result: <verdict>` line), the Differences table and the report path, never the full report text. The design, the Figma node or the Claude Design board, is the source of truth for every comparison: when in doubt, the design wins.
 
 ## Used by
 

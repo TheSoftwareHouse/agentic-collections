@@ -19,7 +19,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "2197239c8b586e227ba81c583da23ae7b0987179e65c5f7c3b4ddffca23ab63e"
+sources_hash: "23f333a8514ab9ee941cca235cd58573638ecd8a7644e3f5c97df982a44be736"
 ---
 
 # UI verification
@@ -44,7 +44,7 @@ final verification phase — one message, at most 4 delegations at once
    ui-view-checker, for one view, iteration N = 1…5
       ui-capture-worker, every pair ─▶ <pair-dir>/iteration-N/  (check-pairs.mjs, check-evidence.mjs)
       ui-reviewer per pair  ∥  ui-visual-reviewer for the view
-           ─▶ report.md            ─▶ visual.json
+           ─▶ numeric-design-review.md  ─▶ visual.json
       merge-verdicts.mjs ─▶ verdict.json per pair, <view>.summary.md
          every pair PASS      → recheck-views.mjs record, view closed
          any FAIL             → ui-engineer fixes ALL differences, view's own files only → next iteration
@@ -64,7 +64,7 @@ close: build-final-results.mjs ─▶ final-results/ for the pull request
 | The final UI check: launch one view checker per view, the shared-file rule, re-check by diff, escalation, `final-results/` | Main conversation | The final UI check reference of [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) |
 | One view's loop: capture, both judges, fix, again, within the iteration budget | Subagent (`sonnet`, no `Write` or `Edit` tool), one per view | [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker), preloading [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) |
 | Capture ACTUAL evidence for every pair of the view; export the Figma reference, or render a Claude Design board | Nested subagent (`haiku`, no `Write` or `Edit` tool) | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), preloading [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) |
-| Judge ACTUAL against EXPECTED from the measurements | Nested subagent (`sonnet`, writes its own `report.md`) | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer), preloading [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) |
+| Judge ACTUAL against EXPECTED from the measurements | Nested subagent (`sonnet`, writes its own `numeric-design-review.md`) | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer), preloading [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) |
 | Judge the two images alone, with a pixel region per difference | Nested subagent (`haiku`, writes its own `visual.json`) | [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) |
 | Fix the reported differences | Nested subagent (`sonnet`) | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer), in fix-application mode |
 
@@ -95,9 +95,9 @@ Each pass follows [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/
 1. **Capture.** One [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) run covers every pair of the view. It ensures each Figma pair's `figma-expected.png` through the Figma MCP before opening the browser, opens one named session for the whole view, and for each pair resizes to the pair's viewport, sets its theme, goes to the pinned URL, reaches the pair's state, stabilises the render, and writes three files into the pair's `iteration-<N>/`: a full-page `actual.png` (its height checked against the page's `scrollHeight`), `a11y-snapshot.yml`, and `computed-styles.json` measuring every container and control under verification. It never judges what it captured.
 2. **Gate on the artifacts.** `check-pairs.mjs` checks each pair's two images (PNG, expected width equal to the viewport) and prints the heights as facts, and `check-evidence.mjs` checks each iteration directory, catching an empty inventory, a file that is not a PNG and a stale `diff.json`. Every line must be `OK` before a judge starts.
 3. **Judge, twice, in parallel.** [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) takes EXPECTED only from the Figma MCP and the pair's `figma-expected.png`, and ACTUAL only from this iteration's artifacts. It compares all five categories in one pass — Structure, Layout, Dimensions, Visual, Components — measures dimensions from `computed-styles.json`, and reports every difference with exact expected and actual values. [`ui-visual-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-visual-reviewer) looks only at the two images of each pair, never at measurements or code, and writes every visible difference with its pixel region in `actual.png` to `visual.json`. It runs on `haiku`. Neither judge sees the other's report, and both are fresh every pass.
-4. **Merge.** Each judge writes and checks its own file, `report.md` with `check-report.mjs` and `visual.json` with `check-visual-report.mjs`. A file the merge rejects reruns that judge once, then the pair is `VERIFICATION NOT RUN`. `merge-verdicts.mjs` writes `verdict.json` per pair: a pair passes only when both judges pass, and the view passes only when every pair passes. A summary script writes `<view>.summary.md` with the verdict per pair per iteration, the open in-scope differences and the out-of-scope findings listed apart.
+4. **Merge.** Each judge writes and checks its own file, `numeric-design-review.md` with `check-report.mjs` and `visual.json` with `check-visual-report.mjs`. A file the merge rejects reruns that judge once, then the pair is `VERIFICATION NOT RUN`. `merge-verdicts.mjs` writes `verdict.json` per pair: a pair passes only when both judges pass, and the view passes only when every pair passes. A summary script writes `<view>.summary.md` with the verdict per pair per iteration, the open in-scope differences and the out-of-scope findings listed apart.
 
-A plugin hook, `guard-reviewer-write.mjs`, allows each reviewer's Write only to its own report type: `ui-reviewer` to `iteration-*/report.md`, `ui-visual-reviewer` to `iteration-*/visual.json`, and `code-reviewer` and `feature-verifier` to `reports/*.md` under `specifications/`. Writing through Bash is caught afterwards by `guard-readonly.mjs`, which compares the working tree before and after the read-only delegates.
+A plugin hook, `guard-reviewer-write.mjs`, allows each reviewer's Write only to its own report type: `ui-reviewer` to `iteration-*/numeric-design-review.md`, `ui-visual-reviewer` to `iteration-*/visual.json`, and `code-reviewer` and `feature-verifier` to `reports/*.md` under `specifications/`. Writing through Bash is caught afterwards by `guard-readonly.mjs`, which compares the working tree before and after the read-only delegates.
 
 For a Claude Design board the capture differs on both sides. `render-board.mjs` renders the board once per version into `<board>/expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`, and `version.txt` recording the version it was rendered from; `check-evidence.mjs --version` fails when it is missing or differs). The app is then driven through its real UI to the board's width and state, and `measure-page.mjs` writes `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json`, the two inventories compared by role and accessible name. The numeric judge reads measured differences, confirms every `diff.json` entry against both screenshots, and judges the whole page, because the diff cannot see images, icons or text-less painted boxes. The inventory lists text-bearing elements, controls, landmarks and, as `box:<heading or text>` entries, containers that paint a background, border or shadow or lay out children with a gap.
 
@@ -123,7 +123,7 @@ Inside feature implementation each view's loop is run by its own view checker, s
 
 A view checker runs at most two nested agents at once, the two judges, and the orchestrator at most four delegations. Views run in parallel as separate loops.
 
-The named browser session and its login survive the loop. Sessions are machine-wide, so the capture worker names it `<worktree>-<view>`, starting with the working tree's folder name, and parallel worktrees never share a browser; a Claude Design board render uses `<worktree>-<view>-<board>-exp`. For the next iteration the capture worker is preferably resumed with the same recipe, and the judges are fresh every pass, so no memory of an earlier verdict leaks into the next.
+The named browser session and its login survive the loop. Sessions are machine-wide, so the capture worker names it `<worktree>-<view>`, starting with the working tree's folder name, and parallel worktrees never share a browser; a Claude Design board render uses `<worktree>-<view>-<board>-exp`. Every iteration delegates a fresh capture worker with the same recipe and fresh judges, never a resumed agent: a resumed nested agent reports to the orchestrator instead of its view checker, and the loop stalls. Fresh judges also keep an earlier verdict out of the next pass.
 
 ### Shared files and fixes after the check
 
@@ -175,11 +175,11 @@ specifications/<task-id>/                     (specifications/<page-slug>/… wi
     <view>-<pair-id>/         Figma pair
       figma-expected.png      exported once per pair
       iteration-<N>/          actual.png, computed-styles.json, a11y-snapshot.yml,
-                              report.md, visual.json, verdict.json
+                              numeric-design-review.md, visual.json, verdict.json
     <board>/  (<board>-dark/) Claude Design pair
       expected/               expected.png, inventory.json, a11y-snapshot.yml, version.txt
       iteration-<N>/          actual.png, inventory.json, a11y-snapshot.yml, diff.json,
-                              report.md, visual.json, verdict.json
+                              numeric-design-review.md, visual.json, verdict.json
     <label>/                  another locale or text direction, judged as its own item
   final-results/              images per pair, demo.mp4, summary.md — for the pull request
 ```

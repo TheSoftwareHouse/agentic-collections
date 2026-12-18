@@ -2,7 +2,7 @@
 // Checks a UI verification report against the contract in references/report-format.md
 // and the orchestrator's gate: the literal verdict heading, the required sections, and
 // no FAIL with an empty Recommended Fixes unless Clarification Needed holds an item (which
-// the orchestrator raises with the user). Usage: node check-report.mjs <report.md>
+// the orchestrator raises with the user). Usage: node check-report.mjs <numeric-design-review.md>
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -76,7 +76,7 @@ export function checkReport(text) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const file = process.argv[2];
   if (!file) {
-    console.error('usage: node check-report.mjs <report.md>');
+    console.error('usage: node check-report.mjs <numeric-design-review.md>');
     process.exit(2);
   }
   let text;

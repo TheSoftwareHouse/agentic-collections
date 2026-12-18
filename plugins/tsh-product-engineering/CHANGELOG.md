@@ -31,7 +31,12 @@ alone reaches nobody.
   second full pass.
 - **Every reviewer writes its full report to a file** under `specifications/<task-id>/`
   and returns only the verdict, the difference table and the path. A plugin hook allows
-  a reviewer's Write only to its report paths.
+  a reviewer's Write only to its report paths. The numeric judge's report is now
+  `numeric-design-review.md` (was `report.md`): Claude Code refuses a subagent's Write
+  of a Markdown file named `report…`, `summary…`, `findings…` or `analysis…`.
+- **Each step of a view's check is a fresh agent.** The view checker never resumes a
+  capture worker or a judge: in a headless run a resumed nested agent reports to the
+  orchestrator, not to its checker, and the check stalls.
 - **Sign-in during capture uses a secrets file.** The browser session opens with the
   file in its environment and each field is filled by the variable's name, so no
   credential value is typed, read back or printed. A secrets file git tracks is refused,

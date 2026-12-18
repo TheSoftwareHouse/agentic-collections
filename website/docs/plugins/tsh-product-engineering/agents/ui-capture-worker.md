@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "b17866fa13826936c60c652c976b0fd05fac9e3dc647b6a111d485cc12122626"
+sources_hash: "8df299a470799e76f42f0b29252ad3d53016c8ea0de5914540de046776983e31"
 ---
 
 # UI Capture Worker

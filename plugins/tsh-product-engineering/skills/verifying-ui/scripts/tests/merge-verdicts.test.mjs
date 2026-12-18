@@ -38,7 +38,7 @@ function iteration(viewName, pair, n, numericFixture, visualJson) {
   mkdirSync(it, { recursive: true });
   writeFileSync(join(pairDir, 'figma-expected.png'), pngHeader(375, 800));
   writeFileSync(join(it, 'actual.png'), pngHeader(375, 812));
-  if (numericFixture) copyFileSync(join(fixtures, `numeric-${numericFixture}.md`), join(it, 'report.md'));
+  if (numericFixture) copyFileSync(join(fixtures, `numeric-${numericFixture}.md`), join(it, 'numeric-design-review.md'));
   if (visualJson) writeFileSync(join(it, 'visual.json'), JSON.stringify(visualJson));
   return it;
 }
@@ -81,7 +81,7 @@ test('a missing or invalid input counts as VERIFICATION NOT RUN for that judge, 
 
   const noReport = merge(iteration('missing', 'b', 1, null, visual('PASS')));
   assert.equal(noReport.verdict.verdict, 'VERIFICATION NOT RUN');
-  assert.match(noReport.verdict.numeric.problems[0], /report\.md does not exist/);
+  assert.match(noReport.verdict.numeric.problems[0], /numeric-design-review\.md does not exist/);
 
   // visual.json that claims FAIL with no in-scope finding fails its own check.
   const bad = merge(iteration('missing', 'c', 1, 'fail', visual('FAIL', [outOfScope])));
@@ -201,7 +201,7 @@ test('--summary finds a Claude Design pair in its board directory', () => {
   const it = join(board, 'iteration-1');
   mkdirSync(it);
   writeFileSync(join(it, 'actual.png'), pngHeader(375, 812));
-  copyFileSync(join(fixtures, 'numeric-pass.md'), join(it, 'report.md'));
+  copyFileSync(join(fixtures, 'numeric-pass.md'), join(it, 'numeric-design-review.md'));
   writeFileSync(join(it, 'visual.json'), JSON.stringify(visual('PASS')));
   merge(it);
   const views = writeViews([{ id: 'list', source: 'claude-design', pairs: [{ id: 'mobile', viewport: 375, design: 'boards/Notes List.dc.html' }] }]);
