@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
   - plugins/tsh-product-engineering/hooks/hooks.json
-sources_hash: "63f09020dc27e83a54988a8622692189a4aaf869a6858fa20b473b8dac9157b1"
+sources_hash: "e441d2155fc794a3d5185b915a965dda059b9562c293ecacafc07d1935a94e8f"
 ---
 
 # Feature Verifier
@@ -24,7 +24,7 @@ Proves that a delivered feature works by executing the plan's verification docum
 
 The delegation must name the verification document path (`specifications/<task-id>/<task-name>.verification.md`) and the pinned dev server URL where scenarios need one. If an input is missing, the document is unreadable, or the environment the document describes cannot be reached, it stops and reports exactly what is missing. It never improvises scenarios or guesses a URL.
 
-The delegation also names the path for its full report, `specifications/<task-id>/reports/verification-<n>.md`, the secrets file path (or "none") for sign-in and, when the document tags scenarios `[VIDEO]`, the video path (`specifications/<task-id>/final-results/demo.mp4`). Write is for the report file only, and a plugin hook allows a reviewer's Write only to its report paths.
+The delegation also names the path for its full report, `specifications/<task-id>/reports/verification-<n>.md`, the secrets file path (or "none") for sign-in and, when the document tags scenarios `[VIDEO]`, the video path (`specifications/<task-id>/final-results/demo.mp4`). Write is for the report file only, and a plugin hook allows it to write only a task report, `specifications/<task-id>/reports/<name>.md`, and no other reviewer's report type.
 
 ## Responsibilities
 
@@ -45,6 +45,7 @@ The delegation also names the path for its full report, `specifications/<task-id
 ## Browser rules
 
 - **Sign-in uses the secrets file.** The session opens with the file in its environment, and each credential field is filled with the variable's name, never its value. A reply that shows the name itself filled in means the session has no secrets file: it stops and reports, and never types the value. It never reads the secrets file.
+- **Never prints a sign-in body.** On a sign-in or any credential request it never runs `request`, `request-body` or `response-body`, because the sign-in body is JSON and can show the password past the masking, and a response can carry a session token. `requests`, the list without bodies, is safe.
 - **Rows by text, at click time.** A re-rendered list can reuse its DOM nodes, so it targets a row by its text in the click itself and checks afterwards that the intended row, and only it, changed.
 - **Console and requests.** It never clears the console or request list before the action whose load errors matter; it reads first and clears afterwards.
 - **Cookie banners.** It dismisses a banner with its own button, the way a user would, and notes it in the scenario's evidence.

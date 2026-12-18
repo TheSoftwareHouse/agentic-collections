@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Implements delegated implementation-plan tasks exactly as specified and verifies each with the plan's own Definition of Done commands.
 sources:
   - plugins/tsh-product-engineering/agents/software-engineer.md
-sources_hash: "45b9f083cab2e8aa5ac85380c5a13452892488d62657ca300b7b338c724d0c0e"
+sources_hash: "1386a86e799ac33d8eaae9cc5b60e741611ac231bb146ed1047cb2caad492659"
 ---
 
 # Software Engineer
@@ -39,7 +39,7 @@ The delegation must name the plan file path and the task IDs it owns. If either 
 
 ### Commands
 
-It runs one command per Bash call with absolute paths, and never `cd`, chains commands with `&&`, `;` or `|`, or uses shell variables, `$(…)`, subshells or loops, because a subagent cannot ask for approval and the permission check refuses any command it cannot read. It reads files with Read and lists them with Glob. Anything that needs several steps is a bundled script, or it reports that one is missing.
+It runs one command per Bash call with absolute paths, and never `cd`, chains commands with `&&`, `;` or `|`, or uses shell variables, `$(…)`, subshells or loops, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI). It reads files with Read and lists them with Glob. Anything that needs several steps is a bundled script, or it reports that one is missing.
 
 ### Version-control safety
 

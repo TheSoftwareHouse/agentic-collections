@@ -94,9 +94,12 @@ derived variables, add one `fill` each, in form order, before the last, which ke
 means the session was opened without the secrets file: stop, report the tool's version,
 and never type the value instead.
 
-The masking is plain-text matching. Never read a credential field back with `eval`,
-`--raw eval` or `requests`/`request` output: a value that contains `"` or `\` comes
-back in clear, JSON-escaped.
+The masking is plain-text matching: a value that contains `"` or `\` comes back in
+clear, JSON-escaped, from anything that prints it encoded. Never read a credential
+field back with `eval` or `--raw eval`, and never print the sign-in request or its
+response with `request`, `request-body` or `response-body`: `request-body` of the
+sign-in request prints the password that way, and a response can carry a session
+token. `requests`, the list without bodies, is safe.
 
 Confirm the login took with one `run-code` call that returns only a path or a boolean,
 never a field's value. Which call depends on where the form lives.
@@ -128,14 +131,19 @@ still hold what was typed in it.
 
 After one successful real login, save the authenticated session to a secret path
 **outside `specifications/**`** and load it in later sessions instead of logging in
-again:
+again. The path is `/tmp/<worktree>-<task-id>-auth/<view>.json`, one folder per task,
+which the orchestrator deletes when the task closes:
 
 ```bash
-playwright-cli state-save /tmp/<session-name>-auth.json -s <session-name>
+playwright-cli state-save /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>
 # a later session, opened with or without the secrets file:
-playwright-cli state-load /tmp/<session-name>-auth.json -s <session-name>
+playwright-cli state-load /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>
 playwright-cli goto "https://example.com/protected-screen" -s <session-name>
 ```
+
+Before the first sign-in the file does not exist: `state-load` fails with `Error
+reading storage state` and `ENOENT`. That one failure is expected — sign in, never
+escalate it.
 
 The file keeps cookies and tokens as the app set them. `state-save` writes
 `<secret>NAME</secret>` only in place of a stored value equal to a secret, such as an
@@ -159,7 +167,8 @@ it. Do not start with a broad questionnaire — the `.env` contract is the defau
   `playwright-cli install` adds it to `.gitignore` — and its snapshots and console
   logs hold whatever the page showed.
 - Treat any storage-state file as a secret: keep it out of `specifications/**`, out
-  of version control, and never persist it beyond the caller-provided path.
+  of version control, and never write it anywhere but the path above or the
+  caller-provided one.
 - Never `git add` the secrets file; `open-session.mjs` refuses one that git tracks.
 - Never write credentials into plans, task specs, reports, or committed files.
 

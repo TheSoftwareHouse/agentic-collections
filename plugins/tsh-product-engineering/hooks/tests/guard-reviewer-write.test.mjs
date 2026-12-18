@@ -17,21 +17,25 @@ const denied = (r) => r.out?.hookSpecificOutput?.permissionDecision === 'deny';
 const PE = (name) => `tsh-product-engineering:${name}`;
 const REVIEWERS = ['ui-reviewer', 'ui-visual-reviewer', 'code-reviewer', 'feature-verifier'];
 
+// Each reviewer writes only its own report type; the other two types are denied.
+const REPORT = {
+  numeric: ['specifications/t1/ui-verification/cart-375/iteration-2/report.md', `${CWD}/specifications/t1/ui-verification/board/iteration-1/report.md`],
+  visual: ['specifications/t1/ui-verification/cart-375/iteration-2/visual.json'],
+  task: ['specifications/t1/reports/code-review-1.md', 'specifications/t1/reports/verification-2.md'],
+};
+const OWN = { 'ui-reviewer': 'numeric', 'ui-visual-reviewer': 'visual', 'code-reviewer': 'task', 'feature-verifier': 'task' };
+
 for (const name of REVIEWERS) {
-  for (const agent of [PE(name)]) {
-    test(`${agent}: iteration report, visual.json and task report are allowed`, () => {
-      for (const p of [
-        'specifications/t1/ui-verification/cart-375/iteration-2/report.md',
-        'specifications/t1/ui-verification/cart-375/iteration-2/visual.json',
-        `${CWD}/specifications/t1/ui-verification/board/iteration-1/report.md`,
-        'specifications/t1/reports/code-review-1.md',
-      ]) {
-        const r = write(agent, p);
+  test(`${PE(name)}: its own report type is allowed, the others are denied`, () => {
+    for (const [type, paths] of Object.entries(REPORT)) {
+      for (const p of paths) {
+        const r = write(PE(name), p);
         assert.equal(r.status, 0);
-        assert.equal(r.out, null, p);
+        if (type === OWN[name]) assert.equal(r.out, null, p);
+        else assert.ok(denied(r), `${name} may not write ${p}`);
       }
-    });
-  }
+    }
+  });
 }
 
 test('reviewer: a source path is denied with a reason', () => {
@@ -66,7 +70,7 @@ test('reviewer: dot-dot segments and outside paths are normalised, then denied',
 });
 
 test('reviewer: a dot-dot path that resolves back into an allowed file is allowed', () => {
-  assert.equal(write(PE('ui-reviewer'), 'specifications/t1/src/../reports/a.md').out, null);
+  assert.equal(write(PE('code-reviewer'), 'specifications/t1/src/../reports/a.md').out, null);
 });
 
 test('reviewer: a missing file_path is denied', () => {

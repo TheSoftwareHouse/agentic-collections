@@ -18,7 +18,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/reading-workshop-materials.md
-sources_hash: "9d652ff1453cbe7818b9f093181703ad0460e3470789b4a9298c76d8cff50316"
+sources_hash: "3f1e0cbb9f64abb453d64b0607be0979c5fe929f7157c314d143b886e615e685"
 ---
 
 # Figma
@@ -62,10 +62,10 @@ which needs no Figma sign-in: the board's export is rendered locally. See
 | Component | What it does with Figma |
 | :-- | :-- |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Fetches and studies the design before writing any markup, layout or styling for a Figma-backed task (a Claude Design board is read from its local export instead); stops and reports if no Figma MCP is connected |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png` when given a Figma URL, before browser capture begins. A Claude Design item does not use it |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png`, the whole full-width frame at the pair's viewport, when given a Figma URL, before browser capture begins. A Claude Design item does not use it |
 | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) | EXPECTED comes only from the Figma MCP; if it is unavailable or the node cannot be resolved, the result is `VERIFICATION NOT RUN` |
-| [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | One UI verification pass against a Figma URL, delegating capture to `ui-capture-worker` and judgment to `ui-reviewer` and `ui-visual-reviewer`, which reads only the two images of each pair |
-| [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed web UI task through the UI verification gate, which checks each view once in the final verification phase; a React Native screen closes as `VERIFICATION NOT RUN` once the user acknowledges it |
+| [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | One UI verification pass against a Figma frame URL (a component-only node is a gap, not a pair), delegating capture to `ui-capture-worker` and judgment to `ui-reviewer` and `ui-visual-reviewer`, which reads only the two images of each pair |
+| [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed web UI task through the UI verification gate, which checks each view once in the final verification phase; a React Native screen closes as `VERIFICATION NOT RUN (React Native screen)` once the user acknowledges it |
 | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) | For a Figma-backed task, fetching the design through the Figma MCP is a hard gate before any markup or styling |
 | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow. It does not judge visual styling |
 | [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | Reads Figma and FigJam links in workshop materials, such as user flows and annotations. With no Figma MCP connected, design analysis is reported as blocked rather than silently skipped |

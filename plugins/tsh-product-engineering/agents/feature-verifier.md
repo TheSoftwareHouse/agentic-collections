@@ -27,12 +27,12 @@ never write, create or change any other file with it.
 ## Commands
 
 Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
-with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
-subagent cannot ask for approval, so the permission check refuses any command it
-cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
-— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
-Anything that needs several steps is a script: run the bundled one, or report that
-one is missing.
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the
+permission check cannot read them, so the command waits for the user's approval, or
+is refused in an unattended run (`-p`, CI). Read files with Read and list them with
+Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/`
+trips the same check in a shell command. Anything that needs several steps is a
+script: run the bundled one, or report that one is missing.
 
 ## Procedure
 
@@ -81,6 +81,11 @@ one is missing.
   keeps the default account). Only `fill` resolves a name.
   A reply that shows the name itself filled in means the session has no secrets file:
   stop and report, never type the value. Never read the secrets file.
+- **Never print a sign-in body.** On a sign-in or any credential request, never run
+  `request`, `request-body` or `response-body`, or anything else that prints a request
+  or response body: `request-body` of the sign-in request prints the password whenever
+  it holds `"` or `\` — the body is JSON, so the value is escaped and slips past the
+  masking — and a response can carry a session token. `requests`, the list, is safe.
 - **Rows by text, at click time.** A list that re-renders can reuse its DOM nodes, so a
   ref taken before a change may point at another row afterwards. Never click a ref
   taken before something changed the list: target the row by its text in the click
@@ -97,8 +102,8 @@ one is missing.
 When the delegation names a video path, record the scenarios the document tags
 `[VIDEO]` during your own walkthrough of them, in the session that runs them:
 
-1. After sign-in, so the form is not on the video, before the first `[VIDEO]` scenario:
-   `mkdir -p <folder of the video path>`, then
+1. After sign-in, so the form is not on the video, before the first `[VIDEO]` scenario
+   (`video-start` creates the folders):
    `playwright-cli video-start <video-path> --size=1280x800 -s <session>`, then
    `playwright-cli video-show-actions -s <session>`.
 2. At the start of each `[VIDEO]` scenario:

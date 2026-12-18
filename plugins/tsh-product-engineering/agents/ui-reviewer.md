@@ -22,18 +22,19 @@ report, and the pair's verdict is merged from both.
 ## Commands
 
 Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
-with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
-subagent cannot ask for approval, so the permission check refuses any command it
-cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
-— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
-Anything that needs several steps is a script: run the bundled one, or report that
-one is missing.
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the
+permission check cannot read them, so the command waits for the user's approval, or
+is refused in an unattended run (`-p`, CI). Read files with Read and list them with
+Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/`
+trips the same check in a shell command. Anything that needs several steps is a
+script: run the bundled one, or report that one is missing.
 
 ## Inputs you require
 
 The delegation lists, per pair, what follows; a pair is judged on its own artifacts.
-It must name: the Figma URL or pinned node link for the exact component
-under verification (Figma item) or, for a Claude Design item, the board name, the
+It must name: the Figma URL of the pair's frame — a full-width frame drawn at the
+pair's viewport, never a component-only node, which the plan records as a gap
+(Figma item) — or, for a Claude Design item, the board name, the
 board's `expected/` directory, the Claude Design link and the export version (both go
 into the report's `Design source`; the version is the one `expected/version.txt` must
 match); for both, the recorded decisions that bear on the item,

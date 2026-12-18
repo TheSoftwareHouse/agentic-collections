@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Writes TSH's implementation plan as a committed file with phased tasks that each name their files and a verifiable Definition of Done, plus a verification document and, for design-backed work, the `ui-views.json` of comparison pairs for the final phase.
 sources:
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/
-sources_hash: "af8bfe713d3df801db01d282e3709f02f129cc03f96e93b55f31f830bab0f8a4"
+sources_hash: "7ab9432aea5c2fa3e7274bdbcbb4d205a029e312acd9f49716ffa89c90f4b4d6"
 ---
 
 # Creating Implementation Plans
@@ -22,7 +22,7 @@ Use it when a plan, spec or task breakdown is asked for, when an existing `*.pla
 
 | Area | Coverage |
 | :-- | :-- |
-| **Plan as a file** | Saved at `specifications/<task-id>/<task-name>.plan.md`, where the task ID is the ticket ID or a short kebab-case name |
+| **Plan as a file** | Saved at `specifications/<task-id>/<task-name>.plan.md` from the repository root, because the final phase's write guard and `guard-readonly.mjs` accept reports nowhere else, where the task ID is the ticket ID or a short kebab-case name |
 | **Deliberate sections** | Sections are chosen from a menu of building blocks, so depth matches task risk: a config tweak gets a goal and two tasks, a schema migration gets the full treatment |
 | **No implementation code** | Type definitions, function signatures, DTOs and API shapes may pin a contract. Pseudo-code is allowed only for genuinely complicated algorithms |
 | **Files per task** | Every task names each file it touches in a `**Files:**` field, labeled `create`, `modify` or `reuse` |
@@ -82,7 +82,7 @@ The skill never invents data, limits or copy. For a Claude Design board it downl
 
 ## Comparison pairs and `ui-views.json`
 
-The screen table's rows become comparison pairs. A **pair** is one combination the design actually draws: width, theme, locale and state. Pairs are derived from the drawn frames or boards, one per drawn combination, never the cartesian product of every width, theme, locale and state the design uses somewhere; a state or width the design does not draw is a gap, never a pair. They are written, with the screen table's routes and steps, to `specifications/<task-id>/ui-views.json` next to the plan. The file holds `uiSource` (globs of the project's UI source), `sharedUi` (globs whose change re-checks every view: tokens, shared components, global styles) and one entry per screen the plan's UI tasks change, with its `files` globs taken from those tasks' `**Files:**` fields and its pairs. The file drives the re-check after a fix, so a view whose `files` miss a file it depends on is not re-checked when that file changes. `views.mjs check` validates it: the shape, unique ids, a `design` on every pair, that every glob matches an existing file, that no two pairs resolve to one pair directory and that no existing file matches two views' `files` unless `sharedUi` covers it. A glob that names only files a task will create fails until that task lands, so the same command goes into the Definition of Done of the last task that creates them.
+The screen table's rows become comparison pairs. A **pair** is one combination the design actually draws: width, theme, locale and state. Pairs are derived from the drawn frames or boards, one per drawn combination, never the cartesian product of every width, theme, locale and state the design uses somewhere; a state or width the design does not draw is a gap, never a pair. A Figma pair's `design` is a full-width frame drawn at the pair's viewport, because the check exports it at scale 1 and fails any image that is not the viewport wide; a component-only node (a card, a dialog) is not a pair but a gap recorded in the Design Reference block, resolved by finding the frame that holds it at that width or asking the user for one. They are written, with the screen table's routes and steps, to `specifications/<task-id>/ui-views.json` next to the plan. The file holds `uiSource` (globs of the project's UI source), `sharedUi` (globs whose change re-checks every view: tokens, shared components, global styles) and one entry per screen the plan's UI tasks change, with its `files` globs taken from those tasks' `**Files:**` fields and its pairs. The file drives the re-check after a fix, so a view whose `files` miss a file it depends on is not re-checked when that file changes. `views.mjs check` validates it: the shape, unique ids, a `design` on every pair, that every glob matches an existing file, that no two pairs resolve to one pair directory and that no existing file matches two views' `files` unless `sharedUi` covers it. A glob that names only files a task will create fails until that task lands, so the same command goes into the Definition of Done of the last task that creates them.
 
 ## How it works
 

@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "ea266bc4cff8f994e9c93a4714dceef61e8e250e8f524098ce105c18e014230c"
+sources_hash: "612f28f4292abb3fc67374a5e837a569ed2be75fcf892faa9876d7babda222ff"
 ---
 
 # UI Engineer
@@ -50,9 +50,9 @@ The delegated dev server URL is pinned: the agent never switches ports, starts a
 When the delegation states that the orchestrator checks each view in the plan's final verification phase (never for a React Native screen), a light self-check replaces steps 4 and 5. That phase's per-view check, with capture of every comparison pair judged by two judges, owns design fidelity and its verdict is authoritative; the self-check only catches what is plainly wrong before the agent hands back.
 
 1. It opens its own named session, `<worktree>-selfcheck-<task-id>`, through the `open-session.mjs` script of `capturing-ui-evidence`, with the secrets file when the delegation gives one and `--theme dark` when the design draws only dark.
-2. For each width the design draws, in the default state only, it resizes, goes to the pinned dev server URL (signing in first when the page needs it), saves one screenshot to an explicit path outside the repository, reads the image and examines it against the design: structure, layout, spacing, typography and colours.
+2. For each width the design draws, in the default state only, it resizes, goes to the pinned dev server URL (signing in first when the page needs it), saves one screenshot to an absolute path inside the plan's folder (`<plan-folder>/self-check/<session>/<width>.png`, never `/tmp` or another path outside the working directory), reads the image and examines it against the design: structure, layout, spacing, typography and colours.
 3. It makes at most one fix round: fix what differs, take the same screenshots once more and examine them. A difference left after that round is reported, not chased.
-4. It closes the session, runs the Definition of Done commands verbatim, updates its plan checkboxes and reports "self-check done; fidelity is checked per view in the final phase", with any difference the self-check left.
+4. It closes the session and deletes the screenshots with one `rm -r` of that session's folder (if the command is refused, the orchestrator's close removes the folder), runs the Definition of Done commands verbatim, updates its plan checkboxes and reports "self-check done; fidelity is checked per view in the final phase", with any difference the self-check left.
 
 ### Fix-application mode
 
@@ -66,7 +66,7 @@ When the delegation carries a UI verification report with differences, the agent
 
 ### Commands
 
-It runs one command per Bash call with absolute paths, and never `cd`, chains commands, uses shell variables, subshells or loops, because a subagent cannot ask for approval. It reads files with Read and lists them with Glob.
+It runs one command per Bash call with absolute paths, and never `cd`, chains commands, uses shell variables, subshells or loops, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI). It reads files with Read and lists them with Glob.
 
 ### Authentication and version-control safety
 

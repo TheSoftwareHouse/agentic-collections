@@ -4,8 +4,8 @@ Every view of a design-backed UI task — Figma or Claude Design, each on the so
 task names in the plan — is checked once, in the plan's final verification phase, by
 its own `ui-view-checker`, in parallel with `code-reviewer` and `feature-verifier`.
 Tasks run no capture-and-review loop: `ui-engineer` runs only its light self-check.
-`<task-dir>` is `specifications/<task-id>/`, holding the plan's `ui-views.json`;
-`<ui-verification>` is `<task-dir>/ui-verification/`.
+`<task-dir>` is always `specifications/<task-id>/` at the repository root, holding the
+plan's `ui-views.json`; `<ui-verification>` is `<task-dir>/ui-verification/`.
 
 ## Scope — what counts as a view to check
 
@@ -170,7 +170,7 @@ Two reuse rules keep later iterations fast without touching quality:
 
 - **The sign-in survives the loop.** The capture worker closes its session
   `<worktree>-<view>` at the end of every run, after `state-save` to
-  `/tmp/<worktree>-<view>-auth.json`; the next run loads that state.
+  `/tmp/<worktree>-<task-id>-auth/<view>.json`; the next run loads that state.
 - **Resume the capture worker; keep the judges fresh.** For iteration N+1, prefer
   resuming the capture worker (SendMessage): "same recipe, write to iteration-<N+1>/".
   Both judges are fresh per pass, always, so no earlier verdict leaks into the next.
@@ -275,8 +275,8 @@ are incomplete verifications, never valid escalations.
 
 ## `final-results/` and closing
 
-Every view ends **PASSED** or explicitly **ESCALATED**, individually, marked in the
-plan and todo. The UI result is reported apart from code review: views, verdicts,
+Every view ends **PASSED**, explicitly **ESCALATED**, or **VERIFICATION NOT RUN (React
+Native screen)**, individually, marked in the plan and todo. The UI result is reported apart from code review: views, verdicts,
 iterations, design gaps and how they were handled, deviations with the user's decisions.
 
 At close, write any "Decisions taken without you" entries to
@@ -286,15 +286,15 @@ At close, write any "Decisions taken without you" entries to
 PASS, it copies both images and renders them side by side, takes the verifier's
 `final-results/demo.mp4` (none: `summary.md` says "Demo video: not recorded"), writes
 `final-results/summary.md` and excludes the folder from git; the developer pastes
-`summary.md` into the pull request and attaches images and video by hand. With an
-ESCALATED view, add `--include-unresolved`: its pairs go in with their last verdict, listed
-under "Unresolved pairs". Any other pair whose last iteration is not PASS stops the build
-before it writes anything: report `final-results/` as not built, with its list.
+`summary.md` into the pull request and attaches images and video by hand. Name each ESCALATED or
+React Native view in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last
+verdict under "Unresolved pairs" ("no images" when nothing was captured). Any other unpassed pair
+stops the build before it writes anything: report `final-results/` as not built, with its list.
 
 When the task closes — every view settled, fix rounds and the user's answers to
-"Decisions taken without you" included — this conversation stops the design server it
-started, then deletes the copy:
-`node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/design-copy.mjs remove <export-dir>`
-(it deletes `.claude-design/` too when no other copy is left). A local folder the user
-handed over is never touched; the `expected/` renders stay in `specifications/`. A fix
-round after that downloads again, as a clone without the copy does.
+"Decisions taken without you" included — this conversation runs `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/cleanup-task.mjs <task-dir>`
+(the saved sign-ins and any self-check screenshots), stops the design server it started and
+deletes the copy: `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/design-copy.mjs remove <export-dir>`
+(also `.claude-design/` when no other copy is left). A user's local folder is never
+touched; the `expected/` renders stay in `specifications/`. A fix round after that
+signs in and downloads again, as a clone without the copy does.

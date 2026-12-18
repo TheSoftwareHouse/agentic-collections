@@ -61,13 +61,13 @@ of it.
 
 ## Procedure
 
-1. **Establish the state.** Locate the plan (default
-   `specifications/<task-id>/<task-name>.plan.md`). Check it is actionable: tasks
-   name files and Definitions of Done, no material open questions, and — for a
-   non-trivial plan — a final verification phase whose verification document
-   (`specifications/<task-id>/<task-name>.verification.md`) exists. Missing or
-   stale → follow
-   [`creating-implementation-plans`](../creating-implementation-plans/SKILL.md)
+1. **Establish the state.** Locate the plan: always
+   `specifications/<task-id>/<task-name>.plan.md` at the repository root, where the
+   session runs — the reviewers' write guard and `guard-readonly.mjs` accept reports
+   nowhere else. Check it is actionable: tasks name files and Definitions of Done, no
+   material open questions, and — for a non-trivial plan — a final verification phase
+   whose verification document (`<task-name>.verification.md` beside it) exists.
+   Missing or stale → follow [`creating-implementation-plans`](../creating-implementation-plans/SKILL.md)
    and iterate with the user until they are happy with it.
 2. **Confirm the go-ahead.** For a plan created or changed in this session, ask the
    user to read it before execution. Their word is the gate — there are no approval
@@ -117,8 +117,8 @@ of it.
    lists and delegate a scoped `code-reviewer` for the fix's files; never a second
    full pass. A finding that invalidates the plan is a material deviation.
 9. **Close.** With `ui-views.json`, run `build-final-results.mjs <task-dir>` (`--decisions <file>`
-   with decisions, `--include-unresolved` with an ESCALATED view). Report: what shipped, each view's
-   verdict and summary, report paths, `final-results/`, deviations, follow-ups, "Decisions taken without you".
+   with decisions, `--include-unresolved <view-id>[,<view-id>…]` naming each ESCALATED or React Native view).
+   Report: what shipped, each view's verdict and summary, report paths, `final-results/`, deviations, follow-ups, "Decisions taken without you".
 
 ## Reference Loading
 

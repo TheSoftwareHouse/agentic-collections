@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/verifying-ui/SKILL.md
-sources_hash: "9e33f4ea20bf1920ea36c6ff78bd9ed41bc0bd20298df536505b4d79c665244d"
+sources_hash: "1e0b172c6fc6da8f325c9f2d4f424caa608f63f07dbf480127a9db02e032b6f0"
 ---
 
 # UI Visual Reviewer
@@ -35,8 +35,8 @@ The delegation must name the view id and, per pair: the pair id, the expected im
 - **Every finding carries a region** `[x, y, w, h]` in `actual.png` pixels, wholly inside the image, with a small margin around the difference. For a missing element, the region is where the app should show it.
 - **Scope.** Findings are `in-scope` by default. A finding is `out-of-scope` only when its region lies in a part of the view that no task of the plan changes, with a `reason` naming the task scope. Out-of-scope findings never block the pair.
 - **No invented waivers.** A difference is excluded only by an explicit user ruling forwarded in the delegation, or by a recorded decision whose source is `user` or `register` that covers behaviour or a state the design does not draw, quoted verbatim as the `reason`. A `recommendation` never excludes a difference, and a decision never overrides what the design draws.
-- **One Write, checked by a script.** It writes one `visual.json` per pair to exactly the path the delegation names, and never writes anywhere else or edits a file; a plugin hook allows a reviewer's Write only to its report paths. It then runs `check-visual-report.mjs` from `verifying-ui` on each file, which must print `OK`. After two failed corrections it returns the problems with that pair as `VERIFICATION NOT RUN`.
-- Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because a subagent cannot ask for approval.
+- **One Write, checked by a script.** It writes one `visual.json` per pair to exactly the path the delegation names, and never writes anywhere else or edits a file; a plugin hook allows it to write only a `visual.json` inside an `iteration-<N>/` directory, never another reviewer's report type. It then runs `check-visual-report.mjs` from `verifying-ui` on each file, which must print `OK`. After two failed corrections it returns the problems with that pair as `VERIFICATION NOT RUN`.
+- Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI).
 - Never talks to the user, never repeats a failing tool call more than once, never fixes code and never recommends a fix beyond the description.
 
 ## What it returns

@@ -1,5 +1,5 @@
 // --theme on render-board.mjs and measure-page.mjs. The fake-CLI group always runs; the real-browser
-// group is skipped when no playwright-cli with set-color-scheme is installed.
+// group is skipped when no playwright-cli of the preflight's minimum version is installed.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -61,9 +61,7 @@ test('an unknown theme is refused by both scripts before any command runs', () =
 });
 
 // Real browser.
-const cli = realCli();
-const hasScheme = cli && spawnSync(cli, ['--help'], { encoding: 'utf8' }).stdout.includes('set-color-scheme');
-const skip = hasScheme ? false : 'no playwright-cli with set-color-scheme found (set PLAYWRIGHT_CLI_BIN to 0.1.26)';
+const { cli, skip } = realCli();
 if (!skip) process.chdir(tmp()); // playwright-cli writes a .playwright-cli folder into its working directory
 let server;
 let base;

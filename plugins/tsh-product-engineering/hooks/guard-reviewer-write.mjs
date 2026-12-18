@@ -6,11 +6,12 @@
  * The reviewers judge work and never change it. They get the Write tool only so
  * they can save their own report, and "write only the report" in an agent's prompt
  * is a request, not a control. This makes it one: a Write by a reviewer is allowed
- * only to
- *   specifications/**\/iteration-*\/report.md
- *   specifications/**\/iteration-*\/visual.json
- *   specifications/*\/reports/*.md
- * (relative to the session's working directory), and denied anywhere else. The path
+ * only to its own report type
+ *   ui-reviewer                       specifications/**\/iteration-*\/report.md
+ *   ui-visual-reviewer                specifications/**\/iteration-*\/visual.json
+ *   code-reviewer, feature-verifier   specifications/*\/reports/*.md
+ * (relative to the session's working directory), and denied anywhere else, so one
+ * judge cannot overwrite or pre-empt another's report. The path
  * is resolved first, so `specifications/../src/x.ts` and an absolute path outside
  * the project are denied like any other.
  *
@@ -32,22 +33,30 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
+const NUMERIC_REPORT = {
+  pattern: /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/report\.md$/,
+  path: "specifications/<task-id>/…/iteration-<N>/report.md",
+};
+const VISUAL_REPORT = {
+  pattern: /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/visual\.json$/,
+  path: "specifications/<task-id>/…/iteration-<N>/visual.json",
+};
+const TASK_REPORT = {
+  pattern: /^specifications\/[^/]+\/reports\/[^/]+\.md$/,
+  path: "specifications/<task-id>/reports/<name>.md",
+};
+
 // The exact `agent_type` a plugin agent's tool call carries is `<plugin-name>:<agent-name>`,
 // also when it runs nested under another subagent (probed in `claude -p` on Claude Code
 // 2.1.341, 2026-12-17). Bare names are not matched: a user's own agent that happens to be
-// called `code-reviewer` is not this plugin's reviewer and is left alone.
-const REVIEWER_AGENT_TYPES = [
-  "tsh-product-engineering:ui-reviewer",
-  "tsh-product-engineering:ui-visual-reviewer",
-  "tsh-product-engineering:code-reviewer",
-  "tsh-product-engineering:feature-verifier",
-];
-
-const ALLOWED = [
-  /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/report\.md$/,
-  /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/visual\.json$/,
-  /^specifications\/[^/]+\/reports\/[^/]+\.md$/,
-];
+// called `code-reviewer` is not this plugin's reviewer and is left alone. Each maps to its one
+// report type.
+const OWN_REPORT = {
+  "tsh-product-engineering:ui-reviewer": NUMERIC_REPORT,
+  "tsh-product-engineering:ui-visual-reviewer": VISUAL_REPORT,
+  "tsh-product-engineering:code-reviewer": TASK_REPORT,
+  "tsh-product-engineering:feature-verifier": TASK_REPORT,
+};
 
 function deny(reason) {
   process.stdout.write(
@@ -69,7 +78,8 @@ try {
   process.exit(0);
 }
 
-if (!REVIEWER_AGENT_TYPES.includes(payload?.agent_type)) process.exit(0);
+const own = Object.hasOwn(OWN_REPORT, payload?.agent_type) ? OWN_REPORT[payload.agent_type] : null;
+if (!own) process.exit(0);
 
 const filePath = payload.tool_input?.file_path;
 const cwd = payload.cwd || process.cwd();
@@ -80,11 +90,9 @@ const rel =
         .join("/")
     : null;
 
-if (rel === null || !ALLOWED.some((pattern) => pattern.test(rel))) {
+if (rel === null || !own.pattern.test(rel)) {
   deny(
-    `${payload.agent_type} is read-only: it may write only its own report — ` +
-      "specifications/<task-id>/iteration-<N>/report.md, specifications/<task-id>/iteration-<N>/visual.json, " +
-      "or specifications/<task-id>/reports/<name>.md. " +
+    `${payload.agent_type} is read-only: it may write only its own report, ${own.path}. ` +
       `Refused: ${filePath ?? "(no file_path)"}. Return the finding in your report instead of changing files.`
   );
 }

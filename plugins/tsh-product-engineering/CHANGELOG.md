@@ -34,7 +34,12 @@ alone reaches nobody.
   a reviewer's Write only to its report paths.
 - **Sign-in during capture uses a secrets file.** The browser session opens with the
   file in its environment and each field is filled by the variable's name, so no
-  credential value is typed, read back or printed. A secrets file git tracks is refused.
+  credential value is typed, read back or printed. A secrets file git tracks is refused,
+  and no agent may print the sign-in request's body, which would show the password. The
+  saved sign-in state is deleted when the task closes, by one script,
+  `cleanup-task.mjs`, which also removes `ui-engineer`'s self-check screenshots.
+- **A Figma pair is a full-width frame at the pair's viewport.** A Figma link to a single
+  component is recorded in the plan as a gap, to be resolved with the frame that holds it.
 - **`playwright-cli` 0.1.26 or newer is required.** Before the first browser delegation,
   a preflight script checks the version, each command the flow uses, the masked sign-in
   and a short recording, and any failure reaches you before an agent starts.
@@ -42,9 +47,10 @@ alone reaches nobody.
 ### Added
 
 - **`final-results/` for the pull request:** design, implementation and side-by-side
-  images for every pair, the demo video the verifier records, and one `summary.md`. A
-  view you accept without a pass can go in with `--include-unresolved`, listed as
-  unresolved.
+  images for every pair, the demo video the verifier records, and one `summary.md`. The
+  views you accept without a pass, and React Native screens, go in when named in
+  `--include-unresolved <view-id>,…`, listed as unresolved; any other unpassed pair stops
+  the build.
 - Behavioural evals `visual-judge-region` and `ui-check-in-final-phase`.
 
 ## [0.14.0] - 2026-12-17

@@ -50,12 +50,12 @@ improvise a scope.
 ## Commands
 
 Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
-with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
-subagent cannot ask for approval, so the permission check refuses any command it
-cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
-— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
-Anything that needs several steps is a script: run the bundled one, or report that
-one is missing.
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the
+permission check cannot read them, so the command waits for the user's approval, or
+is refused in an unattended run (`-p`, CI). Read files with Read and list them with
+Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/`
+trips the same check in a shell command. Anything that needs several steps is a
+script: run the bundled one, or report that one is missing.
 
 ## Implementation principles
 

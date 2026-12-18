@@ -11,21 +11,12 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseDotenv, redact } from './open-session.mjs';
-import { resolveBinary } from './playwright-cli.mjs';
+import { MIN_VERSION, resolveBinary, versionAtLeast } from './playwright-cli.mjs';
 
-// The lowest version on which every check below passes; 0.1.26 is the one it was tested on.
-export const MIN_VERSION = '0.1.26';
 const COMMANDS = ['open', 'close', 'goto', 'fill', 'click', 'snapshot', 'screenshot', 'eval', 'run-code', 'resize', 'find', 'console', 'requests',
   'state-save', 'state-load', 'set-color-scheme', 'video-start', 'video-stop', 'video-chapter', 'video-show-actions'];
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(HERE, 'fixtures', 'login');
-
-const versionAtLeast = (v, min) => {
-  const a = v.split('.').map(Number);
-  const b = min.split('.').map(Number);
-  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
-  return true;
-};
 
 const [bin, ...base] = resolveBinary();
 
@@ -49,13 +40,16 @@ let captured = ''; // stdout and stderr of every command run in the secrets sess
 function exec(file, args, { secretsSession = false } = {}) {
   return new Promise((resolve) => {
     const child = spawn(file, args, { cwd: work, env: process.env });
+    // `text` in arrival order; `out` and `err` apart, for a value or an error message on its own.
     let text = '';
-    child.stdout.on('data', (c) => { text += c; });
-    child.stderr.on('data', (c) => { text += c; });
-    child.on('error', (e) => { text += e.message; });
+    let out = '';
+    let err = '';
+    child.stdout.on('data', (c) => { text += c; out += c; });
+    child.stderr.on('data', (c) => { text += c; err += c; });
+    child.on('error', (e) => { text += e.message; err += e.message; });
     child.on('close', (status) => {
       if (secretsSession) captured += text;
-      resolve({ status, text });
+      resolve({ status, text, out, err });
     });
   });
 }
@@ -63,12 +57,19 @@ const cli = (args, opts) => exec(bin, [...base, ...args], opts);
 const inSession = (args, opts) => cli([`-s=${session}`, ...args], opts);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// One line for a FAIL: a CLI that rejects a command may print its whole --help first, so keep
+// the first line (what failed) and the last (the CLI's error).
+function oneLine(text) {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  return lines.length > 1 ? `${lines[0]} … ${lines.at(-1)}` : (lines[0] ?? '');
+}
+
 const results = [];
 async function check(name, fn) {
   try {
     results.push({ name, detail: await fn() });
   } catch (e) {
-    results.push({ name, error: redact(String(e.message), secrets) });
+    results.push({ name, error: oneLine(redact(String(e.message), secrets)) });
   }
 }
 
@@ -135,10 +136,17 @@ try {
     return 'the page received the secrets; the output shows names only';
   });
 
+  // Both ways: a headless browser is light by default, so only the switch to dark proves the command works.
   await check('colour scheme', async () => {
-    const light = await inSession(['--raw', 'eval', "matchMedia('(prefers-color-scheme: light)').matches"]);
-    if (light.text.trim() !== 'true') throw new Error(`set-color-scheme light did not read back light: ${light.text.trim()}`);
-    return 'light reads back after set-color-scheme light';
+    // stdout only: an outdated CLI prints an update notice on stderr.
+    const reads = async (scheme) => (await inSession(['--raw', 'eval', `matchMedia('(prefers-color-scheme: ${scheme})').matches`])).out.trim();
+    const light = await reads('light');
+    if (light !== 'true') throw new Error(`open-session --theme light did not read back light: ${light}`);
+    const set = await inSession(['set-color-scheme', 'dark']);
+    if (set.status !== 0) throw new Error(`set-color-scheme dark failed: ${(set.out + set.err).trim()}`);
+    const dark = await reads('dark');
+    if (dark !== 'true') throw new Error(`set-color-scheme dark did not switch the page to dark: ${dark}`);
+    return 'light after open-session --theme light, dark after set-color-scheme dark';
   });
 
   await check('video', async () => {

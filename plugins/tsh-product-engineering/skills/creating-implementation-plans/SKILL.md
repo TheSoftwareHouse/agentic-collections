@@ -28,7 +28,7 @@ this skill's rules only where the local convention is silent.
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Save the plan as a file. Default: `specifications/<task-id>/<task-name>.plan.md`, where `<task-id>` is the ticket ID or a short kebab-case task name. |
+| MUST | Save the plan as a file, always at `specifications/<task-id>/<task-name>.plan.md` from the repository root, where `<task-id>` is the ticket ID or a short kebab-case task name: the final phase's write guard and `guard-readonly.mjs` accept reports nowhere else. |
 | MUST | Choose sections deliberately from the building blocks — match plan depth to task risk. A config tweak gets a goal and two tasks; a schema migration gets the full treatment. |
 | NEVER | Put implementation code in the plan. Type definitions, function signatures, DTOs, and API shapes are allowed to pin a contract; pseudo-code only for genuinely complicated algorithms. |
 | MUST | Decide whether the work changes the database schema before writing tasks: a feature can need one without saying so ("show last seen on the list" means a new column, an index, a migration). When it does and skills for the project's database engine are available in this session (PostgreSQL or MySQL skills, for example), load the ones that cover it before writing those tasks (the design skill for new tables or columns, the migration skill for a change to a table that holds data), and name them in the Technical Context as the skills to load for the tasks that change the schema. Name none that is absent. |

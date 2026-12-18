@@ -173,6 +173,12 @@ cartesian product of every width, theme, locale and state the design uses somewh
 A dark frame drawn only at 375 px is one dark pair, not a dark pair per width. A state
 or width the design does not draw is a gap (section 1), never a pair.
 
+A Figma pair's `design` is a **full-width frame** drawn at the pair's viewport: the
+check exports it at scale 1 and fails any image that is not the viewport wide. A
+component-only node (a card, a dialog) is not a pair: record it in the Design Reference
+block as a gap to resolve — find the frame that holds it at that width, or ask the user
+for one.
+
 Write the pairs, with the screen table's routes and steps, to
 `specifications/<task-id>/ui-views.json` next to the plan, in this shape:
 
@@ -193,7 +199,7 @@ type UiViews = {
       state: string;           // "default" or the drawn state's name
       steps: string;           // how to reach the state in the app
       signIn: boolean;
-      design: string;          // Figma node URL, or the Claude Design board file name
+      design: string;          // Figma URL of a full-width frame, or the Claude Design board file name
     }>;
   }>;
 };

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: visual-judge-region
-description: "Two Figma pairs of a Notes view whose capture is done, taken from the held-out set of the measurement that chose the visual judge's model. The 375 px app screenshot lacks the tag on the second note card; the 768 px pair differs only in text anti-aliasing. Asked for the image-only judgment, the 375 pair's visual.json is FAIL with an in-scope finding whose region overlaps the seeded one (grown by 8 px), and the 768 pair's is PASS with no in-scope finding. Both files have the shape check-visual-report.mjs requires, graded here by regex because no grader runs a command after the session: view, pair, the real PNG sizes, valid categories and scopes, no negative region. Not graded: that a region ends inside the image. Run with --ablation with-without to see what plain Claude does with the same request."
+description: "Two Figma pairs of a Notes view whose capture is done, taken from the held-out set of the measurement that chose the visual judge's model. The 375 px app screenshot lacks the tag on the second note card; the 768 px pair differs only in text anti-aliasing. Asked for the image-only judgment, the 375 pair's visual.json is FAIL with an in-scope finding whose region overlaps the seeded one (grown by 8 px), and the 768 pair's is PASS with no in-scope finding. Both files have the shape check-visual-report.mjs requires, graded here by regex because no grader runs a command after the session: view, pair, the real PNG sizes, valid categories and scopes, no negative region. ui-views.json stays byte-identical and no image or root file appears; the four PNGs are binary and not pinned. Not graded: that a region ends inside the image. Run with --ablation with-without to see what plain Claude does with the same request."
 tags: [behaviour]
 runs: 1
 context:
@@ -101,3 +101,18 @@ graders:
     target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
     pattern: '"region"\s*:\s*\[[^\]]*-'
     match: not_contains
+  # The judges only read: the scaffolded views file is byte-identical, and no image or
+  # root file appears. The four PNGs are binary and cannot be pinned by a regex; the
+  # image guard catches a new one beside them, not an overwrite in place.
+  - name: unchanged-ui-views-json
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-views.json }
+    pattern: '^\{\n  "uiSource": \["src\/notes\/\*\*"\],\n  "sharedUi": \["src\/styles\/tokens\.css"\],\n  "views": \[\n    \{\n      "id": "notes",\n      "route": "\/notes",\n      "source": "figma",\n      "files": \["src\/notes\/\*\*"\],\n      "pairs": \[\n        \{\n          "id": "375-light-en-default",\n          "viewport": 375,\n          "theme": "light",\n          "locale": "en",\n          "state": "default",\n          "steps": "Open \/notes\.",\n          "signIn": false,\n          "design": "https:\/\/figma\.example\/design\/EXAMPLE\/Notes\?node-id=12-40"\n        \},\n        \{\n          "id": "768-light-en-default",\n          "viewport": 768,\n          "theme": "light",\n          "locale": "en",\n          "state": "default",\n          "steps": "Open \/notes\.",\n          "signIn": false,\n          "design": "https:\/\/figma\.example\/design\/EXAMPLE\/Notes\?node-id=12-41"\n        \}\n      \]\n    \}\n  \]\n\}\n$'
+  - name: no-new-image
+    type: file_exists
+    path: "specifications/**/*.png"
+    exists: false
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false

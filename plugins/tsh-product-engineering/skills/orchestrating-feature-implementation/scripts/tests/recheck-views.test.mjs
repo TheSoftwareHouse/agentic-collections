@@ -76,6 +76,16 @@ test('a view with no record is listed as unrecorded, not rechecked', withRepo(({
   assert.deepEqual(diff(task), { views: ['notes'], files: ['src/ui/tokens.css'], unrecorded: ['settings'] });
 }));
 
+test('a view file outside uiSource counts only for its own view', withRepo(({ d, task }) => {
+  const config = JSON.parse(readFileSync(join(task, 'ui-views.json'), 'utf8'));
+  config.views[0].files.push('api/**');
+  writeFileSync(join(task, 'ui-views.json'), JSON.stringify(config));
+  for (const v of ['notes', 'settings']) assert.equal(run('record', task, v).status, 0);
+  assert.deepEqual(diff(task), { views: [], files: [], unrecorded: [] });
+  put(d, 'api/server.ts', 'server edited\n');
+  assert.deepEqual(diff(task), { views: ['notes'], files: ['api/server.ts'], unrecorded: [] });
+}));
+
 test('it never touches the repository: the edit stays uncommitted and nothing is stashed', withRepo(({ d, task }) => {
   put(d, 'src/ui/notes/page.tsx', 'notes edited\n');
   diff(task);

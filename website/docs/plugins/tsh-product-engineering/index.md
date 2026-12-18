@@ -8,7 +8,8 @@ sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-engineering/hooks/hooks.json
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "4aac6880138800d9cb7b82d109a5bdbe8c7dc485fa47b90376353f6f6e027afd"
+  - plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/cleanup-task.mjs
+sources_hash: "07ec01321f2c61a8dcdecb6568b094fd4ed015571ce3154cd0c96196d86966a7"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -47,15 +48,15 @@ For the end-to-end flows see [feature implementation](/docs/workflows/feature-im
 
 ## Prerequisites
 
-- **Playwright CLI.** All browser evidence in this plugin runs on [Playwright CLI](/docs/integrations/playwright-cli): the UI verification gate's capture, `ui-engineer`'s standalone screenshot checks and `feature-verifier`'s browser walkthroughs. Version 0.1.26 or newer is required. Before the first browser delegation, the workflow runs a preflight script that checks the version, each command the flow uses and a short recording; when the CLI is missing or too old, it asks whether to install it for you or wait while you do it yourself. The install command is `npm install -g @playwright/cli@latest`.
+- **Playwright CLI.** All browser evidence in this plugin runs on [Playwright CLI](/docs/integrations/playwright-cli): the UI verification gate's capture, `ui-engineer`'s standalone screenshot checks and `feature-verifier`'s browser walkthroughs. Version 0.1.26 or newer is required. Before the first browser delegation, the workflow runs a preflight script that checks the version, each command the flow uses (the colour scheme in both directions, so that dark actually switches the page) and a short recording; when the CLI is missing or too old, it asks whether to install it for you or wait while you do it yourself. The install command is `npm install -g @playwright/cli@latest`.
 - **Figma MCP server, bundled by `tsh-core`.** Design fetching needs the [Figma MCP server](/docs/integrations/figma). This plugin deliberately does not ship a second copy. Install `tsh-core` alongside it and run `/mcp` once to authenticate; every call then runs under your own Figma account. Until that sign-in happens, agents stop and report what is missing rather than guessing at a design, and `ui-reviewer` reports `VERIFICATION NOT RUN`. This applies to the judgment side only: capture needs no design reference, and a UI task with no design at all is implemented from the plan and never enters the gate.
 - **A running app and its exact dev server URL**, for UI work. The workflow asks you to confirm the URL once and pins it for the whole loop.
 
-When the page under verification needs a login, capture reuses whatever the project already has: a documented auth recipe, an existing E2E setup, existing `.env` variables that match the login form, or a seeded development account. Only when none of those exists does the flow derive `TSH_UI_LOGIN_*` variable names and ask you to add them to `.env`. The browser session opens with the secrets file in its environment and fills each field by the variable's name, so no value is typed, read back or printed, and a secrets file that git tracks is refused. Nothing is bypassed, and credentials never travel through the chat.
+When the page under verification needs a login, capture reuses whatever the project already has: a documented auth recipe, an existing E2E setup, existing `.env` variables that match the login form, or a seeded development account. Only when none of those exists does the flow derive `TSH_UI_LOGIN_*` variable names and ask you to add them to `.env`. The browser session opens with the secrets file in its environment and fills each field by the variable's name, so no value is typed, read back or printed, and a secrets file that git tracks is refused. The saved sign-in state lives under `/tmp/` and is deleted when the task closes. Nothing is bypassed, and credentials never travel through the chat.
 
 ## MCP servers and hooks
 
-This plugin ships no `.mcp.json`. It ships one hook: a `PreToolUse` guard that lets the read-only reviewer agents (`ui-reviewer`, `ui-visual-reviewer`, `code-reviewer`, `feature-verifier`) write only their own report files. It bundled the Playwright MCP server through version 0.6.0 and replaced it with Playwright CLI, so that only file paths and measured values enter model context. Figma and Atlassian access come from `tsh-core`. The Jira and Confluence access is bundled there because every discipline reads from Jira, not just this one; authenticate once with `/mcp`.
+This plugin ships no `.mcp.json`. It ships one hook: a `PreToolUse` guard that lets each read-only reviewer agent (`ui-reviewer`, `ui-visual-reviewer`, `code-reviewer`, `feature-verifier`) write only its own report type, so one judge cannot overwrite or pre-empt another's report. It bundled the Playwright MCP server through version 0.6.0 and replaced it with Playwright CLI, so that only file paths and measured values enter model context. Figma and Atlassian access come from `tsh-core`. The Jira and Confluence access is bundled there because every discipline reads from Jira, not just this one; authenticate once with `/mcp`.
 
 ## Not covered by this plugin
 

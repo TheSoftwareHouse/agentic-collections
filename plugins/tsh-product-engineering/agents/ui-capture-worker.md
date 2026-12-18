@@ -18,12 +18,12 @@ is your capture contract; follow it in full.
 ## Commands
 
 Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
-with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
-subagent cannot ask for approval, so the permission check refuses any command it
-cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
-— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
-Anything that needs several steps is a script: run the bundled one, or report that
-one is missing.
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the
+permission check cannot read them, so the command waits for the user's approval, or
+is refused in an unattended run (`-p`, CI). Read files with Read and list them with
+Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/`
+trips the same check in a shell command. Anything that needs several steps is a
+script: run the bundled one, or report that one is missing.
 
 ## Inputs you require
 
@@ -67,15 +67,17 @@ Capture every pair of the view in one run and one browser session, named
 derive the name yourself. Open it once with
 `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/open-session.mjs --session <name> --secrets <file> --theme <theme>`
 (leave `--secrets` out for "none"), using the first pair's theme, then run
-`playwright-cli state-load /tmp/<worktree>-<view>-auth.json -s <name>`; on the
-first run the file does not exist, the command fails, and you sign in. Then,
+`playwright-cli state-load /tmp/<worktree>-<task-id>-auth/<view>.json -s <name>`; on
+the first run the file does not exist, the command fails with `ENOENT`, and you sign
+in — the one failed command that is not a blocker. Then,
 for each pair in turn: resize to its viewport, set its theme with
 `playwright-cli set-color-scheme` when it differs from the session's, reach its state
 by its `steps`, and capture into that pair's iteration directory. Sign in once, with
 the secrets-file login of `authenticated-capture.md`, when a pair needs it and the
 loaded state does not, then
-`playwright-cli state-save /tmp/<worktree>-<view>-auth.json -s <name>`; the
-session keeps the login for the pairs after it. Close the session at the end of the
+`playwright-cli state-save /tmp/<worktree>-<task-id>-auth/<view>.json -s <name>`
+(the orchestrator deletes that folder when the task closes); the session keeps the
+login for the pairs after it. Close the session at the end of the
 run, also after an abort. A Claude Design board's EXPECTED render uses its own
 session, `<worktree>-<view>-<board>-exp`, which `render-board.mjs` opens and closes.
 
@@ -133,7 +135,8 @@ Use the binary the preflight result's `binary` line names wherever these steps w
   the judges (the page scrolls sideways), not a failure.
 - Escalate every blocker back to the caller immediately — missing URL, unreachable
   page, login redirect, unexpected content, missing target component, failed
-  command. Never stop silently and never ask the user directly.
+  command, except the first `state-load` above. Never stop silently and never ask
+  the user directly.
 - Pre-existing uncommitted changes are intentional: never run `git clean`,
   `git reset`, `git stash`, `git restore`, or `git checkout -- <path>`.
 

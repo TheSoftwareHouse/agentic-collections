@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "2873ac2f6c7b150d88290da460a1e7a8640503da7c7253d25f942ac5aa20f4ef"
+sources_hash: "b17866fa13826936c60c652c976b0fd05fac9e3dc647b6a111d485cc12122626"
 ---
 
 # UI Capture Worker
@@ -36,20 +36,20 @@ For a Claude Design view it also carries the **design server URL** the caller st
 
 ## One session for the whole view
 
-It captures every pair of the view in one run and one browser session named `<worktree>-<view>`. It opens the session once through the `open-session.mjs` script of `capturing-ui-evidence`, loads a saved sign-in state when one exists, and then, for each pair in turn, resizes to the pair's viewport, sets the pair's theme when it differs from the session's, reaches the state by the pair's `steps` and captures into that pair's iteration directory. It signs in once, with the secrets-file login, when a pair needs it, and saves the state for the pairs after it. It closes the session at the end of the run, also after an abort. When the preflight result names another binary than the `playwright-cli` on PATH, it uses that one.
+It captures every pair of the view in one run and one browser session named `<worktree>-<view>`. It opens the session once through the `open-session.mjs` script of `capturing-ui-evidence`, loads the saved sign-in state, `/tmp/<worktree>-<task-id>-auth/<view>.json`, and then, for each pair in turn, resizes to the pair's viewport, sets the pair's theme when it differs from the session's, reaches the state by the pair's `steps` and captures into that pair's iteration directory. It signs in once, with the secrets-file login, when a pair needs it, and saves the state to that file for the pairs after it. On the first run the file does not exist and the load fails with `ENOENT`, the one failed command that is not a blocker: it signs in instead. The orchestrator deletes the state folder when the task closes. It closes the session at the end of the run, also after an abort. When the preflight result names another binary than the `playwright-cli` on PATH, it uses that one.
 
 ## Responsibilities and boundaries
 
-- Runs one command per Bash call, with absolute paths and no chaining, shell variables, subshells or loops, because a subagent cannot ask for approval and the permission check refuses any command it cannot read. It reads files with Read and lists them with Glob.
+- Runs one command per Bash call, with absolute paths and no chaining, shell variables, subshells or loops, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI). It reads files with Read and lists them with Glob.
 - Never infers, normalizes or replaces the caller-provided URL, never inspects project config to pick another URL or port, and never launches or switches to another local app or server.
-- For a Figma pair it exports or ensures the pair's `figma-expected.png` in its pair directory through the Figma MCP before browser capture begins, once per pair at scale 1, because `check-pairs.mjs` fails any image whose width is not the pair's viewport. If the Figma MCP is unavailable it reports a blocker. It never opens figma.com in the browser and never saves a browser screenshot as the reference.
+- For a Figma pair it exports or ensures the pair's `figma-expected.png`, the whole full-width frame and never a crop or a component node, in its pair directory through the Figma MCP before browser capture begins, once per pair at scale 1, because `check-pairs.mjs` fails any image whose width is not the pair's viewport. If the Figma MCP is unavailable it reports a blocker. It never opens figma.com in the browser and never saves a browser screenshot as the reference.
 - For a Claude Design pair it never starts, stops or switches the design server or the app. EXPECTED comes from the board render, once per pair directory and board version, skipped only when that directory's `expected/version.txt` matches the version the caller gave; ACTUAL is the app driven through its real UI to the board's width and state, then measured, then checked with the evidence script. It measures with the bundled scripts only, never by hand.
 - Writes every artifact into the pair's iteration directory with explicit paths, through the CLI's `--filename` or `path` options or the `cli-to-file.mjs` script, never leaving artifacts in `.playwright-cli/` or the working directory. It never modifies UI code, tests or design artifacts.
 - Never bypasses, fakes, seeds or injects authentication, even for a trivially circumventable gate, which it flags as a potential security vulnerability in its escalation notes. A genuine login through the app's real sign-in UI is allowed only with the delegated secrets file, `.env` contract or storage-state path. It opens the session with the secrets file and fills each credential field with the variable's name, never its value, and it never reads a credential back, prints a value or snapshots a sign-in form after filling it. On a standard login redirect without prepared variables it derives the exact `TSH_UI_LOGIN_*` names from the live form and returns them.
 - Dismisses a cookie or consent banner the way a user would, with its own button, unless the pair's design draws the banner, and records that it did.
 - Targets a list row, card or tab by its text in the click itself, never by a ref taken before the page changed, and confirms the intended one changed.
 - Runs `check-pairs.mjs` last, after every pair is captured, and returns its output lines as they are. A pair it reports as failing, an image missing or an expected image whose width is not the viewport, is a capture failure it retries once and then reports. An actual image wider than the viewport is a fact printed for the judges, not a failure.
-- Escalates every blocker to the caller immediately (missing URL, unreachable page, login redirect, unexpected content, missing target component, failed command). It never stops silently and never asks the user directly.
+- Escalates every blocker to the caller immediately (missing URL, unreachable page, login redirect, unexpected content, missing target component, failed command, except the first `state-load` above). It never stops silently and never asks the user directly.
 - Never runs `git clean`, `git reset`, `git stash`, `git restore` or `git checkout -- <path>`.
 
 ## What it returns

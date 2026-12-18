@@ -27,12 +27,12 @@ never a reason to improvise another capture method.
 
 | Severity | Rule |
 | --- | --- |
-| MUST | Run one command per Bash call, with absolute paths. Never `cd`, never chain commands with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a subagent cannot ask for approval, so the permission check refuses any command it cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command. Anything that needs several steps is a script: run the bundled one, or report that one is missing. |
+| MUST | Run one command per Bash call, with absolute paths. Never `cd`, never chain commands with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI). Read files with Read and list them with Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/` trips the same check in a shell command. Anything that needs several steps is a script: run the bundled one, or report that one is missing. |
 | MUST | Use only the caller-provided, user-confirmed full URL for the current pass, unchanged. A delegation without that URL is an immediate blocker — except a reference-only run (the Figma export, or a board render into `expected/`), which opens no app page. |
 | NEVER | Discover, infer, normalize, or replace the URL: no port swaps, no config inspection to pick another URL, no launching or switching to another local app or server. |
 | MUST | Write every artifact into the caller-provided iteration directory with an explicit path. `playwright-cli` defaults to `.playwright-cli/` — that location is WRONG for these artifacts; never rely on default output locations. |
 | MUST | Run a session's `open` from the repository root, and every later command of that session from the same folder, never `cd`-ing elsewhere. The session writes its `.playwright-cli/` scratch directory into the folder `open` ran in, whatever folder a later command runs from. `open` does not git-ignore it — only `playwright-cli install` adds it to `.gitignore` — and its files can hold what the page showed: never commit it. A `.playwright-cli/` directory appearing under `specifications/**` means the working directory was wrong: move the real artifacts to their explicit paths and delete the stray directory. |
-| NEVER | Write a Figma export anywhere other than the pair directory (`pair-dirs.mjs`). The pair's `figma-expected.png` is the reference; when the pinned node covers more than the component under verification, a cropped `figma-expected-<region>.png` may sit beside it, exported once and reused. Never place a design image inside `iteration-<N>/`, which holds this pass's ACTUAL evidence only. |
+| NEVER | Write a Figma export anywhere other than the pair directory (`pair-dirs.mjs`). The pair's `figma-expected.png` is the reference: the whole full-width frame drawn at the pair's viewport, never a crop or a component node. Never place a design image inside `iteration-<N>/`, which holds this pass's ACTUAL evidence only. |
 | MUST | Collect every ACTUAL artifact of the caller's design source and confirm each exists in the iteration directory: `actual.png`, `computed-styles.json`, `a11y-snapshot.yml` for Figma or no design; for Claude Design, `actual.png`, `inventory.json`, `a11y-snapshot.yml`, `diff.json` (the reference lists them). Even one missing artifact makes the verification invalid. |
 | MUST | Capture `actual.png` as the FULL page (`fullPage: true`), never the viewport. The resize height only sizes the window; a screenshot clipped at the viewport hides everything below the fold and invalidates the pass. Verify the image height against the page's `scrollHeight` before reporting success. |
 | MUST | Shape `computed-styles.json` as a JSON **object or array**, never a JSON string containing JSON, and never split across companion files. Every entry carries a `label`, the `selector` used, a `textSample` of the element's text, its `rect`, and the computed values. Missing coverage is fixed by re-measuring, not by writing a second measurements file beside it. |
@@ -50,7 +50,7 @@ never a reason to improvise another capture method.
 | MUST | Target a list row, card or tab by its text in the click itself, never by a ref taken before the page changed, and confirm the intended one changed. |
 | MUST | Reuse the project's own authentication path before proposing one: a documented auth recipe, an existing E2E auth setup (`global.setup`, storage state, auth fixture), existing `.env` vars that match the login form, or a seeded development account — in that order. Deriving `TSH_UI_LOGIN_*` names and asking the user to add them is the last rung, not the first: a project that already stores test credentials should never be asked to duplicate them under our prefix. Report which mechanism was used. |
 | NEVER | Bypass, fake, seed, or inject authentication state (cookies, tokens, localStorage, sessionStorage) or assume an identity to get past a login or access gate — even when the gate looks trivially circumventable. A genuine login through the app's real sign-in UI, with user-provided inputs, is allowed; bypass never is. Read `./references/authenticated-capture.md` the moment a login redirect appears. |
-| MUST | Escalate every blocker (missing URL, unreachable page, login redirect, unexpected content, missing target component, failed command) back to the caller immediately with exact details. Never stop silently, and never ask the user directly from a subagent. |
+| MUST | Escalate every blocker (missing URL, unreachable page, login redirect, unexpected content, missing target component, failed command) back to the caller immediately with exact details. Never stop silently, and never ask the user directly from a subagent. The one failure that is not a blocker: `state-load` of a state file that does not exist yet (`ENOENT`) — sign in instead. |
 | MUST | Report a trivially bypassable access gate as a potential security vulnerability in the escalation notes — flag it, never exploit it. |
 | NEVER | Judge visual correctness, modify UI code, tests, or design artifacts. |
 
@@ -80,7 +80,7 @@ never a reason to improvise another capture method.
    Sessions are machine-wide, so derive `<session-name>` yourself as `<worktree>-<view>`
    (`<worktree>` the folder name of the repository root; only `[A-Za-z0-9_-]`) and write
    it out literally; the Claude Design EXPECTED render uses `<worktree>-<view>-<board>-exp`.
-   `state-load /tmp/<session-name>-auth.json`; it fails on the first run, so sign in (`./references/authenticated-capture.md`).
+   `state-load <state-file>`, which is `/tmp/<worktree>-<task-id>-auth/<view>.json`; on the first run it fails with `ENOENT` — expected, so sign in (`./references/authenticated-capture.md`).
    Capture every pair of the view in this session, steps 3–9 once per pair.
 3. **Resize to the pair's viewport** — `playwright-cli resize <viewport> 1080 -s <session-name>`.
    The height sizes the browser window, nothing more — it is NOT the boundary of the
@@ -89,7 +89,7 @@ never a reason to improvise another capture method.
 4. **Navigate to the full pinned URL** including query params —
    `playwright-cli goto <full-url> -s <session-name>` — sign in through the app's form
    when the pair needs it and the session is not signed in yet, then `state-save` to
-   `/tmp/<session-name>-auth.json`; dismiss a banner, then reach the pair's state by its `steps`.
+   `<state-file>`; dismiss a banner, then reach the pair's state by its `steps`.
 5. **Stabilize the render** —
    `playwright-cli run-code -s <session-name> "async page => { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForLoadState('networkidle'); }"`.
    Add route mocks only when the task requires deterministic data; mask known dynamic

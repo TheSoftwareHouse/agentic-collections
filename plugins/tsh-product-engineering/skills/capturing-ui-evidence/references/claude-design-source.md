@@ -67,7 +67,7 @@ Binary: `PLAYWRIGHT_CLI_BIN` when set, else `playwright-cli` on PATH, else
 ## ACTUAL: every iteration
 
 `<session>` below is the view's session `<worktree>-<view>`, closed at the end of the
-run; the sign-in survives through `/tmp/<session>-auth.json` (`SKILL.md` steps 2 and 4).
+run; the sign-in survives through `<state-file>` (`SKILL.md` steps 2 and 4).
 One command per call:
 
 1. Once per run, `node <scripts>/open-session.mjs --session <session> --secrets <secrets-file> --theme <theme>`

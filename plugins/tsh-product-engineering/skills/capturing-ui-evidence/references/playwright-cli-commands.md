@@ -259,8 +259,8 @@ Use mocks to remove nondeterministic backend data, never to hide real UI defects
 ## Storage state (authenticated session reuse)
 
 ```bash
-playwright-cli state-save /tmp/<session-name>-auth.json -s <session-name>   # after a real login
-playwright-cli state-load /tmp/<session-name>-auth.json -s <session-name>   # later iterations
+playwright-cli state-save /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>   # after a real login
+playwright-cli state-load /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>   # later runs
 ```
 
 It works for a session opened with the secrets file too: only a stored value equal to a

@@ -1,5 +1,6 @@
 // render-board.mjs and measure-page.mjs. The first group drives a fake playwright-cli, so it
-// always runs. The second drives a real browser and is skipped when no binary is installed.
+// always runs. The second drives a real browser and is skipped when no binary of the preflight's
+// minimum version is installed.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -127,8 +128,7 @@ test('measure-page accepts a taller image, and a page that fits the window', () 
 });
 
 // Real browser.
-const cli = realCli();
-const skip = cli ? false : 'no playwright-cli binary found (set PLAYWRIGHT_CLI_BIN)';
+const { cli, skip } = realCli();
 if (!skip) process.chdir(tmp()); // playwright-cli writes a .playwright-cli folder into its working directory
 let server;
 let url;

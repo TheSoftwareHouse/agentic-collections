@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/SKILL.md
-sources_hash: "ee09f328f890f6b68a6975765cdd088120f7800f103dc044ed2efe71379cd732"
+sources_hash: "84983119fbcd2d44cb257e5acea888bf77e9b9dfdad3ca4829fae9d42b4eb809"
 ---
 
 # UI View Checker
@@ -44,7 +44,7 @@ It forwards every one of them unchanged and never rediscovers a URL. A missing i
 - **Fixes touch the view's own files only.** On FAIL it delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, to fix all open differences, edit only files matching the view's `files` globs and no `sharedUi` file, and leave verification to the loop. When `ui-engineer` names a file outside those globs, it stops and returns the file, the differences it would fix and the pairs affected, so the orchestrator applies shared fixes alone and two view loops never edit the same file.
 - **Blockers cost no iteration.** It resolves inside the loop only what needs no person: a judge file the merge rejects is rerun once, fresh, and an incomplete capture is repeated once. Everything else, such as a login the secrets file cannot pass, a design that does not render, the Figma MCP unavailable to a judge, a wrong page or a failed preflight, goes back to the orchestrator at once as `VERIFICATION NOT RUN`. Items `ui-engineer` flags back unfixed under MEDIUM or LOW confidence also go back as a blocker for the user.
 - **The summary comes from a script.** The `merge-verdicts.mjs --summary` script writes it after every pass and once more before the agent returns; the agent never writes it. On PASS it then runs `recheck-views.mjs record`.
-- Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because a subagent cannot ask for approval.
+- Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI).
 - Never talks to the user, never starts or stops a server, never changes the pinned URLs, never edits a file itself and never accepts a FAIL as good enough. Spending the budget with FAIL is not its call to accept: the orchestrator opens the escalation gate with the user.
 - Never runs `git clean`, `git reset`, `git stash`, `git restore` or `git checkout -- <path>`, because pre-existing uncommitted changes are intentional.
 

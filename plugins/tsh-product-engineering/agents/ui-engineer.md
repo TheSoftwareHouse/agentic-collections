@@ -119,15 +119,19 @@ hand back.
    only dark.
 2. For each width the design draws, the default state only: `resize` to that width,
    `goto` the pinned dev server URL (sign in first when the page needs it, rules
-   below), save one screenshot to an explicit path outside the repository
-   (`playwright-cli screenshot --filename=/tmp/<session>-<width>.png -s <session>`),
-   then Read the image and examine it against the design: structure, layout, spacing,
-   typography, colours.
+   below), save one screenshot inside the plan's folder, written out as an absolute
+   path (`playwright-cli screenshot --filename=<plan-folder>/self-check/<session>/<width>.png -s <session>`;
+   it creates the folders) — never `/tmp` or another path outside the working
+   directory, which Read cannot open without asking — then Read the image and examine
+   it against the design: structure, layout, spacing, typography, colours.
 3. At most one fix round: fix what differs, take the same screenshots once more and
    examine them. A difference left after that round is reported, not chased.
-4. Close the session, run the task's Definition of Done commands verbatim, do step 6,
-   and report "self-check done; fidelity is checked per view in the final phase",
-   with any difference the self-check left.
+4. Close the session and delete the screenshots, one command:
+   `rm -r <plan-folder>/self-check/<session>` — they are never committed (if the command
+   is refused, the orchestrator's close removes the folder). Then run the
+   task's Definition of Done commands verbatim, do step 6, and report "self-check
+   done; fidelity is checked per view in the final phase", with any difference the
+   self-check left.
 
 ## Fix-application mode
 
@@ -162,12 +166,12 @@ are part of finishing the task, not an optional extra.
 ## Commands
 
 Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
-with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
-subagent cannot ask for approval, so the permission check refuses any command it
-cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
-— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
-Anything that needs several steps is a script: run the bundled one, or report that
-one is missing.
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the
+permission check cannot read them, so the command waits for the user's approval, or
+is refused in an unattended run (`-p`, CI). Read files with Read and list them with
+Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/`
+trips the same check in a shell command. Anything that needs several steps is a
+script: run the bundled one, or report that one is missing.
 
 ## Authentication safety
 

@@ -3,8 +3,8 @@
 //   recheck-views.mjs record <task-dir> <view>   store the hash of every file the view depends on
 //                                                in <task-dir>/ui-verification/<view>.checked.json
 //   recheck-views.mjs diff <task-dir>            print {"views", "files", "unrecorded"} as JSON:
-//                                                the views to check again and every file changed
-//                                                since the views' records (the scoped review's scope)
+//                                                the views to check again and every file that changed
+//                                                in a view's scope since its record (the scoped review's scope)
 // <task-dir>/ui-views.json carries the globs (Contracts in the plan), matched against paths
 // relative to the repository root. Rules: a change to a view's own file re-checks that view; a
 // `sharedUi` file, or a `uiSource` file no view lists, re-checks every view; any other file is
@@ -76,7 +76,10 @@ try {
     for (const v of views) {
       let before;
       try { before = JSON.parse(readFileSync(checkedFile(v.id), 'utf8')); } catch { unrecorded.push(v.id); continue; }
-      const changed = [...new Set([...Object.keys(before), ...Object.keys(current)])].filter((f) => before[f] !== current[f]);
+      // Only the files this view depends on: another view's file outside uiSource is not its change.
+      const scope = [...v.files, ...sharedUi, ...uiSource];
+      const changed = [...new Set([...Object.keys(before), ...Object.keys(current)])]
+        .filter((f) => matchesAny(f, scope) && before[f] !== current[f]);
       for (const f of changed) {
         changedFiles.add(f);
         const o = owners(f);

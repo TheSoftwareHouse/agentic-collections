@@ -49,13 +49,13 @@ user. Never fabricate values or proceed on partial evidence.
 | NEVER | Treat `VERIFICATION NOT RUN` as a pass, a fail, or a consumed iteration. It is a pre-verification blocker state: resolve the blocker, recapture, rerun. |
 | MUST | Re-verify after every fix on fresh artifacts from a new capture pass. Never reuse pre-fix evidence or assume a fix worked. |
 | NEVER | Repeat a failing tool call more than once. After a second failure, stop and return a `VERIFICATION NOT RUN` blocker report describing the failure. |
-| MUST | Run one command per Bash call, with absolute paths. Never `cd`, never chain commands with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a subagent cannot ask for approval, so the permission check refuses any command it cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command. Anything that needs several steps is a script: run the bundled one, or report that one is missing. |
+| MUST | Run one command per Bash call, with absolute paths. Never `cd`, never chain commands with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI). Read files with Read and list them with Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/` trips the same check in a shell command. Anything that needs several steps is a script: run the bundled one, or report that one is missing. |
 
 ## Verification Process
 
 Steps are for a Figma item; Claude Design runs them per its [reference](./references/claude-design-source.md).
 
-1. **Validate inputs.** Figma URL for the exact component, the user-confirmed pinned dev
+1. **Validate inputs.** Figma URL of the pair's full-width frame, the user-confirmed pinned dev
    server URL (used unchanged — never rediscovered or port-swapped), the component name, the
    iteration artifact directory and the `report.md` path to write.
 2. **Ensure EXPECTED.** Check for `figma-expected.png` in the pair directory
@@ -103,9 +103,9 @@ specifications/<task-id>/ui-verification/<board>/    # Claude Design pair; a dar
 
 `figma-expected.png` is never duplicated into `iteration-<N>/` and never re-exported
 per iteration. When no task id exists, use `specifications/<page-slug>/ui-verification/`.
-When the pinned Figma node covers more than the component, a cropped reference is a
-second file in the pair directory, `figma-expected-<region>.png`, exported once and
-reused. Never write a design image into `iteration-<N>/`: it holds this pass's
+A Figma pair's node is a full-width frame drawn at the pair's viewport, and
+`figma-expected.png` is that whole frame; a component-only node is a plan gap, never a
+pair or a crop. Never write a design image into `iteration-<N>/`: it holds this pass's
 ACTUAL evidence and reports, nothing else. Another locale, language or text direction
 goes in a labeled sibling, `ui-verification/<label>/` (for example `rtl-arabic/`), with
 the same artifacts, judged as its own item — never mixed into one `iteration-<N>/`.

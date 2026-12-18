@@ -20,12 +20,15 @@ Inputs, inside a task: the task dir `specifications/<task-id>/`, the view id, it
 server URL, the export path (`.claude-design/<slug>@<version>/`), the export's version
 and the Claude Design link), how to select a locale when the view has more than one,
 the iteration number, the task scope and the forwarded decisions. **Standalone (no `ui-views.json`):** from `$ARGUMENTS` or the
-user — the design (a Figma node URL, or a Claude Design board name and width), the
+user — the design (a Figma frame URL, or a Claude Design board name and width), the
 exact full dev server URL, the route, theme, locale, state with its steps, and the
 sign-in need. Ask for whatever is missing — never infer the dev server URL from config
 files, running processes, or port scans. Then write one view with this one ad-hoc pair
 to `specifications/<page-slug>/ui-views.json` (`files`, `uiSource`, `sharedUi` empty)
-so the same scripts run.
+so the same scripts run. **A Figma pair is a full-width frame** drawn at the pair's
+viewport, whose scale-1 export `check-pairs.mjs` requires to be the viewport wide. A
+component-only node is never a pair: inside a task it is a gap the plan records;
+standalone, find the frame that holds it or ask the user for one.
 
 **Standalone Claude Design pass (no plan).** Nothing has downloaded the export or
 started the design server, so this skill does both, and undoes both when the pass ends:
@@ -52,8 +55,7 @@ started the design server, so this skill does both, and undoes both when the pas
 4. Run the pass below. Then this conversation, which started the server, stops it,
    and only after that runs
    `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/design-copy.mjs remove <copy-dir>`
-   — also when the pass ends `VERIFICATION NOT RUN`. It deletes `.claude-design/` too
-   when no other copy is left.
+   — also on `VERIFICATION NOT RUN`; it deletes `.claude-design/` when no copy is left.
 
 Inside a task the orchestrator does this once per task; never start a second server.
 
@@ -82,12 +84,12 @@ this skill is the single pass they repeat.
 ## Commands
 
 Run one command per Bash call, with absolute paths. Never `cd`, never chain commands
-with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: a
-subagent cannot ask for approval, so the permission check refuses any command it
-cannot read. Read files with Read and list them with Glob, never `cat`, `ls` or `find`
-— a path such as `app/[locale]/page.tsx` or `(shop)/` is refused in a shell command.
-Anything that needs several steps is a script: run the bundled one, or report that
-one is missing.
+with `&&`, `;` or `|`, and never use shell variables, `$(…)`, subshells or loops: the
+permission check cannot read them, so the command waits for the user's approval, or
+is refused in an unattended run (`-p`, CI). Read files with Read and list them with
+Glob, never `cat`, `ls` or `find` — a path such as `app/[locale]/page.tsx` or `(shop)/`
+trips the same check in a shell command. Anything that needs several steps is a
+script: run the bundled one, or report that one is missing.
 
 ## Procedure
 
@@ -127,16 +129,17 @@ is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
 5. **Merge.** Per pair: `node <verify>/merge-verdicts.mjs <iteration-dir>` writes
    `verdict.json` and prints the verdict with its reason. Then
    `node <verify>/merge-verdicts.mjs --summary <view-id> --views <ui-views.json> --root <ui-verification>`
-   writes `<ui-verification>/<view-id>.summary.md`. Relay the verdict per pair, the
-   open differences from the summary and its path to the caller or user.
+   writes `<ui-verification>/<view-id>.summary.md`. Relay the verdict per pair, the open
+   differences from the summary and its path to the caller or user. Standalone, finish
+   with `node <capture>/cleanup-task.mjs <task dir>`.
 6. **On blockers** (`VERIFICATION NOT RUN`): missing or wrong URL, unexpected page
-   content, missing Figma reference, a design server or board that does not render, or
-   a login the secrets file does not pass (relay the capture worker's derived
-   `TSH_UI_LOGIN_*` var names and its exact `.env` message; after the user saves
-   `.env`, rerun capture). In the main conversation resolve them with the user; a
-   view checker returns them to the orchestrator. Blockers consume no iteration
-   budget. Ask the user to enable the Figma MCP or supply an exported reference image
-   only after a delegated `ui-reviewer` pass itself reports the Figma side blocked.
+   content, missing Figma reference, a design server or board that does not render, or a
+   login the secrets file does not pass (relay the capture worker's derived
+   `TSH_UI_LOGIN_*` var names and exact `.env` message; after the user saves `.env`,
+   rerun capture). In the main conversation resolve them with the user; a view checker
+   returns them to the orchestrator. Blockers consume no iteration budget. Ask the user
+   to enable the Figma MCP or supply an exported reference image only after a delegated
+   `ui-reviewer` pass itself reports the Figma side blocked.
 
 ## Reference Loading
 
