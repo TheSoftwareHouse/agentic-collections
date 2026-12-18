@@ -22,7 +22,8 @@ is the single handoff artifact for delegated implementation.
 
 Local repository rules outrank this skill. If the project has its own planning or
 specification convention (location, naming, required sections), follow it and apply
-this skill's rules only where the local convention is silent.
+this skill's rules only where the local convention is silent. The plan's location is
+the one exception: the final phase's write guard needs `specifications/<task-id>/`.
 
 ## Non-negotiable Rules
 

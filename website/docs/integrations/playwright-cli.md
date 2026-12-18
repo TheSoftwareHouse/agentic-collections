@@ -63,7 +63,7 @@ and never guesses locators blind.
 | :-- | :-- |
 | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification, and render a Claude Design board locally for its EXPECTED side |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Run the preflight before a capture or the UI verification gate runs |
-| [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Light self-check screenshots of its own implementation, saved under the plan's `self-check/` folder and deleted afterwards |
+| [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Light self-check screenshots of its own implementation, saved under the plan's `self-check/` folder and removed when the task closes |
 | [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence and a recording of the scenarios tagged for video |
 
 ## How UI evidence is captured

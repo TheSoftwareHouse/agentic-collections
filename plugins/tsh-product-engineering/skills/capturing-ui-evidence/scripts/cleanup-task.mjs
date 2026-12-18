@@ -5,7 +5,8 @@
 // <task-dir> is specifications/<task-id>/ in a git working tree. It removes
 //   <tmp>/<worktree>-<task-id>-auth/   the capture worker's saved login state (live session cookies)
 //   <task-dir>/self-check/             ui-engineer's light self-check screenshots
-// <worktree> is the folder name of the repository root, <tmp> is /tmp unless --tmp names another
+// <worktree> is the folder name of the repository root with every character outside [A-Za-z0-9_-]
+// replaced by `-`, as the capture worker names it; <tmp> is /tmp unless --tmp names another
 // directory (tests). Nothing else is touched; a path already gone is fine. Prints one line per
 // path: "removed <path>" or "absent <path>".
 import { execFileSync } from 'node:child_process';
@@ -41,7 +42,8 @@ if (dirname(real) !== join(realpathSync(root), 'specifications')) {
 }
 
 const taskId = basename(real);
-for (const path of [join(tmpRoot, `${basename(root)}-${taskId}-auth`), join(real, 'self-check')]) {
+const worktree = basename(root).replace(/[^A-Za-z0-9_-]/g, '-');
+for (const path of [join(tmpRoot, `${worktree}-${taskId}-auth`), join(real, 'self-check')]) {
   if (existsSync(path)) {
     rmSync(path, { recursive: true, force: true });
     console.log(`removed ${path}`);

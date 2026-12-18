@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/SKILL.md
-sources_hash: "84983119fbcd2d44cb257e5acea888bf77e9b9dfdad3ca4829fae9d42b4eb809"
+sources_hash: "3dcdcd302582a0d38302a7bc7ea5a52b5304878bb7473d5775fc320d1ea96c7d"
 ---
 
 # UI View Checker

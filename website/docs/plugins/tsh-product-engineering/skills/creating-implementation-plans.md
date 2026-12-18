@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Writes TSH's implementation plan as a committed file with phased tasks that each name their files and a verifiable Definition of Done, plus a verification document and, for design-backed work, the `ui-views.json` of comparison pairs for the final phase.
 sources:
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/
-sources_hash: "7ab9432aea5c2fa3e7274bdbcbb4d205a029e312acd9f49716ffa89c90f4b4d6"
+sources_hash: "c5218ed368dfb4948987427f5e847d09e93bb6d906a46e547c41bc88aab9a623"
 ---
 
 # Creating Implementation Plans
@@ -16,7 +16,7 @@ sources_hash: "7ab9432aea5c2fa3e7274bdbcbb4d205a029e312acd9f49716ffa89c90f4b4d6"
 
 Turns a designed solution into a plan document that a human can review in minutes and an implementer subagent can execute without seeing the conversation. The plan is a file, not a chat message: it survives the session, travels in a commit, and is the single handoff artifact for delegated implementation. The default location is `specifications/<task-id>/<task-name>.plan.md`.
 
-Use it when a plan, spec or task breakdown is asked for, when an existing `*.plan.md` needs revision, or when work will be delegated to implementer subagents, possibly several in parallel. It writes the plan only; executing it is `orchestrating-feature-implementation`. If the project has its own planning convention, that convention outranks this skill.
+Use it when a plan, spec or task breakdown is asked for, when an existing `*.plan.md` needs revision, or when work will be delegated to implementer subagents, possibly several in parallel. It writes the plan only; executing it is `orchestrating-feature-implementation`. If the project has its own planning convention, that convention outranks this skill, except for the plan's location: the final phase's write guard needs `specifications/<task-id>/`.
 
 ## Key Areas
 

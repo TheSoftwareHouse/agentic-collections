@@ -126,9 +126,8 @@ hand back.
    it against the design: structure, layout, spacing, typography, colours.
 3. At most one fix round: fix what differs, take the same screenshots once more and
    examine them. A difference left after that round is reported, not chased.
-4. Close the session and delete the screenshots, one command:
-   `rm -r <plan-folder>/self-check/<session>` — they are never committed (if the command
-   is refused, the orchestrator's close removes the folder). Then run the
+4. Close the session. Leave the screenshots: never stage or commit `self-check/`; the
+   orchestrator's close removes the folder with `cleanup-task.mjs`. Then run the
    task's Definition of Done commands verbatim, do step 6, and report "self-check
    done; fidelity is checked per view in the final phase", with any difference the
    self-check left.
@@ -178,8 +177,9 @@ script: run the bundled one, or report that one is missing.
 Never bypass, fake, seed, or inject authentication state (cookies, tokens,
 localStorage) to get past a login wall. Logging in through the application's real
 sign-in flow with credentials the user provided is allowed. If the page requires
-credentials you do not have, stop and report which login the page presents. Keep
-credentials out of plans, reports, and committed files.
+credentials you do not have, stop and report which login the page presents. Never run
+`request`, `request-body` or `response-body` on the sign-in request: they print the
+password. Keep credentials out of plans, reports, and committed files.
 
 ## Version-control safety
 

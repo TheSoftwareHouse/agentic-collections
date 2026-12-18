@@ -56,3 +56,17 @@ test('refuses a folder outside a git working tree, and bad usage', () => {
   assert.equal(node(script('cleanup-task.mjs'), []).status, 2);
   assert.equal(node(script('cleanup-task.mjs'), ['a', 'b']).status, 2);
 });
+
+test('a repository folder name with other characters maps them to "-", as the worker does', () => {
+  const root = join(tmp(), 'web.app');
+  const task = join(root, 'specifications', 'T1');
+  mkdirSync(task, { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  const tmpRoot = tmp();
+  const auth = join(tmpRoot, 'web-app-T1-auth');
+  mkdirSync(auth);
+  const out = node(script('cleanup-task.mjs'), [task, '--tmp', tmpRoot]);
+  assert.equal(out.status, 0, out.stderr);
+  assert.equal(existsSync(auth), false);
+  assert.match(out.stdout, /^removed .*web-app-T1-auth\n/);
+});

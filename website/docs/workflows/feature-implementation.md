@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
-sources_hash: "b52e64378c5de75d3a16450e8c613cd6d78d792255a1fc0434342662478463ab"
+sources_hash: "8c7e8d0e999db259a4e1963b7960402f91940d8e7cf4579fbe6d88e0ab9014b5"
 ---
 
 # Feature implementation
@@ -89,7 +89,7 @@ The orchestrator then creates one todo per plan task, final verification tasks i
 The orchestrator walks the plan in order. A parallel group's subagents are launched in a single message; everything else runs one task at a time. The plan is always at `specifications/<task-id>/<task-name>.plan.md` at the repository root, where the session runs. Each delegation is self-contained: the plan path, the task IDs, the instruction to read the plan's Technical Context first, the skills the Technical Context names for that task (the database engine's skills for a schema change, for example), the expected report shape, and the pinned inputs.
 
 - [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) loads the skills the Technical Context or its delegation names for its tasks — and, for a schema change neither names skills for, the database engine's skills that are installed — implements the task as written, runs its Definition of Done commands verbatim — never widened to directory- or project-wide suites — and ticks the plan's checkboxes for its own scope only. A fix for a reported failure follows [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code). It never discards pre-existing uncommitted changes and never runs `git bisect`; it reports the last good and first bad commit for the main conversation instead.
-- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP, or reads the Claude Design export, before writing markup, implements it, reports its "Decisions taken", and runs the Definition of Done commands. When the delegation says the orchestrator checks each view in the final verification phase, it runs only a light self-check (one screenshot per drawn width, saved inside the plan's folder under `self-check/` and deleted when the self-check ends, examined against the design, at most one fix round) and leaves design fidelity to that phase.
+- [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) fetches the design through the Figma MCP, or reads the Claude Design export, before writing markup, implements it, reports its "Decisions taken", and runs the Definition of Done commands. When the delegation says the orchestrator checks each view in the final verification phase, it runs only a light self-check (one screenshot per drawn width, saved inside the plan's folder under `self-check/` and removed when the task closes, examined against the design, at most one fix round) and leaves design fidelity to that phase.
 
 Both stop and report a missing input instead of guessing it. `software-engineer` also stops and reports, instead of improvising, when a task's Stop Rule fires or an expected seam is not there.
 

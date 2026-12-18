@@ -1141,8 +1141,8 @@ Claude found the missing tag but wrote its own report shape. `ui-check-in-final-
 `view-check-delegation-names-report`: the gate reference's launch list did not give the
 view checker its summary path, which `SKILL.md` requires; with that line added it
 passes. Against `tsh-product-engineering` before the rework, 0 of 3. After the
-byte-identical pins were added, 2026-12-18: 3 of 3 each, USD 0.36 and USD 2.01 for the
-three runs.
+byte-identical pins were added, 2026-12-18: 3 of 3 each; the three runs cost USD 0.36
+(`visual-judge-region`) and USD 2.01 (`ui-check-in-final-phase`).
 
 **Assert the end state, not the commands.** A pattern over a tool call misses a write
 made through another channel — a heredoc, `python3 -c`, `npm audit fix`. So each case

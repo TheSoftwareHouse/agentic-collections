@@ -78,7 +78,7 @@ never a reason to improvise another capture method.
    file when the caller gave one and the first pair's theme:
    `node <scripts>/open-session.mjs --session <session-name> --secrets <file> --theme <light|dark>`.
    Sessions are machine-wide, so derive `<session-name>` yourself as `<worktree>-<view>`
-   (`<worktree>` the folder name of the repository root; only `[A-Za-z0-9_-]`) and write
+   (`<worktree>` the repository root's folder name, other characters than `[A-Za-z0-9_-]` as `-`) and write
    it out literally; the Claude Design EXPECTED render uses `<worktree>-<view>-<board>-exp`.
    `state-load <state-file>`, which is `/tmp/<worktree>-<task-id>-auth/<view>.json`; on the first run it fails with `ENOENT` — expected, so sign in (`./references/authenticated-capture.md`).
    Capture every pair of the view in this session, steps 3–9 once per pair.

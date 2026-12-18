@@ -19,7 +19,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "37fd5b9dc9816943944868e2fd6e51807aa0a85d851d31ac71840b8a520c4986"
+sources_hash: "2197239c8b586e227ba81c583da23ae7b0987179e65c5f7c3b4ddffca23ab63e"
 ---
 
 # UI verification

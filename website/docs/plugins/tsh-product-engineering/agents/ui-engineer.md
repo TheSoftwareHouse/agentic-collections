@@ -5,9 +5,10 @@ sidebar_position: 5
 description: Implements UI components and frontend changes from a design reference, a Figma design or a Claude Design board, studying it before writing code and, for web UI, verifying the rendered result in a browser against it.
 sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
+  - plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/cleanup-task.mjs
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "612f28f4292abb3fc67374a5e837a569ed2be75fcf892faa9876d7babda222ff"
+sources_hash: "13a19cb6a61cd2ba405e55d963ea47c2efa8894ae2db009d065808d64b76ccff"
 ---
 
 # UI Engineer
@@ -52,7 +53,7 @@ When the delegation states that the orchestrator checks each view in the plan's 
 1. It opens its own named session, `<worktree>-selfcheck-<task-id>`, through the `open-session.mjs` script of `capturing-ui-evidence`, with the secrets file when the delegation gives one and `--theme dark` when the design draws only dark.
 2. For each width the design draws, in the default state only, it resizes, goes to the pinned dev server URL (signing in first when the page needs it), saves one screenshot to an absolute path inside the plan's folder (`<plan-folder>/self-check/<session>/<width>.png`, never `/tmp` or another path outside the working directory), reads the image and examines it against the design: structure, layout, spacing, typography and colours.
 3. It makes at most one fix round: fix what differs, take the same screenshots once more and examine them. A difference left after that round is reported, not chased.
-4. It closes the session and deletes the screenshots with one `rm -r` of that session's folder (if the command is refused, the orchestrator's close removes the folder), runs the Definition of Done commands verbatim, updates its plan checkboxes and reports "self-check done; fidelity is checked per view in the final phase", with any difference the self-check left.
+4. It closes the session and leaves the screenshots, never staging or committing `self-check/`; the orchestrator's close removes the folder with `cleanup-task.mjs`. It then runs the Definition of Done commands verbatim, updates its plan checkboxes and reports "self-check done; fidelity is checked per view in the final phase", with any difference the self-check left.
 
 ### Fix-application mode
 
@@ -70,7 +71,7 @@ It runs one command per Bash call with absolute paths, and never `cd`, chains co
 
 ### Authentication and version-control safety
 
-It never bypasses, fakes, seeds or injects authentication state. Logging in through the real sign-in flow with credentials the user provided is allowed, and credentials stay out of plans, reports and committed files. If it lacks credentials it stops and reports which login the page presents. It never runs `git clean`, `git reset`, `git stash`, `git restore` or `git checkout -- <path>`, and reports a blocker instead of discarding pre-existing changes.
+It never bypasses, fakes, seeds or injects authentication state. Logging in through the real sign-in flow with credentials the user provided is allowed, and credentials stay out of plans, reports and committed files. If it lacks credentials it stops and reports which login the page presents. It never runs `request`, `request-body` or `response-body` on the sign-in request, because they print the password. It never runs `git clean`, `git reset`, `git stash`, `git restore` or `git checkout -- <path>`, and reports a blocker instead of discarding pre-existing changes.
 
 ## What it returns
 

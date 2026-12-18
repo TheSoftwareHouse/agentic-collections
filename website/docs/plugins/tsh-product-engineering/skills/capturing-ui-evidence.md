@@ -5,7 +5,7 @@ sidebar_position: 1
 description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL, every pair of a view in one session, to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a Claude Design board, the rendered board and the app measured by the same script.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "a1e07f73013a9b10d329264b79c3451d2f348fe517a27750d0ee854bf35d3d68"
+sources_hash: "f7e413805c71df715eff9e9d95ac0be7d0bc9c6d956a4f3d30fb8a57596c6ea6"
 ---
 
 # Capturing UI Evidence
@@ -43,7 +43,7 @@ Local repository rules outrank the skill. If `playwright-cli` is not on PATH, th
 
 0. **Define and create the artifact directories first.** `pair-dirs.mjs` prints one JSON line per pair of the view under `specifications/<task-id>/ui-verification/` (or `specifications/<page-slug>/…` when no task ID exists): a Figma pair is `<view>-<pair-id>/` with `figma-expected.png` beside `iteration-<N>/`, a Claude Design pair is `<board>/` (light) or `<board>-dark/` (dark).
 1. **Ensure the Figma reference** for every Figma pair when a Figma URL was provided. Reuse a valid existing file, otherwise export it. An export failure stops the capture before the app page is opened. A Claude Design board replaces steps 1 to 8 with its own reference.
-2. **Open one named session for the whole view** through `open-session.mjs`, with the secrets file when the caller gave one and the first pair's theme. Sessions are machine-wide, so the name is `<worktree>-<view>` (the folder name of the repository root, then the view, only `[A-Za-z0-9_-]`), and a Claude Design EXPECTED render uses `<worktree>-<view>-<board>-exp`. Two worktrees never drive the same browser. A saved sign-in, `/tmp/<worktree>-<task-id>-auth/<view>.json`, is loaded with `state-load`; on the first run it does not exist and the command fails with `ENOENT`, which is expected and not a blocker, so the worker signs in. Every pair of the view is captured in this session, steps 3 to 9 once per pair.
+2. **Open one named session for the whole view** through `open-session.mjs`, with the secrets file when the caller gave one and the first pair's theme. Sessions are machine-wide, so the name is `<worktree>-<view>` (the folder name of the repository root, then the view, any character outside `[A-Za-z0-9_-]` written as `-`), and a Claude Design EXPECTED render uses `<worktree>-<view>-<board>-exp`. Two worktrees never drive the same browser. A saved sign-in, `/tmp/<worktree>-<task-id>-auth/<view>.json`, is loaded with `state-load`; on the first run it does not exist and the command fails with `ENOENT`, which is expected and not a blocker, so the worker signs in. Every pair of the view is captured in this session, steps 3 to 9 once per pair.
 3. **Resize** to the pair's viewport and set its colour scheme when it differs from the session's. The height only sizes the window.
 4. **Navigate** to the full pinned URL, including query parameters, sign in through the app's form when the pair needs it, save the state, dismiss a banner, then reach the pair's state by its steps.
 5. **Stabilize the render** with reduced motion and a wait for network idle. Route mocks are added only when the task explicitly requires deterministic data.
