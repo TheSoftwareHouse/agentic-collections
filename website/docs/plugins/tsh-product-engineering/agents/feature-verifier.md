@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Executes a plan's verification document against the running application and returns per-scenario evidence from E2E suites, browser walkthroughs or, for a native iOS app, XCUITest runs and iOS Simulator screens, real API calls and database and log checks.
 sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "82b3f4e2a249ade854871be0d3240f7d6ed71a65ab92c98194b77c0db4289d68"
+sources_hash: "429ea7b7bda53b0722382c895661a5022211a62f635ba8cc8014f2fcb25078a2"
 ---
 
 # Feature Verifier
@@ -34,7 +34,7 @@ The delegation must name the verification document path (`specifications/<task-i
 | Scenario type | How it is verified |
 | :-- | :-- |
 | **Browser** | Drives the app with the Playwright CLI (`playwright-cli`, or `npx playwright cli`) in a named session. At each stated step it saves a screenshot into `specifications/<task-id>/verification-evidence/`, then reads and examines the image. Accessibility snapshots, DOM assertions and click-throughs are navigation, never verification. When neither CLI form is available it stops and reports that the machine needs `npm install -g @playwright/cli@latest` |
-| **XCUITest** (native iOS, anything that taps, types or scrolls) | Starts the pinned Simulator with `xcrun simctl bootstatus <udid> -b`, then runs the stated UI test verbatim with `xcodebuild test … -only-testing:<target>/<class>/<method>` against the pinned Simulator, with a fresh result bundle outside `specifications/**`, then exports its attachments into `specifications/<task-id>/verification-evidence/` with `xcrun xcresulttool export attachments`. It reads and examines every screenshot the test attached. A scenario passes only when the test passed and its screenshots show the expected result: a green test whose screenshots were not examined is unverified, and a test the document names that is missing from the target is a blocker, never a scenario to skip |
+| **XCUITest** (native iOS, anything that taps, types or scrolls) | Starts the pinned Simulator with `xcrun simctl bootstatus <udid> -b`, then runs the stated UI test verbatim with `xcodebuild test … -only-testing:<target>/<class>/<method>` against the pinned Simulator, with a fresh result bundle outside `specifications/**` and a long Bash timeout (up to 600000 ms) or in the background, because the app build can outlast the default two minutes, then exports its attachments into `specifications/<task-id>/verification-evidence/` with `xcrun xcresulttool export attachments`. It reads and examines every screenshot the test attached. A scenario passes only when the test passed and its screenshots show the expected result: a green test whose screenshots were not examined is unverified, and a test the document names that is missing from the target is a blocker, never a scenario to skip |
 | **Simulator** (native iOS, a state reached without interaction) | Starts the device with `xcrun simctl bootstatus <udid> -b`, builds and installs as the document's Environment says, launches with `xcrun simctl launch --terminate-running-process` or opens a URL with `xcrun simctl openurl`, saves `xcrun simctl io <udid> screenshot` into the evidence directory, and reads and examines it. It addresses the device by UDID, never by `booted` |
 | **API** | Sends the real request as specified and records the actual status and the response fields the document names. A response is never inferred from code |
 | **Database and logs** | Runs the document's stated queries and searches verbatim and records what came back |

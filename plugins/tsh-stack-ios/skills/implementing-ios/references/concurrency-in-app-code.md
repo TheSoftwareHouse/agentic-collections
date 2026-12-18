@@ -16,7 +16,9 @@ Check before writing async code:
 | Approachable Concurrency | On | `nonisolated async` functions run on the **caller's** actor (SE-0461); use `@concurrent` to leave it. Conformances can be main-actor isolated (SE-0470) |
 
 A package or target with `nonisolated` default isolation (typical for networking or
-model packages) needs explicit `@MainActor` on anything UI-facing. A target still in
+model packages) needs explicit `@MainActor` on anything UI-facing, and so does a test
+target, which stays `nonisolated` because an `XCTestCase` subclass does not compile
+under `MainActor` default isolation. A target still in
 Swift 5 mode compiles unsafe code with warnings at most — write the code as if it were
 in Swift 6 anyway, so the migration is free.
 
@@ -117,13 +119,17 @@ in Swift 6 anyway, so the migration is free.
   `public` ones explicitly.
 - Models crossing actors are `struct`s. A class that must cross is `final`, has only
   immutable `Sendable` stored properties, or is an `actor`.
+- **Shared mutable state in a class sits behind a lock the compiler can check**: a
+  `final class …: Sendable` whose state is one `private let` `Mutex<State>`
+  (`Synchronization`, iOS 18+) or `OSAllocatedUnfairLock<State>` is `Sendable`
+  without `@unchecked`, and is the preferred shape.
 - Closures passed to other isolation domains are `@Sendable` and capture only
   `Sendable` values.
 - **Escape hatches need a proof, in a comment, at the site:**
 
   | Escape hatch | Acceptable when |
   | --- | --- |
-  | `@unchecked Sendable` | The type guards all mutable state with a lock (`Mutex` from `Synchronization`, iOS 18+, or `OSAllocatedUnfairLock`) |
+  | `@unchecked Sendable` | A lock guards separate `var` properties, so the state cannot move inside a `Mutex<State>` or `OSAllocatedUnfairLock<State>` as above |
   | `nonisolated(unsafe)` | A global or static that is written once before any concurrent access |
   | `@preconcurrency import` | A third-party module not yet annotated — revisit on each update of it |
   | `MainActor.assumeIsolated` | A callback documented to arrive on the main thread from an API that cannot say so in its types |

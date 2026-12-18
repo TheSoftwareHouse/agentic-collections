@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "c37de07b6f488a97a601b8d0dc39f06fc01900fdbc5afd4992c104c15f020076"
+sources_hash: "db1bf6e72991e9b5c120a5e3a9bd466cbef9c6cf049deba68803acd0b8e607fa"
 ---
 
 # Troubleshooting
@@ -74,7 +74,8 @@ a login is never bypassed. On a native iOS item, a capture test that fails or
 misses a state, or a Simulator whose point width differs from the Figma frame, is a
 blocker too: it goes back to `ui-engineer` to fix whatever stops the state being
 reached, the test or the screen, and after two such rounds the user is asked; a
-mismatched device is replaced by one whose width matches the frame.
+mismatched device is replaced by one whose width matches the frame, unless you rule
+that a stretch-width comparison is acceptable.
 
 **`playwright-cli` is missing.** The UI verification and E2E workflows check for it
 before first use and ask whether to install it for you or wait while you do. If an

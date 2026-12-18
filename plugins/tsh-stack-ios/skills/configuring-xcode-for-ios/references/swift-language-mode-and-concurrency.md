@@ -9,20 +9,31 @@ which actor code runs on by default. Writing concurrent code itself — actors,
 | Setting | Xcode build setting | Value | Effect |
 | --- | --- | --- | --- |
 | Swift Language Version | `SWIFT_VERSION` | `6.0` (Swift 6 mode) | Complete data-race checking; violations are errors |
-| Default Actor Isolation | `SWIFT_DEFAULT_ACTOR_ISOLATION` | `MainActor` | Unannotated code in the module is `@MainActor` |
+| Default Actor Isolation | `SWIFT_DEFAULT_ACTOR_ISOLATION` | `MainActor` on the **app target only**; test targets stay `nonisolated` | Unannotated code in the module is `@MainActor` |
 | Approachable Concurrency | `SWIFT_APPROACHABLE_CONCURRENCY` | `YES` | Turns on upcoming features, below: two in Swift 6 mode, five in Swift 5 mode |
 
-Put them in `Shared.xcconfig` so every configuration agrees:
+Language mode and Approachable Concurrency go in `Shared.xcconfig`, which every
+target inherits; default isolation goes in an app-target file, assigned to the app
+target alone for every configuration (target → Build Settings, or the target's row
+under Project → Info → Configurations):
 
 ```text
+// Shared.xcconfig — project level, every target
 SWIFT_VERSION = 6.0
-SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
 SWIFT_APPROACHABLE_CONCURRENCY = YES
+
+// App.xcconfig — the app target only
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
 ```
+
+Test targets keep `nonisolated`: under `MainActor` default isolation an
+`XCTestCase` subclass does not compile — its inferred `@MainActor` initializer
+overrides XCTest's nonisolated `init(invocation:)`. Test methods that touch the UI
+are marked `@MainActor` one by one instead (`implementing-ios`'s UI tests reference).
 
 Xcode 26's new-app template sets MainActor default isolation and Approachable
 Concurrency but still creates the project in **Swift 5 mode**; existing projects
-default to `nonisolated`. Set all three explicitly in the `.xcconfig` rather than
+default to `nonisolated`. Set all three explicitly in `.xcconfig` files rather than
 relying on whatever the template of the day writes.
 
 ### Why MainActor by default for an app target

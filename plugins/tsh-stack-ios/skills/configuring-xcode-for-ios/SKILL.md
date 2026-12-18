@@ -64,8 +64,8 @@ Tuist is edited through its manifest, never by hand in Xcode.
 | MUST | In an existing project, make the smallest staged change and record the remaining gap. Never rewrite a working project, its build settings or its dependency manager wholesale to match this skill. |
 | MUST | Ask for the deployment target when the project has none or the user has not stated one. It decides which devices and users the app reaches — a business decision, not a default to pick silently. |
 | MUST | New targets and packages use **Swift 6 language mode**. An existing Swift 5-mode codebase migrates module by module with complete checking as warnings first — never the whole app in one change. |
-| MUST | Add dependencies through **Swift Package Manager** and commit `Package.resolved`. No new CocoaPods or Carthage dependency: CocoaPods trunk goes read-only on 2 December 2026. |
-| MUST | Keep build settings in committed `.xcconfig` files, one per configuration, rather than scattered through the Xcode build-settings editor. |
+| MUST | Add dependencies through **Swift Package Manager** and commit `Package.resolved`. No new CocoaPods or Carthage dependency: CocoaPods trunk went read-only on 2 December 2026. |
+| MUST | Keep build settings in committed `.xcconfig` files — one per configuration, plus one for app-target-only settings such as MainActor default isolation, which test targets must not inherit — rather than scattered through the Xcode build-settings editor. |
 | NEVER | Commit a secret — API key, signing private key, `.p8`, `.p12`, provisioning credentials — in an `.xcconfig`, `Info.plist`, scheme or source file. Anything shipped in the app bundle can be extracted, so a real secret does not belong in the app at all. |
 | MUST | Ship a `PrivacyInfo.xcprivacy` in every app target that uses a required-reason API, and keep it in step with the third-party SDKs the app links. |
 | MUST | CI builds and tests with `xcodebuild` on a pinned Xcode, using the committed `Package.resolved` only, and fails on compiler warnings. |

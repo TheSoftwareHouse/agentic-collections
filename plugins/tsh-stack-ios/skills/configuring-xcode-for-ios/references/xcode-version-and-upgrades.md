@@ -63,7 +63,9 @@ need a project change:
 - **`ld64` removed**; `-ld_classic` is no longer supported. Remove either flag from
   `OTHER_LDFLAGS` before upgrading.
 - **`PreviewProvider` deprecated**, with its preview modifiers — move previews to the
-  `#Preview` macro. The warning appears once the deployment target is iOS 27.
+  `#Preview` macro. At an iOS 27 deployment target only the modifiers
+  (`previewDisplayName`, `previewLayout` and the rest) warn; a plain `PreviewProvider`
+  conformance does not, so find conformances by search: `grep -rn 'PreviewProvider'`.
 - **Raised minimum deployment targets** for watchOS (9) and macOS (12); iOS stays at
   15. Debugging on a physical device needs iOS 17 or later on the device.
 - **JSON project format** (Xcode 27.2) — the default for new projects, opt-in for

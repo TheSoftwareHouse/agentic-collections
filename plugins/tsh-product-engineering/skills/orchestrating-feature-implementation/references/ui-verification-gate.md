@@ -100,28 +100,31 @@ Pin these instead of the Playwright CLI check, the dev server URL and the locale
   that blocker surface first inside a subagent.
 - **The project or workspace, the scheme and the UI test target**, from the plan's
   Technical Context, confirmed by the user. No UI test target yet → the first iOS UI
-  task adds one, and a testable in the shared scheme's Test action when the project has one (`implementing-ios`
-  in `tsh-stack-ios` carries how); say so in that delegation. A `project.pbxproj`
-  that only Xcode should edit makes this a question for the user before the loop.
+  task adds one, and a testable in the shared scheme's Test action when the project
+  has one (`implementing-ios` in `tsh-stack-ios` carries how); say so in that
+  delegation. A `project.pbxproj` that only Xcode should edit makes this a question
+  for the user before the loop.
 - **The Simulator device, by UDID**, whose point width matches the Figma frame's
   width (402 points is an iPhone 17 Pro, for example). None matches → ask the user
-  which device to use and record the answer in the plan.
-- **Per item: the capture test class and the state names** — the states the design
-  defines for that screen. Every `ui-engineer` delegation for the item names both,
-  and says that the gate runs after the task, so the engineer writes or extends the
-  capture test, runs its Definition of Done commands, and leaves the comparison to
-  the gate.
+  for a device of matching width, or a ruling that another width may be judged with
+  screen-wide widths compared stretched; record it in the plan and forward a stretch
+  ruling verbatim to every reviewer delegation, like any ruling below.
+- **Per item: the capture test class and the state map** — each state the design
+  defines, with the Figma node that draws it (the default state's is the item's
+  URL). A state drawn in no node of its own is a user question before the loop.
+  Every `ui-engineer` delegation for the item names the class and the states, for
+  the capture test it writes or extends.
 - **A dark-appearance or text-size variant** the design defines is its own labeled
   item under `ui-verification/<label>/`, like another locale on the web.
 
 Each capture delegation carries those pinned values in place of the URL, and each
 reviewer delegation names the project, scheme and device in place of the dev server
-URL. The browser-session reuse below does not apply; resuming the capture worker
-does. A capture test that fails or misses a state is a capture blocker, not an
-iteration: route it to `ui-engineer` with the failing state and the test's failure
-output, to fix whatever stops the state being reached — the test or the screen —
-never by loosening the test's check that the state was reached. Two such rounds on
-one item without a complete capture → ask the user, as on any blocker.
+URL; both carry the item's state map. The browser-session reuse below does not
+apply; resuming the capture worker does. A capture test that fails or misses a state
+is a capture blocker, not an iteration: route it to `ui-engineer` with the failing
+state and the test's failure output, to fix whatever stops the state being reached —
+the test or the screen — never by loosening the test's check that the state was
+reached. Two such rounds on one item without a complete capture → ask the user.
 
 ## The loop, per item — never batch items
 
@@ -168,10 +171,9 @@ Two reuse rules keep later iterations fast without touching quality:
 The gate runs exclusively on the **Playwright CLI** (capture of a web app), the
 project's **XCUITest capture test on the iOS Simulator** (capture of a native iOS app)
 and the **Figma MCP** (EXPECTED) — no delegate substitutes another tool for either
-side. State in
-every `ui-engineer` delegation under this gate that the gate runs after the task, so
-the engineer implements and runs its Definition of Done commands but leaves all
-rendered-result verification to the gate.
+side. State in every `ui-engineer` delegation under this gate that the gate runs
+after the task, so the engineer implements and runs its Definition of Done commands
+but leaves all rendered-result verification to the gate.
 
 When the user has explicitly ruled on a difference mid-loop (a gate question about a
 design-vs-ticket conflict, intentional data differences, and similar), forward that
@@ -252,19 +254,17 @@ user, rerun capture with the same pinned URL, and re-verify:
   item at `VERIFICATION NOT RUN` and resolve with the user.
 - An item may become `ESCALATED` from a blocker only when the user explicitly
   acknowledges it as unresolved.
-- **A React Native or Flutter screen** is the one blocker with no rerun: it closes on the
-  user's acknowledgement, as the opening of this file says.
+- **A React Native, Flutter or Compose Multiplatform screen** is the one blocker with
+  no rerun: it closes on the user's acknowledgement, as the opening of this file says.
 - **Every iteration directory ends with a report, or an explanation.** When a
   capture round is superseded before any reviewer saw it, write a one-line
-  `iteration-<N>/report.md` saying so and why. A directory holding artifacts nobody
-  judged, with nothing recording that, is indistinguishable later from a review that
-  was skipped.
+  `iteration-<N>/report.md` saying so and why; unrecorded, a directory nobody judged
+  is indistinguishable later from a skipped review.
 - **Directory numbers may outrun the iteration count, and that is fine.** A blocker
   pass still gets its own `iteration-<N>/` for its fresh artifacts, while the
   5-iteration budget counts only passes that actually judged the implementation.
   When they diverge, say so in the next report — "counted as the second real
-  iteration; iteration 2 was an artifact blocker" — so the numbering stays
-  auditable.
+  iteration; iteration 2 was an artifact blocker".
 
 ## The structured escalation gate (after 5 FAIL iterations)
 

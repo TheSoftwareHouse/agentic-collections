@@ -5,7 +5,7 @@ sidebar_position: 1
 description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a native iOS app, running the project's XCUITest capture test on the iOS Simulator and exporting its screenshots and view hierarchies.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "7b38c9b98faaf370bea36c579f7662d0399254d1356b8d937d1d6a9602da7d98"
+sources_hash: "da5b368781090aff4889b5576a01140c02d3d07dd2253198d2463da249afd084"
 ---
 
 # Capturing UI Evidence
@@ -55,12 +55,12 @@ Non-zero exit from `open` or `goto`, a login redirect, unexpected content or a m
 
 ## Native iOS capture
 
-The reference `simulator-capture.md` applies when the item is a screen of a native iOS app. The evidence comes from the project's own UI test target, run on the iOS Simulator: a capture test, which `ui-engineer` owns and the capture worker never writes or edits, brings the app to each state the design defines and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. The delegation names the project or workspace, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names; a missing input is a blocker.
+The reference `simulator-capture.md` applies when the item is a screen of a native iOS app. The evidence comes from the project's own UI test target, run on the iOS Simulator: a capture test, which `ui-engineer` owns and the capture worker never writes or edits, brings the app to each state the design defines and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. The delegation names the project or workspace, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names, and with a Figma URL the state map naming each state's Figma node; a missing input is a blocker.
 
-1. **Ensure the Figma reference first**, as on the web. When the design draws each state as its own node, `figma-expected-<state>.png` is exported per state at the shared root.
+1. **Ensure the Figma reference first**, as on the web. Every state other than the default that the state map gives its own node is exported from that node as `figma-expected-<state>.png` at the shared root, never from another state's node.
 2. **Start the device and wait for it** with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` can fail on a Simulator that is not running. **Set a pinned variant**, dark appearance or a text size, with `xcrun simctl ui`, capture into the labeled sibling directory, and reset the device straight after, because both settings persist.
-3. **Run the capture test** with `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -only-testing:<UITestTarget>/<CaptureClass>` and a new result bundle outside `specifications/**`. A non-zero exit is escalated with the failing test and its message.
-4. **Export the attachments** with `xcrun xcresulttool export attachments` and name them `actual-<state>.png` and `hierarchy-<state>.txt` from the names listed in `manifest.json`.
+3. **Run the capture test** with `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -only-testing:<UITestTarget>/<CaptureClass>` and a new result bundle outside `specifications/**`, with a long Bash timeout (up to 600000 ms) or in the background, because the app build can outlast the default two minutes. A non-zero exit is escalated with the failing test and its message.
+4. **Export the attachments** with `xcrun xcresulttool export attachments`, then run the skill's `scripts/name_capture_attachments.py`, which reads `manifest.json`, copies the files as `actual-<state>.png` and `hierarchy-<state>.txt`, and exits non-zero naming any requested state left without both.
 5. **Write `device.json`**: device, UDID, runtime, point size, scale, appearance, content size and the states captured.
 6. **Confirm** every requested state has both files and that `device.json` exists. A missing pair is an incomplete capture, reported with the state named. A missing state or a failing test is a capture blocker, never a verdict and never a reason to capture it some other way.
 

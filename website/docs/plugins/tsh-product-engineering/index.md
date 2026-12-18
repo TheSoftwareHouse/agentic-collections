@@ -6,7 +6,7 @@ description: Spec-driven feature implementation with committed plan files, deleg
 sources:
   - plugins/tsh-product-engineering/.claude-plugin/plugin.json
   - plugins/tsh-product-engineering/README.md
-sources_hash: "8e2e4191eaa2a3e12bd8f051fab5c5cb386b1e8d0f63311c5acf1e910ece0443"
+sources_hash: "d24e7ce16b9a478b0fe0cf0841481737e4c3cb41fcb6af54d526f50b7aa2e924"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -47,7 +47,7 @@ For the end-to-end flows see [feature implementation](/docs/workflows/feature-im
 
 - **Playwright CLI.** All browser evidence in this plugin runs on [Playwright CLI](/docs/integrations/playwright-cli): the UI verification gate's capture, `ui-engineer`'s standalone screenshot checks and `feature-verifier`'s browser walkthroughs. Before the first capture, the workflow runs `playwright-cli --version` (with an `npx` fallback) and, when neither answers, asks whether to install it for you or wait while you do it yourself. The install command is `npm install -g @playwright/cli@latest`.
 - **Figma MCP server, bundled by `tsh-core`.** Design fetching needs the [Figma MCP server](/docs/integrations/figma). This plugin deliberately does not ship a second copy. Install `tsh-core` alongside it and run `/mcp` once to authenticate; every call then runs under your own Figma account. Until that sign-in happens, agents stop and report what is missing rather than guessing at a design, and `ui-reviewer` reports `VERIFICATION NOT RUN`. This applies to the judgment side only: capture needs no design reference, and a UI task with no design at all is implemented from the plan and never enters the gate.
-- **A running app and its exact dev server URL**, for UI work. The workflow asks you to confirm the URL once and pins it for the whole loop. A native iOS app needs no Playwright CLI and no dev server, but a Mac with Xcode, a shared scheme, a UI test target and a Simulator device whose width matches the Figma frame, which the workflow pins in the same way.
+- **A running app and its exact dev server URL**, for UI work. The workflow asks you to confirm the URL once and pins it for the whole loop. A native iOS app needs no Playwright CLI and no dev server, but a Mac with Xcode, a scheme whose Test action includes the UI test target (the first iOS task adds it) and a Simulator device whose width matches the Figma frame, which the workflow pins in the same way.
 
 When the page under verification needs a login, capture reuses whatever the project already has: a documented auth recipe, an existing E2E setup, existing `.env` variables that match the login form, or a seeded development account. Only when none of those exists does the flow derive `TSH_UI_LOGIN_*` variable names and ask you to add them to `.env`. Nothing is bypassed, and credentials never travel through the chat.
 

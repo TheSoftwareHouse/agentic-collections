@@ -26,8 +26,9 @@ missing, return a blocker immediately — never proceed without it.
 
 For a native iOS app the delegation names, in place of the URL and locale: the
 project or workspace path, the scheme, the UI test target, the pinned Simulator
-device's UDID, the capture test class, and the state names to capture — plus an
-appearance or text-size variant when one is pinned. Follow the skill's Simulator
+device's UDID, the capture test class, and the state names to capture — plus, with
+a Figma URL, the state map naming each state's Figma node, and an appearance or
+text-size variant when one is pinned. Follow the skill's Simulator
 capture reference instead of the browser procedure. You run the capture test; you
 never write, edit or skip parts of it.
 

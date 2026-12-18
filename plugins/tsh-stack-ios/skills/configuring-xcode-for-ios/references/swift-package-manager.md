@@ -9,8 +9,8 @@ local packages, and leaving CocoaPods.
 New projects use **SwiftPM only**. No CocoaPods, no Carthage, no vendored binaries
 copied into the repository.
 
-CocoaPods trunk becomes **permanently read-only on 2 December 2026**: no new pods
-and no new versions of existing pods can be published after that. Existing
+CocoaPods trunk went **permanently read-only on 2 December 2026**: no new pods
+and no new versions of existing pods can be published since. Existing
 `Podfile`s keep resolving, but every dependency is frozen at its last published
 version — security fixes included. Several vendors have already stopped publishing
 new versions to CocoaPods; Firebase documents CocoaPods as a deprecated installation

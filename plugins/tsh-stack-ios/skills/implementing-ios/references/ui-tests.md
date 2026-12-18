@@ -56,18 +56,35 @@ A project without one needs a UI testing bundle target before its first UI test:
 ## Attaching evidence
 
 A verifier judges the screenshots a test attaches, so attach at every step a
-scenario checks:
+scenario checks. The class itself stays nonisolated — the UI test target keeps
+`nonisolated` default isolation, because an `XCTestCase` subclass does not compile
+under `MainActor` default isolation — and each test method and the helper that touch
+`XCUIApplication` are `@MainActor`:
 
 ```swift
-private func attach(_ app: XCUIApplication, _ name: String) {
-    let shot = XCTAttachment(screenshot: app.screenshot())
-    shot.name = name
-    shot.lifetime = .keepAlways
-    add(shot)
-    let tree = XCTAttachment(string: app.debugDescription)
-    tree.name = name + "-hierarchy"
-    tree.lifetime = .keepAlways
-    add(tree)
+import XCTest
+
+final class OrdersCaptureTests: XCTestCase {
+    @MainActor
+    func testEmpty() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-OrdersEmpty", "YES"]
+        app.launch()
+        XCTAssertTrue(app.otherElements["orders.empty"].waitForExistence(timeout: 5))
+        attach(app, "empty")
+    }
+
+    @MainActor
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-hierarchy"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
 }
 ```
 

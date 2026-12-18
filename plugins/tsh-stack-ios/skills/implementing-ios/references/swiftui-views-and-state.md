@@ -184,8 +184,9 @@ struct OrdersScreen: View {
   preview-only file, not in production code paths.
 - `PreviewProvider` and its preview modifiers (`previewDevice`, `previewLayout`,
   `previewDisplayName` and the rest) are deprecated in Xcode 27; convert one to
-  `#Preview` when you touch its file. The compiler warns only once the deployment
-  target is iOS 27, so older targets need the habit, not the warning.
+  `#Preview` when you touch its file. The compiler warns only about the modifiers,
+  and only once the deployment target is iOS 27; a plain `PreviewProvider`
+  conformance never warns, so find them with `grep -rn 'PreviewProvider'`.
 
 ## 7. Anti-patterns
 

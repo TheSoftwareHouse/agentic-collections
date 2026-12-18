@@ -5,7 +5,7 @@ sidebar_position: 6
 description: Judges implemented UI against its Figma design from live capture artifacts and returns PASS, FAIL or VERIFICATION NOT RUN with a complete difference table and recommended fixes.
 sources:
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
-sources_hash: "959540f307a5869e0d59daa58d7b3de8ec28aebceba2ca88731f409fdc333df8"
+sources_hash: "3816c2ccd8595cc52465fafad332a92aa5b77f6f06c4e6c38ac88b743b127429"
 ---
 
 # UI Reviewer
@@ -22,7 +22,7 @@ The design judge of the UI verification loop. It performs read-only verification
 
 The delegation must name the Figma URL or pinned node link for the exact component under verification, the user-confirmed full dev server URL (context only, since it never navigates to it), the component or section name, and the exact iteration artifact directory containing this pass's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml`. Missing input produces a `VERIFICATION NOT RUN` report naming exactly what is missing.
 
-For a native iOS app the delegation names the project, scheme and Simulator device in place of the dev server URL, and the iteration directory holds `actual-<state>.png` and `hierarchy-<state>.txt` per state plus `device.json`. The reviewer judges it by the native iOS evidence reference of `verifying-ui`: frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`.
+For a native iOS app the delegation names the project, scheme and Simulator device in place of the dev server URL, plus the state map naming each state's Figma node and any user ruling on device width, and the iteration directory holds `actual-<state>.png` and `hierarchy-<state>.txt` per state plus `device.json`. The reviewer judges it by the native iOS evidence reference of `verifying-ui`: frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`.
 
 ## Sources of truth
 

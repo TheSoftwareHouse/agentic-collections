@@ -107,7 +107,7 @@ the delegated scheme and Simulator device unchanged; never pick another.
    Context gives:
    `xcodebuild -project <path> -scheme <scheme> -destination 'platform=iOS Simulator,id=<udid>' build`
    (`-workspace <path>` in place of `-project` when the app builds from a
-   workspace). Rerun it with `-showBuildSettings -json` in place of `build` and take
+   workspace), with a long Bash timeout (up to 600000 ms). Rerun it with `-showBuildSettings -json` in place of `build` and take
    `TARGET_BUILD_DIR`, `WRAPPER_NAME` and `PRODUCT_BUNDLE_IDENTIFIER` from the
    application target's entry, not an extension's or framework's.
 3. Boot the device and wait for it (`xcrun simctl bootstatus <udid> -b`), install the
@@ -172,7 +172,9 @@ state names. Write or extend that class so that, for every named state, it:
 Give the screen's elements accessibility identifiers, so the hierarchy names them.
 When `tsh-stack-ios` is installed, `implementing-ios` carries the UI-test conventions
 to follow. Run the capture test once — `xcrun simctl bootstatus <udid> -b` first,
-then `xcodebuild test … -only-testing:<UITestTarget>/<CaptureClass>` — and report that it passed, but never judge its screenshots: that is the gate's
+then `xcodebuild test … -only-testing:<UITestTarget>/<CaptureClass>`, with a long Bash
+timeout (up to 600000 ms) or in the background, since the app build can outlast the
+default two minutes — and report that it passed, but never judge its screenshots: that is the gate's
 job. A state you cannot reach without product code the task does not cover is a
 blocker to report, never a state to skip. When the gate sends a failing capture
 test back, fix whatever stops the state being reached — the test or the screen —

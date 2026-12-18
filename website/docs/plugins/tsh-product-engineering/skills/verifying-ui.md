@@ -5,7 +5,7 @@ sidebar_position: 8
 description: The judging standard for comparing implemented UI against its Figma design across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "5283ef3ca5f6e2afa113d3cf500e729993c41f27ffe7e329c0519da0557ab2ed"
+sources_hash: "1aa880c75b0ecaa7f57c4020db2e6b03ee596c3a6e424d0c0e705a88ab82314d"
 ---
 
 # Verifying UI
@@ -73,7 +73,7 @@ specifications/<task-id>/ui-verification/
 | `hierarchy-<state>.txt` | The view hierarchy: element types, identifiers, labels, values and each element's frame in points | `a11y-snapshot.yml` for structure, and `computed-styles.json` for frames |
 | `device.json` | Device, runtime, point size, scale, appearance, text size, the states captured | Viewport and locale facts |
 
-Every state the design defines needs its own screenshot and hierarchy; a state without that pair is unmeasured and gives `VERIFICATION NOT RUN`. EXPECTED per state is `figma-expected-<state>.png` when the design draws states as separate nodes, otherwise the shared `figma-expected.png`. Figma frames and hierarchy frames are compared directly in points, never in screenshot pixels, with a PASS tolerance of 2 points; a device whose point width differs from the Figma frame's gives `VERIFICATION NOT RUN` asking for a matching device. Structure, Layout and Dimensions come from the hierarchy. Visual is judged from the screenshot side by side with the design, because the hierarchy has no fonts or colours, so each visual claim is stated as seen and the category's confidence is capped at MEDIUM. Components come from both. The status bar's time, battery and carrier are not differences, and a keyboard on the screenshot that the design does not show is a capture defect. The report keeps the same skeleton, listing the per-state pair and `device.json` under `Artifact Status` and giving the project, scheme and device as the verified page.
+Every state the design defines needs its own screenshot and hierarchy; a state without that pair is unmeasured and gives `VERIFICATION NOT RUN`. EXPECTED per state comes from the state map the delegation carries: the shared `figma-expected.png` for the default state and `figma-expected-<state>.png`, exported from the state's own Figma node, for every other one. A state is never judged against another state's frame; one with no node in the map or no image gives `VERIFICATION NOT RUN`. Figma frames and hierarchy frames are compared directly in points, never in screenshot pixels, with a PASS tolerance of 2 points; a device whose point width differs from the Figma frame's gives `VERIFICATION NOT RUN` asking for a matching device, unless the delegation forwards a user ruling that allows a stretch-width comparison, which the report cites. Structure, Layout and Dimensions come from the hierarchy. Visual is judged from the screenshot side by side with the design, because the hierarchy has no fonts or colours, so each visual claim is stated as seen and the category's confidence is capped at MEDIUM. Components come from both. The status bar's time, battery and carrier are not differences, and a keyboard on the screenshot that the design does not show is a capture defect. The report keeps the same skeleton, listing the per-state pair and `device.json` under `Artifact Status` and giving the project, scheme and device as the verified page.
 
 ## Report format
 

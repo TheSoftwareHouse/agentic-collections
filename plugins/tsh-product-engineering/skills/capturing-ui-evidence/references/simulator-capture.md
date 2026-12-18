@@ -12,7 +12,9 @@ artifacts. You never write or edit the test — `ui-engineer` owns it.
 - the Simulator device's UDID, pinned by the caller — never pick another device;
 - the capture test class for this item, and the list of state names to capture;
 - the iteration directory and the shared verification root, as on the web;
-- optionally the Figma URL, and a variant to capture (dark appearance or a text size).
+- optionally the Figma URL with its state map — the Figma node for each design state,
+  the default state's node being the item's URL — and a variant to capture (dark
+  appearance or a text size).
 
 A missing input is a blocker: return it before running anything.
 
@@ -43,9 +45,10 @@ Run every command from the repository root.
    Shell variables do not survive between separate commands: run steps 3 and 4 in
    the same command as this step, or write the literal paths into each command.
 1. **Figma reference first**, exactly as on the web: ensure the shared
-   `figma-expected.png` through the Figma MCP before running anything. When the
-   design draws each state as its own node, export `figma-expected-<state>.png` per
-   state at the shared root, once, and reuse them.
+   `figma-expected.png` through the Figma MCP before running anything. For every
+   other state the state map names its own node for, export that node as
+   `figma-expected-<state>.png` at the shared root, once, and reuse it. Never export
+   a state's image from another state's node.
 2. **Start the device and wait for it:** `xcrun simctl bootstatus <udid> -b`. It boots
    a shut-down device and returns once it is ready; on a shut-down device
    `xcodebuild test` can fail before the first test with "Application failed
@@ -66,30 +69,21 @@ Run every command from the repository root.
    ```
 
    `-workspace <path>` in place of `-project` when the app builds from a workspace.
+   Building the app can take longer than the Bash tool's default two-minute
+   timeout, and a timed-out run is not a failed test: run it with a long timeout
+   (up to 600000 ms) or in the background and wait for it to exit.
    A non-zero exit → escalate with the failing test and its message.
 4. **Export the attachments and name them:**
 
    ```bash
    xcrun xcresulttool export attachments --path "$RESULT" --output-path "$RESULT-attachments"
-   python3 -I - "$RESULT-attachments" "$ARTIFACT_DIR" <<'EOF'
-   import json, re, shutil, sys, pathlib
-   src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-   for test in json.load(open(src / "manifest.json")):
-       for a in test["attachments"]:
-           name = re.sub(r"_\d+_[0-9A-F-]{36}\.\w+$", "", a["suggestedHumanReadableName"])
-           if name.endswith("-hierarchy"):
-               out = dst / f"hierarchy-{name[:-len('-hierarchy')]}.txt"
-           elif a["exportedFileName"].endswith(".png"):
-               out = dst / f"actual-{name}.png"
-           else:
-               continue
-           shutil.copy(src / a["exportedFileName"], out)
-           print(out.name)
-   EOF
+   python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/name_capture_attachments.py "$RESULT-attachments" "$ARTIFACT_DIR" --states <state>,<state>
    ```
 
    `xcresulttool` names each export by a UUID and lists the attachment's own name in
-   `manifest.json` as `<name>_<index>_<UUID>.<ext>`; the script strips that suffix.
+   `manifest.json` as `<name>_<index>_<UUID>.<ext>`; the script strips that suffix,
+   writes `actual-<state>.png` and `hierarchy-<state>.txt`, prints each file, and
+   exits non-zero naming any requested state left without both.
 5. **Write `device.json`** into `$ARTIFACT_DIR`: `device` and `udid`, `runtime`,
    `pointSize` (the `Window` frame's width and height, from any hierarchy file),
    `scale` (the screenshot's pixel width, from `sips -g pixelWidth <png>`, divided by

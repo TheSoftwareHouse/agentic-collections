@@ -58,16 +58,16 @@ that test on the iOS Simulator and has `ui-reviewer` compare each state's screen
 and view hierarchy with the design, as it does for a web page. The plan's final
 functional check, `feature-verifier`, runs the UI tests the plan wrote for its
 scenarios and examines their screenshots, and reaches the other states through
-`xcrun simctl`. All of this needs `tsh-product-engineering` 0.13.0 or later and a Mac
+`xcrun simctl`. All of this needs `tsh-product-engineering` 0.14.0 or later and a Mac
 with Xcode.
 
 ## Not covered yet
 
 The gaps are scope, not oversight:
 
-- **Testing** — the unit-test shape that screen models and services make possible
-  (Swift Testing), and UI tests that reach a state deterministically and attach their
-  evidence. Snapshot tests and test plans are not covered.
+- **Testing** beyond the unit-test shape that screen models and services make
+  possible (Swift Testing) and UI tests that reach a state deterministically and
+  attach their evidence. Snapshot tests and test plans are not covered.
 - **Accessibility beyond the basics** — Dynamic Type and labels are rules; a full
   VoiceOver and audit workflow is not.
 - **Release** — signing at scale, TestFlight, App Store submission, fastlane.

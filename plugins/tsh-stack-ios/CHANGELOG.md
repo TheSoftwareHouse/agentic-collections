@@ -14,7 +14,7 @@ describes.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.1.0] - 2026-12-16
+## [0.1.0] - 2026-12-18
 
 Initial release: native iOS apps in Swift, SwiftUI-first, written against Xcode 27.2,
 Swift 6.4 and the iOS 27.2 SDK.
@@ -48,11 +48,13 @@ Swift 6.4 and the iOS 27.2 SDK.
 - **`configuring-xcode-for-ios`.** The build side of a native project: the Xcode project with buildable
   folders and the Xcode 27.2 JSON project format; `.xcconfig` files per configuration
   and shared schemes; signing basics and no secrets in the bundle; the privacy
-  manifest; Swift 6 language mode with `MainActor` default isolation and Approachable
-  Concurrency for app targets, `nonisolated` for logic packages, and a staged
+  manifest; Swift 6 language mode with Approachable Concurrency, `MainActor` default
+  isolation on the app target only, `nonisolated` for test targets and logic
+  packages, and a staged
   module-by-module migration from Swift 5 mode; Swift Package Manager only, a
-  committed `Package.resolved`, and leaving CocoaPods ahead of its trunk going
-  read-only on 2 December 2026; SwiftFormat pinned through a build-tools package; `xcodebuild` build and
-  test in CI on a pinned Xcode with warnings failing the build, switched on through
+  committed `Package.resolved`, and leaving CocoaPods now that its trunk went
+  read-only on 2 December 2026; SwiftFormat pinned through a build-tools package;
+  `xcodebuild` build and test in CI on a pinned Xcode, on a Simulator picked by
+  runtime identifier, with warnings failing the build, switched on through
   the project's own `.xcconfig` so remote packages are not affected; and an Xcode upgrade
   procedure.

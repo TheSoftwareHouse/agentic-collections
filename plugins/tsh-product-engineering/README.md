@@ -88,8 +88,9 @@ through the chat.
 Have the target app already running and know the exact dev server URL: the
 workflow asks you to confirm it once and pins it for the whole loop. A native iOS
 app needs none of this — no Playwright CLI and no dev server — but a Mac with Xcode,
-a shared scheme, a UI test target and a Simulator device whose width matches the
-Figma frame, which the workflow pins in the same way.
+a scheme whose Test action includes the UI test target (the first iOS task adds it)
+and a Simulator device whose width matches the Figma frame, which the workflow pins
+in the same way.
 
 ## Not covered yet
 

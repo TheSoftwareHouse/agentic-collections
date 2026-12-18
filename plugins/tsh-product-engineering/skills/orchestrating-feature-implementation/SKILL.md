@@ -40,7 +40,7 @@ of it.
 | MUST | Run each phase's `Verification:` line exactly once, when its last task completes — an integration-scoped check of what the phase's tasks created plus one typecheck or build. Never a re-run of task Definitions of Done, never a full suite. |
 | MUST | Mirror plan tasks in the todo list and update both after each completed task. |
 | MUST | Stop on any material deviation from the plan: update the plan file, tell the user what changed and why, and let them re-read before continuing. |
-| MUST | Close every Figma-backed UI task in a web app or a native iOS app through the UI verification gate — fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to 5 times per item. A native iOS screen is captured on the iOS Simulator from a capture test `ui-engineer` adds to the project's UI test target. A React Native screen — any app whose `package.json` depends on `react-native`, even with an `ios/` Xcode project — a Flutter screen and a Compose Multiplatform screen are neither: the gate cannot capture them and they never take the native iOS path; a Capacitor, Ionic or Cordova app is web UI. Read [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md) before the first UI delegation. The final verification phase starts only when every UI item is individually PASSED, user-acknowledged ESCALATED, or — for a React Native or Flutter screen — user-acknowledged VERIFICATION NOT RUN. |
+| MUST | Close every Figma-backed UI task in a web app or a native iOS app through the UI verification gate — fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to 5 times per item. A native iOS screen is captured on the iOS Simulator from a capture test `ui-engineer` adds to the project's UI test target. A React Native screen — any app whose `package.json` depends on `react-native`, even with an `ios/` Xcode project — a Flutter screen and a Compose Multiplatform screen are neither: the gate cannot capture them and they never take the native iOS path; a Capacitor, Ionic or Cordova app is web UI. Read [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md) before the first UI delegation. The final verification phase starts only when every UI item is individually PASSED, user-acknowledged ESCALATED, or — for a React Native, Flutter or Compose Multiplatform screen — user-acknowledged VERIFICATION NOT RUN. |
 | MUST | Close by executing the plan's final verification phase exactly once: delegate `code-reviewer` and `feature-verifier` concurrently — in a single message, or as immediately consecutive background delegations — stating verbatim in the reviewer's delegation that functional and E2E verification runs in the parallel verifier. A legacy plan without that phase gets a single full-scope `code-reviewer` delegation instead. |
 | NEVER | Re-run full suites between tasks, or add any review or verification pass after the final verification phase has passed. Findings route back as scoped fixes with scoped re-checks — never a second full pass. |
 | NEVER | Treat task-tier trust as the final word — it holds only because the final phase re-runs everything once — or a clean build as a substitute for UI verification against the design. |
@@ -100,11 +100,11 @@ of it.
    [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md):
    fresh `ui-capture-worker` capture, `ui-reviewer` verdict, fixes back to
    `ui-engineer`, up to 5 iterations, then the structured escalation gate. A native
-   iOS item runs the same loop on Simulator capture. A React Native or Flutter screen closes as
-   VERIFICATION NOT RUN once the user acknowledges it, as the gate reference says.
-   Every item ends PASSED, user-acknowledged ESCALATED or, for a React Native or
-   Flutter screen, user-acknowledged VERIFICATION NOT RUN before the next step, and the UI Verification Summary
-   is reported separately from code review.
+   iOS item runs the same loop on Simulator capture. A React Native, Flutter or Compose
+   Multiplatform screen closes as VERIFICATION NOT RUN once the user acknowledges it, as
+   the gate reference says. Every item ends PASSED, user-acknowledged ESCALATED or, for
+   such a screen, user-acknowledged VERIFICATION NOT RUN before the next step, and the
+   UI Verification Summary is reported separately from code review.
 8. **Execute the final verification phase.** When all implementation tasks are done
    and the UI gate is closed, launch both delegates concurrently (one message, or
    immediately consecutive background delegations): `code-reviewer` with the plan path, the full

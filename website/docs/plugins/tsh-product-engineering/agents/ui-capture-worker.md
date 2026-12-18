@@ -5,7 +5,7 @@ sidebar_position: 4
 description: Collects UI verification evidence from a running app, with the Playwright CLI for a web app or by running the project's XCUITest capture test on the iOS Simulator for a native iOS app, into the iteration artifact directory and exports the shared Figma reference image when given a Figma URL.
 sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
-sources_hash: "967eac56237de119013551487267c70a31668c7abe8698bc899e3ad14fb7128e"
+sources_hash: "ed11e0b89a459e9f32836716602c053067c50778c2433e8cadb7fa75f7c7c024"
 ---
 
 # UI Capture Worker
@@ -29,7 +29,7 @@ The delegation must name:
 
 It may also carry a Figma URL or node link, and prepared auth inputs: a repo-root `.env` contract or an already-authenticated storage-state path.
 
-For a native iOS app the delegation names, in place of the URL and locale: the project or workspace path, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names to capture, plus an appearance or text-size variant when one is pinned. The worker then follows the skill's Simulator capture reference instead of the browser procedure: it runs the capture test, and never writes, edits or skips parts of it.
+For a native iOS app the delegation names, in place of the URL and locale: the project or workspace path, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names to capture, plus, with a Figma URL, the state map naming each state's Figma node, and an appearance or text-size variant when one is pinned. The worker then follows the skill's Simulator capture reference instead of the browser procedure: it runs the capture test, and never writes, edits or skips parts of it.
 
 ## Responsibilities and boundaries
 

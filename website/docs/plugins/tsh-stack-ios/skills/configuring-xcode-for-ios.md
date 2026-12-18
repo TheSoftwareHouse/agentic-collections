@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Sets up and maintains the build side of an iOS app, from the Xcode project and Swift 6 concurrency settings to Swift Package Manager and xcodebuild in CI.
 sources:
   - plugins/tsh-stack-ios/skills/configuring-xcode-for-ios/
-sources_hash: "22a9629ba132b0c5f5728f65a4a1d7b76371561c92a366617c3f0245cd4d41f2"
+sources_hash: "7652b24867ebf9183d921e5dc3eed899c5efbbc68de8098dc9d1761659cee8b4"
 ---
 
 # Configuring Xcode for iOS
@@ -24,9 +24,9 @@ The defaults are for new projects, not a verdict on existing ones. Local convent
 | :-- | :-- |
 | **Versions** | Written against Xcode 27.2, Swift 6.4 and the iOS 27.2 SDK; reads what the repository pins before applying anything. App Store Connect has required Xcode 26 and an iOS 26 SDK for uploads since 28 April 2026, which governs the build SDK, not the deployment target |
 | **Project and build settings** | Project layout, buildable folders, the JSON project format, `.xcconfig` configurations, schemes, signing basics, generated `Info.plist`, the privacy manifest and String Catalogs |
-| **Swift language mode and concurrency** | Swift 6 mode, `MainActor` default isolation, the two Approachable Concurrency features, package settings, and a staged migration from Swift 5 mode |
+| **Swift language mode and concurrency** | Swift 6 mode, `MainActor` default isolation on the app target only, with test targets left `nonisolated` so `XCTestCase` subclasses compile, the two Approachable Concurrency features, package settings, and a staged migration from Swift 5 mode |
 | **Swift Package Manager** | Version requirements, a committed `Package.resolved`, local packages as modules, and leaving CocoaPods |
-| **Formatting, linting and CI** | SwiftFormat pinned through a build-tools package, its configuration and commands, keeping an existing SwiftLint, `xcodebuild` build and test on a Simulator resolved to a UDID on a pinned runtime and booted first, warnings as errors switched on from CI through the project's own `.xcconfig` so remote packages are not affected, package caching |
+| **Formatting, linting and CI** | SwiftFormat pinned through a build-tools package, its configuration and commands, keeping an existing SwiftLint, `xcodebuild` build and test on a Simulator resolved to a UDID by runtime identifier from `simctl`'s JSON listing, failing when none matches, and booted first, warnings as errors switched on from CI through the project's own `.xcconfig` so remote packages are not affected, package caching |
 | **Xcode version and upgrades** | Version policy, pinning, deployment-target guidance, what Xcode 27 changed, and the upgrade procedure |
 
 ## How it works
@@ -46,8 +46,8 @@ The defaults are for new projects, not a verdict on existing ones. Local convent
 | MUST | In an existing project, make the smallest staged change and record the remaining gap |
 | MUST | Ask for the deployment target when the project has none or the user has not stated one |
 | MUST | New targets and packages use Swift 6 language mode; an existing Swift 5-mode codebase migrates module by module |
-| MUST | Add dependencies through Swift Package Manager and commit `Package.resolved`; no new CocoaPods or Carthage dependency, since CocoaPods trunk goes read-only on 2 December 2026 |
-| MUST | Keep build settings in committed `.xcconfig` files, one per configuration |
+| MUST | Add dependencies through Swift Package Manager and commit `Package.resolved`; no new CocoaPods or Carthage dependency, since CocoaPods trunk went read-only on 2 December 2026 |
+| MUST | Keep build settings in committed `.xcconfig` files, one per configuration plus one for app-target-only settings such as MainActor default isolation, which test targets must not inherit |
 | NEVER | Commit a secret in an `.xcconfig`, `Info.plist`, scheme or source file |
 | MUST | Ship a `PrivacyInfo.xcprivacy` in every app target that uses a required-reason API |
 | MUST | CI builds and tests with `xcodebuild` on a pinned Xcode, using the committed `Package.resolved`, and fails on compiler warnings |

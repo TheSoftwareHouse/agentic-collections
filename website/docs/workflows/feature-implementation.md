@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "a5db546e7a4c5224069563439f10d61ebd16b4a7125a495c8efc021e9dcd5f63"
+sources_hash: "7a8688800ab5cc7e7070cae1f3683a8eeea2a47cef628a1a284ccbfc3ef8820d"
 ---
 
 # Feature implementation
@@ -100,7 +100,7 @@ A material deviation from the plan stops the flow: the orchestrator updates the 
 
 ### 5. Close each UI item through the gate
 
-Every Figma-backed UI task in a web app or a native iOS app goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement. The details are on the [UI verification](./ui-verification) page. A native iOS item runs the same loop, with capture on the iOS Simulator from the screen's capture test.
+Every Figma-backed UI task in a web app or a native iOS app goes through the UI verification gate before the final phase: fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to five times per item, then an escalation question to the user. The final verification phase starts only when every UI item is PASSED or ESCALATED with the user's acknowledgement; a React Native, Flutter or Compose Multiplatform screen, which the gate cannot capture, closes instead as `VERIFICATION NOT RUN` once the user acknowledges it. The details are on the [UI verification](./ui-verification) page. A native iOS item runs the same loop, with capture on the iOS Simulator from the screen's capture test.
 
 ### 6. Run the final verification phase
 

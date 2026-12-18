@@ -56,20 +56,22 @@ Share code through a package instead.
 
 ## 3. Build configurations and `.xcconfig` files
 
-**Build settings live in committed `.xcconfig` files**, one per configuration, so
-they are reviewable in a diff and identical for everyone.
+**Build settings live in committed `.xcconfig` files**, one per configuration plus
+one for app-target-only settings, so they are reviewable in a diff and identical for everyone.
 
 ```text
 Configurations/
 ├── Shared.xcconfig        # settings every configuration shares
 ├── Debug.xcconfig         # #include "Shared.xcconfig"
 ├── Staging.xcconfig       # optional; #include "Shared.xcconfig"
-└── Release.xcconfig       # #include "Shared.xcconfig"
+├── Release.xcconfig       # #include "Shared.xcconfig"
+└── App.xcconfig           # app-target-only settings, such as MainActor default isolation
 ```
 
-- Assign each file to its configuration on the project (Project → Info →
-  Configurations), then **remove the same settings from the build-settings editor**:
-  a value set in the project file silently overrides the `.xcconfig`, which is the
+- Assign each configuration file to its configuration on the project (Project →
+  Info → Configurations), and `App.xcconfig` to the app target's row for every
+  configuration, so test targets do not inherit it. Then **remove the same settings
+  from the build-settings editor**: a value set in the project file silently overrides the `.xcconfig`, which is the
   most common reason "the setting did nothing".
 - Configurations are **Debug** and **Release**. Add **Staging** only when the app
   must point at a different backend in a distributable build. One configuration per

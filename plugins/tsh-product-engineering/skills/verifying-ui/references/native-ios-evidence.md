@@ -15,15 +15,22 @@ only the evidence behind each claim changes.
 
 Every state the design defines needs its own screenshot and hierarchy. A state the
 design defines with no pair in the directory is unmeasured: `VERIFICATION NOT RUN`
-naming it. EXPECTED per state is `figma-expected-<state>.png` when the design draws
-states as separate nodes, otherwise the shared `figma-expected.png`.
+naming it. EXPECTED per state comes from the state map the delegation carries — the
+Figma node for each state, the default state's node being the item's URL: the shared
+`figma-expected.png` for the default state, `figma-expected-<state>.png` for every
+other state with its own node. Read each state's specs from its own node, and never
+judge a state against another state's frame: a state with no node in the map, or
+whose image is missing, is `VERIFICATION NOT RUN` naming it.
 
 ## Units
 
 Figma frames and the hierarchy's frames are both in points. Compare them directly —
 never in screenshot pixels. To read a value off a screenshot, divide by `scale` from
 `device.json` (3 on current iPhones). When the device's point width differs from the
-Figma frame's width, widths that stretch with the screen cannot be compared: return
+Figma frame's width, widths that stretch with the screen cannot be compared directly.
+With a forwarded user ruling that allows a stretch-width comparison, judge those
+widths as stretched — edge insets and fixed sizes still in points, against the
+design — and cite the ruling in the report. Without one, return
 `VERIFICATION NOT RUN` asking for a device whose width matches the frame.
 
 ## The five categories

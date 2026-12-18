@@ -26,7 +26,10 @@ alone reaches nobody.
   defines, and `ui-reviewer` judges them against Figma, comparing frames in points
   and judging colours and typography from the screenshot. The loop, the 5-iteration
   budget and the escalation gate are the web's. The delegations name the project,
-  scheme, UI test target and Simulator device in place of a dev server URL. Without
+  scheme, UI test target and Simulator device in place of a dev server URL, and the
+  Figma node of each state, so an empty or error state is judged against its own
+  frame. When no Simulator matches the Figma frame's width, you choose a device that
+  does or rule that a stretch-width comparison is acceptable. Without
   the gate, `ui-engineer` still compares its own Simulator screenshots through
   `xcrun simctl`.
 - **`feature-verifier` verifies a native iOS app.** A scenario that taps, types or

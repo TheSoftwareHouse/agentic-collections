@@ -27,7 +27,8 @@ directory containing this pass's `actual.png`, `computed-styles.json`, and
 what is missing.
 
 For a native iOS app the delegation names the project, scheme and Simulator device in
-place of the dev server URL, and the iteration directory holds `actual-<state>.png`
+place of the dev server URL, plus the state map naming each state's Figma node and
+any user ruling on device width; the iteration directory holds `actual-<state>.png`
 and `hierarchy-<state>.txt` per state plus `device.json`. Judge it by the native iOS
 evidence reference of `verifying-ui`: frames in points from the hierarchy stand in
 for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`.

@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "17cefdb4b65cdbe24b319cc80470c05583d0751d7238580e35beb2aa63de4578"
+sources_hash: "3f71e636caabcc7681d5dd7dd22081806d63fad0aa965604ac6561981a09abe8"
 ---
 
 # UI verification
@@ -119,13 +119,13 @@ A native iOS item pins different inputs in place of the Playwright CLI check, th
 
 - **Xcode**, checked once before the first UI delegation with `xcodebuild -version` and `xcrun simctl list devices available`. When neither responds, the user is asked; the blocker never surfaces first inside a subagent.
 - **The project or workspace, the scheme and the UI test target**, from the plan's Technical Context, confirmed by the user. When there is no UI test target yet, the first iOS UI task adds one, and a testable in the shared scheme's Test action when the project has one; a `project.pbxproj` that only Xcode should edit makes that a question for the user before the loop.
-- **The Simulator device, by UDID**, whose point width matches the Figma frame's width (402 points is an iPhone 17 Pro, for example). When none matches, the user picks the device and the answer goes into the plan.
-- **Per item, the capture test class and the state names** the design defines for that screen. Every `ui-engineer` delegation for the item names both and says that the gate runs after the task, so the engineer writes or extends the capture test and leaves the comparison to the gate.
+- **The Simulator device, by UDID**, whose point width matches the Figma frame's width (402 points is an iPhone 17 Pro, for example). When none matches, the user picks a device of matching width or rules that a stretch-width comparison is acceptable; the answer goes into the plan, and a stretch ruling is forwarded verbatim to every reviewer delegation.
+- **Per item, the capture test class and the state map**: each state the design defines, with the Figma node that draws it, the default state's node being the item's URL. A state drawn in no node of its own is a question for the user before the loop. The capture and reviewer delegations carry the map, and every `ui-engineer` delegation for the item names the class and the states, so the engineer writes or extends the capture test and leaves the comparison to the gate.
 - **A dark-appearance or text-size variant** the design defines is its own labeled item, like another locale on the web.
 
-The capture test reaches each state through launch arguments, a deep link or a debug route, waits for an element that identifies the state, and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. `ui-capture-worker` starts the pinned device with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` can fail on a Simulator that is not running, then runs it with `xcodebuild test`, exports the attachments with `xcresulttool` and writes `actual-<state>.png`, `hierarchy-<state>.txt` and `device.json` into the iteration directory. It never writes or edits the test. A capture test that fails or misses a state is a capture blocker, not an iteration: it goes back to `ui-engineer` with the failing state, to fix whatever stops the state being reached — the test or the screen — never by loosening the test's check that the state was reached. After two such rounds on one item the user is asked. The main conversation gates on the states: every state the design defines needs both files and `device.json` must name the pinned device before the reviewer runs.
+The capture test reaches each state through launch arguments, a deep link or a debug route, waits for an element that identifies the state, and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. `ui-capture-worker` starts the pinned device with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` can fail on a Simulator that is not running, then runs it with `xcodebuild test` under a long Bash timeout or in the background, exports the attachments with `xcresulttool`, names them with the skill's script and writes `actual-<state>.png`, `hierarchy-<state>.txt` and `device.json` into the iteration directory. It never writes or edits the test. A capture test that fails or misses a state is a capture blocker, not an iteration: it goes back to `ui-engineer` with the failing state, to fix whatever stops the state being reached — the test or the screen — never by loosening the test's check that the state was reached. After two such rounds on one item the user is asked. The main conversation gates on the states: every state the design defines needs both files and `device.json` must name the pinned device before the reviewer runs.
 
-`ui-reviewer` judges the item by the native iOS evidence reference of `verifying-ui`. Frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`; Figma frames and hierarchy frames are compared directly in points, with a PASS tolerance of 2 points. The hierarchy has no fonts or colours, so colours and typography are judged from the screenshot, with confidence capped at MEDIUM. A device whose point width differs from the Figma frame's, or a keyboard on a screenshot the design does not show, is `VERIFICATION NOT RUN`. The browser-session reuse of the loop does not apply; resuming the capture worker does.
+`ui-reviewer` judges the item by the native iOS evidence reference of `verifying-ui`. Frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`; Figma frames and hierarchy frames are compared directly in points, with a PASS tolerance of 2 points. The hierarchy has no fonts or colours, so colours and typography are judged from the screenshot, with confidence capped at MEDIUM. A device whose point width differs from the Figma frame's, without a user ruling that allows a stretch-width comparison, or a keyboard on a screenshot the design does not show, is `VERIFICATION NOT RUN`. The browser-session reuse of the loop does not apply; resuming the capture worker does.
 
 ## Logins
 
@@ -155,11 +155,11 @@ specifications/<task-id>/ui-verification/     (specifications/<page-slug>/… wi
   <label>/                    another locale or text direction, judged as its own item
 ```
 
-A native iOS item holds, per iteration, `actual-<state>.png` and `hierarchy-<state>.txt` for every state plus `device.json` in place of the three web files; `figma-expected-<state>.png` sits at the shared root when the design draws each state as its own node, and a dark-appearance or text-size variant is its own `<label>/` item.
+A native iOS item holds, per iteration, `actual-<state>.png` and `hierarchy-<state>.txt` for every state plus `device.json` in place of the three web files; `figma-expected-<state>.png`, exported from that state's own node, sits at the shared root for every state other than the default, and a dark-appearance or text-size variant is its own `<label>/` item.
 
 ## What it needs
 
 - **`tsh-core`**, for the Figma MCP server it bundles — run `/mcp` once to sign in. Until then the reviewer reports `VERIFICATION NOT RUN`. Capture itself needs no design reference. See [Figma](/docs/integrations/figma).
 - **The Playwright CLI** on the machine: `npm install -g @playwright/cli@latest`, or a project-local install reached through `npx playwright cli`. See [Playwright CLI](/docs/integrations/playwright-cli).
 - **The app already running**, and the exact dev server URL.
-- **For a native iOS app**, instead of the Playwright CLI and a dev server: a Mac with Xcode, a shared scheme, a UI test target and a Simulator device whose width matches the Figma frame.
+- **For a native iOS app**, instead of the Playwright CLI and a dev server: a Mac with Xcode, a scheme whose Test action includes the UI test target (the first iOS task adds it) and a Simulator device whose width matches the Figma frame.

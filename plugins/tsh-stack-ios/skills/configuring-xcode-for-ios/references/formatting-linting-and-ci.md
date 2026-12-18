@@ -91,10 +91,15 @@ from a clean checkout, with the committed `Package.resolved`.
 
 ```shell
 # Pick a simulator that exists on the runner image, by UDID, on a pinned iOS runtime:
-# a device name alone resolves to whichever runtime simctl lists first
-xcrun simctl list devices available
-UDID=$(xcrun simctl list devices available | sed -n '/^-- iOS <version> --$/,/^-- /p' \
-  | grep -m1 '<device name> (' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')
+# a device name alone resolves to whichever runtime simctl lists first.
+# `xcrun simctl list runtimes` prints each runtime's identifier.
+UDID=$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+runtime, name = sys.argv[1:]
+devices = json.load(sys.stdin)["devices"].get(runtime, [])
+print(next((d["udid"] for d in devices if d["name"] == name), ""))
+' com.apple.CoreSimulator.SimRuntime.iOS-<major>-<minor> '<device name>')
+[ -n "$UDID" ] || { echo "no <device name> on iOS <version>" >&2; exit 1; }
 # Boot it and wait: on a device that is not running, UI tests can fail to launch
 xcrun simctl bootstatus "$UDID" -b
 
