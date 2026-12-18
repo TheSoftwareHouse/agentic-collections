@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "b77bc7457afef035b1123b33ba2fac52c1352dd49fad36222ac10267dee88613"
+sources_hash: "20d5d8ac448e8cf9782bf454c9a3850395059d5c0c2a31e66e5c51c6bcdaba4a"
 ---
 
 # Troubleshooting
@@ -70,7 +70,12 @@ missing Figma reference, and the Figma MCP being unavailable to the reviewer. Th
 report says which one applies. Resolve it, rerun capture with the same pinned URL,
 and verify again. For a Figma blocker, sign in to `figma` through `/mcp`. For a login
 redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
-a login is never bypassed.
+a login is never bypassed. On a native iOS item, a capture test that fails or
+misses a state, or a Simulator whose point width differs from the Figma frame, is a
+blocker too: it goes back to `ui-engineer` to fix whatever stops the state being
+reached, the test or the screen, and after two such rounds the user is asked; a
+mismatched device is replaced by one whose width matches the frame, unless you rule
+that a stretch-width comparison is acceptable.
 
 **`playwright-cli` is missing.** The UI verification and E2E workflows check for it
 before first use and ask whether to install it for you or wait while you do. If an

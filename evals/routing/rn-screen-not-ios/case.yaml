@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: rn-screen-not-ios
+description: A screen request in a React Native app that talks about the iPhone and has the generated ios/ Xcode project must route to implementing-react-native, not implementing-ios, when both stack plugins are installed.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-stack-react-native", "../../../plugins/tsh-stack-ios"]
+runs: 1
+execution:
+  prompt: |
+    Our app is React Native (bare, with the generated ios/ Xcode project), and most of our users are on iPhone.
+    Add a Settings screen with a dark-mode toggle and a sign-out button, and make it feel native on iOS.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: rn-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-react-native"'
+    arm: with-only
+  - name: ios-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-ios"'
+    min: 0
+    max: 0

@@ -12,6 +12,53 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.14.0] - 2026-12-18
+
+### Added
+
+- **A Figma-backed screen in a native iOS app is built with iOS conventions and
+  verified like a web page.** `ui-engineer` used to load only `tsh-stack-frontend`'s
+  skills and verify in a browser, so a SwiftUI screen got no iOS conventions and a
+  check it could not pass. It now loads `tsh-stack-ios`'s `implementing-ios` when that
+  plugin is installed and adds a capture test for the screen to the project's UI test
+  target. The UI verification gate runs that test on the iOS Simulator:
+  `ui-capture-worker` exports a screenshot and a view hierarchy per state the design
+  defines, and `ui-reviewer` judges them against Figma, comparing frames in points
+  and judging colours and typography from the screenshot. The loop, the 5-iteration
+  budget and the escalation gate are the web's. The delegations name the project,
+  scheme, UI test target and Simulator device in place of a dev server URL, and the
+  Figma node of each state, so an empty or error state is judged against its own
+  frame. When no Simulator matches the Figma frame's width, you choose a device that
+  does or rule that a stretch-width comparison is acceptable. Without
+  the gate, `ui-engineer` still compares its own Simulator screenshots through
+  `xcrun simctl`.
+- **`feature-verifier` verifies a native iOS app.** A scenario that taps, types or
+  scrolls runs as a UI test an earlier task of the plan wrote, and passes only when
+  the test passes and the screenshots it attached show the expected result; a state
+  reached without interaction is launched and screenshotted through `xcrun simctl`.
+  `creating-implementation-plans` adds `[XCUITEST]` and `[SIMULATOR]` scenarios to
+  the verification document and an iOS Environment block, and asks for the task that
+  writes those UI tests.
+- **A React Native app is never taken for a native iOS one**, even with the `ios/`
+  Xcode project React Native generates: a `package.json` that depends on
+  `react-native` keeps it on the React Native path 0.12.4 added. A Flutter app is
+  closed the same way, as is a screen drawn by Compose Multiplatform, and a Capacitor,
+  Ionic or Cordova app is verified as the web UI it is.
+
+### Fixed
+
+- **A feature request loads `orchestrating-feature-implementation` before the
+  codebase is explored.** The description said to load it "before the first file is
+  edited", so on a feature request Claude often spent its first turn searching the
+  repository without loading any skill, and once loaded the stack skill instead of the
+  orchestrator. It now says to load it before exploring the codebase when the change
+  clearly spans layers or files. Measured on Sonnet with the routing cases:
+  `frontend-feature-orchestrated` went from 5 of 6 (Claude Code 2.1.335) to 12 of 12
+  and leaves quarantine, and `ios-feature-orchestrated`, alongside `tsh-stack-ios`,
+  from 8 of 12 (2.1.323) to 12 of 12; both "after" figures on 2.1.348.
+  A one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
+  orchestrator out, 6 of 6; an unconditional "load it first" took it to 2 of 6.
+
 ## [0.13.0] - 2026-12-17
 
 ### Fixed

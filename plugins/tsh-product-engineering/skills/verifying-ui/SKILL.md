@@ -1,7 +1,7 @@
 ---
 name: verifying-ui
-description: "The standard for judging implemented UI against its Figma design: EXPECTED comes only from the Figma MCP, ACTUAL only from live Playwright-CLI capture artifacts, compared across structure, layout, dimensions, visual and components under strict tolerances, ending in PASS, FAIL, or VERIFICATION NOT RUN. This is the judging standard the ui-reviewer agent applies — to actually run a verification pass, use reviewing-ui."
-when_to_use: "Trigger on: applying the judging standard inside the ui-reviewer agent — deciding PASS or FAIL for one UI verification item from its capture artifacts (actual.png, computed-styles.json, a11y-snapshot.yml) and writing its report — or a question about the rules a verdict follows: the tolerances, the PASS gate, the report format. A person asking whether a page matches its Figma design, or asking to verify or review a UI, wants reviewing-ui, which runs the pass; collecting the artifacts is capturing-ui-evidence."
+description: "The standard for judging implemented UI against its Figma design: EXPECTED comes only from the Figma MCP, ACTUAL only from live capture artifacts — Playwright CLI for a web app, the project's XCUITest capture test on the iOS Simulator for a native iOS app — compared across structure, layout, dimensions, visual and components under strict tolerances, ending in PASS, FAIL, or VERIFICATION NOT RUN. This is the judging standard the ui-reviewer agent applies — to actually run a verification pass, use reviewing-ui."
+when_to_use: "Trigger on: applying the judging standard inside the ui-reviewer agent — deciding PASS or FAIL for one UI verification item from its capture artifacts (actual.png, computed-styles.json, a11y-snapshot.yml, or per-state Simulator screenshots and view hierarchies) and writing its report — or a question about the rules a verdict follows: the tolerances, the PASS gate, the report format. A person asking whether a page matches its Figma design, or asking to verify or review a UI, wants reviewing-ui, which runs the pass; collecting the artifacts is capturing-ui-evidence."
 user-invocable: false
 ---
 
@@ -23,6 +23,13 @@ independent of where EXPECTED came from. The reference source is a parameter of 
 standard, not its identity, which is why this skill is named for the job (verifying
 UI) rather than for today's single source. Adding a source means adding a rung here
 and stating the rigor it supports, never a second copy of this standard.
+
+**A native iOS item is judged on different ACTUAL artifacts** — a screenshot and a
+view hierarchy per state, from an XCUITest capture test on the iOS Simulator, plus
+`device.json`. Read [`./references/native-ios-evidence.md`](./references/native-ios-evidence.md)
+before judging one: it maps each rule below that names `actual.png`,
+`computed-styles.json` or `a11y-snapshot.yml` onto those files. Everything else
+here holds unchanged.
 
 **Default to raising, not guessing.** Every named blocker here is an example of one
 rule: when you cannot run a real, complete verification on the full artifact base —
@@ -133,6 +140,7 @@ to fixes — details in the criteria reference.
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | [Verification criteria](./references/verification-criteria.md) | About to compare EXPECTED vs ACTUAL, every pass | Category checklists, tolerances, severities, the pre-PASS checklist, confidence levels, the content/data clarification gate |
+| [Native iOS evidence](./references/native-ios-evidence.md) | The item is a screen of a native iOS app | The per-state artifacts, comparing in points, what each category reads from the hierarchy and the screenshot, the PASS gate on that evidence |
 | [Report format](./references/report-format.md) | Writing any verdict or blocker report | The exact report skeleton, artifact-status table, blocker-resolution section, UNKNOWN rules |
 
 ## Related Skills

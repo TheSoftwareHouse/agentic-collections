@@ -2,10 +2,10 @@
 title: UI Capture Worker
 sidebar_label: ui-capture-worker
 sidebar_position: 4
-description: Collects UI verification evidence from a running app with Playwright CLI into the iteration artifact directory and exports the shared Figma reference image when given a Figma URL.
+description: Collects UI verification evidence from a running app, with the Playwright CLI for a web app or by running the project's XCUITest capture test on the iOS Simulator for a native iOS app, into the iteration artifact directory and exports the shared Figma reference image when given a Figma URL.
 sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
-sources_hash: "307e20664038ab24fd2ad9ee9a046c3b89c2d8f301a75e0329ecfff187c6229d"
+sources_hash: "ed11e0b89a459e9f32836716602c053067c50778c2433e8cadb7fa75f7c7c024"
 ---
 
 # UI Capture Worker
@@ -16,7 +16,7 @@ sources_hash: "307e20664038ab24fd2ad9ee9a046c3b89c2d8f301a75e0329ecfff187c6229d"
 **Tools:** no `tools` list in the frontmatter; `disallowedTools: Write, Edit`  
 **Skills preloaded:** [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence)
 
-A mechanical capture worker for the UI verification loop. It collects a full-page screenshot, computed styles and an accessibility snapshot from a running app, and prepares the shared Figma reference. It never judges whether the UI matches the design, never interprets visual correctness and never substitutes code reasoning for captured evidence. The preloaded `capturing-ui-evidence` skill is its capture contract. Use it during UI verification, always before [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges design fidelity.
+A mechanical capture worker for the UI verification loop. It collects a full-page screenshot, computed styles and an accessibility snapshot from a running web app, or a screenshot and a view hierarchy per state from a native iOS app's capture test on the iOS Simulator, and prepares the shared Figma reference. It never judges whether the UI matches the design, never interprets visual correctness and never substitutes code reasoning for captured evidence. The preloaded `capturing-ui-evidence` skill is its capture contract. Use it during UI verification, always before [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges design fidelity.
 
 ## Inputs it requires
 
@@ -28,6 +28,8 @@ The delegation must name:
 - the **shared verification root** with the `figma-expected.png` path.
 
 It may also carry a Figma URL or node link, and prepared auth inputs: a repo-root `.env` contract or an already-authenticated storage-state path.
+
+For a native iOS app the delegation names, in place of the URL and locale: the project or workspace path, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names to capture, plus, with a Figma URL, the state map naming each state's Figma node, and an appearance or text-size variant when one is pinned. The worker then follows the skill's Simulator capture reference instead of the browser procedure: it runs the capture test, and never writes, edits or skips parts of it.
 
 ## Responsibilities and boundaries
 
@@ -42,7 +44,7 @@ It may also carry a Figma URL or node link, and prepared auth inputs: a repo-roo
 
 A structured capture summary containing:
 
-- the exact full URL used,
+- the exact full URL used, or for a native iOS app the project, scheme, device and runtime, the capture test run with its exit code, and each state captured or missing,
 - the locale, language and text direction actually captured, and how it was selected,
 - the authentication mechanism used, when the page required one (documented recipe, existing E2E setup, existing `.env` variables, seeded account, or the derived `TSH_UI_LOGIN_*` fallback),
 - the elements `computed-styles.json` measured, named, so the caller can confirm they cover what is under verification,

@@ -1368,5 +1368,4 @@ case around a request it does own. `claude-hook-neither-on-settings` and
 
 | Case | Since | Measured | What goes wrong |
 | :-- | :-- | :-- | :-- |
-| `frontend-feature-orchestrated` | 2026-12-09 | 1 of 6 on 2026-11-17; 5 of 6 on 2026-12-04, Claude Code 2.1.335 | `orchestrating-feature-implementation` does not fire: the failing runs called no Skill on turn one. The fix lives in `tsh-product-engineering`, in that skill's turn-one routing |
 | `e2e-code-not-test-cases` | 2026-12-09 | 0 of 3 on `main`'s `tsh-product-testing` 0.3.2 and 0 of 3 on the branch that quarantined it, Claude Code 2.1.326 | `writing-playwright-e2e-tests` does not fire: the runs called no Skill. The fix lives in `tsh-product-testing`, in the description of `writing-playwright-e2e-tests` or of the skill that replaces it; `e2e-not-frontend` is its passing must-fire case meanwhile |

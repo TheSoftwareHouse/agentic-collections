@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/reading-workshop-materials.md
-sources_hash: "cbc7fe351b59e21a4fc8af519ee15d1a2fdcef1c8de58d50995ced8530005abc"
+sources_hash: "94d49b056f1ff5672c3c20ac3eb6c32318ea29924aa4e837acd250b2e2f3500d"
 ---
 
 # Figma
@@ -56,16 +56,16 @@ reports `VERIFICATION NOT RUN`.
 | Component | What it does with Figma |
 | :-- | :-- |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Fetches and studies the design before writing any markup, layout or styling for a Figma-backed task; stops and reports if no Figma MCP is connected |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png` when given a Figma URL, before browser capture begins |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png` when given a Figma URL, before capture begins |
 | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) | EXPECTED comes only from the Figma MCP; if it is unavailable or the node cannot be resolved, the result is `VERIFICATION NOT RUN` |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | One UI verification pass against a Figma URL, delegating capture and judgment to the two agents above |
-| [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed web UI task through the UI verification gate; a React Native screen closes as `VERIFICATION NOT RUN` once the user acknowledges it |
+| [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed UI task in a web app or a native iOS app through the UI verification gate, and a React Native, Flutter or Compose Multiplatform screen as `VERIFICATION NOT RUN` once the user acknowledges it |
 | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) | For a Figma-backed task, fetching the design through the Figma MCP is a hard gate before any markup or styling |
 | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow, since accessible names inform locators. It does not judge visual styling |
 | [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | Reads Figma and FigJam links in workshop materials, such as user flows and annotations. With no Figma MCP connected, design analysis is reported as blocked rather than silently skipped |
 
 Capture and design access are separate: EXPECTED comes from Figma, while ACTUAL comes
-from the running app through the [Playwright CLI](/docs/integrations/playwright-cli).
+from the running app, through the [Playwright CLI](/docs/integrations/playwright-cli) for a web app or a capture test on the iOS Simulator for a native iOS app.
 The UI agents never open figma.com in a browser to fetch a design.
 
 The worker agents of `tsh-product-management` have no design-tool access. Figma

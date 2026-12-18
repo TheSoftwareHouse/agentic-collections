@@ -57,10 +57,11 @@ sources:
   - plugins/tsh-stack-php/agents/php-code-reviewer.md
   - plugins/tsh-stack-serverless/skills/configuring-serverless-service/SKILL.md
   - plugins/tsh-stack-python/skills/writing-data-models/SKILL.md
+  - plugins/tsh-stack-ios/skills/implementing-ios/SKILL.md
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "0ffb72c481217a44affdc7bbdd431cea482df73c3d61bd2bc15da0b38009b6bd"
+sources_hash: "849d46ae7842cdb61cb5759b384809aa704587a60c97c9757ef048333c3661e9"
 ---
 
 # Use cases
@@ -127,9 +128,9 @@ Subagents never see your conversation, so a plan that lives only in chat cannot 
 
 ### UI that matches the Figma design
 
-A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
+A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, or for a native iOS app a screenshot and a view hierarchy per state from a capture test run on the iOS Simulator, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
 
-During feature implementation, every Figma-backed UI task goes through this gate, iterated up to five times per item, before final verification starts. Design fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design.
+During feature implementation, every Figma-backed UI task in a web app or a native iOS app goes through this gate, iterated up to five times per item, before final verification starts. Design fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design.
 
 **Start:** ask "does this page match the design?", or run `/tsh-product-engineering:reviewing-ui` · Walkthrough: [UI verification](/docs/workflows/ui-verification)
 
@@ -246,6 +247,7 @@ Stack plugins add what changes with the language, framework, cloud or database e
 - **PHP:** [`@tsh-stack-php:php-code-reviewer`](/docs/plugins/tsh-stack-php/agents/php-code-reviewer) reviews PHP and Symfony changes against the project's own PHP and Symfony versions, runs the project's linters and static analysis, and returns a structured findings report.
 - **Serverless:** [`configuring-serverless-service`](/docs/plugins/tsh-stack-serverless/skills/configuring-serverless-service) defines an AWS Lambda service on OSLS with least-privilege IAM without wildcard resources, per-function reserved concurrency, secrets resolved at runtime, and assertions over the packaged CloudFormation template.
 - **Python:** [`writing-data-models`](/docs/plugins/tsh-stack-python/skills/writing-data-models) governs data modelling with Pydantic v2, dataclasses, SQLModel and SQLAlchemy 2.0.
+- **iOS:** [`implementing-ios`](/docs/plugins/tsh-stack-ios/skills/implementing-ios) covers any change to native iOS app code in Swift, SwiftUI-first: one owner per piece of state with Observation, screen models that render loading, error and empty states, navigation, Swift concurrency, networking and persistence. It asks for the deployment target rather than picking one.
 - **Databases:** [`migrating-postgresql-schemas`](/docs/plugins/tsh-stack-postgresql/skills/migrating-postgresql-schemas) and [`migrating-mysql-schemas`](/docs/plugins/tsh-stack-mysql/skills/migrating-mysql-schemas) make a migration on a table with production data say what it locks, blocks and replays on replicas before it ships, whichever ORM wrote it; each engine's plugin also covers slow queries and table design. `reviewing-code` loads the engine's migration or query skill when a change carries a migration or a new query shape.
 - **Cloud cost audits:** [`auditing-aws-cost`](/docs/plugins/tsh-stack-aws/skills/auditing-aws-cost), [`auditing-gcp-cost`](/docs/plugins/tsh-stack-gcp/skills/auditing-gcp-cost) and [`auditing-azure-cost`](/docs/plugins/tsh-stack-azure/skills/auditing-azure-cost) read the infrastructure code first, validate it against the live account, project or subscription with read-only calls, find drift and shadow resources, check tag or label compliance, attribute measured spend, and produce a saved report.
 
