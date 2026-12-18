@@ -15,7 +15,7 @@ sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/recheck-and-scope.md
-sources_hash: "1781b796944307d624a2982331d4bc268ed28ec60809897d53bd5d71f9361a82"
+sources_hash: "4758e4ac589ca06aa13a093ca352020bf2943992f4e322ba1f72c18e8c7e92ce"
 ---
 
 # Feature implementation
@@ -117,7 +117,7 @@ A legacy plan without a final verification phase gets a single full-scope `code-
 
 ### 6. Route the findings, then close
 
-Each actionable finding goes back to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — as a scoped follow-up task. Shared-file fixes that view checkers ask for (`SHARED FIX NEEDED`) are collected and applied in one batch, at most one round per task; a file the task did not change is reported, never fixed. After every fix, `recheck-views.mjs diff` names the views whose own files changed and the shared components to check once per width, and in one message those are re-checked while a scoped `code-reviewer` reviews the fix's files and a scoped `feature-verifier` re-runs only the scenarios that exercise them. A passed view is not re-checked because a shared file changed. There is never a second full review or verification pass, and a finding that invalidates part of the plan is a material deviation.
+Findings are fixed in rounds, at most two, never one by one. Once the full pass has returned, every actionable finding, failed scenario and shared-file fix the view checkers ask for (`SHARED FIX NEEDED`) goes to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — in one follow-up each; a file the task did not change is reported, never fixed. Round 2 fixes only the blockers, majors and failed scenarios that round 1's re-checks raise; after it everything open goes to the close report. After each round, `recheck-views.mjs diff` names the views whose own files changed and the shared components to check once per width, and in one message those are re-checked while a scoped `code-reviewer` reviews the fix's files and a scoped `feature-verifier` re-runs only the scenarios that exercise them. A passed view is not re-checked because a shared file changed. There is never a second full review or verification pass, and a finding that invalidates part of the plan is a material deviation.
 
 The orchestrator closes by building `final-results/` for the pull request (each ESCALATED or React Native view is named in `--include-unresolved <view-id>[,<view-id>…]`), runs `cleanup-task.mjs` to remove the saved sign-ins and any leftover self-check screenshots, then reports to the user: what shipped, each view's verdict and summary, the report paths, anything recorded in the plan as a deviation or follow-up, the shared components the task changed with every view each appears in, and **Decisions taken without you**: each non-critical design gap an implementer settled on a platform-convention recommendation. The user keeps or changes each one, and a decision that holds beyond one module can enter the UI decision register. The user also picks which out-of-scope differences and unfixed shared items go into the design-discrepancy register, `specifications/design-discrepancies.md`.
 

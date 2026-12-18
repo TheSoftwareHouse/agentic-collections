@@ -20,7 +20,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "591c8b8d93022f70994cd3a28f3332ebd361de77e25e217c08ae0025dd3c4985"
+sources_hash: "d3f6c0d6ca217c4c2091cf01ab24addd8dbf57843145589abfeed64d12054d72"
 ---
 
 # UI verification
@@ -55,8 +55,8 @@ final verification phase — one message, at most 4 delegations at once
          VERIFICATION NOT RUN → blocker goes back, no iteration used
          after 5 FAIL iterations → escalation question to the user
 
-shared files: view checkers return SHARED FIX NEEDED → one batch, one round per task
-after any fix: recheck-views.mjs diff names the views whose own files changed,
+fix rounds: all findings + SHARED FIX NEEDED → round 1; blockers/majors only → round 2; then report
+after a round: recheck-views.mjs diff names the views whose own files changed,
                the pairs of changed shared files, re-checked once per width by one view checker
                + a scoped code-reviewer and a scoped feature-verifier on the fix's files
 close: the user picks what goes into specifications/design-discrepancies.md
@@ -68,7 +68,7 @@ close: build-final-results.mjs ─▶ final-results/ for the pull request
 | Part | Runs in | Component |
 | :-- | :-- | :-- |
 | One verification pass: pin inputs, delegate capture, check artifacts, delegate both judges, merge | Main conversation (standalone), or inside a view checker | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) — delegate-only and read-only |
-| The final UI check: launch one view checker per view, scope and re-check by diff, the one shared round, escalation, the discrepancy register, `final-results/` | Main conversation | The final UI check reference of [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) |
+| The final UI check: launch one view checker per view, scope and re-check by diff, the two fix rounds, escalation, the discrepancy register, `final-results/` | Main conversation | The final UI check reference of [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) |
 | One view's loop: capture, both judges, fix, again, within the iteration budget | Subagent (`sonnet`, no `Write` or `Edit` tool), one per view | [`ui-view-checker`](/docs/plugins/tsh-product-engineering/agents/ui-view-checker), preloading [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) |
 | Capture ACTUAL evidence for every pair of the view; export the Figma reference, or render a Claude Design board | Nested subagent (`haiku`, no `Write` or `Edit` tool) | [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker), preloading [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) |
 | Judge ACTUAL against EXPECTED from the measurements | Nested subagent (`sonnet`, writes its own `numeric-design-review.md`) | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer), preloading [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) |
@@ -140,7 +140,7 @@ A difference counts only in an element whose source the task created or changed:
 
 A view checker edits only its own view's files and never a `sharedUi` file, so two parallel loops never edit the same file. When a fix needs a file outside them, it keeps it for its return, loops on the rest, and when nothing else is left returns `SHARED FIX NEEDED` with each file, the differences and the pairs. The orchestrator collects every one and, once no view checker runs, applies them in one batch: a file the task did not change is never fixed and becomes an action in the final report; everything else goes to one `ui-engineer` in one delegation, after which each view that reported an item re-checks all its pairs, with at least one iteration, before any escalation. There is at most one shared round per task; anything still open after it goes to the final report.
 
-A passed view stays passed: it is checked again only when a file in its own `files` changed since it passed. After any fix, from a shared file, a code-review or verifier finding, or a changed "Decisions taken without you" entry, `recheck-views.mjs diff` names those views, from git's hashes of the files each view depends on, and the changed shared or unlisted UI files as components, each with the pairs to check once per viewport width. In one message the orchestrator launches one view checker per view to check (never two on one view), a scoped `code-reviewer` for the fix's files, and a scoped `feature-verifier` that runs only the scenarios exercising those files. A view checker for a shared component is an ordinary re-check, limited to the given pairs, judged in full in the view's own pair folders; when every pair of a component passes, every recorded view that uses the file is recorded as passed. Uncommitted work counts, and there is never a second full pass. A view the user accepted without a pass stays as accepted.
+A passed view stays passed: it is checked again only when a file in its own `files` changed since it passed. After each fix round (at most two per task: round 1 takes every finding, round 2 only the blockers, majors and failed scenarios round 1's re-checks raise) or a changed "Decisions taken without you" entry, `recheck-views.mjs diff` names those views, from git's hashes of the files each view depends on, and the changed shared or unlisted UI files as components, each with the pairs to check once per viewport width. In one message the orchestrator launches one view checker per view to check (never two on one view), a scoped `code-reviewer` for the fix's files, and a scoped `feature-verifier` that runs only the scenarios exercising those files. A view checker for a shared component is an ordinary re-check, limited to the given pairs, judged in full in the view's own pair folders; when every pair of a component passes, every recorded view that uses the file is recorded as passed. Uncommitted work counts, and there is never a second full pass. A view the user accepted without a pass stays as accepted.
 
 ### The no-progress exit
 

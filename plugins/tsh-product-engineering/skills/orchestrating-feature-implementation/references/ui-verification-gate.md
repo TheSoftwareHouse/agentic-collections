@@ -132,7 +132,7 @@ its capture worker, judges and scripts write the files. It returns at most ~20 l
 | NESTING UNAVAILABLE | Run this view's loop here (the fallback). Every view checker would answer the same: run the remaining views' loops here too. |
 
 A relaunched view checker continues the view's iteration numbering. Its iterations are
-as [re-check by diff](./recheck-and-scope.md#re-check-by-diff-after-every-fix) sets
+as [re-check by diff](./recheck-and-scope.md#re-check-by-diff-after-each-fix-round) sets
 them; Continue at the escalation gate, from the user's count.
 
 ## The loop, per view — never batch views
@@ -220,7 +220,7 @@ Changelog, and continue or escalate.
 
 A view checker never edits a file outside its view's `files` (tokens, shared
 components, global styles): it keeps those items and returns them. Shared items run in one
-batch, at most one round per task; after every fix, `recheck-views.mjs diff` decides
+batch in fix round 1, at most two fix rounds per task; after each round, `recheck-views.mjs diff` decides
 what runs again — a passed view only when its own files changed, a shared file once per
 width as a component check. Read [`recheck-and-scope.md`](./recheck-and-scope.md).
 

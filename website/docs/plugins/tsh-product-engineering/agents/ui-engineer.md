@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/scripts/cleanup-task.mjs
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
-sources_hash: "4fba9c5546c106322fab2dc5c4a99bc6b9e7fffd705fe225481abfbfa03cb6fb"
+sources_hash: "b9217b9c350c56bc86c84738ffdf427434be5ac47a334d3a6b23be05b9ec7a73"
 ---
 
 # UI Engineer

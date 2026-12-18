@@ -28,11 +28,10 @@ to both judges.
 only when a file in its own `files` globs changed since its record — never because a
 shared file changed: that is a component check, below.
 
-## Re-check by diff, after every fix
+## Re-check by diff, after each fix round
 
-After any fix — the shared round, a code-review or verifier finding, a changed
-"Decisions taken without you" entry, or the view checkers' fixes the read-only check
-lists — run
+After each fix round (below), a changed "Decisions taken without you" entry, or the
+view checkers' fixes the read-only check lists — once, never per finding — run
 `node ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-feature-implementation/scripts/recheck-views.mjs diff <task-dir>`.
 Its JSON names `views` (own files changed), `components` (one entry per changed
 `sharedUi` or unlisted `uiSource` file: `{ file, appearsIn, check: [{ view, pair }] }`,
@@ -66,13 +65,29 @@ The close report lists, per shared component the task changed: every view it app
 (`appearsIn`), the views checked automatically (`check`), and "check the rest in manual
 tests and human review".
 
-## Shared fixes: one batch, one round
+## Fix rounds: at most two
+
+The final phase fixes in rounds, never finding by finding — a fix, its re-check, a new
+finding, another fix is the loop this prevents:
+
+1. **Round 1**, once the full pass has returned (every view checker, the code review and
+   the verification): every actionable code-review finding, every failed scenario and
+   the kept shared items below, one delegation per implementer. Then one re-check by diff.
+2. **Round 2**, only for the blockers, majors and failed scenarios round 1's re-checks
+   raise; their minor findings go to the close report. Then one re-check by diff.
+3. **After round 2 nothing is fixed.** What its re-checks raise goes to the close
+   report; a blocker or failed scenario is raised with the user at close, with evidence.
+
+A finding that returns after its fix is no progress: report it, never fix it again. A
+view checker's own loop keeps its own iteration budget.
+
+## Shared fixes: one batch, in round 1
 
 A view checker edits only its view's `files` — `views.mjs check` guarantees no other
 view lists them — never a `sharedUi` file or another file outside them, so two parallel
 loops never edit the same file. Every return lists the shared items it kept — file,
 differences, pairs — and ends `SHARED FIX NEEDED` once nothing else is left to fix.
-Collect them whatever the verdict; when no view checker runs:
+Collect them whatever the verdict; in fix round 1, once no view checker runs:
 
 1. **A file the task did not create or change** (not in the changed files) is never
    fixed. It becomes a final-report action: "<component>, not changed in this task,

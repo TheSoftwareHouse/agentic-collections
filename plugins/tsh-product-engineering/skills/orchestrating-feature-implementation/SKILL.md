@@ -108,13 +108,13 @@ of it.
    the data-isolation rule that can start the verifier later, in the gate reference.
    `NESTING UNAVAILABLE` → run that view's loop here through `reviewing-ui`. All
    returned → `guard-readonly.mjs check <task-dir>`.
-8. **Route the findings.** Send each actionable finding to the implementer that owns
-   it (`ui-engineer` for UI, `software-engineer` otherwise) as a scoped follow-up.
-   Every shared item a view checker kept is collected and applied in one batch once none
-   runs — one shared round per task; a file the task did not change is reported, never
-   fixed. After every fix, run `recheck-views.mjs diff <task-dir>`, then launch in one
-   message what it lists with a scoped `code-reviewer` and a scoped `feature-verifier`
-   for the fix's files; never a second full pass. A plan-breaking finding is a material deviation.
+8. **Fix in rounds, at most two.** Once the full pass has returned, send every actionable
+   finding, failed scenario and kept shared item as one follow-up per implementer
+   (`ui-engineer` for UI, `software-engineer` otherwise); a file the task did not change
+   is reported, never fixed. When the round returns, run `recheck-views.mjs diff
+   <task-dir>` once and launch what it lists with a scoped `code-reviewer` and
+   `feature-verifier`. Round 2 fixes only the blockers, majors and failed scenarios those
+   raise; after it everything open goes to the close report. A plan-breaking finding is a material deviation.
 9. **Close.** With `ui-views.json`, run `build-final-results.mjs <task-dir>` (`--decisions <file>`
    with decisions, `--include-unresolved <view-id>[,<view-id>…]` naming each ESCALATED or React Native view).
    Report: what shipped, each view's verdict and summary, report paths, `final-results/`, deviations, follow-ups, "Decisions taken without you".
@@ -125,7 +125,7 @@ of it.
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | [UI verification gate](./references/ui-verification-gate.md) | The plan contains a design-backed UI task, before the first UI delegation — and again before the final phase and before closing | Pinned inputs, the view checkers and their fallback, data isolation, the per-view loop, blockers, the escalation gate, the no-progress exit, `final-results/` |
-| [Scope and re-checks](./references/recheck-and-scope.md) | Before the final phase, when a view checker returns `SHARED FIX NEEDED` or any fix lands, and before closing | In-scope, re-check by diff, component checks, the one shared round, the design-discrepancy register |
+| [Scope and re-checks](./references/recheck-and-scope.md) | Before the final phase, when a view checker returns `SHARED FIX NEEDED` or a fix round returns, and before closing | In-scope, re-check by diff, component checks, the two fix rounds, the design-discrepancy register |
 | [Decisions taken without you](./references/decisions-taken-without-you.md) | An implementer reports an assumption or a design gap, and before closing the task | The critical-gap rule, collecting assumptions, the closing section and the user's answer, the UI decision register |
 
 ## Related Skills

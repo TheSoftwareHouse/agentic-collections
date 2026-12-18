@@ -16,6 +16,11 @@ alone reaches nobody.
 
 ### Changed
 
+- **Final-phase fixes run in rounds, at most two.** Every finding of the full pass is
+  fixed in one round, then re-checked once; a second round takes only the blockers,
+  majors and failed scenarios that re-check raises, and everything still open goes to
+  the close report. Before, each fix triggered its own re-review and re-verification,
+  which kept finding smaller issues, so the final phase could go round without end.
 - **Design fidelity is checked once per view, at the end of the task.** A design-backed
   UI task no longer runs a capture-and-review loop after every task. In the final
   verification phase each view gets its own `ui-view-checker`, launched in the same
