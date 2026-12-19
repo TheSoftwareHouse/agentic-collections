@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/SKILL.md
-sources_hash: "3a18a2250058a638c34c6dd336552362f4bf750ec38a069a57fcd6ba1d91329f"
+sources_hash: "2c13dd2032357e526ad13bfe7cf0366b4a84abf158dfabe12265b26e7b0f53ae"
 ---
 
 # UI View Checker
@@ -29,7 +29,7 @@ If its tools include no `Agent` tool, it returns exactly `NESTING UNAVAILABLE` a
 - the pinned inputs: the dev server URL, the secrets file path or "none", and the `preflight-browser.mjs` result,
 - for a Claude Design view, the design server URL, the export path, the export's version and the Claude Design link,
 - how to select a locale, when the view's pairs name more than one,
-- the iteration budget (5 unless the orchestrator gives what is left of it),
+- the iteration budget (5 unless the orchestrator gives what is left of the view's 8 per task),
 - the task scope: the plan path, the task IDs behind the view and what each changes,
 - the task's changed files and, when one exists, the design-discrepancy register path; both go to both judges,
 - optionally the only pairs to check (a re-check after a shared fix or for a changed shared component); capture, judge and fix only those, and the run's first iteration number,
@@ -43,7 +43,7 @@ It forwards every one of them unchanged and never rediscovers a URL. A missing i
 - **A fresh agent for every step, in the foreground.** It never resumes a nested agent: a resumed agent runs in the background and its result goes to the orchestrator, not to the checker, so the loop would stall. Every capture, judge and fix is a new delegation it waits for, a re-capture is a fresh capture worker with the same recipe, and the judges see only that iteration's files.
 - **At most two nested agents at once.** Capture and fixes run alone.
 - **Short returns.** Every delegation names the file the agent writes and asks for the verdict, table and path only. It reads the verdicts from `merge-verdicts.mjs`, never from the judges' messages.
-- **Fixes touch the view's own files only.** On FAIL it delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, to fix all open in-scope Critical and Major differences (Minor ones wait for the close), edit only files matching the view's `files` globs and no `sharedUi` file, and leave verification to the loop. When `ui-engineer` names a file outside those globs, it keeps the file for its return and loops on the rest; when nothing else is left to fix, it returns `SHARED FIX NEEDED` with each file, the differences it would fix and the pairs affected, so the orchestrator applies shared fixes alone, in one batch, and two view loops never edit the same file.
+- **Fixes touch the view's own files only.** On FAIL it delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, to fix all open in-scope Critical and Major differences (Minor ones go to the orchestrator's first fix round), edit only files matching the view's `files` globs and no `sharedUi` file, and leave verification to the loop. When `ui-engineer` names a file outside those globs, it keeps the file for its return and loops on the rest; when nothing else is left to fix, it returns `SHARED FIX NEEDED` with each file, the differences it would fix and the pairs affected, so the orchestrator applies shared fixes alone, in one batch, and two view loops never edit the same file.
 - **Kept shared items are always listed.** Every return lists the shared items it kept (file, differences, pairs), whatever the verdict. The progress comparison is limited to the current run (`merge-verdicts.mjs --summary --since <first iteration of the run>`).
 - **Blockers cost no iteration.** It resolves inside the loop only what needs no person: a judge file the merge rejects is rerun once, fresh, and an incomplete capture is repeated once. Everything else, such as a login the secrets file cannot pass, a design that does not render, the Figma MCP unavailable to a judge, a wrong page or a failed preflight, goes back to the orchestrator at once as `VERIFICATION NOT RUN`. Items `ui-engineer` flags back unfixed under MEDIUM or LOW confidence also go back as a blocker for the user.
 - **The summary comes from a script.** The `merge-verdicts.mjs --summary` script writes it after every pass and once more before the agent returns; the agent never writes it. On PASS it then runs `recheck-views.mjs record`.

@@ -84,7 +84,7 @@ and the view's task IDs, the design of each failing pair from `ui-views.json` â€
 Claude Design view also the export path (`.claude-design/<slug>@<version>/`) â€” the
 pinned dev server URL and secrets file, the summary path and every failing pair's
 `numeric-design-review.md` and `visual.json` path, with the instruction to fix **all** open
-in-scope Critical and Major differences (Minor ones wait for the close), edit only the
+in-scope Critical and Major differences (Minor ones go to the orchestrator's fix round 1), edit only the
 view's own files and no `sharedUi` file, and leave verification to this loop. A difference that only a file outside those globs can fix
 is left unchanged and named back with the file.
 

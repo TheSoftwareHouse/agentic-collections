@@ -84,7 +84,7 @@ to its capture worker and judges: the dev server URL, the secrets file path (or
 its full report's path (`<ui-verification>/<view>.summary.md`, which its scripts write),
 the `ui-views.json` path, the pinned inputs — a Claude Design view also the design
 server URL, the export path (`.claude-design/<slug>@<version>/`), its version and the
-Claude Design link — the locale selection, the iterations left (5 at first), the run's
+Claude Design link — the locale selection, the iterations left (5 at first, 8 per view in the task), the run's
 first iteration number (one above the highest `iteration-<N>/` in the view's pair
 directories, or 1), the pairs to check on a re-check, the task scope (plan path, the view's task IDs and what each changes), the task's changed files
 and the `specifications/design-discrepancies.md` path when it exists — both for the
@@ -128,7 +128,7 @@ its capture worker, judges and scripts write the files. It returns at most ~20 l
 | PASS | Mark the view PASSED, with its iterations, in the plan and todo; the checker has run `recheck-views.mjs record`. |
 | FAIL, budget spent or no progress | The escalation gate for that view. A `Clarification Needed` item goes to the user first. |
 | VERIFICATION NOT RUN | Resolve the blocker with the user (Blockers), then relaunch with the iterations left (budget minus `used`). |
-| SHARED FIX NEEDED | Its kept items need files outside the view's own: the [one shared round](./recheck-and-scope.md#shared-fixes-one-batch-one-round). Every return's kept shared items are collected for it, whatever the verdict. |
+| SHARED FIX NEEDED | Its kept items need files outside the view's own: the [one shared round](./recheck-and-scope.md#shared-fixes-one-batch-in-round-1). Every return's kept shared items are collected for it, whatever the verdict. |
 | NESTING UNAVAILABLE | Run this view's loop here (the fallback). Every view checker would answer the same: run the remaining views' loops here too. |
 
 A relaunched view checker continues the view's iteration numbering. Its iterations are
@@ -209,7 +209,7 @@ Hard rules:
 On FAIL, the fix goes to `ui-engineer` in fix-application mode with the view's
 **complete** open in-scope Critical and Major differences from both judges and the
 instruction to fix **ALL** of them, in the view's own files only; then fresh capture,
-fresh judges. Minor ones wait for the close. Confidence:
+fresh judges. Minor ones go to fix round 1. Confidence:
 **HIGH** — fix as reported; **MEDIUM** — fix the obvious, ask the user about the rest;
 **LOW** — ask the user before any change; a view checker returns such flagged items to
 you as a blocker for the user. Judges that keep returning LOW confidence or tool
@@ -274,7 +274,7 @@ are incomplete verifications, never valid escalations.
 Every view ends **PASSED**, explicitly **ESCALATED**, or **VERIFICATION NOT RUN (React
 Native screen)**, individually, marked in the plan and todo. The UI result is reported apart from code review: views, verdicts,
 iterations, design gaps and how they were handled, deviations with the user's decisions,
-the in-scope Minor differences ("fix in one batch or accept"), each changed shared
+the in-scope Minor differences still open after fix round 1, each changed shared
 component's places and the actions for unfixed shared items. Then the user picks what
 goes to the [design-discrepancy register](./recheck-and-scope.md#the-design-discrepancy-register).
 

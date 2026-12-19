@@ -15,7 +15,7 @@ sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/recheck-and-scope.md
-sources_hash: "4758e4ac589ca06aa13a093ca352020bf2943992f4e322ba1f72c18e8c7e92ce"
+sources_hash: "d828b2a64fb044f877b3dda19402551fbb1808dd695c884309a60bf4a695fdfd"
 ---
 
 # Feature implementation

@@ -19,8 +19,8 @@ to both judges.
 - A difference the design-discrepancy register already holds is reported as "known, see
   register", out of scope — never again as new.
 - Severity decides the rest: a pair fails only on an in-scope Critical or Major
-  difference. Minor ones are listed in the summary's own section — fix them in one batch
-  or accept them; they never block PASS.
+  difference. Minor ones are listed in the summary's own section, never block PASS, and
+  are fixed in fix round 1's batch; any still open after it are listed at close.
 
 ## A PASS stays passed
 
@@ -41,8 +41,8 @@ acknowledged — they stay as the user accepted them). In one message, launch:
 
 - one view checker per view to check — never two on one view at once. It gets every
   pair when the view is in `views` or reported a fixed shared item, else its `check`
-  pairs; 5 iterations, or for a view that reported a shared item the iterations it has
-  left, at least 1, so the fix is always checked before any escalation;
+  pairs; the iterations left of its 8 per task (at most 3; at least 1 for a view that
+  reported a shared item, so the fix is always checked); none left: escalation gate;
 - a scoped `code-reviewer` for the fix's files plus `files`, report the next
   `reports/code-review-<n>.md`;
 - a scoped `feature-verifier` with the same files, told to run only the scenarios that
@@ -71,15 +71,16 @@ The final phase fixes in rounds, never finding by finding — a fix, its re-chec
 finding, another fix is the loop this prevents:
 
 1. **Round 1**, once the full pass has returned (every view checker, the code review and
-   the verification): every actionable code-review finding, every failed scenario and
-   the kept shared items below, one delegation per implementer. Then one re-check by diff.
+   the verification): every actionable code-review finding, every failed scenario, the
+   kept shared items below and every view summary's in-scope Minor differences, one
+   delegation per implementer. Then one re-check by diff.
 2. **Round 2**, only for the blockers, majors and failed scenarios round 1's re-checks
    raise; their minor findings go to the close report. Then one re-check by diff.
 3. **After round 2 nothing is fixed.** What its re-checks raise goes to the close
    report; a blocker or failed scenario is raised with the user at close, with evidence.
 
 A finding that returns after its fix is no progress: report it, never fix it again. A
-view checker's own loop keeps its own iteration budget.
+view has 8 iterations in the whole task: 5 for its first check, the rest for re-checks.
 
 ## Shared fixes: one batch, in round 1
 

@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/references/plan-building-blocks.md
   - plugins/tsh-product-engineering/agents/software-engineer.md
-sources_hash: "f5bf8d782d47448f8b20e19368384c699004b08994f2262ca406bb5157fde61e"
+sources_hash: "1fac51f600a9a0e6b4c659968d49f417b1e4dcbd2226117e36fba7f686be8a9d"
 ---
 
 # Debugging

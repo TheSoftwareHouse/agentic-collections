@@ -21,6 +21,10 @@ alone reaches nobody.
   majors and failed scenarios that re-check raises, and everything still open goes to
   the close report. Before, each fix triggered its own re-review and re-verification,
   which kept finding smaller issues, so the final phase could go round without end.
+- **Minor design differences are fixed in the first fix round** instead of waiting for
+  you at close; they still never block a pass. A view has 8 check iterations in the
+  whole task — 5 for its first check, the rest for re-checks — where before every
+  re-check started a fresh budget of 5.
 - **Design fidelity is checked once per view, at the end of the task.** A design-backed
   UI task no longer runs a capture-and-review loop after every task. In the final
   verification phase each view gets its own `ui-view-checker`, launched in the same

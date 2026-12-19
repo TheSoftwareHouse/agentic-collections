@@ -109,7 +109,7 @@ of it.
    `NESTING UNAVAILABLE` → run that view's loop here through `reviewing-ui`. All
    returned → `guard-readonly.mjs check <task-dir>`.
 8. **Fix in rounds, at most two.** Once the full pass has returned, send every actionable
-   finding, failed scenario and kept shared item as one follow-up per implementer
+   finding, failed scenario, kept shared item and in-scope Minor difference as one follow-up per implementer
    (`ui-engineer` for UI, `software-engineer` otherwise); a file the task did not change
    is reported, never fixed. When the round returns, run `recheck-views.mjs diff
    <task-dir>` once and launch what it lists with a scoped `code-reviewer` and
