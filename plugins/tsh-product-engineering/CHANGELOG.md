@@ -17,8 +17,8 @@ alone reaches nobody.
 ### Added
 
 - **A Figma-backed screen in a native iOS app is built with iOS conventions and
-  verified like a web page.** `ui-engineer` used to load only `tsh-stack-frontend`'s
-  skills and verify in a browser, so a SwiftUI screen got no iOS conventions and a
+  verified like a web page.** `ui-engineer` used to load only the web or React Native
+  stack skills and verify in a browser, so a SwiftUI screen got no iOS conventions and a
   check it could not pass. It now loads `tsh-stack-ios`'s `implementing-ios` when that
   plugin is installed and adds a capture test for the screen to the project's UI test
   target. The UI verification gate runs that test on the iOS Simulator:
@@ -47,7 +47,8 @@ alone reaches nobody.
 - **A native iOS screen whose plan names only a Claude Design board is not judged
   against it.** The Claude Design path measures the app's DOM, which a native screen
   does not have: the gate asks for the Figma frame and, with none, closes the item as
-  VERIFICATION NOT RUN so you check those screens by hand.
+  VERIFICATION NOT RUN so you check those screens by hand. Planning already asks for
+  Figma, not a board, when a UI task on a native iOS screen has no design link.
 
 ### Fixed
 
@@ -62,6 +63,9 @@ alone reaches nobody.
   from 8 of 12 (2.1.323) to 12 of 12; both "after" figures on 2.1.348.
   A one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
   orchestrator out, 6 of 6; an unconditional "load it first" took it to 2 of 6.
+  Re-measured on 2.1.353 with the descriptions merged with 0.14.0's Claude Design
+  wording: both cases 12 of 12 again, and a single component built from Figma
+  (`figma-component-not-orchestrated`) still stays out of the orchestrator, 6 of 6.
 
 ## [0.14.0] - 2026-12-17
 

@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Executes a plan's verification document against the running application and returns per-scenario evidence from E2E suites, browser walkthroughs or, for a native iOS app, XCUITest runs and iOS Simulator screens, real API calls and database and log checks.
 sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "429ea7b7bda53b0722382c895661a5022211a62f635ba8cc8014f2fcb25078a2"
+sources_hash: "76cbce91e2bd080cddfe832aa66f5d9340687fcb12a1743c1f60bacd6a845941"
 ---
 
 # Feature Verifier

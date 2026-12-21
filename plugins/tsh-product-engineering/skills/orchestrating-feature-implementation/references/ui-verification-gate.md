@@ -25,7 +25,9 @@ The gate covers web apps and native iOS apps. A native iOS screen has no dev ser
 and no DOM, so its capture runs on the iOS Simulator instead of a browser:
 `ui-engineer` adds a capture test for the screen to the project's UI test target,
 `ui-capture-worker` runs it and exports a screenshot and a view hierarchy per state,
-and `ui-reviewer` judges them against Figma. The loop, the budget, the escalation
+and `ui-reviewer` judges them against Figma — only Figma: a native iOS screen whose
+design is only a Claude Design board closes as VERIFICATION NOT RUN, as
+[Native iOS items](#native-ios-items) says. The loop, the budget, the escalation
 gate and every rule below apply unchanged; where a rule names the browser, the URL or
 the web artifacts, the iOS counterpart is the one in
 [Native iOS items](#native-ios-items).
@@ -228,12 +230,14 @@ Hard rules:
   cover the containers and controls under verification, send capture back before
   invoking the reviewer. Read the file before delegating: an entry that is `null` or
   carries an `error`, or a companion measurements file bolted on beside it, means
-  the capture is incomplete — re-capture, never review around the gap. Run
-  `node <capture-scripts>/check-evidence.mjs <iteration-dir> --source figma|claude-design`
+  the capture is incomplete — re-capture, never review around the gap. On a web
+  item run `node <capture-scripts>/check-evidence.mjs <iteration-dir> --source figma|claude-design`
   (Claude Design adds `--expected-dir <board>/expected --version <version>`) instead
   of checking the files by eye: it also catches an empty inventory, a file that is
   not a PNG and a stale `diff.json`. A full-page screenshot is checked by
   `measure-page.mjs` (Claude Design) or the capture's scrollHeight comparison (Figma).
+  A native iOS item has no `computed-styles.json` and the script checks web evidence
+  only: the states rule above replaces this one there.
 - **Save every reviewer report to disk yourself.** The reviewer is read-only, so
   after each verdict write its report verbatim to `iteration-<N>/report.md` before
   acting on it, or it leaves no reviewable trace. You may add your own
@@ -304,8 +308,10 @@ user, rerun capture with the same pinned URL, and re-verify:
   item at `VERIFICATION NOT RUN` and resolve with the user.
 - An item may become `ESCALATED` from a blocker only when the user explicitly
   acknowledges it as unresolved.
-- **A React Native, Flutter or Compose Multiplatform screen** is the one blocker with
-  no rerun: it closes on the user's acknowledgement, as the opening of this file says.
+- **A React Native, Flutter or Compose Multiplatform screen**, and a native iOS
+  screen whose design is only a Claude Design board, are the blockers with no rerun:
+  they close on the user's acknowledgement, as the opening of this file and
+  [Native iOS items](#native-ios-items) say.
 - **Every iteration directory ends with a report, or an explanation.** When a
   capture round is superseded before any reviewer saw it, write a one-line
   `iteration-<N>/report.md` saying so and why — otherwise it later looks like a

@@ -54,8 +54,10 @@ exactly what is missing; never improvise scenarios or guess a URL.
   output.
 - **XCUITest scenarios** (native iOS, anything that taps, types or scrolls): run the
   stated test verbatim, after `xcrun simctl bootstatus <udid> -b` (which starts the
-  device and waits for it), with a fresh result bundle outside `specifications/**` —
-  `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -resultBundlePath "$(mktemp -d)/run.xcresult" -only-testing:<target>/<class>/<method>`,
+  device and waits for it), with a fresh result bundle outside `specifications/**`:
+  run `mktemp -d` in its own Bash call and write the directory it prints into the
+  command as a literal path, because the permission check refuses `$(…)` —
+  `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -resultBundlePath <tmp>/run.xcresult -only-testing:<target>/<class>/<method>`,
   with a long Bash timeout (up to 600000 ms) or in the background, because the app
   build can outlast the default two minutes and a timed-out run is no result —
   then export its attachments into `specifications/<task-id>/verification-evidence/`

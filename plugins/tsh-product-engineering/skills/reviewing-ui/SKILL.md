@@ -101,8 +101,10 @@ owns iteration budgets and escalation; this skill is the single pass it repeats.
    iteration directory and the shared `figma-expected.png` exists, then run
    `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/check-evidence.mjs <iteration-dir> --source figma`.
    Native iOS item: confirm the per-state pair for every state plus `device.json`
-   exist in the iteration directory, with `figma-expected-<state>.png` for every
-   state in the verification root; `check-evidence.mjs` checks web evidence only.
+   exist in the iteration directory, with the shared `figma-expected.png` for the
+   default state and `figma-expected-<state>.png` for every other state the state map
+   gives its own node, in the verification root; `check-evidence.mjs` checks web
+   evidence only.
    Claude Design item: run
    `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/check-evidence.mjs <iteration-dir> --source claude-design --expected-dir <expected-dir> --version <version>`.
    Each script must print `OK`. Capture blocked → step 5.

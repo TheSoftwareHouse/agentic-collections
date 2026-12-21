@@ -41,7 +41,8 @@ auth inputs), the board's **`expected/` directory**, the **`iteration-<N>/` dire
 `<prefix>-<board>-exp`. A missing board URL, board name or width is a
 blocker too. Follow `capturing-ui-evidence`'s Claude Design reference.
 
-For a native iOS app the delegation names, in place of the URL and locale: the
+For a native iOS app the delegation names, in place of the URL, the locale and the
+session prefix (there is no browser session): the
 project or workspace path, the scheme, the UI test target, the pinned Simulator
 device's UDID, the capture test class, and the state names to capture — plus, with
 a Figma URL, the state map naming each state's Figma node, and an appearance or
@@ -105,7 +106,7 @@ Return a structured capture summary containing:
   recipe, existing E2E setup, existing `.env` vars, seeded account, or the derived
   `TSH_UI_LOGIN_*` fallback)
 - the elements `computed-styles.json` measured, named — so the caller can confirm
-  they cover what is under verification
+  they cover what is under verification — web app
 - iteration artifact directory path
 - shared Figma reference path and status (reused, exported now, or blocked) — Figma item
 - Claude Design item: board name and width, board URL and app URL, the state steps
@@ -113,8 +114,8 @@ Return a structured capture summary containing:
   now or reused, the `measure-page.mjs` summary line (the diff summary), and the
   `check-evidence.mjs` result
 - files written, and confirmation each exists at its explicit path
-- named session used
-- relevant exit codes: open, goto, screenshot, snapshot, eval, cleanup
+- named session used — web app
+- relevant exit codes: open, goto, screenshot, snapshot, eval, cleanup — web app
 - blocker or escalation notes, including any security-vulnerability flag
 - exact derived `TSH_UI_LOGIN_*` env var names, in form order, when auth blocks
   capture on a standard credential screen

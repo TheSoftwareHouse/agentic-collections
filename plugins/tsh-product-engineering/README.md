@@ -83,6 +83,8 @@ serve it and measure it against the app. The copy is never committed (a
 `.claude-design/.gitignore` of `*` keeps it out of every clone) and is removed when
 the task closes. Figma and Claude Design are the two design sources; a task names one
 of them, or "no design".
+A native iOS screen needs a Figma frame: the board is measured against the app's
+DOM, so with only a board the gate closes the screen as VERIFICATION NOT RUN.
 
 **Authentication, when the page needs it,** reuses whatever the project already has
 — a documented auth recipe, an existing E2E setup (`global.setup`, storage state),

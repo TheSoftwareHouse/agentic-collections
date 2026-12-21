@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "88d81284e78ccc98e2ffbe2fd7a18aa806e02878adb907bc5930f3c5eb765e71"
+sources_hash: "c12817b46fc1d561d52f96eeb90f064f653e65dd5d7eaa95c6ad3e2b5f9f3a64"
 ---
 
 # UI verification
@@ -115,7 +115,7 @@ The decision is recorded in the plan's Changelog. `ESCALATED` is narrow: unresol
 
 ### Closing the gate
 
-Every item ends PASSED or ESCALATED, individually. A Claude Design task then has the orchestrator, which started the design server, stop it before deleting the copy, which also deletes `.claude-design/` once no other copy is left; the rendered `expected/` evidence stays in `specifications/`. Before the final verification phase, the orchestrator compiles a **UI Verification Summary**, reported separately from code review: per-item verdicts, iterations per component, design gaps found and how they were handled, and deviations from the design with the user's decisions.
+Every item ends PASSED or ESCALATED, individually, or with the user's acknowledgement VERIFICATION NOT RUN for a screen the gate cannot judge: a React Native, Flutter or Compose Multiplatform screen, or a native iOS screen whose design is only a Claude Design board. A Claude Design task then has the orchestrator, which started the design server, stop it before deleting the copy, which also deletes `.claude-design/` once no other copy is left; the rendered `expected/` evidence stays in `specifications/`. Before the final verification phase, the orchestrator compiles a **UI Verification Summary**, reported separately from code review: per-item verdicts, iterations per component, design gaps found and how they were handled, and deviations from the design with the user's decisions.
 
 ## Native iOS items
 
@@ -125,6 +125,7 @@ A native iOS item pins different inputs in place of the Playwright CLI check, th
 - **The project or workspace, the scheme and the UI test target**, from the plan's Technical Context, confirmed by the user. When there is no UI test target yet, the first iOS UI task adds one, and a testable in the shared scheme's Test action when the project has one; a `project.pbxproj` that only Xcode should edit makes that a question for the user before the loop.
 - **The Simulator device, by UDID**, whose point width matches the Figma frame's width (402 points is an iPhone 17 Pro, for example). When none matches, the user picks a device of matching width or rules that a stretch-width comparison is acceptable; the answer goes into the plan, and a stretch ruling is forwarded verbatim to every reviewer delegation.
 - **Per item, the capture test class and the state map**: each state the design defines, with the Figma node that draws it, the default state's node being the item's URL. A state with no node of its own is a question for the user before the loop: the node they name is recorded, or the state is dropped from the map and the capture test. The capture and reviewer delegations carry the map, and every `ui-engineer` delegation for the item names the class and the states, so the engineer writes or extends the capture test and leaves the comparison to the gate.
+- **A Figma design source.** A Claude Design board is measured against the app's DOM, which a native screen does not have. When the plan names only a board, the user is asked for the Figma frame; without one, the item closes as `VERIFICATION NOT RUN` and its screens are checked by hand against the board.
 - **A dark-appearance or text-size variant** the design defines is its own labeled item, like another locale on the web.
 
 The capture test reaches each state through launch arguments, a deep link or a debug route, waits for an element that identifies the state, and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. `ui-capture-worker` starts the pinned device with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` can fail on a Simulator that is not running, then runs it with `xcodebuild test` under a long Bash timeout or in the background, exports the attachments with `xcresulttool`, names them with the skill's script and writes `actual-<state>.png`, `hierarchy-<state>.txt` and `device.json` into the iteration directory. It never writes or edits the test. A capture test that fails or misses a state is a capture blocker, not an iteration: it goes back to `ui-engineer` with the failing state, to fix whatever stops the state being reached — the test or the screen — never by loosening the test's check that the state was reached. After two such rounds on one item the user is asked. The main conversation gates on the states: every state the design defines needs both files and `device.json` must name the pinned device before the reviewer runs.

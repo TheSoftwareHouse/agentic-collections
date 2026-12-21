@@ -3,9 +3,9 @@ name: frontend-feature-orchestrated
 description: A multi-file feature in a React app must route to orchestrating-feature-implementation, although implementing-frontend now claims any code in a browser app. implementing-frontend may load alongside it; it must not displace it.
 # Quarantined on 2026-12-09: on claude-sonnet-5-5, orchestrating-feature-implementation fired in
 # 1 of 6 runs (2026-11-17) and 5 of 6 (2026-12-04, Claude Code 2.1.335); the failing runs called
-# no Skill on turn one. Lifted on 2026-12-16 after tsh-product-engineering 0.15.0 added to its
-# description "when the change clearly spans layers or files, load it before exploring the
-# codebase": 12 of 12 on claude-sonnet-5-5, Claude Code 2.1.348, in two series of 6.
+# no Skill on turn one. Lifted on 2026-12-16 after the description change that ships in
+# tsh-product-engineering 0.15.0 added "when the change clearly spans layers or files, load it
+# before exploring the codebase": 12 of 12 on claude-sonnet-5-5, Claude Code 2.1.348, in two series of 6.
 tags: [routing, cross-plugin]
 plugins: ["../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-frontend"]
 runs: 1
