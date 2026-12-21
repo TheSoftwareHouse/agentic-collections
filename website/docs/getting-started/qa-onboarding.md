@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "e4db54bd5c4610be432e46958be9481562b1f3bdfed7328dfcd054bfc9edf0b8"
+sources_hash: "eaf28504b7ed875c5d317b2620f0a581528fae2be80f86e32c8a0285cca172fe"
 ---
 
 # QA onboarding
