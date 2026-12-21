@@ -5,7 +5,7 @@ sidebar_position: 1
 description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL, every pair of a view in one session, to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a Claude Design board, the rendered board and the app measured by the same script.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "9d8aa10022957d91fbbafd917d1a58ca2766388534053d29037d572f6d7d9765"
+sources_hash: "daccb5e1d30b86f2657f98c68a092ada67aa5a5d8656860fbee066e2ed9f7a23"
 ---
 
 # Capturing UI Evidence
@@ -26,7 +26,7 @@ Local repository rules outrank the skill. If `playwright-cli` is not on PATH, th
 | **Pinned URL** | Only the caller-provided, user-confirmed full URL is used, unchanged. No discovery, inference, normalization, port swaps or launching another server. A delegation without a URL is an immediate blocker, except a reference-only run that opens no app page |
 | **Explicit output paths** | Every artifact is written to the caller-provided iteration directory. The CLI's default `.playwright-cli/` location is wrong for these artifacts. A session writes that scratch directory into the folder its `open` ran in, so `open` runs from the repository root and every later command of the session from the same folder. `open` does not git-ignore it, only `playwright-cli install` adds it to `.gitignore`, so it is never committed |
 | **Three artifacts** | `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` must all exist in the iteration directory for Figma or no design; a Claude Design pair needs `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json`. Even one missing artifact makes the verification invalid |
-| **Full-page screenshot** | `actual.png` is captured with `fullPage: true`, never the viewport, and its pixel height is checked against the page's `scrollHeight` before success is reported |
+| **Full-page screenshot** | `actual.png` is captured with `fullPage: true`, never the viewport, and its height, in CSS pixels, is checked against the page's `scrollHeight` before success is reported |
 | **Provable measurements** | `computed-styles.json` is a JSON object or array, never a string containing JSON or split across companion files. Each entry carries a `label`, the `selector`, a `textSample`, a `rect` and the computed values. The component root is resolved and proven, by text it is known to render, before anything is measured |
 | **No null entries** | An entry that is `null` or carries an `error` is never shipped. The selector is fixed and the element re-measured. Selectors are CSS only, and text matching is done in JavaScript |
 | **Right element** | Each measured element must be the element its label claims, scoped to the component under verification. The visible rendered box, the ancestor that paints the border or background, is measured as well as the inner control |

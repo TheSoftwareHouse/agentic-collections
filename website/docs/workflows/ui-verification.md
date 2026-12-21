@@ -20,7 +20,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "5234b351da1e7099d69961a79318bfd8150a5383ba10f91ff91cb433507b98b1"
+sources_hash: "747415a72f255f64c8ad86d550bafdbd30fdb3723e2cb45a146f08c376dd6e2a"
 ---
 
 # UI verification
@@ -106,7 +106,7 @@ Each pass follows [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/
 
 A plugin hook, `guard-reviewer-write.mjs`, allows each reviewer's Write only to its own report type: `ui-reviewer` to `iteration-*/numeric-design-review.md`, `ui-visual-reviewer` to `iteration-*/visual.json`, and `code-reviewer` and `feature-verifier` to `reports/*.md` under `specifications/`. Writing through Bash is caught afterwards by `guard-readonly.mjs`, which compares the working tree before and after the read-only delegates.
 
-For a Claude Design board the capture differs on both sides. `render-board.mjs` renders the board once per version into `<board>/expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`, and `version.txt` recording the version it was rendered from; `check-evidence.mjs --version` fails when it is missing or differs). The app is then driven through its real UI to the board's width and state, and `measure-page.mjs` writes `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json`, the two inventories compared by role and accessible name. The numeric judge reads measured differences, confirms every `diff.json` entry against both screenshots, and judges the whole page, because the diff cannot see images, icons or text-less painted boxes. The inventory lists text-bearing elements, controls, landmarks and, as `box:<heading or text>` entries, containers that paint a background, border or shadow or lay out children with a gap.
+For a Claude Design board the capture differs on both sides. `render-board.mjs` renders the board once per version into `<board>/expected/` (`expected.png`, `inventory.json`, `a11y-snapshot.yml`, and `version.txt` recording the version it was rendered from; `check-evidence.mjs --version` fails when it is missing or differs). The app is then driven through its real UI to the board's width and state, and `measure-page.mjs` writes `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json`, the two inventories compared by role and accessible name. The numeric judge reads measured differences, confirms every `diff.json` entry against both screenshots, and judges the whole page, because the diff cannot see an image's pixels, inline SVG icons or text-less painted boxes. The inventory lists text-bearing elements, controls, landmarks and, as `box:<heading or text>` entries, containers that paint a background, border or shadow or lay out children with a gap.
 
 Run standalone, `reviewing-ui` ends here (for a Claude Design board with no plan it first gets the export, from the Claude Design (artifacts) connector or by importing a local folder as a copy under `.claude-design/` that leaves the original untouched, and starts the design server, then stops the server and removes the copy when the pass ends): it relays the verdict per pair, the open differences and the summary path, and never fixes code itself.
 
