@@ -4,7 +4,7 @@ All notable changes to `tsh-product-testing` are documented here, following
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-12-17
+## [1.0.0] - 2026-12-21
 
 **Breaking: E2E tests move from Playwright to [e2e.com](https://e2e.com/docs).**
 `/tsh-product-testing:writing-playwright-e2e-tests` is gone, and `e2e-engineer` now
