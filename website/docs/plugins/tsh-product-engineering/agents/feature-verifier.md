@@ -2,10 +2,10 @@
 title: Feature Verifier
 sidebar_label: feature-verifier
 sidebar_position: 2
-description: Executes a plan's verification document against the running application and returns per-scenario evidence from E2E suites, browser walkthroughs, real API calls and database and log checks.
+description: Executes a plan's verification document against the running application and returns per-scenario evidence from E2E suites, browser walkthroughs or, for a native iOS app, XCUITest runs and iOS Simulator screens, real API calls and database and log checks.
 sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
-sources_hash: "8b698f6db901273943ef075199fb75086391fa6a48d72f9fcc7dcbed3e93e46f"
+sources_hash: "76cbce91e2bd080cddfe832aa66f5d9340687fcb12a1743c1f60bacd6a845941"
 ---
 
 # Feature Verifier
@@ -20,12 +20,12 @@ Proves that a delivered feature works by executing the plan's verification docum
 
 ## Inputs it requires
 
-The delegation must name the verification document path (`specifications/<task-id>/<task-name>.verification.md`) and the pinned dev server URL where scenarios need one. If an input is missing, the document is unreadable, or the environment the document describes cannot be reached, it stops and reports exactly what is missing. It never improvises scenarios or guesses a URL.
+The delegation must name the verification document path (`specifications/<task-id>/<task-name>.verification.md`) and the pinned dev server URL where scenarios need one; for a native iOS app, the project or workspace, the scheme, the UI test target and the Simulator device's UDID instead. If an input is missing, the document is unreadable, or the environment the document describes cannot be reached, it stops and reports exactly what is missing. It never improvises scenarios or guesses a URL.
 
 ## Responsibilities
 
 1. Reads the verification document in full: environment, seeding, scenarios in order, pass criteria and boundaries.
-2. Confirms the environment matches the document, with the server reachable at the pinned URL and required services up. Runs the seeding commands verbatim and confirms the expected post-seed state before continuing.
+2. Confirms the environment matches the document, with the server reachable at the pinned URL, or for a native iOS app `xcodebuild -version` answering and the pinned device listed by `xcrun simctl list devices available`, and required services up. Runs the seeding commands verbatim and confirms the expected post-seed state before continuing.
 3. Executes the scenarios in the document's order, exactly as written. It does not skip steps, reorder them or substitute an easier check.
 4. Collects the evidence each scenario demands, then reports.
 
@@ -34,6 +34,8 @@ The delegation must name the verification document path (`specifications/<task-i
 | Scenario type | How it is verified |
 | :-- | :-- |
 | **Browser** | Drives the app with the Playwright CLI (`playwright-cli`, or `npx playwright cli`) in a named session. At each stated step it saves a screenshot into `specifications/<task-id>/verification-evidence/`, then reads and examines the image. Accessibility snapshots, DOM assertions and click-throughs are navigation, never verification. When neither CLI form is available it stops and reports that the machine needs `npm install -g @playwright/cli@latest` |
+| **XCUITest** (native iOS, anything that taps, types or scrolls) | Starts the pinned Simulator with `xcrun simctl bootstatus <udid> -b`, then runs the stated UI test verbatim with `xcodebuild test … -only-testing:<target>/<class>/<method>` against the pinned Simulator, with a fresh result bundle outside `specifications/**` and a long Bash timeout (up to 600000 ms) or in the background, because the app build can outlast the default two minutes, then exports its attachments into `specifications/<task-id>/verification-evidence/` with `xcrun xcresulttool export attachments`. It reads and examines every screenshot the test attached. A scenario passes only when the test passed and its screenshots show the expected result: a green test whose screenshots were not examined is unverified, and a test the document names that is missing from the target is a blocker, never a scenario to skip |
+| **Simulator** (native iOS, a state reached without interaction) | Starts the device with `xcrun simctl bootstatus <udid> -b`, builds and installs as the document's Environment says, launches with `xcrun simctl launch --terminate-running-process` or opens a URL with `xcrun simctl openurl`, saves `xcrun simctl io <udid> screenshot` into the evidence directory, and reads and examines it. It addresses the device by UDID, never by `booted` |
 | **API** | Sends the real request as specified and records the actual status and the response fields the document names. A response is never inferred from code |
 | **Database and logs** | Runs the document's stated queries and searches verbatim and records what came back |
 | **E2E suite** | Runs the stated command verbatim and records its pass or fail output |
@@ -42,7 +44,7 @@ The delegation must name the verification document path (`specifications/<task-i
 
 - Never fixes, edits or works around application code or configuration. A failing scenario is a finding.
 - Never bypasses, fakes, seeds or injects authentication state. Logging in through the application's real sign-in flow with the account the document names is allowed, and credentials stay out of reports.
-- Treats the delegated dev server URL as pinned and never switches ports or starts a different server.
+- Treats the delegated dev server URL as pinned and never switches ports or starts a different server. On a native iOS app the scheme and device are pinned the same way: it never picks another Simulator, and never edits, adds or skips a UI test, because a failing one is a finding.
 - Never runs `git clean`, `git reset`, `git stash`, `git restore` or `git checkout -- <path>`, because pre-existing uncommitted changes are intentional.
 
 ## What it returns

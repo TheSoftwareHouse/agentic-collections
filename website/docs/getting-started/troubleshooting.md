@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "e8815857936af382f069e79c779f5add4bfad70f96e69698ee675970eee530b3"
+sources_hash: "01e5ebf43b0023e12555f8436a4633594e07ac8e4d7b3cd2b2aa9ed1dd6eceac"
 ---
 
 # Troubleshooting
@@ -77,6 +77,12 @@ workflow asks for a local folder holding the board's export when the Claude Desi
 `VERIFICATION NOT RUN`. For a login
 redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
 the login that uses them asks for your approval once, and a login is never bypassed.
+On a native iOS item, a capture test that fails or misses a state, or a Simulator
+whose point width differs from the Figma frame, is a blocker too: it goes back to
+`ui-engineer` to fix whatever stops the state being reached, the test or the screen,
+and after two such rounds the user is asked; a mismatched device is replaced by one
+whose width matches the frame, unless you rule that a stretch-width comparison is
+acceptable.
 
 **`playwright-cli` is missing.** The UI verification workflows, and E2E test writing in
 an existing Playwright suite, check for it before first use and ask whether to install it for you or wait while you do. If an

@@ -21,15 +21,31 @@ records as "no design" (the user said none exists) is not a gate item: it went t
 `software-engineer`, and a frontend change that does not change rendered UI never
 enters the gate.
 
-**A React Native screen is outside this gate** — a screen of an app whose
-`package.json` depends on `react-native`, Expo included, even when it also builds for
-the web. It renders on a device, not in the browser the capture worker drives, and a
-web build of it is not what ships. Delegate the task to `ui-engineer` as usual — it
-still reads the design first — then close
-the item as **VERIFICATION NOT RUN (React Native screen)**: tell the user which
+The gate covers web apps and native iOS apps. A native iOS screen has no dev server
+and no DOM, so its capture runs on the iOS Simulator instead of a browser:
+`ui-engineer` adds a capture test for the screen to the project's UI test target,
+`ui-capture-worker` runs it and exports a screenshot and a view hierarchy per state,
+and `ui-reviewer` judges them against Figma — only Figma: a native iOS screen whose
+design is only a Claude Design board closes as VERIFICATION NOT RUN, as
+[Native iOS items](#native-ios-items) says. The loop, the budget, the escalation
+gate and every rule below apply unchanged; where a rule names the browser, the URL or
+the web artifacts, the iOS counterpart is the one in
+[Native iOS items](#native-ios-items).
+
+**A React Native or Flutter screen is outside this gate** — a screen of an app whose
+`package.json` depends on `react-native`, Expo included, or a Flutter app with its
+`pubspec.yaml`, even when it also builds for the web or has an `ios/` Xcode project,
+which never makes it a native iOS app. It renders on a device, not in the browser the capture worker drives, and a web build of it is not what ships. Delegate
+the task to `ui-engineer` as usual — it still reads the design first — then close
+the item as **VERIFICATION NOT RUN (React Native screen)**, or `(Flutter screen)`: tell the user which
 screens and states need checking on an iOS simulator and an Android emulator, and
 continue only once they acknowledge it, as for an escalation. Never run the browser
 capture against it.
+
+A Capacitor, Ionic or Cordova app is a web app in an iOS shell: its screens go
+through the gate as web UI. A screen drawn by another cross-platform UI framework
+inside a Swift host app, such as Compose Multiplatform, closes like a Flutter screen,
+as **VERIFICATION NOT RUN (Compose Multiplatform screen)**.
 
 ## Inputs pinned before the first iteration
 
@@ -102,6 +118,46 @@ capture against it.
   once the design server is up, one run per board (board URL, width, the board's
   `expected/` directory, the version and the session prefix) renders EXPECTED.
 
+## Native iOS items
+
+Pin these instead of the Playwright CLI check, the dev server URL and the locale:
+
+- **Xcode**, checked once before the first UI delegation: `xcodebuild -version` and
+  `xcrun simctl list devices available`. Neither responds → ask the user; never let
+  that blocker surface first inside a subagent.
+- **The project or workspace, the scheme and the UI test target**, from the plan's
+  Technical Context, confirmed by the user. No UI test target yet → the first iOS UI
+  task adds one, and a testable in the shared scheme's Test action when the project
+  has one (`implementing-ios` in `tsh-stack-ios` carries how); say so in that
+  delegation. A `project.pbxproj` that only Xcode should edit makes this a question
+  for the user before the loop.
+- **The Simulator device, by UDID**, whose point width matches the Figma frame's
+  width (402 points is an iPhone 17 Pro, for example). None matches → ask the user
+  for a device of matching width, or a ruling that another width may be judged with
+  screen-wide widths compared stretched; record it in the plan and forward a stretch
+  ruling verbatim to every reviewer delegation, like any ruling below.
+- **Per item: the capture test class and the state map** — each state the design
+  defines, with the Figma node that draws it (the default state's is the item's
+  URL). A state with no node of its own is a user question before the loop: record
+  the node named, or drop the state from the map and the test. Every `ui-engineer`
+  delegation for the item names the class and states for the test it writes.
+- **A Figma design source.** The Claude Design path measures the app's DOM, which a
+  native screen does not have. An iOS item whose plan names only a Claude Design
+  board → ask the user for the Figma frame; with none, close the item as
+  **VERIFICATION NOT RUN (Claude Design board for a native iOS screen)** and tell the
+  user its screens need checking by hand against the board.
+- **A dark-appearance or text-size variant** the design defines is its own labeled
+  item under `ui-verification/<label>/`, like another locale on the web.
+
+Each capture delegation carries those pinned values in place of the URL, and each
+reviewer delegation names the project, scheme and device in place of the dev server
+URL; both carry the item's state map. The browser-session reuse below does not
+apply; resuming the capture worker does. A capture test that fails or misses a state
+is a capture blocker, not an iteration: route it to `ui-engineer` with the failing
+state and the test's failure output, to fix whatever stops the state being reached —
+the test or the screen — never by loosening the test's check that the state was
+reached. Two such rounds on one item without a complete capture → ask the user.
+
 ## The loop, per item — never batch items
 
 Per-item means per-verdict, not single-file: with several UI items, stages of
@@ -145,11 +201,12 @@ Two reuse rules keep later iterations fast without touching quality:
   measurement payload. The reviewer is the opposite case: fresh per pass, always,
   so no memory of a previous verdict leaks into the next one.
 
-The gate runs exclusively on the **Playwright CLI** (capture) and the plan's design
-source — the **Figma MCP**, or the board rendered locally (EXPECTED) — no delegate
-substitutes another browser tool for either side. State in
-every `ui-engineer` delegation under this gate that the gate runs after the task, so
-the engineer implements and runs its Definition of Done commands but leaves all
+The gate runs exclusively on the **Playwright CLI** (capture of a web app), the
+project's **XCUITest capture test on the iOS Simulator** (capture of a native iOS app)
+and the plan's design source — the **Figma MCP**, or the board rendered locally
+(EXPECTED) — no delegate substitutes another tool for either side. State in every
+`ui-engineer` delegation under this gate that the gate runs after the task, so the
+engineer implements and runs its Definition of Done commands but leaves all
 rendered-result verification to the gate.
 
 Forward to every reviewer delegation, for Figma and Claude Design items alike, the
@@ -165,17 +222,22 @@ waivers, and neither does this orchestrator.
 
 Hard rules:
 
+- **On a native iOS item, gate on the states.** Every state the design defines has
+  an `actual-<state>.png` and a `hierarchy-<state>.txt`, and `device.json` names the
+  pinned device; anything less goes back to capture before the reviewer runs.
 - **Gate on what capture measured, not only on file existence.** The capture
   summary must name the elements it measured; when `computed-styles.json` does not
   cover the containers and controls under verification, send capture back before
   invoking the reviewer. Read the file before delegating: an entry that is `null` or
   carries an `error`, or a companion measurements file bolted on beside it, means
-  the capture is incomplete — re-capture, never review around the gap. Run
-  `node <capture-scripts>/check-evidence.mjs <iteration-dir> --source figma|claude-design`
+  the capture is incomplete — re-capture, never review around the gap. On a web
+  item run `node <capture-scripts>/check-evidence.mjs <iteration-dir> --source figma|claude-design`
   (Claude Design adds `--expected-dir <board>/expected --version <version>`) instead
   of checking the files by eye: it also catches an empty inventory, a file that is
   not a PNG and a stale `diff.json`. A full-page screenshot is checked by
   `measure-page.mjs` (Claude Design) or the capture's scrollHeight comparison (Figma).
+  A native iOS item has no `computed-styles.json` and the script checks web evidence
+  only: the states rule above replaces this one there.
 - **Save every reviewer report to disk yourself.** The reviewer is read-only, so
   after each verdict write its report verbatim to `iteration-<N>/report.md` before
   acting on it, or it leaves no reviewable trace. You may add your own
@@ -246,8 +308,10 @@ user, rerun capture with the same pinned URL, and re-verify:
   item at `VERIFICATION NOT RUN` and resolve with the user.
 - An item may become `ESCALATED` from a blocker only when the user explicitly
   acknowledges it as unresolved.
-- **A React Native screen** is the one blocker with no rerun: it closes on the
-  user's acknowledgement, as the opening of this file says.
+- **A React Native, Flutter or Compose Multiplatform screen**, and a native iOS
+  screen whose design is only a Claude Design board, are the blockers with no rerun:
+  they close on the user's acknowledgement, as the opening of this file and
+  [Native iOS items](#native-ios-items) say.
 - **Every iteration directory ends with a report, or an explanation.** When a
   capture round is superseded before any reviewer saw it, write a one-line
   `iteration-<N>/report.md` saying so and why — otherwise it later looks like a

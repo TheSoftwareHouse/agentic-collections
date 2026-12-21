@@ -15,7 +15,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-platform-engineering/README.md
-sources_hash: "63358110b591aced63a5e25b32bdf2799792f4c0f3fd5158739e4e05c9848d17"
+sources_hash: "b4f76592917cea9d33af337c6148bbe8da9783cca0ed14debd3ae10444e0f9ce"
 ---
 
 import { PluginList } from '@site/src/components/PluginComponents';
@@ -45,7 +45,7 @@ The discipline plugins and the context tooling cover five verticals. Each one li
 | Vertical | What it covers | Plugin |
 | :-- | :-- | :-- |
 | [Product Management](/docs/use-cases#product-management) | Discovery workshop material — transcripts, Figma, PDFs, codebase context — turned into Jira-ready epics and user stories, a per-product domain dictionary and an outcome-based delivery roadmap, behind five human review gates | [`tsh-product-management`](/docs/plugins/tsh-product-management/) |
-| [Product Engineering](/docs/use-cases#product-engineering) | Committed plan files, delegated implementer subagents, a UI verification gate for Figma and Claude Design designs driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and structured pre-merge code review | [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) |
+| [Product Engineering](/docs/use-cases#product-engineering) | Committed plan files, delegated implementer subagents, a UI verification gate for Figma and Claude Design designs driven by Playwright CLI or iOS Simulator capture, root-cause bug fixing guarded by a regression test, and structured pre-merge code review | [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) |
 | [Product Testing](/docs/use-cases#product-testing) | Test cases written from acceptance criteria with a test level for each; e2e.com end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; WCAG 2.1 AA accessibility audits that report the success criterion behind every finding; and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes | [`tsh-product-testing`](/docs/plugins/tsh-product-testing/) |
 | [Platform Engineering](/docs/use-cases#platform-engineering) | Terraform modules, pipelines with OIDC and plan gates, Kubernetes workloads, observability with SLOs, secrets management and cloud cost audits — validated, not applied: `devops-engineer` runs a mutating command only on an explicit instruction naming that command | [`tsh-platform-engineering`](/docs/plugins/tsh-platform-engineering/) |
 | [Context management](/docs/use-cases#context-management) | The context files Claude Code loads in each repository — `CLAUDE.md`, path-scoped rules, decision records — and a project's shared knowledge base | [`tsh-core`](/docs/plugins/tsh-core/) and the project-context skills in [`tsh-product-management`](/docs/plugins/tsh-product-management/) |

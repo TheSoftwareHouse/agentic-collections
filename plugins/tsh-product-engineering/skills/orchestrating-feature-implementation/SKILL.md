@@ -1,6 +1,6 @@
 ---
 name: orchestrating-feature-implementation
-description: "Implements a feature, ticket, or plan end to end from the main conversation: confirms a plan file exists, delegates each task to implementer subagents — in parallel where the plan allows — gates on their reports, then closes with the plan's final verification phase: code review and functional verification in parallel. Use for any feature request or multi-file change, before the first file is edited."
+description: "Implements a feature, ticket, or plan end to end from the main conversation: confirms a plan file exists, delegates each task to implementer subagents — in parallel where the plan allows — gates on their reports, then closes with the plan's final verification phase: code review and functional verification in parallel. Use for any feature request or multi-file change, before the first file is edited; when the change clearly spans layers or files, load it before exploring the codebase."
 when_to_use: "Trigger on: 'add X to Y' or 'show X on Y' when the change spans layers (a new field stored, served and shown, even when it sounds small), 'implement this', 'build this feature', 'do this ticket', building several screens or pages from a design — a Figma link or a Claude Design export — load it before reading the design files (one component from a design is not a feature), executing or resuming a *.plan.md, work spanning more than one file or task, delegating implementation to subagents or running tasks in parallel, or a change that looks obvious enough to just start editing. Writing the plan is creating-implementation-plans; judging finished work is reviewing-code; fixing a bug whose cause is not yet known is debugging-code; a migration asked for on its own is the database engine's skill."
 ---
 
@@ -34,13 +34,13 @@ of it.
 | Severity | Rule |
 | --- | --- |
 | MUST | Have a plan file the user has read before non-trivial implementation starts. No plan → create one first via `creating-implementation-plans`, which ships in this plugin and is always available. Only a genuinely trivial change (single file, no design decision, no schema change) may proceed planless. |
-| MUST | Make every delegation self-contained: exact plan path, task ID(s), the instruction to read the plan's Technical Context first, the skills it names for that task's work (the database engine's skills for a schema change, for example) to load before writing code, and any pinned inputs (dev server URL, design links, export path). Subagents have no conversation history. |
+| MUST | Make every delegation self-contained: exact plan path, task ID(s), the instruction to read the plan's Technical Context first, the skills it names for that task's work (the database engine's skills for a schema change, for example) to load before writing code, and any pinned inputs (dev server URL, or for a native iOS app the project, scheme, UI test target and Simulator device; design links, export path). Subagents have no conversation history. |
 | MUST | Run tasks in parallel only when the plan marks them as one parallel group and their `**Files:**` lists are disjoint. Launch the group's subagents in a single message; run everything else in plan order. |
 | MUST | Gate on every task report: confirm it names each Definition of Done command with a passing result, and read the files-changed and deviations sections critically — they are gate inputs, not decoration. Re-run nothing at this tier; the final verification phase re-establishes evidence. A failed, blocked, or command-less report stops the flow. |
 | MUST | Run each phase's `Verification:` line exactly once, when its last task completes — an integration-scoped check of what the phase's tasks created plus one typecheck or build. Never a re-run of task Definitions of Done, never a full suite. |
 | MUST | Mirror plan tasks in the todo list and update both after each completed task. |
 | MUST | Stop on any material deviation from the plan: update the plan file, tell the user what changed and why, and let them re-read before continuing. A critical design gap an implementer returns unimplemented is one — [`decisions-taken-without-you.md`](./references/decisions-taken-without-you.md) classifies it. |
-| MUST | Close every design-backed UI task (Figma or Claude Design) through the UI verification gate — fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to 5 times per item. Read [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md) before the first UI delegation. The final verification phase starts only when every UI item is individually PASSED, user-acknowledged ESCALATED, or — for a React Native screen, which the browser gate cannot capture — user-acknowledged VERIFICATION NOT RUN. |
+| MUST | Close every design-backed UI task (Figma or Claude Design) in a web app or a native iOS app through the UI verification gate — fresh `ui-capture-worker` artifacts judged by `ui-reviewer`, iterated up to 5 times per item. A native iOS screen is captured on the iOS Simulator from a capture test `ui-engineer` adds to the project's UI test target, and judged against Figma only. A React Native screen — any app whose `package.json` depends on `react-native`, even with an `ios/` Xcode project — a Flutter screen and a Compose Multiplatform screen are neither: the gate cannot capture them and they never take the native iOS path; a Capacitor, Ionic or Cordova app is web UI. Read [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md) before the first UI delegation. The final verification phase starts only when every UI item is individually PASSED, user-acknowledged ESCALATED, or — for a React Native, Flutter or Compose Multiplatform screen, or a native iOS screen with only a Claude Design board — user-acknowledged VERIFICATION NOT RUN. |
 | MUST | Close by executing the plan's final verification phase exactly once: delegate `code-reviewer` and `feature-verifier` concurrently — in a single message, or as immediately consecutive background delegations — stating verbatim in the reviewer's delegation that functional and E2E verification runs in the parallel verifier. A legacy plan without that phase gets a single full-scope `code-reviewer` delegation instead. |
 | NEVER | Re-run full suites between tasks, or add any review or verification pass after the final verification phase has passed. Findings route back as scoped fixes with scoped re-checks — never a second full pass. |
 | NEVER | Treat task-tier trust as the final word — it holds only because the final phase re-runs everything once — or a clean build as a substitute for UI verification against the design. |
@@ -49,7 +49,7 @@ of it.
 
 | Work | Route to |
 | --- | --- |
-| UI task backed by a design (Figma URL or Claude Design board in the plan) | `ui-engineer` subagent |
+| UI task backed by a design (Figma URL or Claude Design board in the plan), in a web app or a native iOS app | `ui-engineer` subagent |
 | UI verification capture — ACTUAL evidence from the running app, per gate iteration | `ui-capture-worker` subagent |
 | UI verification verdict — design comparison (Figma or Claude Design) on captured artifacts, per gate iteration | `ui-reviewer` subagent |
 | Any other implementation task — backend, logic, tests, config, a UI task the plan records as "no design", a frontend change that does not change rendered UI | `software-engineer` subagent |
@@ -78,13 +78,15 @@ of it.
 3. **Create todos.** One per plan task, including the final verification phase's
    tasks, in plan order, parallel groups noted.
 4. **Collect pinned inputs up front.** If any task is UI work, or the verification
-   document names a browser or API scenario: the exact full dev server URL,
-   user-confirmed — never inferred from config, processes, or port scans — and each
-   task's design source: a Figma URL, or the Claude Design export path, version and
-   screen table (a clone without the copy downloads it; a version other than the
-   plan's is told to the user, recorded in the plan and forwarded). A design-backed
-   task without one: ask the user, record it in the plan; "no design" never waits.
-   Forward these unchanged to every delegate that needs them, the verifier included.
+   document names a browser, API or Simulator scenario: the exact full dev server
+   URL — for a native iOS app, the project, scheme, UI test target and Simulator
+   device instead — user-confirmed, never inferred from config, processes, or port
+   scans, and each task's design source: a Figma URL, or the Claude Design export
+   path, version and screen table (a clone without the copy downloads it; a version
+   other than the plan's is told to the user, recorded in the plan and forwarded). A
+   design-backed task without one: ask the user, record it in the plan; "no design"
+   never waits. Forward these unchanged to every delegate that needs them, the
+   verifier included.
 5. **Execute.** Walk the plan in order. For a parallel group, launch all its
    subagents in one message; otherwise one task at a time. Each delegation states the
    plan path, task ID, the skills the Technical Context names for the task, the
@@ -95,13 +97,19 @@ of it.
    task completes, run the phase's `Verification:` line once. A failed report or
    phase check stops the line — resolve it (with the user if needed) before the next
    delegation.
-7. **Run the UI verification gate.** After each design-backed UI task's report, run
-   the verify-fix loop from [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md):
+7. **Run the UI verification gate.** After each design-backed UI task's report in a
+   web app or a native iOS app, run the verify-fix loop from
+   [`./references/ui-verification-gate.md`](./references/ui-verification-gate.md):
    fresh `ui-capture-worker` capture, `ui-reviewer` verdict, fixes back to
-   `ui-engineer`, up to 5 iterations, then the structured escalation gate. Scripts:
+   `ui-engineer`, up to 5 iterations, then the structured escalation gate. A native
+   iOS item runs the same loop on Simulator capture. Scripts:
    `${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/` and
-   `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`. Every item ends PASSED or
-   user-acknowledged ESCALATED; the UI Verification Summary is reported apart from code review.
+   `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`. A React Native, Flutter or
+   Compose Multiplatform screen, or a native iOS screen with only a Claude Design
+   board, closes as VERIFICATION NOT RUN once the user acknowledges it, as the gate
+   reference says. Every item ends PASSED, user-acknowledged ESCALATED or, for such a
+   screen, user-acknowledged VERIFICATION NOT RUN before the next step; the UI
+   Verification Summary is reported apart from code review.
 8. **Execute the final verification phase.** When all implementation tasks are done
    and the UI gate is closed, launch both delegates concurrently (one message, or
    immediately consecutive background delegations): `code-reviewer` with the plan path, the full

@@ -2,10 +2,10 @@
 title: UI Capture Worker
 sidebar_label: ui-capture-worker
 sidebar_position: 4
-description: Collects UI verification evidence from a running app with Playwright CLI into the iteration artifact directory, for a Figma item with the shared Figma reference image, for a Claude Design item with the board rendered locally and measured by the same script as the app.
+description: Collects UI verification evidence from a running app into the iteration artifact directory, with Playwright CLI for a web app (for a Figma item with the shared Figma reference image, for a Claude Design item with the board rendered locally and measured by the same script as the app) or by running the project's XCUITest capture test on the iOS Simulator for a native iOS app.
 sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
-sources_hash: "59083a2242ebd00fe1a104909992ba80fcb3f5303a01d355b8f74b6cb84e2f3e"
+sources_hash: "56743f1f5dacf774a731f25fde24b9fdd5158747bbafa702368e0034bc852d6f"
 ---
 
 # UI Capture Worker
@@ -16,7 +16,7 @@ sources_hash: "59083a2242ebd00fe1a104909992ba80fcb3f5303a01d355b8f74b6cb84e2f3e"
 **Tools:** no `tools` list in the frontmatter; `disallowedTools: Write, Edit`  
 **Skills preloaded:** [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence)
 
-A mechanical capture worker for the UI verification loop. It collects a full-page screenshot, computed styles and an accessibility snapshot from a running app, and prepares the reference side: the shared Figma image for a Figma item, the locally rendered board for a Claude Design item. It never judges whether the UI matches the design, never interprets visual correctness and never substitutes code reasoning for captured evidence. The preloaded `capturing-ui-evidence` skill is its capture contract. Use it during UI verification, always before [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges design fidelity.
+A mechanical capture worker for the UI verification loop. It collects a full-page screenshot, computed styles and an accessibility snapshot from a running web app, or a screenshot and a view hierarchy per state from a native iOS app's capture test on the iOS Simulator, and prepares the reference side: the shared Figma image for a Figma item, the locally rendered board for a Claude Design item. It never judges whether the UI matches the design, never interprets visual correctness and never substitutes code reasoning for captured evidence. The preloaded `capturing-ui-evidence` skill is its capture contract. Use it during UI verification, always before [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges design fidelity.
 
 ## Inputs it requires
 
@@ -31,6 +31,8 @@ The delegation must name:
 It may also carry a Figma URL or node link, and prepared auth inputs: a repo-root `.env` contract or an already-authenticated storage-state path.
 
 For a Claude Design item the delegation carries instead of the Figma URL and `figma-expected.png` path: the board name and width, the board URL on the design server the caller started, the state steps that reach the state the board shows, whether sign-in is needed, the board's `expected/` directory, the `iteration-<N>/` directory and the export's version. From the session prefix it opens `<prefix>-<board>` and `<prefix>-<board>-exp`. A missing board URL, name or width is a blocker too.
+
+For a native iOS app the delegation names, in place of the URL, the locale and the session prefix (there is no browser session): the project or workspace path, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names to capture, plus, with a Figma URL, the state map naming each state's Figma node, and an appearance or text-size variant when one is pinned. The worker then follows the skill's Simulator capture reference instead of the browser procedure: it runs the capture test, and never writes, edits or skips parts of it.
 
 ## Responsibilities and boundaries
 
@@ -47,16 +49,15 @@ For a Claude Design item the delegation carries instead of the Figma URL and `fi
 
 A structured capture summary containing:
 
-- the exact full URL used,
+- the exact full URL used, or for a native iOS app the project, scheme, device and runtime, the capture test run with its exit code, and each state captured or missing,
 - the locale, language and text direction actually captured, and how it was selected,
 - the authentication mechanism used, when the page required one (documented recipe, existing E2E setup, existing `.env` variables, seeded account, or the derived `TSH_UI_LOGIN_*` fallback),
-- the elements `computed-styles.json` measured, named, so the caller can confirm they cover what is under verification,
+- the elements `computed-styles.json` measured, named, so the caller can confirm they cover what is under verification, for a web app,
 - the iteration artifact directory path,
 - the shared Figma reference path and status (reused, exported now, or blocked), for a Figma item,
 - for a Claude Design item: the board name and width, both URLs, the state steps performed and their result, whether a sign-in was used, whether EXPECTED was rendered now or reused, the measurement summary line and the evidence check result,
 - the files written, with confirmation that each exists at its explicit path,
-- the named session used,
-- relevant exit codes for open, goto, screenshot, snapshot, eval and cleanup,
+- for a web app, the named session used and the exit codes for open, goto, screenshot, snapshot, eval and cleanup,
 - blocker or escalation notes, including any security-vulnerability flag,
 - the exact derived `TSH_UI_LOGIN_*` variable names, in form order, when auth blocks capture on a standard credential screen.
 

@@ -6,14 +6,14 @@ description: Spec-driven feature implementation with committed plan files, deleg
 sources:
   - plugins/tsh-product-engineering/.claude-plugin/plugin.json
   - plugins/tsh-product-engineering/README.md
-sources_hash: "c41ba85981652d902e4d943efb3899c37990bf627ebbdde84ee3e6a64564303f"
+sources_hash: "187a5ec3f8ea7636e1e7a368d9fccb8b7da48def4b8598283b014fc377e295ba"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
 
 # TSH Product Engineering
 
-`tsh-product-engineering` carries TSH's spec-driven implementation workflow: a plan file the team can read and commit, implementer subagents that keep file churn and MCP traffic out of your conversation, a UI verification gate for Figma and Claude Design designs driven by Playwright CLI capture, root-cause bug fixing guarded by a regression test, and a delegated review gate at the end.
+`tsh-product-engineering` carries TSH's spec-driven implementation workflow: a plan file the team can read and commit, implementer subagents that keep file churn and MCP traffic out of your conversation, a UI verification gate for Figma and Claude Design designs driven by Playwright CLI or iOS Simulator capture, root-cause bug fixing guarded by a regression test, and a delegated review gate at the end.
 
 ## Who installs it and where
 
@@ -47,7 +47,7 @@ For the end-to-end flows see [feature implementation](/docs/workflows/feature-im
 
 - **Playwright CLI.** All browser evidence in this plugin runs on [Playwright CLI](/docs/integrations/playwright-cli): the UI verification gate's capture, `ui-engineer`'s standalone screenshot checks and `feature-verifier`'s browser walkthroughs. Before the first capture, the workflow runs `playwright-cli --version` (with an `npx` fallback) and, when neither answers, asks whether to install it for you or wait while you do it yourself. The install command is `npm install -g @playwright/cli@latest`.
 - **Figma MCP server, bundled by `tsh-core`.** Design fetching needs the [Figma MCP server](/docs/integrations/figma). This plugin deliberately does not ship a second copy. Install `tsh-core` alongside it and run `/mcp` once to authenticate; every call then runs under your own Figma account. Until that sign-in happens, agents stop and report what is missing rather than guessing at a design, and `ui-reviewer` reports `VERIFICATION NOT RUN`. This applies to the judgment side only: capture needs no design reference, and a UI task with no design at all is implemented from the plan and never enters the gate.
-- **A running app and its exact dev server URL**, for UI work. The workflow asks you to confirm the URL once and pins it for the whole loop.
+- **A running app and its exact dev server URL**, for UI work. The workflow asks you to confirm the URL once and pins it for the whole loop. A native iOS app needs no Playwright CLI and no dev server, but a Mac with Xcode, a scheme whose Test action includes the UI test target (the first iOS task adds it) and a Simulator device whose width matches the Figma frame, which the workflow pins in the same way.
 
 When the page under verification needs a login, capture reuses whatever the project already has: a documented auth recipe, an existing E2E setup, existing `.env` variables that match the login form, or a seeded development account. Only when none of those exists does the flow derive `TSH_UI_LOGIN_*` variable names and ask you to add them to `.env`. Nothing is bypassed, and credentials never travel through the chat.
 

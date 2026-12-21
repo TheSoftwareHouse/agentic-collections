@@ -1369,6 +1369,5 @@ control that asserts the plugin's skills stay out, and give the skill a must-fir
 case around a request it does own. `claude-hook-neither-on-settings` and
 `claude-extension-not-context` are the worked pair.
 
-| Case | Since | Measured | What goes wrong |
-| :-- | :-- | :-- | :-- |
-| `frontend-feature-orchestrated` | 2026-12-09 | 1 of 6 on 2026-11-17; 5 of 6 on 2026-12-04, Claude Code 2.1.335 | `orchestrating-feature-implementation` does not fire: the failing runs called no Skill on turn one. The fix lives in `tsh-product-engineering`, in that skill's turn-one routing |
+No case is quarantined at the moment. A new row takes these columns: case,
+since, measured, what goes wrong.

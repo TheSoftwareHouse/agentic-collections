@@ -5,7 +5,7 @@ sidebar_position: 6
 description: Judges implemented UI against its Figma design or its Claude Design board from live capture artifacts and returns PASS, FAIL or VERIFICATION NOT RUN with a complete difference table and recommended fixes.
 sources:
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
-sources_hash: "7bb8882898e608824a2a4b960d9fda6ddd449aef32b8ecbc0af1204fcd4377b8"
+sources_hash: "6ef52337d77a9aff7433516f7a09029f2f00032b99e3d6f4e77c045d064f6430"
 ---
 
 # UI Reviewer
@@ -22,6 +22,8 @@ The design judge of the UI verification loop. It performs read-only verification
 
 The delegation must name, for a Figma item, the Figma URL or pinned node link for the exact component under verification, or, for a Claude Design item, the board name and the board's `expected/` directory. For both, it names the recorded decisions that bear on the item, quoted with their source (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and `register` can exclude a difference). It also names the user-confirmed full dev server URL (context only, since it never navigates to it), the component or section name, and the exact iteration artifact directory containing this pass's `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` (Claude Design item: `actual.png`, `inventory.json`, `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory). Missing input produces a `VERIFICATION NOT RUN` report naming exactly what is missing.
 
+For a native iOS app the delegation names the project, scheme and Simulator device in place of the dev server URL, plus the state map naming each state's Figma node and any user ruling on device width, and the iteration directory holds `actual-<state>.png` and `hierarchy-<state>.txt` per state plus `device.json`. The reviewer judges it by the native iOS evidence reference of `verifying-ui`: frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`.
+
 ## Sources of truth
 
 - **Claude Design item: EXPECTED comes only from the board's `expected/` directory** (`expected.png`, `inventory.json`, `a11y-snapshot.yml`), rendered by the capture worker and judged by the Claude Design reference of `verifying-ui`. A missing or stale `expected/` produces `VERIFICATION NOT RUN` requesting the render. The reviewer never renders it and never judges from the board's HTML or from memory.
@@ -34,7 +36,7 @@ The delegation must name, for a Figma item, the Figma URL or pinned node link fo
 - Never owns user interaction. Every blocker is returned as a `VERIFICATION NOT RUN` report to the caller.
 - Never repeats a failing tool call more than once. After a second failure it returns a blocker report.
 - Completes all five categories (Structure, Layout, Dimensions, Visual, Components) in one pass and reports every difference.
-- Backs every dimension claim with a measured value from `computed-styles.json` and every structure claim with `a11y-snapshot.yml`, because the accessibility tree has no CSS. For a Claude Design item the measured values are `inventory.json` and `diff.json`, and every `diff.json` entry is confirmed against both screenshots.
+- Backs every dimension claim with a measured value from `computed-styles.json` and every structure claim with `a11y-snapshot.yml`, because the accessibility tree has no CSS. On a native iOS item both come from that state's hierarchy, as frames in points. For a Claude Design item the measured values are `inventory.json` and `diff.json`, and every `diff.json` entry is confirmed against both screenshots.
 - Never reports PASS while any structure, layout or above-2px dimension difference remains.
 - Never returns FAIL with an empty `Recommended Fixes` unless `Clarification Needed` holds an item, which the orchestrator raises with the user; otherwise that FAIL is treated as `VERIFICATION NOT RUN`. Nothing actionable and nothing to ask means PASS or `VERIFICATION NOT RUN`.
 - Treats a measurement of a different element than its label claims as a capture defect, and an entry that is `null` or carries an `error` as an unmeasured element. Both produce `VERIFICATION NOT RUN`, with the entries named. A `null` optional field inside an otherwise measured entry is not that case.

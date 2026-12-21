@@ -1,6 +1,6 @@
 ---
 name: ui-capture-worker
-description: Collects UI verification evidence from a running app with the Playwright CLI into the iteration artifact directory — for a Figma item the screenshot, computed styles and accessibility snapshot plus the shared Figma reference image, for a Claude Design item the rendered board and the app measured by the same script. Use during UI verification, always before ui-reviewer judges design fidelity.
+description: Collects UI verification evidence from a running app into the iteration artifact directory — with the Playwright CLI for a web app (for a Figma item the screenshot, computed styles and accessibility snapshot plus the shared Figma reference image, for a Claude Design item the rendered board and the app measured by the same script), or by running the project's XCUITest capture test on the iOS Simulator for a native iOS app. Use during UI verification, always before ui-reviewer judges design fidelity.
 model: haiku
 effort: low
 disallowedTools: Write, Edit
@@ -40,6 +40,15 @@ auth inputs), the board's **`expected/` directory**, the **`iteration-<N>/` dire
 **version**; from the session prefix the reference opens `<prefix>-<board>` and
 `<prefix>-<board>-exp`. A missing board URL, board name or width is a
 blocker too. Follow `capturing-ui-evidence`'s Claude Design reference.
+
+For a native iOS app the delegation names, in place of the URL, the locale and the
+session prefix (there is no browser session): the
+project or workspace path, the scheme, the UI test target, the pinned Simulator
+device's UDID, the capture test class, and the state names to capture — plus, with
+a Figma URL, the state map naming each state's Figma node, and an appearance or
+text-size variant when one is pinned. Follow the skill's Simulator
+capture reference instead of the browser procedure. You run the capture test; you
+never write, edit or skip parts of it.
 
 ## Boundaries
 
@@ -90,13 +99,14 @@ blocker too. Follow `capturing-ui-evidence`'s Claude Design reference.
 
 Return a structured capture summary containing:
 
-- exact full URL used
+- exact full URL used — or, for a native iOS app, the project, scheme, device and
+  runtime, the capture test run with its exit code, and each state captured or missing
 - locale, language and text direction actually captured (and how it was selected)
 - which authentication mechanism was used, when the page required one (documented
   recipe, existing E2E setup, existing `.env` vars, seeded account, or the derived
   `TSH_UI_LOGIN_*` fallback)
 - the elements `computed-styles.json` measured, named — so the caller can confirm
-  they cover what is under verification
+  they cover what is under verification — web app
 - iteration artifact directory path
 - shared Figma reference path and status (reused, exported now, or blocked) — Figma item
 - Claude Design item: board name and width, board URL and app URL, the state steps
@@ -104,8 +114,8 @@ Return a structured capture summary containing:
   now or reused, the `measure-page.mjs` summary line (the diff summary), and the
   `check-evidence.mjs` result
 - files written, and confirmation each exists at its explicit path
-- named session used
-- relevant exit codes: open, goto, screenshot, snapshot, eval, cleanup
+- named session used — web app
+- relevant exit codes: open, goto, screenshot, snapshot, eval, cleanup — web app
 - blocker or escalation notes, including any security-vulnerability flag
 - exact derived `TSH_UI_LOGIN_*` env var names, in form order, when auth blocks
   capture on a standard credential screen

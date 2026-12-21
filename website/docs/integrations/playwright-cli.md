@@ -13,7 +13,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "7a23f4910f05391ae4a9c385e9526e42cdae87a2d5828e5303ccc2fccc9cf7b0"
+sources_hash: "c66f95b369aa5c02ed497751df9ec1fd28211d9520b3412e2a8855a10e225138"
 ---
 
 # Playwright CLI
@@ -53,10 +53,12 @@ An agent that cannot ask reports the missing prerequisite instead.
 
 | Component | What it does with the CLI |
 | :-- | :-- |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification, and render a Claude Design board locally for its EXPECTED side |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification of a web app, and render a Claude Design board locally for its EXPECTED side |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Check the CLI is available before a capture or the UI verification gate runs |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Standalone screenshot checks of its own implementation |
 | [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence |
+
+A native iOS app is captured and verified without it: the UI verification gate runs the project's XCUITest capture test on the iOS Simulator, and `feature-verifier` runs UI tests and `xcrun simctl` there.
 
 ## How UI evidence is captured
 

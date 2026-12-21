@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
-sources_hash: "4bd9b1e9a526efdbe4f9d87b7e2ad3a3ece46c08d4caf175cb4d005993f1babc"
+sources_hash: "95ed2debdc6a1214c17c8568cd598026195ff10cde6ba4e5899837fd27a7bff3"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
