@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements a feature, ticket or plan end to end from the main conversation by delegating each plan task to implementer subagents and closing with a final verification phase that runs code review, functional verification and one UI view check per design-backed view in parallel.
 sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/
-sources_hash: "3e83c29859f7944a2dafd23c843dfa34215d0b12cc4386a5f9f569849bc54e31"
+sources_hash: "72f097240c056322fceee66dd82f35182f197d6dab33bd2bbf8eba752df45555"
 ---
 
 # Orchestrating Feature Implementation

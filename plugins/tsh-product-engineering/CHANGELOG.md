@@ -85,7 +85,8 @@ alone reaches nobody.
   you choose which out-of-scope differences and unfixed shared items to record; later
   tasks report those as "known, see register" instead of as new findings.
 - **`final-results/` for the pull request:** design, implementation and side-by-side
-  images for every pair, the demo video the verifier records, and one `summary.md`. The
+  images for every pair, the demo video the verifier records (AV1, which some players
+  cannot decode), and one `summary.md`. The
   views you accept without a pass, and React Native screens, go in when named in
   `--include-unresolved <view-id>,…`, listed as unresolved; any other unpassed pair stops
   the build.

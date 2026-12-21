@@ -20,7 +20,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "747415a72f255f64c8ad86d550bafdbd30fdb3723e2cb45a146f08c376dd6e2a"
+sources_hash: "6b334fca66da740cca1d89a8bb5c3f46ade04651955156ae3615093f26e04302"
 ---
 
 # UI verification
@@ -166,7 +166,7 @@ At close the orchestrator shows the user every out-of-scope finding and every sh
 
 ## `final-results/` for the pull request
 
-`build-final-results.mjs` builds `specifications/<task-id>/final-results/` from each pair's last iteration, which must have passed: the design image, the implementation image and the two rendered side by side, the demo video that `feature-verifier` recorded (`demo.mp4`), and one `summary.md`, with the "Decisions taken without you" text when there is any. The folder is kept out of git; the developer pastes `summary.md` into the pull request and attaches the images and video by hand. Each view the user accepted without a pass, and each React Native view, is named in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last verdict under "Unresolved pairs", marked "no images" when nothing was captured. Any other pair that did not pass, or has no verdict, stops the build before it writes anything, and `final-results/` is reported as not built, with that list. A missing video does not stop it: `summary.md` says the demo video was not recorded.
+`build-final-results.mjs` builds `specifications/<task-id>/final-results/` from each pair's last iteration, which must have passed: the design image, the implementation image and the two rendered side by side, the demo video that `feature-verifier` recorded (`demo.mp4`, AV1, which some players cannot decode), and one `summary.md`, with the "Decisions taken without you" text when there is any. The folder is kept out of git; the developer pastes `summary.md` into the pull request and attaches the images and video by hand. Each view the user accepted without a pass, and each React Native view, is named in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last verdict under "Unresolved pairs", marked "no images" when nothing was captured. Any other pair that did not pass, or has no verdict, stops the build before it writes anything, and `final-results/` is reported as not built, with that list. A missing video does not stop it: `summary.md` says the demo video was not recorded.
 
 ## Logins
 

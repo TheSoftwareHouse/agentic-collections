@@ -196,7 +196,7 @@ try {
     '| View | Pair | Verdict | Iteration | Side by side |', '| :-- | :-- | :-- | :-- | :-- |', ...rows, '',
     ...(unresolved.length ? ['## Unresolved pairs', '', `Accepted by the user without a PASS: ESCALATED, or VERIFICATION NOT RUN for a screen the browser check cannot capture. "${NO_IMAGES}": nothing was captured to show.`, '', ...unresolved, ''] : []),
     '## Out-of-scope findings', '', outOfScope.length ? outOfScope.join('\n') : 'None.', '',
-    '## Demo video', '', hasVideo ? VIDEO_LINK : 'Demo video: not recorded.', '',
+    '## Demo video', '', hasVideo ? `${VIDEO_LINK}: AV1 video, which some players cannot decode.` : 'Demo video: not recorded.', '',
     '## Decisions taken without you', '', decisionsText, '',
   ].join('\n'));
 

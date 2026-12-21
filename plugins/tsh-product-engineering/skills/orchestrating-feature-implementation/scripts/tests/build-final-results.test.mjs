@@ -105,6 +105,7 @@ test('build copies the last passing iteration, renders the pages, writes summary
   assert.match(summary, /\| settings \| 1280-dark-en-default \| PASS \| 1 \|/);
   assert.match(summary, /Components at \[0, 0, 40, 4\]: The global header differs.*the plan does not touch the header/);
   assert.match(summary, /demo\.mp4/);
+  assert.match(summary, /\[demo\.mp4\]\(demo\.mp4\): AV1 video, which some players cannot decode\./);
   assert.match(summary, /Kept the compact spacing/);
   // Complete now, and excluded in the clone's info/exclude, once.
   assert.equal(build(task, ['--check']).status, 0);

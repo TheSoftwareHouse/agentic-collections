@@ -283,7 +283,7 @@ At close, write any "Decisions taken without you" entries to
 `node ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-feature-implementation/scripts/build-final-results.mjs <task-dir> --decisions <task-dir>/reports/decisions.md`
 (no `--decisions` without entries). From each pair's last iteration, which must be
 PASS, it copies both images and renders them side by side, takes the verifier's
-`final-results/demo.mp4` (none: `summary.md` says "Demo video: not recorded"), writes
+`final-results/demo.mp4` (AV1; none: `summary.md` says "Demo video: not recorded"), writes
 `final-results/summary.md` and excludes the folder from git; the developer pastes
 `summary.md` into the pull request and attaches images and video by hand. Name each ESCALATED or
 React Native view in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last
