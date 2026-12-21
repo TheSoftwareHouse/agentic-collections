@@ -111,10 +111,9 @@ is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
    session name itself, captures every pair (a re-check: the pairs it names) in one
    session and returns one line per pair from `check-pairs.mjs`, plus blockers.
 3. **Gate on artifacts.** Run
-   `node <capture>/check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>`,
-   then per pair `node <capture>/check-evidence.mjs <iteration-dir> --source figma`
-   (Claude Design: `--source claude-design --expected-dir <pair-dir>/expected --version <version>`).
-   Every line must be `OK`. Capture blocked → step 6.
+   `node <capture>/check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>`
+   (a re-check of some pairs adds `--pairs <id,…>`), then per pair `node <capture>/check-evidence.mjs <iteration-dir> --source figma`
+   (Claude Design: `--source claude-design --expected-dir <pair-dir>/expected --version <version>`). Every line must be `OK`. Capture blocked → step 6.
 4. **Delegate both judges in one message**, within the caller's concurrency limit (a
    view checker: two agents at once). Per pair, one `ui-reviewer`: the iteration
    directory, the expected image, the source (Figma URL, or board name, `expected/`
@@ -122,7 +121,8 @@ is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
    to write. Per view, one `ui-visual-reviewer`: the view id; per pair the pair id,
    expected and actual image paths, viewport, theme, locale and state, its
    `check-pairs.mjs` line, and the `<iteration-dir>/visual.json` path; the task scope.
-   Both: the task's changed files, the design-discrepancy register path; the recorded
+   Both: the task's changed files, the design-discrepancy register path (standalone, for
+   all three: `none: standalone pass, every difference is in scope`); the recorded
    decisions that bear on the view, quoted with their source
    (`register`, `code: <file>`, `user` or `recommendation — reported`; only `user` and
    `register` can exclude a difference), and any explicit user ruling, verbatim. Ask each for verdict, table and path only.
@@ -147,4 +147,4 @@ is `${CLAUDE_PLUGIN_ROOT}/skills/verifying-ui/scripts/`; write both out in full.
 | --- | --- | --- |
 | [`verifying-ui`](../verifying-ui/SKILL.md) — the standard `ui-reviewer` preloads | Interpreting a verdict, tolerances, or the artifact contract | The judging standard, and how the two judges' verdicts combine |
 | [`capturing-ui-evidence`](../capturing-ui-evidence/SKILL.md) | A capture blocker needs diagnosing, or sign-in must be prepared | The capture contract, playwright-cli commands, the secrets-file sign-in |
-| [Final UI check](../orchestrating-feature-implementation/references/ui-verification-gate.md) | This pass runs inside feature delivery and returned FAIL | The per-view loop, 5-iteration budget, escalation gate, re-check by diff |
+| [Final UI check](../orchestrating-feature-implementation/references/ui-verification-gate.md) | This pass runs inside feature delivery and returned FAIL | The per-view loop, its budget (5 iterations first, 8 per view in the task), escalation gate, re-check by diff |

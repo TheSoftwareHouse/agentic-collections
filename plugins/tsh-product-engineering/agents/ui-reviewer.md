@@ -47,9 +47,10 @@ directory containing this pass's `actual.png`, `computed-styles.json`, and
 `a11y-snapshot.yml` and `diff.json` in the board's `iteration-<N>/` directory), the expected image path
 (`<pair-dir>/figma-expected.png`, or `<pair-dir>/expected/expected.png`), the source
 (Figma or Claude Design) and the **`numeric-design-review.md` path** to write (`<iteration-dir>/numeric-design-review.md`),
-the task's changed files, and the design-discrepancy register path when one exists.
-Missing input → report `VERIFICATION NOT RUN` naming exactly
-what is missing.
+the task's changed files, and the design-discrepancy register path when one exists — a
+standalone pass sends `none: standalone pass, every difference is in scope` for both,
+and then every difference is in scope. Missing input → report `VERIFICATION NOT RUN`
+naming exactly what is missing.
 
 ## Sources of truth
 

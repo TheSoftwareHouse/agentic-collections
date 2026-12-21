@@ -3,19 +3,20 @@
 // the pair's viewport (export Figma at scale 1) and the actual width is at least the viewport. The heights,
 // and an actual image wider than the viewport (the page scrolls sideways), are printed as facts for
 // the judges, not failures.
-// Usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>
-// Pair directories as pair-dirs.mjs resolves them; the actual image is iteration-<N>/actual.png.
+// Usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N> [--pairs <id,id>]
+// --pairs limits the check to the named pairs, for a re-check of part of a view. Pair directories as pair-dirs.mjs resolves them; the actual image is iteration-<N>/actual.png.
 import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expectedImage, pairDir } from './pair-dirs.mjs';
 import { fail } from './playwright-cli.mjs';
 
-const USAGE = 'usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N>';
+const USAGE = 'usage: node check-pairs.mjs <view-id> --views <ui-views.json> --root <ui-verification> --iteration <N> [--pairs <id,id>]';
 const args = process.argv.slice(2);
 const take = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const viewsFile = take('--views');
 const root = take('--root');
 const iteration = take('--iteration');
+const only = take('--pairs');
 const [viewId] = args;
 if (!viewId || !viewsFile || !root || !/^\d+$/.test(iteration || '') || args.length !== 1) fail(USAGE);
 
@@ -36,9 +37,16 @@ try { views = JSON.parse(readFileSync(resolve(viewsFile), 'utf8')); } catch (e) 
 const view = (views.views || []).find((v) => v.id === viewId);
 if (!view) fail(`no view "${viewId}" in ${viewsFile}`);
 if (!Array.isArray(view.pairs) || view.pairs.length === 0) fail(`view "${viewId}" has no pairs`);
+let pairs = view.pairs;
+if (only !== undefined) {
+  const ids = only.split(',').map((s) => s.trim()).filter(Boolean);
+  const unknown = ids.filter((id) => !view.pairs.some((p) => p.id === id));
+  if (!ids.length || unknown.length) fail(`--pairs: ${ids.length ? `no pair ${unknown.join(', ')} in view "${viewId}"` : 'no pair id given'}`);
+  pairs = view.pairs.filter((p) => ids.includes(p.id));
+}
 
 let failed = 0;
-for (const pair of view.pairs) {
+for (const pair of pairs) {
   const dir = pairDir(root, view, pair);
   const expected = expectedImage(root, view, pair);
   const actual = join(dir, `iteration-${iteration}`, 'actual.png');
@@ -62,6 +70,6 @@ for (const pair of view.pairs) {
   }
 }
 if (failed) {
-  console.error(`${failed} of ${view.pairs.length} pairs of view "${viewId}" are not ready`);
+  console.error(`${failed} of ${pairs.length} pairs of view "${viewId}" are not ready`);
   process.exit(1);
 }

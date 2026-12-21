@@ -41,8 +41,9 @@ acknowledged — they stay as the user accepted them). In one message, launch:
 
 - one view checker per view to check — never two on one view at once. It gets every
   pair when the view is in `views` or reported a fixed shared item, else its `check`
-  pairs; the iterations left of its 8 per task (at most 3; at least 1 for a view that
-  reported a shared item, so the fix is always checked); none left: escalation gate;
+  pairs; the iterations left of its 8 per task — 8 minus the `Iterations judged` line
+  of its last summary — at most 3, at least 1 for a view that reported a shared item, so
+  the fix is always checked; none left: escalation gate;
 - a scoped `code-reviewer` for the fix's files plus `files`, report the next
   `reports/code-review-<n>.md`;
 - a scoped `feature-verifier` with the same files, told to run only the scenarios that

@@ -4,7 +4,7 @@
 // and views.mjs import it; agents run it as a CLI instead of composing paths themselves.
 // Claude Design -> <root>/<board>/ for a light pair, <root>/<board>-dark/ for a dark pair, each
 // with {expected/expected.png, iteration-<N>/}; <board> is the pair's `design` value without a path
-// and without a `.dc.html` suffix (PR 1's item directory). Figma -> <root>/<view>-<pair-id>/
+// and without a `.dc.html` suffix (the item directory of 0.14.0). Figma -> <root>/<view>-<pair-id>/
 // {figma-expected.png, iteration-<N>/}.
 // Usage: node pair-dirs.mjs <view-id> --views <ui-views.json> --root <ui-verification> [--design-server <url>]
 //   prints one JSON object per pair and line: pair, viewport, theme, locale, state, dir, expected,

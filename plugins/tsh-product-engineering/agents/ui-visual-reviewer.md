@@ -27,7 +27,8 @@ The delegation must name:
   source (`register`, `code: <file>`, `user` or `recommendation — reported`).
 
 A missing input → `VERIFICATION NOT RUN` for the pairs it affects, naming what is
-missing.
+missing. A standalone pass sends `none: standalone pass, every difference is in scope`
+for the scope, the changed files and the register: then every finding is in scope.
 
 ## Images only
 

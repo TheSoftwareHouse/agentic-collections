@@ -85,6 +85,21 @@ test('one bad pair fails the view, and every pair is reported', () => {
   assert.match(r.stderr, /1 of 2 pairs/);
 });
 
+test('--pairs checks only the named pairs, for a re-check of part of a view', () => {
+  const f = fixture([{ id: 'notes', route: '/notes', source: 'claude-design', files: ['src/**'], pairs: [pair(), pair({ id: '768-dark-en-default', viewport: 768, theme: 'dark', design: 'Notes-768' })] }]);
+  put(join(f.root, 'Notes-375', 'expected', 'expected.png'), png(375, 900));
+  put(join(f.root, 'Notes-375', 'iteration-2', 'actual.png'), png(375, 900));
+  put(join(f.root, 'Notes-768-dark', 'expected', 'expected.png'), png(768, 900));
+  const args = ['notes', '--views', f.viewsFile, '--root', f.root, '--iteration', '2'];
+  const r = node(script('check-pairs.mjs'), [...args, '--pairs', '375-light-en-default']);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /^OK 375-light-en-default/);
+  assert.doesNotMatch(r.stdout, /768-dark-en-default/);
+  const unknown = node(script('check-pairs.mjs'), [...args, '--pairs', '375-light-en-default,1024-x']);
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /no pair 1024-x in view "notes"/);
+});
+
 test('an unknown view and missing arguments are refused', () => {
   const f = cd();
   assert.equal(run(f, 'nope').status, 1);

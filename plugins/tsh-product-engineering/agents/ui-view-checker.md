@@ -38,7 +38,7 @@ register"; never rediscover a URL. A missing input → return `VERIFICATION NOT 
 `<ui-verification>` is `<task dir>/ui-verification/`. Read the view's entry in
 `ui-views.json` once: its pairs, its `files` globs, and the top-level `sharedUi` globs.
 N starts at the run's first iteration number. Capture, judge and fix only the pairs to
-check; a `check-pairs.mjs` line for another pair is not this run's.
+check; on a re-check of some pairs, run `check-pairs.mjs` with `--pairs <id,…>` naming them.
 
 ## The loop
 

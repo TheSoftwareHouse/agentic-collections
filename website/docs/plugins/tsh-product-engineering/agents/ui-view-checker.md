@@ -8,7 +8,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/SKILL.md
-sources_hash: "2c13dd2032357e526ad13bfe7cf0366b4a84abf158dfabe12265b26e7b0f53ae"
+sources_hash: "ee83a5a990be0a81a3a5d6d3fb40bb1f9a3acea63622dc8fd72d09d560e7d29e"
 ---
 
 # UI View Checker
@@ -44,7 +44,7 @@ It forwards every one of them unchanged and never rediscovers a URL. A missing i
 - **At most two nested agents at once.** Capture and fixes run alone.
 - **Short returns.** Every delegation names the file the agent writes and asks for the verdict, table and path only. It reads the verdicts from `merge-verdicts.mjs`, never from the judges' messages.
 - **Fixes touch the view's own files only.** On FAIL it delegates one fix to [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) in fix-application mode, to fix all open in-scope Critical and Major differences (Minor ones go to the orchestrator's first fix round), edit only files matching the view's `files` globs and no `sharedUi` file, and leave verification to the loop. When `ui-engineer` names a file outside those globs, it keeps the file for its return and loops on the rest; when nothing else is left to fix, it returns `SHARED FIX NEEDED` with each file, the differences it would fix and the pairs affected, so the orchestrator applies shared fixes alone, in one batch, and two view loops never edit the same file.
-- **Kept shared items are always listed.** Every return lists the shared items it kept (file, differences, pairs), whatever the verdict. The progress comparison is limited to the current run (`merge-verdicts.mjs --summary --since <first iteration of the run>`).
+- **Kept shared items are always listed.** Every return lists the shared items it kept (file, differences, pairs), whatever the verdict. The progress comparison is limited to the current run (`merge-verdicts.mjs --summary --since <first iteration of the run>`). On a re-check of some pairs, `check-pairs.mjs --pairs` checks only those.
 - **Blockers cost no iteration.** It resolves inside the loop only what needs no person: a judge file the merge rejects is rerun once, fresh, and an incomplete capture is repeated once. Everything else, such as a login the secrets file cannot pass, a design that does not render, the Figma MCP unavailable to a judge, a wrong page or a failed preflight, goes back to the orchestrator at once as `VERIFICATION NOT RUN`. Items `ui-engineer` flags back unfixed under MEDIUM or LOW confidence also go back as a blocker for the user.
 - **The summary comes from a script.** The `merge-verdicts.mjs --summary` script writes it after every pass and once more before the agent returns; the agent never writes it. On PASS it then runs `recheck-views.mjs record`.
 - Runs one command per Bash call with absolute paths, without chaining, shell variables or subshells, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI).

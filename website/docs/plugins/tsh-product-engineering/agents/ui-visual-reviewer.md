@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/verifying-ui/SKILL.md
-sources_hash: "4021b42c5d1443b130c25caf0a9527bad5b46168d2ed3c43b9293ba200f124be"
+sources_hash: "32d8918233af2021a285af686dae4c6a3d0724b71b98ba9d3251a622f0cd1634"
 ---
 
 # UI Visual Reviewer
@@ -25,7 +25,7 @@ The image-only judge of a view's design check. For each comparison pair it looks
 
 ## Inputs it requires
 
-The delegation must name the view id and, per pair: the pair id, the expected image path, the actual image path (`<iteration-dir>/actual.png`), the pair's viewport, theme, locale and state, its line from `check-pairs.mjs` (width and both heights) and the `visual.json` path to write. It also names the task scope, which tasks of the plan change which parts of the view, and the forwarded decisions and user rulings that bear on the view, quoted with their source. A missing input produces `VERIFICATION NOT RUN` for the pairs it affects, naming what is missing.
+The delegation must name the view id and, per pair: the pair id, the expected image path, the actual image path (`<iteration-dir>/actual.png`), the pair's viewport, theme, locale and state, its line from `check-pairs.mjs` (width and both heights) and the `visual.json` path to write. It also names the task scope, which tasks of the plan change which parts of the view, the task's changed files, the design-discrepancy register path when one exists, and the forwarded decisions and user rulings that bear on the view, quoted with their source. A missing input produces `VERIFICATION NOT RUN` for the pairs it affects, naming what is missing. A standalone pass sends `none: standalone pass, every difference is in scope` for the scope, the changed files and the register.
 
 ## Responsibilities and boundaries
 

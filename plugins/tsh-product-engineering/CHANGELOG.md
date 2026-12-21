@@ -23,8 +23,8 @@ alone reaches nobody.
   which kept finding smaller issues, so the final phase could go round without end.
 - **Minor design differences are fixed in the first fix round** instead of waiting for
   you at close; they still never block a pass. A view has 8 check iterations in the
-  whole task — 5 for its first check, the rest for re-checks — where before every
-  re-check started a fresh budget of 5.
+  whole task before the escalation gate — 5 for its first check, the rest for
+  re-checks — where before every re-check started a fresh budget of 5.
 - **Design fidelity is checked once per view, at the end of the task.** A design-backed
   UI task no longer runs a capture-and-review loop after every task. In the final
   verification phase each view gets its own `ui-view-checker`, launched in the same
@@ -58,8 +58,12 @@ alone reaches nobody.
 - **Every reviewer writes its full report to a file** under `specifications/<task-id>/`
   and returns only the verdict, the difference table and the path. A plugin hook allows
   a reviewer's Write only to its report paths. The numeric judge's report is now
-  `numeric-design-review.md` (was `report.md`): Claude Code refuses a subagent's Write
-  of a Markdown file named `report…`, `summary…`, `findings…` or `analysis…`.
+  `numeric-design-review.md` (was `report.md`): Claude Code can refuse a subagent's
+  Write of a Markdown file named `report…`, `summary…`, `findings…` or `analysis…`.
+- **Plans always sit at `specifications/<task-id>/` from the repository root,** even
+  where the project has its own plan folder: the report guard accepts reviewers'
+  reports nowhere else. It resolves paths from the directory the session runs in, so
+  start the session at the repository root.
 - **Each step of a view's check is a fresh agent.** The view checker never resumes a
   capture worker or a judge: in a headless run a resumed nested agent reports to the
   orchestrator, not to its checker, and the check stalls.

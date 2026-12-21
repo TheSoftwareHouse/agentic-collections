@@ -160,6 +160,7 @@ test('--summary writes <view>.summary.md from the iteration files', () => {
 
   assert.match(text, /^# notes\n/);
   assert.match(text, /Verdict of the last iteration of every pair: FAIL/);
+  assert.match(text, /^Iterations judged: 3 \(1, 2, 10\)$/m, 'distinct iteration numbers with a PASS or FAIL; c-1280 is not run, d-1280 has no verdict');
   assert.match(text, /\| Pair \| Iteration \| Verdict \| Numeric judge \| Visual judge \| Open Critical\/Major \|/);
   assert.match(text, /\| a-375 \| 1 \| FAIL \| FAIL \| FAIL \| 2 \|/);
   assert.match(text, /\| a-375 \| 2 \| PASS \| PASS \| PASS \| 0 \|/);

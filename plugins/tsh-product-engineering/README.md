@@ -33,7 +33,7 @@ conversation, and a delegated review gate at the end.
 | `ui-capture-worker` (agent) | `@tsh-product-engineering:ui-capture-worker` | Mechanical evidence collector: Playwright-CLI screenshot, computed styles, and a11y snapshot into the iteration directory, plus the shared design reference export when a Figma URL is supplied; for a Claude Design board, the board rendered locally and the app measured by the same script |
 | `ui-reviewer` (agent) | `@tsh-product-engineering:ui-reviewer` | Read-only numeric design judge: compares capture artifacts and measurements against the Figma design or the Claude Design board and returns PASS / FAIL / VERIFICATION NOT RUN with recommended fixes |
 | `ui-visual-reviewer` (agent) | `@tsh-product-engineering:ui-visual-reviewer` | Read-only image judge: looks only at each pair's design image and app screenshot and writes every visible difference with its region. A pair passes only when both judges pass |
-| `ui-view-checker` (agent) | `@tsh-product-engineering:ui-view-checker` | Runs one view's design check in the final verification phase — capture, both judges, a fix by `ui-engineer` in the task's own files, again, stopping when an iteration makes no progress — through nested agents, and returns the view's verdict and summary path. A changed shared component is re-checked once per width, as an ordinary re-check of the views chosen for it |
+| `ui-view-checker` (agent) | `@tsh-product-engineering:ui-view-checker` | Runs one view's design check in the final verification phase — capture, both judges, a fix by `ui-engineer` in the view's own files, again, stopping when an iteration makes no progress — through nested agents, and returns the view's verdict and summary path. A changed shared component is re-checked once per width, as an ordinary re-check of the views chosen for it |
 | `code-reviewer` (agent) | `@tsh-product-engineering:code-reviewer` | Read-only reviewer: runs the checks itself and returns a structured findings report |
 | `security-auditor` (agent) | `@tsh-product-engineering:security-auditor` | Read-only security auditor: maps the surface, runs the installed scanners, triages dependencies, and returns a severity-ranked audit report |
 | `feature-verifier` (agent) | `@tsh-product-engineering:feature-verifier` | Executes a plan's verification document against the running app — E2E suites, browser walkthroughs with examined screenshots, API/DB/log checks — with per-scenario evidence |
@@ -47,6 +47,11 @@ the `/` menu: they are contracts the two UI agents preload, not commands worth
 typing. Both stay model-invocable, because Claude Code preloads only skills Claude
 can invoke; `verifying-ui`'s description sends "does this page match the design?" to
 `reviewing-ui`, the pass that applies the standard, not to the standard itself.
+
+The plugin installs one hook, a `PreToolUse` guard on `Write`: the four read-only
+reviewers — `ui-reviewer`, `ui-visual-reviewer`, `code-reviewer` and `feature-verifier`
+— may write only their own report under `specifications/`, resolved from the
+directory the session runs in. Every other caller passes through untouched.
 
 Release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 

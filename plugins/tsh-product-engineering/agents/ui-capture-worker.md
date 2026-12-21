@@ -64,8 +64,9 @@ yourself. Follow `capturing-ui-evidence`'s Claude Design reference.
 
 Capture every pair of the view — only the pairs the delegation names, when it names
 some — in one run and one browser session, named
-`<worktree>-<view>`: `<worktree>` is the folder name of the repository root, and you
-derive the name yourself. Open it once with
+`<worktree>-<view>`: `<worktree>` is the folder name of the repository root with every
+character outside `[A-Za-z0-9_-]` replaced by `-` (`cleanup-task.mjs` removes the
+sign-in folder by that name), and you derive the name yourself. Open it once with
 `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/open-session.mjs --session <name> --secrets <file> --theme <theme>`
 (leave `--secrets` out for "none"), using the first pair's theme, then run
 `playwright-cli state-load /tmp/<worktree>-<task-id>-auth/<view>.json -s <name>`; on

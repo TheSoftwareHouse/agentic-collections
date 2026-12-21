@@ -18,7 +18,9 @@
 //     not, than the latest earlier one that has a count), FIRST ITERATION, UNKNOWN, NOT CHECKED
 //     SINCE N, or NO ITERATION. A re-check or a Continue starts a fresh comparison. The
 //     open in-scope Critical/Major differences of the last iteration; its in-scope Minor ones in
-//     their own section; out-of-scope findings separately. A pair with no iteration yet is listed
+//     their own section; out-of-scope findings separately; "Iterations judged: K", the number of
+//     distinct iteration numbers where any pair is PASS or FAIL (a blocker pass costs none), which
+//     the view's per-task budget of 8 counts against. A pair with no iteration yet is listed
 //     and keeps the view from PASS. Deterministic: same files, same text. When no pair has an
 //     iteration yet, including when <root> does not exist yet, it writes nothing and exits 2.
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -135,6 +137,7 @@ export function buildSummary(view, root, since = 1) {
   const rows = [];
   const progress = [];
   const last = [];
+  const judgedNumbers = new Set();
   for (const { pair, dir } of pairs) {
     const iterations = iterationsOf(dir);
     if (iterations.length === 0) {
@@ -149,6 +152,7 @@ export function buildSummary(view, root, since = 1) {
       const n = it.slice(10);
       const itDir = join(dir, it);
       const v = readJson(join(itDir, 'verdict.json'));
+      if (JUDGED.includes(v?.verdict)) judgedNumbers.add(Number(n));
       const { rows: diffRows, findings, count } = judged(itDir, v);
       counted.push({ n, count, verdict: v?.verdict ?? 'no verdict.json' });
       rows.push(`| ${cell(pair)} | ${n} | ${v?.verdict ?? 'no verdict.json'} | ${v?.numeric?.verdict ?? '-'} | ${v?.visual?.verdict ?? '-'} | ${count ?? '-'} |`);
@@ -180,6 +184,7 @@ export function buildSummary(view, root, since = 1) {
   }
   const overall = last.every((v) => v === 'PASS') ? 'PASS' : last.includes('FAIL') ? 'FAIL' : last.includes(NOT_RUN) ? NOT_RUN : 'INCOMPLETE';
   lines.push(`Verdict of the last iteration of every pair: ${overall}`, '');
+  lines.push(`Iterations judged: ${judgedNumbers.size}${judgedNumbers.size ? ` (${[...judgedNumbers].sort((a, b) => a - b).join(', ')})` : ''}`, '');
   lines.push('## Verdict per pair per iteration', '', '| Pair | Iteration | Verdict | Numeric judge | Visual judge | Open Critical/Major |', '| --- | --- | --- | --- | --- | --- |', ...rows, '');
   lines.push('## Progress per pair (last iteration against the previous one)', '', `Iterations compared: ${since} and later.`, '', ...progress, '');
   lines.push('## Open in-scope differences (last iteration)', '', ...(open.length ? open : ['None.']), '');
