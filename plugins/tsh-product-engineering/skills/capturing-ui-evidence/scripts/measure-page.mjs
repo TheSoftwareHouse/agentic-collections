@@ -23,8 +23,9 @@ clear(); // no evidence of an earlier pass may sit beside this one
 try {
   const shot = join(it, 'actual.png');
   const { snapshot, inventory } = measure(run, shot);
-  const [scrollHeight, innerHeight] = run(['--raw', 'eval', '() => document.documentElement.scrollHeight + " " + innerHeight']).replace(/"/g, '').trim().split(' ').map(Number);
-  const imageHeight = pngHeight(shot);
+  const [scrollHeight, innerHeight, dpr] = run(['--raw', 'eval', '() => document.documentElement.scrollHeight + " " + innerHeight + " " + devicePixelRatio']).replace(/"/g, '').trim().split(' ').map(Number);
+  // The PNG is in device pixels, the page in CSS pixels: compare in CSS pixels.
+  const imageHeight = Math.round(pngHeight(shot) / (dpr || 1));
   if (scrollHeight > innerHeight && imageHeight <= innerHeight) {
     throw new CliError(`actual.png is not full page: image ${imageHeight}px, window ${innerHeight}px, page scrolls to ${scrollHeight}px`);
   }

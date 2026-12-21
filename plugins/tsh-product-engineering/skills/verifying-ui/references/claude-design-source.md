@@ -33,8 +33,9 @@ a button, link, heading, `label`, `select`, `textarea`, tab, menu item or option
 (`button`, `a`, `h1`–`h6`, `label`, `select`, `textarea`, or role `button`, `link`,
 `heading`, `tab`, `menuitem`, `option`): its styles belong to that element. Content in a
 shadow DOM or an iframe is never inventoried, because the page script walks only the
-document's own elements. Images, icons and illustrations carry no inventory entry
-either, so the screenshot comparison is the only check on all of these.
+document's own elements. An `<img>` is listed by its box and alt text (role `img`), but
+its pixels are not compared; an inline SVG icon or illustration has an entry only when it
+carries a `role` attribute. The screenshot comparison is the only check on all of these.
 `diff.json` joins the two inventories by role and accessible name and lists what
 differs beyond tolerance:
 
@@ -47,8 +48,8 @@ differs beyond tolerance:
 
 `diff.json` is a list of **candidates**, measured on both sides by the same script. It
 stands in for `computed-styles.json`: the reviewer reads measured differences instead of
-comparing values against design specs. It cannot see an image, an icon, a wrong
-illustration or a text-less painted box, and it can mismatch two elements that differ
+comparing values against design specs. It cannot see an image's pixels, an inline SVG
+icon, a wrong illustration or a text-less painted box, and it can mismatch two elements that differ
 only in wording.
 
 ## Rules

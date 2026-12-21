@@ -5,7 +5,7 @@ sidebar_position: 8
 description: The judging standard for comparing implemented UI against its Figma design or Claude Design board across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "3f44a64599a3d85dce2b7acd5bde74aaa6dac0547ed316037e3d240a1d9ea3e2"
+sources_hash: "382619bac0916975cc74e301b3af6d0d4b809ff9e7ed823edaad9e86d421b44a"
 ---
 
 # Verifying UI

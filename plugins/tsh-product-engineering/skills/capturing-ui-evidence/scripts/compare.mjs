@@ -32,49 +32,63 @@ const px = (v) => parseFloat(v);
 // icon-only control renders no glyphs, so its font is invisible on both sides.
 const hasText = (e) => e.typed;
 
-// 1. Join: exact label and occurrence, then the same label ignoring case (in order of
-// appearance), then the same role with a name that contains or is contained in the other,
-// or that differs only in its digits.
+// 1. Join, in two rounds so a loose match can never take an app element that another board
+// element matches exactly. Round one, over every board element: the exact label and
+// occurrence, then the same label ignoring case (in order of appearance). Round two, over
+// what is left: the same role with a name that contains or is contained in the other, or
+// that differs only in its digits; an unnamed container; the same words on another role.
 const used = new Set();
-const pairs = [];
+const matched = new Map(); // board index -> [app index, how]
 const missing = [];
 const byLabel = new Map(A.elements.map((e, i) => [`${e.label}\0${occ(e)}`, i]));
 const byNorm = new Map();
 A.elements.forEach((e, i) => { const k = norm(e.label); if (!byNorm.has(k)) byNorm.set(k, []); byNorm.get(k).push(i); });
-for (const e of E.elements) {
-  let i = byLabel.get(`${e.label}\0${occ(e)}`);
-  let how = 'same label';
-  if (i === undefined || used.has(i)) {
-    i = (byNorm.get(norm(e.label)) || []).find((j) => !used.has(j));
-    how = 'renamed';
-  }
-  if (i === undefined) {
-    const n = nameOf(e.label);
-    const cands = A.elements.map((a, j) => [a, j]).filter(([a, j]) => !used.has(j) && roleOf(a.label) === roleOf(e.label) && n.length > 2 && (nameOf(a.label).includes(n) || n.includes(nameOf(a.label))) && nameOf(a.label).length > 2);
-    // Text must match one candidate only; a repeated control (three "Quantity" steppers) pairs in page order.
-    if (cands.length === 1 || (cands.length > 1 && roleOf(e.label) !== 'text')) { i = cands[0][1]; how = 'renamed'; }
-  }
+const take = (ei, i, how) => { used.add(i); matched.set(ei, [i, how]); };
+E.elements.forEach((e, ei) => {
+  const i = byLabel.get(`${e.label}\0${occ(e)}`);
+  if (i !== undefined && !used.has(i)) take(ei, i, 'same label');
+});
+E.elements.forEach((e, ei) => {
+  if (matched.has(ei)) return;
+  const i = (byNorm.get(norm(e.label)) || []).find((j) => !used.has(j));
+  if (i !== undefined) take(ei, i, 'renamed');
+});
+E.elements.forEach((e, ei) => {
+  if (matched.has(ei)) return;
+  let i;
+  let how = 'renamed';
+  const n = nameOf(e.label);
+  const cands = A.elements.map((a, j) => [a, j]).filter(([a, j]) => !used.has(j) && roleOf(a.label) === roleOf(e.label) && n.length > 2 && (nameOf(a.label).includes(n) || n.includes(nameOf(a.label))) && nameOf(a.label).length > 2);
+  // Text must match one candidate only; a repeated control (three "Quantity" steppers) pairs in page order.
+  if (cands.length === 1 || (cands.length > 1 && roleOf(e.label) !== 'text')) i = cands[0][1];
   if (i === undefined && /\d/.test(e.label)) {
     // The same words with other digits ("Order #12" and "Order #13").
-    const cands = A.elements.map((a, j) => [a, j]).filter(([a, j]) => !used.has(j) && roleOf(a.label) === roleOf(e.label) && masked(a.label) === masked(e.label));
-    if (cands.length === 1 || (cands.length > 1 && roleOf(e.label) !== 'text')) { i = cands[0][1]; how = 'renamed'; }
+    const digits = A.elements.map((a, j) => [a, j]).filter(([a, j]) => !used.has(j) && roleOf(a.label) === roleOf(e.label) && masked(a.label) === masked(e.label));
+    if (digits.length === 1 || (digits.length > 1 && roleOf(e.label) !== 'text')) i = digits[0][1];
   }
-  if (i === undefined && nameOf(e.label) === '') {
-    // An unnamed container pairs with the next unused container of the same role, in page order.
-    const j = A.elements.findIndex((a, k) => !used.has(k) && roleOf(a.label) === roleOf(e.label));
+  if (i === undefined && n === '') {
+    // An unnamed container pairs with the next unused container of the same role, in page
+    // order, an unnamed one first: a named one is more likely another board element's match.
+    const sameRole = (a, k) => !used.has(k) && roleOf(a.label) === roleOf(e.label);
+    let j = A.elements.findIndex((a, k) => sameRole(a, k) && nameOf(a.label) === '');
+    if (j < 0) j = A.elements.findIndex(sameRole);
     if (j >= 0) { i = j; how = 'container'; }
   }
   if (i === undefined) {
     // The same words on an element of another role (a plain text label vs a <label>).
     const TEXTISH = ['text', 'label', 'status', 'paragraph', 'generic'];
-    let cands = A.elements.map((a, j) => [a, j]).filter(([a, j]) => !used.has(j) && nameOf(a.label) === nameOf(e.label) && nameOf(e.label).length > 0);
-    if (cands.length > 1 && TEXTISH.includes(roleOf(e.label))) cands = cands.filter(([a]) => TEXTISH.includes(roleOf(a.label)));
-    if (cands.length === 1) { i = cands[0][1]; how = 'role differs'; }
+    let roles = A.elements.map((a, j) => [a, j]).filter(([a, j]) => !used.has(j) && nameOf(a.label) === n && n.length > 0);
+    if (roles.length > 1 && TEXTISH.includes(roleOf(e.label))) roles = roles.filter(([a]) => TEXTISH.includes(roleOf(a.label)));
+    if (roles.length === 1) { i = roles[0][1]; how = 'role differs'; }
   }
-  if (i === undefined) { missing.push(show(e)); continue; }
-  used.add(i);
+  if (i !== undefined) take(ei, i, how);
+});
+const pairs = [];
+E.elements.forEach((e, ei) => {
+  if (!matched.has(ei)) { missing.push(show(e)); return; }
+  const [i, how] = matched.get(ei);
   pairs.push([e, A.elements[i], how]);
-}
+});
 const extra = A.elements.filter((_, j) => !used.has(j)).map(show);
 
 // 2. Compare each pair.

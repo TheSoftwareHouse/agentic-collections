@@ -190,7 +190,7 @@ function importLocal(src, copy, opts) {
   if (relative(root, realSrc).split(/[\\/]/)[0] !== '..') { console.error(`${src} is already inside .claude-design/: verify it instead of importing`); process.exit(1); }
   if (relative(realSrc, realish(copy)).split(/[\\/]/)[0] !== '..') { console.error(`refusing to import ${src}: the copy ${copy} would sit inside the folder being copied; pass the export's own folder`); process.exit(1); }
   const links = readdirSync(src, { recursive: true, withFileTypes: true }).filter((d) => d.isSymbolicLink());
-  if (links.length) { console.error(`refusing to import: symlink in the source folder: ${links.map((d) => join(d.parentPath, d.name)).join(', ')}`); process.exit(1); }
+  if (links.length) { console.error(`refusing to import: symlink in the source folder: ${links.map((d) => join(d.parentPath ?? d.path, d.name)).join(', ')}`); process.exit(1); }
   const madeRoot = !existsSync(root);
   mkdirSync(root, { recursive: true });
   try {

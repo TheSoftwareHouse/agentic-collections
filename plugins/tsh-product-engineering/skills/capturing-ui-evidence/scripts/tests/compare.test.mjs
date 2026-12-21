@@ -67,3 +67,22 @@ test('repeated elements pair by their occurrence number, kept apart from the lab
   const r = compare(inventory(two()), inventory(moved));
   assert.deepEqual(r.diff.differences.map((d) => [d.element, d.property]), [['button:Quantity#2', 'box.y']]);
 });
+
+test('an exact match wins over a loose one that comes earlier on the board', () => {
+  const { diff } = compare(inventory([el('button:Save draft'), el('button:Save')]), inventory([el('button:Save')]));
+  assert.deepEqual(diff.missingInActual, ['button:Save draft']);
+  assert.deepEqual(diff.extraInActual, []);
+  assert.equal(diff.differences.filter((d) => d.property === 'accessible name').length, 0);
+});
+
+test('an unnamed container does not take a named one another board element matches', () => {
+  const { diff } = compare(inventory([el('list:'), el('list:Products')]), inventory([el('list:Products')]));
+  assert.deepEqual(diff.missingInActual, ['list:']);
+  assert.deepEqual(diff.extraInActual, []);
+});
+
+test('an unnamed container pairs with an unnamed one before a named one', () => {
+  const { diff } = compare(inventory([el('list:')]), inventory([el('list:Recent'), el('list:')]));
+  assert.deepEqual(diff.missingInActual, []);
+  assert.deepEqual(diff.extraInActual, ['list:Recent']);
+});

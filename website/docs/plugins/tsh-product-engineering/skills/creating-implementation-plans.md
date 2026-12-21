@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Writes TSH's implementation plan as a committed file with phased tasks that each name their files and a verifiable Definition of Done, plus a verification document for the final phase.
 sources:
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/
-sources_hash: "1c33cb604835451cd2f07c36c5e94f2611040bfd387d4e76113fbd42d22f95fa"
+sources_hash: "31603cc6f9280e148eb82b2eddf4196d51ce16ef1e685e8dffdb9a14d92eddd5"
 ---
 
 # Creating Implementation Plans

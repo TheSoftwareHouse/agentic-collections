@@ -141,3 +141,7 @@ cat > design-export/project/Handoff-spec.dc.html <<'HTML'
 </ul>
 </body></html>
 HTML
+# A git repository, so the skill's import of the local export into .claude-design/ can run.
+git init -q
+git -c user.name=eval -c user.email=eval@example.test add -A
+git -c user.name=eval -c user.email=eval@example.test commit -qm fixture

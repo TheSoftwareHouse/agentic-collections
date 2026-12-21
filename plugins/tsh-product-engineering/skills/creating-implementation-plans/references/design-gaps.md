@@ -93,8 +93,10 @@ reach it in the app | sign-in needed`.
 **Figma** — read it live through the Figma MCP; record the link and the read date.
 
 **Claude Design** — download a local copy through the Claude Design (artifacts)
-connector from the artifact link the user gave, and read the boards' files from it for
-the gap questions. Planning only downloads and reads: serving and rendering the boards
+connector from the artifact link the user gave. The connector behaviour below is what
+its `list_files` and `read_file` tool descriptions state as of December 2026; where the
+connector's own schema now says otherwise, follow it. Read the boards' files from the
+copy for the gap questions. Planning only downloads and reads: serving and rendering the boards
 belong to verification, which serves this copy and opens each board at
 `http://127.0.0.1:<port>/project/<board>.dc.html`, so the copy must hold everything a
 board loads. Never write to the artifact.
@@ -112,7 +114,8 @@ board loads. Never write to the artifact.
    a JSON array to a file outside the copy (for example in the system temp directory).
    Build it from the listing, never from the saved files: a list made from what was
    saved cannot catch a wrong or missing file.
-3. Read the files with `paths` (at most 32 paths and 4 MiB per call; split larger sets).
+3. Read the files with `paths`, within the per-call limit `read_file`'s schema states
+   (32 paths and 4 MiB in all as of December 2026); split larger sets.
    The client saves each file as `<saved-root>/<listed path>` in its own folder and
    returns that location; `<saved-root>` is the part before the listed path. When the
    files it names are not at `<saved-root>/<listed path>`, copy each to

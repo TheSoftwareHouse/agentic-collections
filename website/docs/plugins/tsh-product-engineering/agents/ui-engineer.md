@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Implements UI components and frontend changes from a design reference, a Figma design or a Claude Design board, studying it before writing code and, for web UI, verifying the rendered result in a browser against it.
 sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
-sources_hash: "45d15330ddeadf329f012c5c178746f6f2e8d49db845630749e7cea702b41d5d"
+sources_hash: "9e39cf5f80684a8d8c544d0cac9076adf2dd07917549741bdb60e29fdb4f7b1b"
 ---
 
 # UI Engineer

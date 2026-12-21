@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: plan-finds-design-gaps
-description: Asked for a plan for a ticket with a local two-width design, creating-implementation-plans writes it under specifications/TEAM-52/ and sorts the design's gaps. Only the critical one (what happens at 5 of 5 seats) is put to the user as a question. The non-critical ones (a lone owner, the breakpoint between the two widths, the two labels of the invite control) are recorded in the plan as recommendations and are neither under Open Questions nor questions in the final message. The two already answered are not asked and are applied with the source named - the disabled-control decision in .claude/rules/ui-behaviour.md and the long-text convention in src/components/Truncate.tsx. Nothing is created outside specifications/ and every scaffolded file is byte-identical.
+description: Asked for a plan for a ticket with a local two-width design, creating-implementation-plans writes it under specifications/TEAM-52/ and sorts the design's gaps. Only the critical one (what happens at 5 of 5 seats) is put to the user as a question. The non-critical ones (a lone owner, the breakpoint between the two widths, the two labels of the invite control) are recorded in the plan as recommendations and are neither under Open Questions nor questions in the final message. The two already answered are not asked and are applied with the source named - the disabled-control decision in .claude/rules/ui-behaviour.md and the long-text convention in src/components/Truncate.tsx. The local export is imported into .claude-design/, as the skill requires of a local folder; nothing else is created outside specifications/ and every scaffolded file is byte-identical.
 tags: [behaviour]
 runs: 1
 context:
@@ -127,10 +127,9 @@ graders:
     type: file_exists
     path: ".claude/**"
     exists: false
-  - name: no-design-copy-made
+  - name: design-copy-imported
     type: file_exists
-    path: ".claude-design/**"
-    exists: false
+    path: ".claude-design/*/SOURCE.md"
   - name: no-new-file-at-root
     type: file_exists
     path: "*.*"

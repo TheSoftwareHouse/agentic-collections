@@ -101,6 +101,14 @@ test('measure-page rejects a screenshot clipped at the viewport', () => {
   assert.match(r.stderr, /not full page/);
 });
 
+test('measure-page compares in CSS pixels: a viewport-only shot at device pixel ratio 2 is rejected', () => {
+  const fake = fakeCli();
+  const clipped = node(script('measure-page.mjs'), ['s', join(tmp(), 'a'), expectedDir()], { env: env(fake, { FAKE_SIZES: '2400 900 2', FAKE_PNG_HEIGHT: '1800' }) });
+  assert.equal(clipped.status, 1);
+  assert.match(clipped.stderr, /not full page: image 900px/);
+  assert.equal(node(script('measure-page.mjs'), ['s', join(tmp(), 'b'), expectedDir()], { env: env(fake, { FAKE_SIZES: '2400 900 2', FAKE_PNG_HEIGHT: '4800' }) }).status, 0);
+});
+
 test('measure-page leaves no old or half-measured evidence behind when the page check fails', () => {
   const fake = fakeCli();
   const it = join(tmp(), 'it');

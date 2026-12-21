@@ -110,7 +110,7 @@ steps 4–5 entirely: implement from the design you fetched in step 2, run the t
 Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes
 for your delegated scope — and hand back. All rendered-result
 verification belongs to the gate — Playwright-CLI capture compared against the
-Figma design — and its verdict is authoritative. Do not run your own browser
+design, Figma or Claude Design — and its verdict is authoritative. Do not run your own browser
 comparison there, and state in your report that verification is deferred to the
 gate.
 
