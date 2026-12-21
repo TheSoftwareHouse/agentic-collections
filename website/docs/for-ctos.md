@@ -27,7 +27,7 @@ sources:
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-decision-records/SKILL.md
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
-sources_hash: "48176adfaed207d400c121432fc85ff5743b39be41380096557b43c28437de5f"
+sources_hash: "38c3fe8a3277e2140457d83e9c8bb645ce6c814bae4d1b7fbb4bbe12afc58aee"
 ---
 
 # For CTOs
@@ -62,7 +62,7 @@ Agentic Collections is not an application. It is plugins — skills, agents, hoo
 
 **Product Management**: discovery workshop material — transcripts, Figma, PDFs, codebase context — becomes Jira-ready epics and user stories with GIVEN/WHEN/THEN acceptance criteria, a systematic quality review and an outcome-based delivery roadmap, behind five human review gates. While a business-analysis session is open in the repository, a hook refuses Jira writes to a project until its push gate (Gate 2) is approved for that project, and never updates an issue that is Done, Cancelled or PO APPROVE, except a Done or PO APPROVE issue reopened through a Changelog entry that the approved Gate 2 row lists as an item of its own, `reopen <KEY>`, at its end. Context gathering that used to take 30–60 minutes takes 3 minutes. {/* TODO(marketing): confirm before publishing */}
 
-**Product Engineering**: implementation runs from a committed plan file. Implementer subagents execute its tasks, in parallel where the plan allows, and the work closes with code review and functional verification running in parallel. Before a change is written, its conventions are established in a fixed order: the plan's technical context, the project's own instructions and decision records, existing codebase patterns, and only then external documentation. Every Figma-backed UI task passes a design verification gate, and a bug is fixed at its root cause with a regression test that failed before the fix.
+**Product Engineering**: implementation runs from a committed plan file. Implementer subagents execute its tasks, in parallel where the plan allows, and the work closes with code review and functional verification running in parallel. Before a change is written, its conventions are established in a fixed order: the plan's technical context, the project's own instructions and decision records, existing codebase patterns, and only then external documentation. Every design-backed UI task, whether the design is in Figma or a Claude Design board, passes a design verification gate, and the plan lists the gaps the design leaves open and answers them from the project's UI decision register and existing code, asking only when a gap is critical, and a bug is fixed at its root cause with a regression test that failed before the fix.
 
 **Product Testing**: test cases written from acceptance criteria, each at the lowest test level that shows its behaviour, so developers automate most of them and a tester runs only the manual ones. Playwright end-to-end tests written from acceptance criteria and proven with three or more consecutive headless passes, and WCAG 2.1 AA audits that name the success criterion behind every finding. The same accessibility criteria apply while a component is being built, because an audit that comes late turns every finding into rework. A failed test case becomes a defect report that quotes the acceptance criterion it breaks, holds only what was observed, carries a severity justified by its impact, and goes to Jira only after an explicit yes.
 

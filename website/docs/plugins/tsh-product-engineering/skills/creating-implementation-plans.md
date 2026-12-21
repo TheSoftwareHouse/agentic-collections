@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Writes TSH's implementation plan as a committed file with phased tasks that each name their files and a verifiable Definition of Done, plus a verification document for the final phase.
 sources:
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/
-sources_hash: "7e54985d8c0bbcdaecc9c056db003d6bc695dad11c2d88cc11c8632f7eaea63d"
+sources_hash: "f02efc5afeae2bafaaf719378990947aa60eec9099de1b23adcb1945c8d2f1af"
 ---
 
 # Creating Implementation Plans
@@ -35,7 +35,7 @@ Use it when a plan, spec or task breakdown is asked for, when an existing `*.pla
 
 ## Building blocks
 
-The reference `plan-building-blocks.md` explains when each section earns its place: Task Details, Goal (always included, with a Success Measure and a Do NOT touch list), Proposed Solution, Current Implementation Analysis, Open Questions, Technical Context, Phases and Tasks, Parallel groups, Final Verification Phase, Security Considerations, Acceptance Criteria, Improvements (Out of Scope) and Changelog.
+The reference `plan-building-blocks.md` explains when each section earns its place: Task Details, Goal (always included, with a Success Measure and a Do NOT touch list), Proposed Solution, Current Implementation Analysis, Open Questions, Technical Context, Design Reference, Phases and Tasks, Parallel groups, Final Verification Phase, Security Considerations, Acceptance Criteria, Improvements (Out of Scope) and Changelog.
 
 Technical Context is persisted so implementer subagents, which start with no conversation history, never rediscover the stack, conventions, test patterns and verification commands. When the plan takes over a bug from `debugging-code`, it also holds the established root cause: the causal chain with its evidence, and the measured reach of the fix.
 
@@ -60,17 +60,28 @@ The verification document lives at `specifications/<task-id>/<task-name>.verific
 
 Credential values never appear in the document, the plan or a report.
 
+## Design gaps
+
+When a task has a design, Figma or a Claude Design board, the plan reads it and lists what it leaves open: states it does not draw, behaviour between drawn widths, data edge cases, interaction after a click, conflicts with the ticket. Each gap is answered from the first source that settles it, and the answer is recorded with its source:
+
+1. The project's UI decision register, read by path: the index `.claude/rules/ui-behaviour.md`, with details in `docs/ui-decisions/` when one line is not enough.
+2. How the application already does it, naming the file.
+3. Otherwise a critical gap (business rule, data, money, permissions, legal copy, irreversible action, a contradiction of the ticket) goes to the question round. Every other gap gets a platform-convention recommendation that is recorded and later reported under "Decisions taken without you". Only the critical part is asked: when a business rule comes with a look, such as a limit and how the blocked control appears, the look is a gap of its own, settled in this same order and stated with its source, never offered as a choice inside the question.
+
+The skill never invents data, limits or copy. For a Claude Design board it downloads the export once, at the start of the task, from the artifact link the user gave into `.claude-design/<slug>@<version>/` through the Claude Design (artifacts) connector: only the artifact's own `project/` files and the `artifact-type/dc-runtime.js` runtime the boards load, named with the version the connector reports. When that runtime is not listed or its read is refused, it reports a blocker and asks for the local export folder. The file list comes from the connector's listing with each file's size and sha256; one `design-copy.mjs verify --from` call copies exactly the listed files from the folder where the connector saved them, refusing a path that leaves that folder or is a symlink, and fails when a file differs from the list. When the saved files are not where the listing puts them, each is copied into the copy folder and `verify` runs without `--from`. Planning only downloads the copy and reads the boards' files; serving and rendering them belong to verification. That copy is the design for the whole task: nothing checks the live version later, and it is refreshed only when the user asks: the same version reported means nothing changed and the copy stays; otherwise into a new copy whose version the plan then records, the old copy removed with `design-copy.mjs remove`, which also deletes `.claude-design/` once no other copy is left. When implementation starts in a clone without the copy, it is downloaded then; a version other than the plan's is told to the user, recorded in the plan and forwarded, so the `expected/` references re-render. The connector cannot serve an older version, so the copy stays local until the task closes: never committed, removed then. When the connector is unavailable it asks for a local folder of the export and imports it with `design-copy.mjs import`, which copies it into `.claude-design/` so the original is never changed or deleted. A UI task with no design link gets one question in the question round: a Figma link, a Claude Design link, or no design, which the regular implementer builds. Each UI task's source, link, version, screen table and gaps are recorded in the plan's Design Reference block.
+
 ## How it works
 
 1. **Confirm the inputs:** goal, constraints and acceptance expectations. Ambiguity is resolved with the user before drafting.
 2. **Establish technical context** by following `discovering-technical-context`.
 3. **Pick the building blocks** from the reference, and tell the user in one line which were dropped and why.
 4. **Analyze the current implementation:** what exists to reuse, what must change and what is new, with file paths.
-5. **Break the work into phases and tasks** with files, a scoped Definition of Done and optionally a Stop Rule and Clues.
-6. **Mark parallel groups** explicitly, for example `Parallel group A: Tasks 2.1–2.3`.
-7. **Persist the Technical Context** into the plan.
-8. **Draft the verification document**, proposing candidate checks and asking which to include.
-9. **Hand both to the user** to read and iterate until they are satisfied. The plan file is the agreement; there is nothing to sign.
+5. **Read the design,** when the task has one: build the screen table and answer its gaps: the critical ones are asked in one question round together with whatever else the plan leaves open, and every other gap gets a recorded recommendation instead of a question.
+6. **Break the work into phases and tasks** with files, a scoped Definition of Done and optionally a Stop Rule and Clues.
+7. **Mark parallel groups** explicitly, for example `Parallel group A: Tasks 2.1–2.3`.
+8. **Persist the Technical Context** into the plan.
+9. **Draft the verification document**, proposing candidate checks and asking which to include.
+10. **Hand both to the user** to read and iterate until they are satisfied. The plan file is the agreement; there is nothing to sign.
 
 One rule sits outside these steps: before writing tasks, the skill decides whether the work changes the database schema, which a feature can need without saying so. When it does and skills for the project's database engine are installed (for example from [`tsh-stack-postgresql`](/docs/plugins/tsh-stack-postgresql/)), it loads the ones that cover the change, design for new tables or columns and migration for a table that holds data, and names them in the Technical Context for the tasks that change the schema.
 
@@ -80,6 +91,7 @@ One rule sits outside these steps: before writing tasks, the skill decides wheth
 | :-- | :-- |
 | `plan-building-blocks.md` | Assembling or revising a plan's structure, every time before drafting |
 | `plan-example.md` | Unsure how a finished plan reads, or calibrating depth for a mid-size task |
+| `design-gaps.md` | A task has a design, or a UI task has no design link yet |
 | `verification-doc.md` | Drafting the final verification phase's document, for every non-trivial plan |
 
 ## Related skills

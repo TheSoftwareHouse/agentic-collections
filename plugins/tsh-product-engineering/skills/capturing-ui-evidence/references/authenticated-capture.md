@@ -64,19 +64,59 @@ When the pinned page redirects to a **standard credential form**:
 4. **On the rerun, reload `.env` before the auth attempt** so values the user just
    saved are picked up immediately — the user never pastes secrets into chat.
 
-```bash
-# load the local .env contract without printing values
-set -a
-source .env
-set +a
+Open the session, go to the sign-in page and read the field refs, one command per call
+as `SKILL.md` requires:
 
-playwright-cli open -s ui-verify
-playwright-cli goto "https://example.com/sign-in" -s ui-verify
-playwright-cli snapshot -s ui-verify                          # get field refs
-playwright-cli fill <emailRef> "$TSH_UI_LOGIN_EMAIL" -s ui-verify
-playwright-cli fill <passwordRef> "$TSH_UI_LOGIN_PASSWORD" --submit -s ui-verify
-playwright-cli --raw eval "window.location.href" -s ui-verify  # confirm login landed
+```bash
+playwright-cli open -s <session-name>
+playwright-cli goto "https://example.com/sign-in" -s <session-name>
+playwright-cli snapshot -s <session-name>
 ```
+
+Then log in with the one call that `SKILL.md`'s one-command rule allows as its single
+exception. It must stay one Bash call: the values exist only in the shell that loaded
+`.env`, and no shell state survives between calls. The user approves it once. Run it
+in the same working directory as the session's `open` call, and never `cd` inside it:
+the session writes its snapshots to `.playwright-cli/` in the folder `open` ran in, so
+that is the folder the call below cleans. Use the refs from the snapshot just taken,
+keep the `.env` path absolute (`<repo-root>/.env`), and for rung 3 put the project's
+own variable names in place of `TSH_UI_LOGIN_*`:
+
+```bash
+( mkdir -p .playwright-cli && touch .playwright-cli/login-start && set -a && source <repo-root>/.env && set +a && playwright-cli fill <emailRef> "$TSH_UI_LOGIN_EMAIL" -s <session-name> && playwright-cli fill <passwordRef> "$TSH_UI_LOGIN_PASSWORD" --submit -s <session-name>; rc=$?; find .playwright-cli -name 'page-*.yml' -newer .playwright-cli/login-start -delete; rm .playwright-cli/login-start; exit $rc ) > /dev/null 2>&1
+```
+
+`fill` prints the value it typed, `source` prints a malformed `.env` line, and
+`--submit` writes a page snapshot to `.playwright-cli/page-*.yml` with the typed values
+unmasked. So the whole call's output is discarded, and the call deletes the snapshot
+files it wrote; only the exit status comes back: non-zero means `.env` did not load or
+a `fill` failed, zero says nothing about whether the login was accepted. With more
+derived variables, add one `fill` each, in form order, before the last, which keeps
+`--submit`. Then confirm the login took, with one `run-code` call that returns only a
+path or a boolean, never a field's value. Which call depends on where the form lives.
+
+**The sign-in form has its own path**, different from the pinned page's path (the app
+redirected to `/sign-in`, say). With `<sign-in-path>` that path:
+
+```bash
+playwright-cli --raw run-code 'async page => { try { await page.waitForURL(u => u.pathname !== "<sign-in-path>", { timeout: 15000 }); } catch {} const u = new URL(page.url()); return u.origin + u.pathname; }' -s <session-name>
+```
+
+It waits up to 15 s for the page to leave the sign-in path and prints only origin and
+path, never the query or hash, which can carry a token. Still the sign-in path means
+the login failed.
+
+**The form renders at the pinned URL itself**, so the path never changes and proves
+nothing. Confirm by the form being gone instead:
+
+```bash
+playwright-cli --raw run-code 'async page => { const field = page.locator("input[type=password]").first(); try { await field.waitFor({ state: "hidden", timeout: 15000 }); } catch {} return !(await field.isVisible()); }' -s <session-name>
+```
+
+It waits up to 15 s for the password field to disappear and prints only `true` (gone:
+logged in) or `false` (still there: the login failed). On either failure see "When auth
+still blocks". Never `snapshot` the sign-in page after the login call: the form still
+holds the values typed in it.
 
 ## Login once, reuse the session
 
@@ -85,10 +125,10 @@ After one successful real login, save the authenticated session to a secret path
 in again:
 
 ```bash
-playwright-cli state-save /tmp/ui-auth.json -s ui-verify
+playwright-cli state-save /tmp/<session-name>-auth.json -s <session-name>
 # later iterations:
-playwright-cli state-load /tmp/ui-auth.json -s ui-verify
-playwright-cli goto "https://example.com/protected-screen" -s ui-verify
+playwright-cli state-load /tmp/<session-name>-auth.json -s <session-name>
+playwright-cli goto "https://example.com/protected-screen" -s <session-name>
 ```
 
 ## Fallbacks for non-standard auth
@@ -103,6 +143,9 @@ it. Do not start with a broad questionnaire — the `.env` contract is the defau
 
 - Never ask the user to paste a password into chat.
 - Never echo `TSH_UI_LOGIN_*` values into terminal output, artifacts, or reports.
+- Never commit `.playwright-cli/`: `open` does not git-ignore it — only
+  `playwright-cli install` adds it to `.gitignore` — and its snapshots and console
+  logs hold whatever the page showed.
 - Treat any storage-state file as a secret: keep it out of `specifications/**`, out
   of version control, and never persist it beyond the caller-provided path.
 - Never write credentials into plans, task specs, reports, or committed files.

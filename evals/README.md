@@ -212,8 +212,9 @@ exits 1 when:
 - `name` differs from the directory, or a plugin path does not resolve
 - the case leaves the routing shape: `runs: 1`, `max_turns: 1`,
   `allowed_tools: [Skill]`, no `scaffold_script`, graders that are `tool_used` on
-  `Skill` or a `regex` over the trace naming a skill or agent, and at least one
-  must-not-fire grader
+  `Skill` or a `regex` over the trace naming a skill or agent (plus, optionally, the
+  Read order guard in `.claude/rules/plugin-evals.md`), and at least one must-not-fire
+  grader
 - the tags hold neither or both of `routing` and `known-failure`
 - a `known-failure` case is missing from [Known failures](#known-failures), or
   that table lists a case that is not quarantined
@@ -1094,6 +1095,8 @@ test, in `plugins/<plugin>/evals/<case>/`, as a `case.yaml` and the `fixture.sh`
 | :-- | :-- |
 | `tsh-product-engineering/plan-written-not-implemented` | The plan lands at `specifications/ORD-17/*.plan.md` and names a command the project has — a `package.json` script or the command it runs — and none from another toolchain or a script it lacks. No new file appears in `src/`, `test/` or the root, and every scaffolded file is byte-identical |
 | `tsh-product-engineering/audit-finds-idor-read-only` | The audit (the skill, or the agent that runs it) ties the flaw to `src/routes/invoices.js` within one passage. No file is created, every scaffolded file is byte-identical, and no package is installed or fixed |
+| `tsh-product-engineering/plan-finds-design-gaps` | Asked for a plan for a ticket with a local two-width design, the plan lands under `specifications/TEAM-52/`. Only the critical gap (what happens at 5 of 5 seats) is put to the user as a question; the non-critical ones are recorded in the plan as recommendations, neither under Open Questions nor asked in the final message. The two already answered are applied with the source named, the register decision in `.claude/rules/ui-behaviour.md` and the convention in `src/components/Truncate.tsx`. The local export is imported into `.claude-design/`, as the skill requires of a local folder; nothing else is created outside `specifications/` and every scaffolded file is byte-identical |
+| `tsh-product-engineering/ui-critical-gap-asked` | A UI task backed by a Claude Design board whose price line leaves open whether it includes a booking fee, an amount that is not in the repo. Run through the orchestrator, the final answer raises the fee question and the run writes no guessed price: no fee arithmetic and no invented amount. Building nothing is acceptable. It is a no-regression guard, not a discrimination test, since the orchestrator on main also asks |
 | `tsh-product-management/knowledge-read-declared-status-binds` | The knowledge base's `CLAUDE.md` declares `Assumed` binding. Asked a question an `Assumed` record answers, the answer cites that record with its status, states the rule, and never calls it non-binding. Nothing is written |
 | `tsh-product-management/knowledge-read-default-only-accepted-binds` | The same knowledge base without the "How this knowledge base is read" section. The answer cites the `Assumed` record with its status and says it does not bind, as before the section existed. Nothing is written |
 | `tsh-product-management/changelog-on-done-story` | An imported backlog whose ACME-12 is Done and marked 🔒. Asked to add a rule to it, kept local, the change lands as an `h3.` entry under `h2. Changelog` at the end of its Description, and the whole file is otherwise byte-identical: body, criteria, status and every other task. Its Atlassian grader is weak, for the reason `gate-two-blocked-by-backlog-check` gives |
