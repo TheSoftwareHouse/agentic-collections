@@ -125,6 +125,6 @@ that leads with methodology instead of findings does not get read.
 
 ## Related skills in this plugin
 
-- [Writing Playwright E2E tests](../writing-playwright-e2e-tests/SKILL.md) —
-  `getByRole` resolves against the same accessibility tree an audit examines, so a
-  locator that cannot find an element is itself a signal
+- [Writing e2e.com tests](../writing-e2e-com-tests/SKILL.md) — agent steps and
+  `getByRole` read the same accessibility tree an audit examines, so a control they
+  cannot find is itself a signal

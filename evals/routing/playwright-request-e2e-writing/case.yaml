@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: playwright-request-e2e-writing
+description: A request for Playwright tests in a repo whose suite already runs on Playwright must still route to writing-e2e-com-tests, which writes in the existing runner, not to implementing-frontend.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-testing", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    Our React admin app already has a Playwright suite (playwright.config.ts, tests in e2e/).
+    Add Playwright tests for the new invoice export: an admin exports last month's invoices as CSV and sees the download confirmation, and a user without the billing role gets no export button.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  # The skill, or the e2e-engineer agent that preloads it: delegation is a right answer.
+  - name: e2e-fired
+    type: regex
+    target: trace
+    pattern: '(?:\\?"skill\\?"\s*:\s*\\?"(?:[\w-]+:)?writing-e2e-com-tests\\?")|(?:\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?e2e-engineer\\?")'
+    arm: with-only
+  - name: frontend-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?implementing-frontend"'
+    min: 0
+    max: 0

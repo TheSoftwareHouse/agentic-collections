@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "50ea8feeedc3592a6211155b01e791268aba1cdf1c1dae1b7907184d0562fee4"
+sources_hash: "e8815857936af382f069e79c779f5add4bfad70f96e69698ee675970eee530b3"
 ---
 
 # Troubleshooting
@@ -78,8 +78,8 @@ workflow asks for a local folder holding the board's export when the Claude Desi
 redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
 the login that uses them asks for your approval once, and a login is never bypassed.
 
-**`playwright-cli` is missing.** The UI verification and E2E workflows check for it
-before first use and ask whether to install it for you or wait while you do. If an
+**`playwright-cli` is missing.** The UI verification workflows, and E2E test writing in
+an existing Playwright suite, check for it before first use and ask whether to install it for you or wait while you do. If an
 agent cannot ask, it reports the missing prerequisite instead. See
 [Playwright CLI](/docs/integrations/playwright-cli).
 

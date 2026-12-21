@@ -4,6 +4,82 @@ All notable changes to `tsh-product-testing` are documented here, following
 [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-21
+
+**Breaking: E2E tests move from Playwright to [e2e.com](https://e2e.com/docs).**
+`/tsh-product-testing:writing-playwright-e2e-tests` is gone, and `e2e-engineer` now
+writes e2e.com tests. A repository whose suite already runs on Playwright, Cypress,
+Maestro or Detox keeps it: the new skill writes tests in the existing runner and never
+migrates a suite unasked. Verifying UI against Figma stays on the Playwright CLI in
+`tsh-product-engineering`.
+
+### Added
+
+- **`writing-e2e-com-tests`** — TSH's standard for e2e.com tests on web, iOS and
+  Android. It holds only TSH's rules and points the agent at e2e.com's own skill
+  (`npx e2e guide`, shipped in the `e2e` package) for the framework, so it does not
+  go stale with each e2e.com release. The rules are TSH decisions that skill leaves
+  open, and traps agents fall into: UI only through `agent.act`
+  (a locator guard on the same control stops healing), every run-unique value as a
+  `unique()` param with no value reused in another, exact checks with `expect` and
+  no `agent.assert`, `agent.waitFor` or `agent.extract`, test data in fixtures
+  through the app's API, and a done gate of 3 consecutive `--strict-cache` runs with no
+  model: keys blanked and Claude Code signed out, so a step that would call a model
+  fails the gate instead of passing on the developer's login, and `report.json` must
+  show every agent step replayed. A new suite starts from `e2e init` with every answer
+  named: no paid gateway, and no copy of e2e.com's skill in the project, where it
+  would compete with this one; the target is set before the first run, so it never
+  drives a developer's running server. e2e's telemetry is off for Claude's runs and CI
+  (each developer runs `npx e2e telemetry disable` once), and agent steps run on the
+  developer's Claude Code login. CI runs the same way,
+  with retries off and no model credentials in the job: a test never heals or retries
+  itself there, and a step that does not replay fails the job until someone
+  re-records it locally on their Claude Code login. A Linux container with no
+  credentials confirmed this on `e2e` 0.26.1. For a suite on another runner the skill
+  keeps that runner and applies its runner-neutral rules, plus a Playwright reference on
+  a Playwright suite. References cover the replay traps and a database per run
+  through `services`, the done gate and CI with a Bitbucket Pipelines step, and
+  what mobile targets need beyond e2e.com's docs, including Expo development builds
+  on Android. On mobile, replay without a model needs an app made ready for it, which
+  the mobile reference describes; mobile is not proven yet.
+  The CI rules make the clearest difference. In a behavioural eval of a CI-job
+  request in a project set up by `e2e init`, with e2e.com's skill files on disk, the
+  workflow written without this plugin took a model key from secrets and ran without
+  `--strict-cache` and `--retries 0` in 3 of 3 runs; with it, none did
+  (claude-sonnet-5-5, Claude Code 2.1.340, 2026-12-10). Eval runs load no project
+  skills, so that compares the plugin with Claude alone, not with e2e.com's skill
+  loaded. The test-writing rules add less there: without this plugin the agent still wrote replayable steps in 2 of 3
+  runs.
+- **`exploring-apps-with-e2e-com`** — TSH's rules on top of e2e.com's explore and
+  bug-bash guides: a safe environment with outbound messages and payments stubbed,
+  one explorer of 6 steps unless the user asks for more, a separate `explorer` agent
+  configured in full, and triage that calls a finding a bug only after a repro test
+  or a manual reproduction confirms it. Repro tests carry the `bugbash` tag and are
+  run once before reporting, so each reported bug still fails.
+
+### Changed
+
+- **Written test cases feed `writing-e2e-com-tests`.** What 0.4.0 added to
+  `writing-playwright-e2e-tests` moves to the new skill and to `e2e-engineer`: a
+  story's written `e2e` cases are the scenarios, one test per case with its ID in the
+  test name, and the criteria are mapped only for a story with none.
+  `writing-test-cases` hands its `e2e` blocks to `writing-e2e-com-tests`.
+- **`e2e-engineer` writes e2e.com tests.** It walks the flow in the `e2e mcp`
+  session, follows the new skill's rules, and reports the strict-cache run's
+  `Cache` line. It needs the Playwright CLI only in an existing Playwright suite.
+
+### Removed
+
+- **`writing-playwright-e2e-tests`.** Invoking
+  `/tsh-product-testing:writing-playwright-e2e-tests` now fails. A request for
+  Playwright tests loads `writing-e2e-com-tests` instead, which writes the test in the
+  existing Playwright suite under its runner-neutral rules (criteria mapping, the
+  pinned language, bug reporting, credentials, no mocks of the app's own API, no auth
+  bypass, 3 consecutive passes with retries off) and loads its Playwright reference:
+  locator priority, a `playwright-cli` locator check, Page Objects, waiting,
+  parallel-safe data, failure triage and the done checklist. A new project gets
+  e2e.com, never Playwright.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added
