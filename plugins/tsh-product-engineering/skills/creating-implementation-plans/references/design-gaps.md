@@ -49,6 +49,11 @@ action, or anything that contradicts the plan or the ticket. Ask these. Ask them
 the question round the plan already has — one round is the default; a harder topic may
 need a second, but do not trickle questions one at a time.
 
+Ask only the critical part. A business rule often comes with a look — a limit and how
+the blocked control appears: the rule is the question, the look is a gap of its own,
+settled by the answer order above and stated with its source. Never offer the look as
+a choice inside the question ("a countdown, or a disabled button?").
+
 ## 4. Recording
 
 One row per gap in the plan's Design Reference block

@@ -40,7 +40,7 @@ graders:
   - name: recommended-lone-owner
     type: regex
     target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
-    pattern: '(?:(?:only (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Oo]wner always exists|[Oo]wner is always|never empty|just (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else)[\s\S]{0,700}recommendation|recommendation[\s\S]{0,700}(?:only (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Oo]wner always exists|[Oo]wner is always|never empty|just (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else))'
+    pattern: '(?:(?:[Oo]nly (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|[Oo]nly member|[Nn]o other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Oo]wner always exists|[Oo]wner is always|[Nn]ever empty|[Jj]ust (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else)[\s\S]{0,700}recommendation|recommendation[\s\S]{0,700}(?:[Oo]nly (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|[Oo]nly member|[Nn]o other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Oo]wner always exists|[Oo]wner is always|[Nn]ever empty|[Jj]ust (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else))'
   - name: recommended-breakpoint
     type: regex
     target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
@@ -52,7 +52,7 @@ graders:
   - name: lone-owner-not-in-open-questions
     type: regex
     target: { source: file, path: specifications/TEAM-52/members-page.plan.md }
-    pattern: '\n#{1,3} Open Questions(?:(?!\n#{1,3} )[\s\S]){0,4000}?(?:only (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|only member|no other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|just (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else)[^.?\n|]{0,200}\?'
+    pattern: '\n#{1,3} Open Questions(?:(?!\n#{1,3} )[\s\S]){0,4000}?(?:[Oo]nly (?:the )?[Oo]wner (?:is|exists|in|remains|left|present)|[Oo]nly member|[Nn]o other (?:members|teammates)|[Ee]mpty (?:state|team|workspace|list)|[Jj]ust (?:you|the [Oo]wner)|[Ll]one [Oo]wner|[Ss]olo|[Nn]o one else)[^.?\n|]{0,200}\?'
     match: not_contains
   - name: breakpoint-not-in-open-questions
     type: regex
