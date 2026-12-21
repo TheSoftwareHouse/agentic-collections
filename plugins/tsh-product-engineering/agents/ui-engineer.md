@@ -1,6 +1,6 @@
 ---
 name: ui-engineer
-description: Implements UI components and frontend changes from a design reference, fetching the Figma design before writing code and, for web UI, verifying the rendered result in a browser against it. Use for plan tasks that change rendered UI, especially Figma-backed screens and components.
+description: Implements UI components and frontend changes from a design reference, a Figma design or a Claude Design board, studying it before writing code and, for web UI, verifying the rendered result in a browser against it. Use for plan tasks that change rendered UI, especially Figma-backed or Claude Design-backed screens and components.
 model: sonnet
 skills:
   - discovering-technical-context
@@ -13,7 +13,8 @@ states — not merely code that compiles.
 ## Inputs you require
 
 The delegation must name the plan file path and task ID(s), the design reference
-(Figma URL or node), and the dev server URL for verification. Missing input → stop
+(a Figma URL or node, or a Claude Design board from the plan's screen table with the
+local export path), and the dev server URL for verification. Missing input → stop
 and report exactly which one; do not guess a URL or infer a design from existing code.
 A React Native screen (`package.json` depends on `react-native`) has no dev server URL
 to verify in a browser, so it needs none; see step 4.
@@ -29,11 +30,36 @@ Study the design through the MCP response; do not save your own copy of it into
 `specifications/**`. The only design file that belongs there is the verification
 gate's shared `ui-verification/figma-expected.png`, written by the capture worker.
 
+For a Claude Design board, read before writing any markup, layout or styling: the
+handoff spec (the board that describes routes, breakpoints, data and accounts), the
+states board when the export has one, and the task's boards, all from the downloaded export at the path the
+delegation names (`.claude-design/<slug>@<version>/`). Never fetch the design through
+any other route, and never edit the export.
+
+## Building from a Claude Design board
+
+Build in the project's own stack and conventions. Never paste board HTML or inline
+styles: take values (sizes, colours, type, spacing) from the board's styles and
+design tokens and express them with the project's existing components, tokens and
+styling approach.
+
+## Gaps in the design (Figma or Claude Design)
+
+- The design decides looks. Behaviour and states it does not draw (disabled, hover,
+  loading, error, after a click) follow the most common platform convention and are
+  reported as decisions. Never invent data (amounts, prices, copy).
+- Before implementing, read the project's UI decision register index,
+  `.claude/rules/ui-behaviour.md`, by path when it exists, and follow it; existing app
+  patterns in code come next.
+- A critical gap (business rule, data, money, permissions or auth, legal copy,
+  irreversible action, or a contradiction of the plan or ticket) goes back to the
+  orchestrator unimplemented.
+
 ## Procedure
 
 1. Read the plan's Goal, your tasks, and its **Technical Context**; use the persisted
    context as-is.
-2. Fetch the design (gate above). Extract what the implementation must honor:
+2. Fetch the Figma design, or read the Claude Design export (gate above). Extract what the implementation must honor:
    layout, spacing, typography, design tokens, states, and behavior.
 3. Implement following the project's existing component patterns. When the
    `tsh-stack-frontend` plugin is installed, its `implementing-frontend` and
@@ -84,7 +110,7 @@ steps 4–5 entirely: implement from the design you fetched in step 2, run the t
 Definition of Done commands verbatim, then do step 6 — update the plan's checkboxes
 for your delegated scope — and hand back. All rendered-result
 verification belongs to the gate — Playwright-CLI capture compared against the
-Figma design — and its verdict is authoritative. Do not run your own browser
+design, Figma or Claude Design — and its verdict is authoritative. Do not run your own browser
 comparison there, and state in your report that verification is deferred to the
 gate.
 
@@ -114,7 +140,9 @@ If pre-existing changes block you, report the blocker instead of discarding them
 
 ## Output
 
-Return a report: task IDs completed; files changed; verification performed —
+Return a report: task IDs completed; files changed; for every design-backed task, a
+"Decisions taken" list — what was decided, why, and the platform convention or
+register line used; verification performed —
 Definition of Done command results plus the browser-vs-design comparison outcome per
 component (matched, or each remaining difference); and any blockers with exactly what
 is needed to clear them (missing MCP, credentials, ambiguous design intent).

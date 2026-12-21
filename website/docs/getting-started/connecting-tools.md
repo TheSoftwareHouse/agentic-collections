@@ -9,7 +9,7 @@ sources:
   - plugins/tsh-core/.mcp.json
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-management/README.md
-sources_hash: "e5b599348b7d713e5237a26b8e9cc69e5fd70676ad1a0521af701c051ea53cf4"
+sources_hash: "9dc851a23ebab46d69dfb77d43e494b70c735ce9abbe57a5e3a5da6d2650144e"
 ---
 
 # Connecting tools

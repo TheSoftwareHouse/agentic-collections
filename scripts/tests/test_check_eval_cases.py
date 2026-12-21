@@ -247,7 +247,30 @@ class Check(unittest.TestCase):
 
     def test_regex_over_another_target_fails(self):
         self.case("x", more=[trace_grader("fired", "audit", "auditor", target="last_message")])
-        self.assert_fails_with("must be tool_used on tool Skill, or regex with target: trace")
+        self.assert_fails_with("must be tool_used on tool Skill, regex with target: trace")
+
+    def test_read_order_guard_passes_and_is_not_the_sibling_grader(self):
+        guard = "  - name: no-read-first\n    type: tool_used\n    tool: Read\n    min: 0\n    max: 0"
+        self.case("audit-not-build", more=[guard])
+        code, _, err = self.run_check()
+        self.assertEqual(code, 0, err)
+        self.case("audit-not-build", sibling=None, more=[guard])
+        self.assert_fails_with("no must-not-fire grader")
+
+    def test_read_grader_that_allows_reads_fails(self):
+        guard = "  - name: read-ok\n    type: tool_used\n    tool: Read\n    min: 0\n    max: 2"
+        self.case("audit-not-build", more=[guard])
+        self.assert_fails_with("a Read grader is an order guard only")
+
+    def test_read_grader_with_false_bounds_fails(self):
+        guard = "  - name: read-false\n    type: tool_used\n    tool: Read\n    min: false\n    max: false"
+        self.case("audit-not-build", more=[guard])
+        self.assert_fails_with("a Read grader is an order guard only")
+
+    def test_other_tools_are_still_rejected(self):
+        guard = "  - name: no-glob\n    type: tool_used\n    tool: Glob\n    min: 0\n    max: 0"
+        self.case("audit-not-build", more=[guard])
+        self.assert_fails_with("must be tool_used on tool Skill")
 
     def test_every_input_match_alternative_is_checked(self):
         pattern = q(r'"skill"\s*:\s*"(?:[\w-]+:)?biuld"|"skill"\s*:\s*"(?:[\w-]+:)?build"')

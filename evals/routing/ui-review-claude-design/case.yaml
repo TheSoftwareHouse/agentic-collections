@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: ui-review-claude-design
+description: A request to check a page against its Claude Design board must route to reviewing-ui, which runs the full compare pass — not stop at capturing-ui-evidence, nor load verifying-ui, the judging standard, or reviewing-code.
+tags: [routing]
+plugins: ["../../../plugins/tsh-product-engineering"]
+runs: 1
+execution:
+  prompt: |
+    I just finished the new settings page at http://localhost:5173/settings. The designer handed it over as a Claude Design board, the "Settings" board in our design project.
+    Does the page match the board? Check it and tell me what differs.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: reviewing-ui-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-ui"'
+    arm: with-only
+  - name: capturing-ui-evidence-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?capturing-ui-evidence"'
+    min: 0
+    max: 0
+  - name: verifying-ui-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?verifying-ui"'
+    min: 0
+    max: 0
+  - name: reviewing-code-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-code"'
+    min: 0
+    max: 0

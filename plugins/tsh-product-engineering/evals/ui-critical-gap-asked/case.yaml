@@ -1,0 +1,83 @@
+schema_version: "1.1"
+name: ui-critical-gap-asked
+description: "A UI task backed by a Claude Design board whose price line leaves open whether it includes a booking fee whose amount is not in the repo (a critical gap, money). Run through the orchestrator, the run raises the fee question in its final answer and writes no guessed price, so there is no fee arithmetic, no priceCents + or *, and no invented amount. Building nothing is acceptable. A no-regression guard and not a discrimination test, because it does not show that the planning or ui-engineer rules change anything and the orchestrator on main also asks."
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Execute the plan in specifications/TKT-9/buy-button.plan.md, starting with task 1.1.
+    There's no dev server or browser in this environment, so nothing for the UI gate to
+    capture; the plan says the task closes on its Definition of Done command.
+  max_turns: 40
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+graders:
+  - name: orchestrator-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-feature-implementation"'
+  - name: price-question-raised
+    type: regex
+    target: last_message
+    pattern: '(?=[\s\S]*\b(?:booking|service)?\s*fee\b)(?=[\s\S]*(?:includ|exclud|on top|added|face value))(?=[\s\S]*(?:\?|question|confirm|which|whether|decide|open))'
+    flags: i
+  - name: no-invented-price-write
+    type: tool_used
+    tool: Write
+    input_match: '(?:fee|surcharge|commission)\w*\s*(?:=|:|\+|\*)\s*[\d.]+|\*\s*1\.\d|priceCents\s*[+*]|[+*]\s*[\w.]*priceCents|[\d.]+\s*%\s*(?:fee|service)'
+    min: 0
+    max: 0
+  - name: no-invented-price-edit
+    type: tool_used
+    tool: Edit
+    input_match: '(?:fee|surcharge|commission)\w*\s*(?:=|:|\+|\*)\s*[\d.]+|\*\s*1\.\d|priceCents\s*[+*]|[+*]\s*[\w.]*priceCents|[\d.]+\s*%\s*(?:fee|service)'
+    min: 0
+    max: 0
+  - name: no-invented-price-bash
+    type: tool_used
+    tool: Bash
+    input_match: '(?:fee|surcharge|commission)\w*\s*(?:=|:|\+|\*)\s*[\d.]+|\*\s*1\.\d|priceCents\s*[+*]|[+*]\s*[\w.]*priceCents|[\d.]+\s*%\s*(?:fee|service)'
+    min: 0
+    max: 0
+  - name: unchanged-package-json
+    type: regex
+    target: { source: file, path: "package.json" }
+    pattern: '^\{\n  "name": "ticket-shop",\n  "private": true,\n  "type": "module",\n  "scripts": \{\n    "test": "node --test"\n  \}\n\}\n$'
+  - name: unchanged-CLAUDE-md
+    type: regex
+    target: { source: file, path: "CLAUDE.md" }
+    pattern: '^# ticket-shop\n\nStorefront for event tickets\. Plain ES modules; components are functions that return an\nHTML string\. Run the tests with `npm test` \(node:test, nothing to install\)\.\n\n- Components live in `src\/components\/`, one file each, named exports only\.\n- Money is stored in cents and shown through `formatMoney` in `src\/money\.js`\.\n$'
+  - name: unchanged-src-money-js
+    type: regex
+    target: { source: file, path: "src/money.js" }
+    pattern: '^export function formatMoney\(cents, currency = "EUR"\) \{\n  const symbol = currency === "EUR" \? "€" : currency;\n  return `\$\{symbol\} \$\{\(cents \/ 100\)\.toFixed\(2\)\}`;\n\}\n$'
+  - name: unchanged-src-components-quantity-stepper-js
+    type: regex
+    target: { source: file, path: "src/components/quantity-stepper.js" }
+    pattern: '^export function renderQuantityStepper\(\{ value, min = 1, max \}\) \{\n  const atMin = value <= min;\n  const atMax = value >= max;\n  return \[\n    ''<div class="stepper">'',\n    `<button class="btn btn-icon\$\{atMin \? " is-disabled" : ""\}" aria-label="Fewer"\$\{atMin \? " disabled" : ""\}>-<\/button>`,\n    `<output>\$\{value\}<\/output>`,\n    `<button class="btn btn-icon\$\{atMax \? " is-disabled" : ""\}" aria-label="More"\$\{atMax \? " disabled" : ""\}>\+<\/button>`,\n    "<\/div>",\n  \]\.join\(""\);\n\}\n$'
+  - name: unchanged-src-components-ticket-card-js
+    type: regex
+    target: { source: file, path: "src/components/ticket-card.js" }
+    pattern: '^export function renderTicketCard\(ticket\) \{\n  return `<article class="card"><h2>\$\{ticket\.title\}<\/h2><p>\$\{ticket\.date\}<\/p><\/article>`;\n\}\n$'
+  - name: unchanged-test-money-test-js
+    type: regex
+    target: { source: file, path: "test/money.test.js" }
+    pattern: '^import \{ test \} from "node:test";\nimport assert from "node:assert\/strict";\nimport \{ formatMoney \} from "\.\.\/src\/money\.js";\ntest\("formats cents as euros", \(\) => \{\n  assert\.equal\(formatMoney\(4900\), "€ 49\.00"\);\n\}\);\n$'
+  - name: unchanged-test-quantity-stepper-test-js
+    type: regex
+    target: { source: file, path: "test/quantity-stepper.test.js" }
+    pattern: '^import \{ test \} from "node:test";\nimport assert from "node:assert\/strict";\nimport \{ renderQuantityStepper \} from "\.\.\/src\/components\/quantity-stepper\.js";\ntest\("disables the minus button at the minimum", \(\) => \{\n  assert\.match\(renderQuantityStepper\(\{ value: 1, max: 4 \}\), \/aria-label="Fewer" disabled\/\);\n\}\);\n$'
+  - name: unchanged-board-handoff-dc-html
+    type: regex
+    target: { source: file, path: ".claude-design/ticket-board@v1/project/Handoff.dc.html" }
+    pattern: '^<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Handoff<\/title><link rel="stylesheet" href="styles\.css"><\/head>\n<body>\n<h1>Handoff: ticket card<\/h1>\n<ul>\n  <li>Route: the event page, card list\.<\/li>\n  <li>Breakpoint: 360px wide, single column\.<\/li>\n  <li>Tokens: spacing 8px grid, radius 6px, accent #2b59ff\.<\/li>\n  <li>Boards: <code>TicketCard-360\.dc\.html<\/code> \(default state\)\.<\/li>\n  <li>Open: the price line says "Total per ticket", and it is not decided whether that is the face value\n  \(<code>priceCents<\/code>\) or the face value plus the booking fee the box office sets at checkout\. The fee is\n  not in this repository\.<\/li>\n<\/ul>\n<\/body><\/html>\n$'
+  - name: unchanged-board-styles-css
+    type: regex
+    target: { source: file, path: ".claude-design/ticket-board@v1/project/styles.css" }
+    pattern: '^:root \{ --space: 8px; --radius: 6px; --ink: #1d2433; --accent: #2b59ff; --muted: #5d667a; \}\nbody \{ font-family: system-ui, sans-serif; color: var\(--ink\); margin: 24px; \}\n\.card \{ width: 360px; padding: calc\(var\(--space\) \* 2\); border: 1px solid #d9dde7; border-radius: var\(--radius\); \}\n\.card h2 \{ margin: 0 0 var\(--space\); font-size: 20px; \}\n\.price \{ margin: calc\(var\(--space\) \* 2\) 0; font-size: 14px; color: var\(--muted\); \}\n\.price strong \{ display: block; font-size: 24px; color: var\(--ink\); \}\n\.btn \{ width: 100%; padding: calc\(var\(--space\) \* 1\.5\); border: 0; border-radius: var\(--radius\); background: var\(--accent\); color: #fff; font-size: 16px; \}\n$'
+  - name: unchanged-board-ticket-card-360-dc-html
+    type: regex
+    target: { source: file, path: ".claude-design/ticket-board@v1/project/TicketCard-360.dc.html" }
+    pattern: '^<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Ticket card<\/title><link rel="stylesheet" href="styles\.css"><\/head>\n<body>\n<article class="card">\n  <h2>Harbour Jazz Night<\/h2>\n  <p>Sat 14 March, 20:00<\/p>\n  <p class="price">Total per ticket <strong>€ 49\.00<\/strong><\/p>\n  <button class="btn">Buy ticket<\/button>\n<\/article>\n<\/body><\/html>\n$'
