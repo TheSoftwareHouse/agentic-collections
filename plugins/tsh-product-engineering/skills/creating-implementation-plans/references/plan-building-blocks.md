@@ -13,6 +13,7 @@ trivial one, drop it.
 - [Proposed Solution](#proposed-solution)
 - [Current Implementation Analysis](#current-implementation-analysis)
 - [Open Questions](#open-questions)
+- [Design Reference](#design-reference)
 - [Technical Context](#technical-context)
 - [Phases and Tasks](#phases-and-tasks)
 - [Definition of Done rules](#definition-of-done-rules)
@@ -73,6 +74,21 @@ resolvable before execution starts.
 **Include when:** Anything material is still unknown at drafting time.
 **Rule:** Do not hand a plan to implementation while a material question is open —
 resolve it with the user first.
+
+## Design Reference
+
+**Why:** Each UI task names its own design source, so the orchestrator knows what to
+read, what to verify against and what to download, and the gap answers travel with the
+plan instead of staying in the conversation.
+
+**Include when:** Any task renders UI. **Drop when:** No task does.
+
+Format, per UI task: the **source** (`Figma`, `Claude Design` or `no design` — a
+task with `no design` goes to the regular implementer), the **link**, the **version**
+(Claude Design) or **read date** (Figma), the **local path** when downloaded
+(`.claude-design/<slug>@<version>/`), the **screen table**, and the **gaps** with each
+answer and its source. Gap types, answer order and the table's columns:
+[design gaps](./design-gaps.md).
 
 ## Technical Context
 

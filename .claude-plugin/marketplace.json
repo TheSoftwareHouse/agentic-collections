@@ -23,7 +23,7 @@
       "name": "tsh-product-engineering",
       "source": "./plugins/tsh-product-engineering",
       "displayName": "TSH Product Engineering",
-      "description": "Spec-driven feature implementation: committed plan files, delegated implementer subagents, a Figma-backed UI verification gate driven by Playwright-CLI or iOS Simulator capture, root-cause bug fixing guarded by a regression test, and TSH's structured pre-merge code review.",
+      "description": "Spec-driven feature implementation: committed plan files, delegated implementer subagents, a design-backed (Figma or Claude Design) UI verification gate driven by Playwright-CLI or iOS Simulator capture, root-cause bug fixing guarded by a regression test, and TSH's structured pre-merge code review.",
       "category": "engineering",
       "license": "MIT",
       "author": {
@@ -36,14 +36,14 @@
       "name": "tsh-product-testing",
       "source": "./plugins/tsh-product-testing",
       "displayName": "TSH Product Testing",
-      "description": "Quality assurance: test cases written from acceptance criteria with a test level for each, Playwright end-to-end tests proven stable by repeated headless runs, WCAG 2.1 AA accessibility audits that report the success criterion behind every finding, and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
+      "description": "Quality assurance: test cases written from acceptance criteria with a test level for each; e2e.com end-to-end tests for web, iOS and Android, each done only after 3 consecutive strict-cache runs with no model; exploratory testing whose findings are reproduced before they are called bugs; WCAG 2.1 AA accessibility audits that report the success criterion behind every finding; and defect reports that quote the acceptance criterion they break and are filed in Jira only after a yes.",
       "category": "quality",
       "license": "MIT",
       "author": {
         "name": "The Software House",
         "url": "https://tsh.io"
       },
-      "keywords": ["tsh", "testing", "qa", "e2e", "playwright", "accessibility", "a11y", "wcag", "axe", "flaky-tests"]
+      "keywords": ["tsh", "testing", "qa", "e2e", "e2e.com", "exploratory-testing", "bug-bash", "mobile-testing", "accessibility", "a11y", "wcag", "axe", "flaky-tests"]
     },
     {
       "name": "tsh-product-management",

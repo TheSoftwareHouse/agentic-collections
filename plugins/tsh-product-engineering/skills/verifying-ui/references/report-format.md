@@ -16,7 +16,7 @@ marked `UNKNOWN` and an explanation of why.
 
 ### Sources
 
-- Figma URL: [exact URL or UNKNOWN]
+- Design source: [Figma URL and node, or Claude Design link + version + board, or UNKNOWN]
 - Verified page URL: [exact full pinned URL or UNKNOWN]
 
 ### Artifact Directory
@@ -56,6 +56,11 @@ marked `UNKNOWN` and an explanation of why.
 
 Rules:
 
+- `Design source` names the item's source: the exact Figma URL and node, or the
+  Claude Design link, its version and the board. The artifact rows and the
+  `Expected` column header (`Expected (Figma)`, or `Expected (board)`) follow that
+  source — `figma-expected.png` and `computed-styles.json` for Figma; for Claude
+  Design the files listed in [`claude-design-source.md`](./claude-design-source.md).
 - Never omit `Verification Result`, `Component`, `Artifact Directory`,
   `Artifact Status`, or `Blocker Resolution`. If a value cannot be known, write
   `UNKNOWN` and explain why.

@@ -6,7 +6,7 @@ description: Conventions for native iOS apps in Swift, SwiftUI-first implementat
 sources:
   - plugins/tsh-stack-ios/.claude-plugin/plugin.json
   - plugins/tsh-stack-ios/README.md
-sources_hash: "21704f1ec9a7f48d082b7160fb2c6f060aeeae6fd8d9dc0c98fe1de37263f112"
+sources_hash: "915fc3712a28072fd7e302860e33a5d344e74c5a609802e561467983a4375cc1"
 ---
 
 import PluginComponents from '@site/src/components/PluginComponents';
@@ -41,7 +41,7 @@ On a newer Xcode or iOS, the skills check the current Apple documentation, throu
 
 Planning, orchestration and pre-merge review live in [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/), installed at user scope. Its workflows are framework-neutral; these skills supply the iOS conventions they review against. Each side works without the other.
 
-For a screen built from a Figma design, `orchestrating-feature-implementation` hands the task to its `@tsh-product-engineering:ui-engineer` agent, which loads `/tsh-stack-ios:implementing-ios` and adds a capture test for the screen to the project's UI test target. The UI verification gate runs that test on the iOS Simulator and has `@tsh-product-engineering:ui-reviewer` compare each state's screenshot and view hierarchy with the design, as it does for a web page. The plan's final functional check, `feature-verifier`, runs the UI tests the plan wrote for its scenarios and examines their screenshots, and reaches the other states through `xcrun simctl`. All of this needs `tsh-product-engineering` 0.14.0 or later and a Mac with Xcode.
+For a screen built from a Figma design, `orchestrating-feature-implementation` hands the task to its `@tsh-product-engineering:ui-engineer` agent, which loads `/tsh-stack-ios:implementing-ios` and adds a capture test for the screen to the project's UI test target. The UI verification gate runs that test on the iOS Simulator and has `@tsh-product-engineering:ui-reviewer` compare each state's screenshot and view hierarchy with the design, as it does for a web page. The plan's final functional check, `feature-verifier`, runs the UI tests the plan wrote for its scenarios and examines their screenshots, and reaches the other states through `xcrun simctl`. All of this needs `tsh-product-engineering` 0.15.0 or later and a Mac with Xcode.
 
 ## MCP servers, hooks and agents
 

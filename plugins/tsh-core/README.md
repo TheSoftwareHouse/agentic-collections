@@ -147,7 +147,7 @@ claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp
 **The third is [Context7](https://github.com/upstash/context7)**, which serves current,
 version-specific library and framework documentation, so Claude checks an API against
 the version a project pins instead of recalling it. It sits here because three
-disciplines drive it in a normal month: testing looks up the Playwright API,
+disciplines drive it in a normal month: testing looks up the e2e.com API,
 platform engineering reads Terraform provider, Kubernetes and CI documentation, and
 product engineering checks framework APIs while implementing — the frontend stack's
 React version policy names it. Until this plugin took it over, five plugins each

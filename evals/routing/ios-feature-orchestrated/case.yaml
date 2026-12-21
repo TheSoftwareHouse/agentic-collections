@@ -6,7 +6,7 @@ description: A multi-file feature in a SwiftUI app must route to orchestrating-f
 # Quarantined on 2026-11-23 at 2 of 6. The failing runs searched the empty sandbox
 # before any Skill call, with or without tsh-stack-ios in the session: the
 # orchestrator's description said "before the first file is edited", which left
-# reading the code first open. Lifted after tsh-product-engineering 0.14.0 added to
+# reading the code first open. Lifted after tsh-product-engineering 0.15.0 added to
 # its description "when the change clearly spans layers or files, load it before
 # exploring the codebase".
 # Measured on claude-sonnet-5-5: before, 6 of 6 and 2 of 6 in two series (6 of 12

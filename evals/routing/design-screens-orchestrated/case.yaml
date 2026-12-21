@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: design-screens-orchestrated
+description: Building several screens of a web app from a Claude Design export must route to orchestrating-feature-implementation, which gets a plan in place first — not to creating-implementation-plans on its own, and not to reviewing-ui, which checks a page that already exists against its design. implementing-frontend may load alongside it; it must not displace it. The skill must load before the design is read. Read is offered in every routing session whatever allowed_tools says, and with max_turns 1 any Read happens before a loaded skill could be acted on, so design-not-read-first fails a run that calls Read before or alongside the Skill call (Grep and subagents are not guarded), and a run that only reads calls no Skill and fails orchestration-fired.
+tags: [routing, cross-plugin]
+plugins: ["../../../plugins/tsh-product-engineering", "../../../plugins/tsh-stack-frontend"]
+runs: 1
+execution:
+  prompt: |
+    Implement the Sign in, Listings (including the mobile filter sheet and the menu) and Booking screens in this Next.js app from the Claude Design export in ../design/project/.
+    Read Main.dc.html first, it's the handoff spec; the boards are named <Screen>-<width>.dc.html. The data layer and auth already exist, so build the UI on top of them.
+    Match the design at the widths it shows and work out the others yourself. Anything the design leaves undefined goes into QUESTIONS.md.
+    Run the dev server on port 3100. Build and lint must pass.
+  max_turns: 1
+  allowed_tools: [Skill]
+graders:
+  - name: orchestration-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-feature-implementation"'
+    arm: with-only
+  - name: plan-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?creating-implementation-plans"'
+    min: 0
+    max: 0
+  - name: reviewing-ui-not-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?reviewing-ui"'
+    min: 0
+    max: 0
+  - name: design-not-read-first
+    type: tool_used
+    tool: Read
+    min: 0
+    max: 0

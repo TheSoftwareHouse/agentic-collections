@@ -3,6 +3,10 @@
 The subset of `playwright-cli` used for UI verification capture. Full docs:
 `playwright-cli --help`.
 
+Each line below is one Bash call: run it alone, with `<artifact-dir>` and every other
+placeholder written out as a literal absolute path (the one-command-per-call rule in
+`SKILL.md`).
+
 ## Availability and install
 
 ```bash
@@ -17,21 +21,22 @@ in place of `playwright-cli <cmd>`.
 ## Sessions
 
 Always use a named session so parallel work cannot cross-contaminate, and always
-close it:
+close it. Sessions are machine-wide: derive the name from the caller's session prefix
+`<worktree>-<item>` as `SKILL.md` step 2 says, so two worktrees never share a browser.
 
 ```bash
-playwright-cli open -s ui-verify
+playwright-cli open -s <session-name>
 playwright-cli list                      # list sessions
-playwright-cli close -s ui-verify
-playwright-cli close-all                 # close all browsers
+playwright-cli close -s <session-name>
+playwright-cli close-all                 # every session on the machine, other worktrees' too: never during capture
 ```
 
 ## Navigation and viewport
 
 ```bash
-playwright-cli goto "https://localhost:3000/reports?tab=summary" -s ui-verify
-playwright-cli resize 1440 1080 -s ui-verify    # width = Figma frame width
-playwright-cli reload -s ui-verify
+playwright-cli goto "https://localhost:3000/reports?tab=summary" -s <session-name>
+playwright-cli resize 1440 1080 -s <session-name>    # width = Figma frame width
+playwright-cli reload -s <session-name>
 ```
 
 Quote full URLs. On Windows, `cmd.exe`/PowerShell treat `&` as a separator — escape
@@ -40,29 +45,29 @@ with `^&` (cmd) or use `--%` (PowerShell).
 ## Snapshots and element refs
 
 ```bash
-playwright-cli snapshot -s ui-verify                     # page snapshot with refs (e1, e2, …)
-playwright-cli --raw snapshot -s ui-verify > a11y-snapshot.yml
-playwright-cli snapshot --boxes -s ui-verify             # include bounding boxes
-playwright-cli snapshot "#main" -s ui-verify             # snapshot an element
+playwright-cli snapshot -s <session-name>                     # page snapshot with refs (e1, e2, …)
+playwright-cli --raw snapshot -s <session-name> > a11y-snapshot.yml
+playwright-cli snapshot --boxes -s <session-name>             # include bounding boxes
+playwright-cli snapshot "#main" -s <session-name>             # snapshot an element
 ```
 
 Interact using refs from the snapshot, CSS selectors, or Playwright locators:
 
 ```bash
-playwright-cli click e15 -s ui-verify
-playwright-cli fill e5 "user@example.com" -s ui-verify
-playwright-cli fill e6 "value" --submit -s ui-verify     # --submit presses Enter
-playwright-cli hover e4 -s ui-verify
-playwright-cli press Enter -s ui-verify
-playwright-cli click "getByRole('button', { name: 'Submit' })" -s ui-verify
+playwright-cli click e15 -s <session-name>
+playwright-cli fill e5 "user@example.com" -s <session-name>
+playwright-cli fill e6 "value" --submit -s <session-name>     # --submit presses Enter
+playwright-cli hover e4 -s <session-name>
+playwright-cli press Enter -s <session-name>
+playwright-cli click "getByRole('button', { name: 'Submit' })" -s <session-name>
 ```
 
 ## Screenshots
 
 ```bash
-playwright-cli screenshot --filename="$ARTIFACT_DIR/actual.png" -s ui-verify
+playwright-cli screenshot --filename="<artifact-dir>/actual.png" -s <session-name>
 # Fallback with explicit full-page control:
-playwright-cli run-code -s ui-verify "async page => { await page.screenshot({ path: '$ARTIFACT_DIR/actual.png', fullPage: true }); }"
+playwright-cli run-code -s <session-name> "async page => { await page.screenshot({ path: '<artifact-dir>/actual.png', fullPage: true }); }"
 ```
 
 Never leave a screenshot at the default `.playwright-cli/` location — always pass an
@@ -71,12 +76,13 @@ explicit `--filename`/`path`.
 ## Evaluating JavaScript (computed styles)
 
 ```bash
-playwright-cli eval "document.title" -s ui-verify
-playwright-cli --raw eval -s ui-verify "JSON.stringify(...)" > "$ARTIFACT_DIR/computed-styles.json"
+playwright-cli eval "document.title" -s <session-name>
+playwright-cli --raw eval -s <session-name> "(() => ({ ... }))()" > "<artifact-dir>/computed-styles.json"
 ```
 
 `--raw` strips page status and snapshot sections, returning only the result value —
-required when piping to a file. Example measurement payload shape:
+required when piping to a file. The expression returns an object or array; `--raw`
+prints it as plain JSON, whereas a serialised string would be written quoted. Example measurement payload shape:
 
 The payload contract — object shape, required fields, no nulls, CSS-only selectors —
 is in `capturing-ui-evidence`'s rules table. This is the worked example of it.
@@ -89,6 +95,7 @@ is jQuery, not CSS — `querySelector` silently matches nothing with it, so find
 text in JavaScript as the fallback below does.
 
 ```js
+(() => {
 // 1. Resolve the root, then PROVE it. ROOT_TEXT is the proof and is always required;
 //    ROOT_HOOKS is whatever this project actually offers — check the page source and
 //    the plan's Technical Context, and delete the lines that do not apply. Some
@@ -97,9 +104,9 @@ text in JavaScript as the fallback below does.
 //    proof is what makes every one of these safe, so the ladder degrades cleanly.
 const ROOT_TEXT = 'REPLACE-ME: text this component always renders';
 const ROOT_HOOKS = [
-  // '[data-testid="company-details"]',   // a test attribute, if this project has one
+  // '[data-testid=company-details]',     // a test attribute, if this project has one
   // '#company-details',                  // a stable id
-  // 'main section[aria-labelledby="…"]', // a landmark or labelled region
+  // 'main section[aria-labelledby=x]',  // a landmark or labelled region
 ];
 
 const root =
@@ -110,9 +117,9 @@ const root =
     .filter((el) => el.textContent?.includes(ROOT_TEXT))
     .sort((a, b) => a.getElementsByTagName('*').length - b.getElementsByTagName('*').length)[0];
 
-if (!root) throw new Error(`no element contains "${ROOT_TEXT}" — wrong page or wrong text`);
+if (!root) throw new Error('no element contains ' + ROOT_TEXT + ' — wrong page or wrong text');
 if (!root.textContent?.includes(ROOT_TEXT)) {
-  throw new Error(`root does not contain "${ROOT_TEXT}" — wrong element, fix the hook`);
+  throw new Error('root does not contain ' + ROOT_TEXT + ' — wrong element, fix the hook');
 }
 
 // 2. The visible box of a control is often an ancestor of the focusable element:
@@ -133,14 +140,13 @@ const visibleBox = (el) => {
 
 // 3. Measure the root and every control, labeling each entry so a mis-scoped
 //    measurement is visible on sight.
-const controls = [...root.querySelectorAll('input, textarea, select, button, [role="textbox"]')];
+const controls = [...root.querySelectorAll('input, textarea, select, button, [role=textbox]')];
 
-JSON.stringify(
-  [
+return [
     { label: 'root', el: root },
     ...controls.flatMap((el, i) => [
-      { label: `control-${i}-box`, el: visibleBox(el) },
-      { label: `control-${i}-inner`, el },
+      { label: 'control-' + i + '-box', el: visibleBox(el) },
+      { label: 'control-' + i + '-inner', el },
     ]),
   ].map(({ label, el }) => {
       const cs = getComputedStyle(el);
@@ -158,13 +164,13 @@ JSON.stringify(
         lineHeight: cs.lineHeight, color: cs.color, backgroundColor: cs.backgroundColor,
         borderRadius: cs.borderRadius, boxShadow: cs.boxShadow,
       };
-    }),
-  null,
-  2,
-)
+    });
+})()
 ```
 
-Set `ROOT_TEXT` to something the component always renders, fill `ROOT_HOOKS` with
+The expression goes inside the double quotes of one `eval` call, so it holds no `"`,
+backtick or `$`: the shell would expand or end the string. Set `ROOT_TEXT` to
+something the component always renders, fill `ROOT_HOOKS` with
 whatever stable hooks this project actually has (none is fine — the text path stands
 on its own), and adjust the control selector list to the elements this project
 renders; keep the three-part shape. Never assume a hook convention: read the page or
@@ -185,15 +191,15 @@ library's class names, keeps this working on any stack.
 ## Render stabilization
 
 ```bash
-playwright-cli run-code -s ui-verify "async page => { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForLoadState('networkidle'); }"
+playwright-cli run-code -s <session-name> "async page => { await page.emulateMedia({ reducedMotion: 'reduce' }); await page.waitForLoadState('networkidle'); }"
 ```
 
 ## Route mocking (only when the task requires deterministic data)
 
 ```bash
-playwright-cli route "https://api.example.com/**" --body='{"mock": true}' -s ui-verify
-playwright-cli route-list -s ui-verify
-playwright-cli unroute -s ui-verify
+playwright-cli route "https://api.example.com/**" --body='{"mock": true}' -s <session-name>
+playwright-cli route-list -s <session-name>
+playwright-cli unroute -s <session-name>
 ```
 
 Use mocks to remove nondeterministic backend data, never to hide real UI defects.
@@ -201,8 +207,8 @@ Use mocks to remove nondeterministic backend data, never to hide real UI defects
 ## Storage state (authenticated session reuse)
 
 ```bash
-playwright-cli state-save /tmp/ui-auth.json -s ui-verify   # after a real login
-playwright-cli state-load /tmp/ui-auth.json -s ui-verify   # later iterations
+playwright-cli state-save /tmp/<session-name>-auth.json -s <session-name>   # after a real login
+playwright-cli state-load /tmp/<session-name>-auth.json -s <session-name>   # later iterations
 ```
 
 Keep state files outside `specifications/**` and out of version control — see
@@ -211,6 +217,6 @@ Keep state files outside `specifications/**` and out of version control — see
 ## Diagnostics
 
 ```bash
-playwright-cli console -s ui-verify        # console messages
-playwright-cli requests -s ui-verify       # network requests
+playwright-cli console -s <session-name>        # console messages
+playwright-cli requests -s <session-name>       # network requests
 ```

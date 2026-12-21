@@ -12,7 +12,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
-sources_hash: "d11f13461ec99af9e9a82fc00ee2ad86c5bc08499ce6dc9028f7176accf64469"
+sources_hash: "173404e2eeec5e40550edf33127943fac903fb85f7c1f309a9d35fb995b4e0bc"
 ---
 
 # First steps
@@ -78,8 +78,8 @@ Pick the line that matches your work. Each links to the full page.
 | Break a feature into a committed plan file | [`/tsh-product-engineering:creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) | `tsh-product-engineering` |
 | Fix a bug at its root cause | [`/tsh-product-engineering:debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | `tsh-product-engineering` |
 | Review a change before merge | [`/tsh-product-engineering:reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code) | `tsh-product-engineering` |
-| Check a UI against its Figma design | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | Figma sign-in, [`playwright-cli`](/docs/integrations/playwright-cli), a running app and its exact dev server URL; for a native iOS app, a Mac with Xcode, a scheme whose Test action includes the UI test target (the first iOS task adds it) and a Simulator device instead |
-| Write or de-flake Playwright E2E tests | [`/tsh-product-testing:writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
+| Check a UI against its Figma design or Claude Design board | [`/tsh-product-engineering:reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | Figma sign-in (or a local export of the Claude Design board), [`playwright-cli`](/docs/integrations/playwright-cli), a running app and its exact dev server URL; for a native iOS app, a Mac with Xcode, a scheme whose Test action includes the UI test target (the first iOS task adds it), a Simulator device and a Figma design instead |
+| Write or stabilise e2e.com E2E tests | [`/tsh-product-testing:writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) or [`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | `tsh-product-testing` |
 | Write test cases from a story's acceptance criteria, with a test level for each | [`/tsh-product-testing:writing-test-cases`](/docs/plugins/tsh-product-testing/skills/writing-test-cases) | `tsh-product-testing`; Atlassian sign-in to read the stories from Jira |
 | Write up a failed test case as a bug, and file it in Jira | [`/tsh-product-testing:reporting-defects`](/docs/plugins/tsh-product-testing/skills/reporting-defects) | `tsh-product-testing`; Atlassian sign-in to search Jira and file the Bug |
 | Turn workshop material into a Jira-ready backlog | [`/tsh-product-management:analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) with a transcript path, a Figma or FigJam link, a PDF or a folder | Atlassian sign-in for anything Jira |

@@ -9,11 +9,11 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-product-testing/skills/writing-test-cases/
   - plugins/tsh-product-testing/skills/reporting-defects/
-  - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/hooks/guard-jira-write.mjs
-sources_hash: "61201a4885d595d5a55d252e040e2cc12b0160b38cdc2355f4bdeae1f3a20360"
+sources_hash: "132c21c2c9dab67f1fee9fead2c3ac9a13ba1b342dcea97576c02f5a8a6c4024"
 ---
 
 # QA onboarding
@@ -37,7 +37,7 @@ All of them are in the `tsh-product-testing` plugin.
 | :-- | :-- |
 | `/tsh-product-testing:writing-test-cases` | Turns a story's acceptance criteria into test cases. Each case says which criterion it checks and at which **test level** it belongs: `unit`, `integration` or `e2e` (checked automatically by test code: developers write it, and a tester with the e2e skill can write e2e tests too) or `manual` (checked by a person). Use it when a story needs test cases, or to check existing cases against the story. |
 | `/tsh-product-testing:reporting-defects` | Turns something that went wrong (a failed test case, wrong behaviour you saw) into a bug report a developer can act on. It first checks whether it really is a product bug, and creates the Bug in Jira only after you say yes. |
-| `@tsh-product-testing:e2e-engineer` | Writes automated end-to-end tests with Playwright (a tool that clicks through the app in a browser), and fixes tests that fail only sometimes. A test counts as done after three passes in a row. |
+| `@tsh-product-testing:e2e-engineer` | Writes automated end-to-end tests with e2e.com (a runner whose steps say in plain words what to do in the app, recorded once and then replayed without a model), or in the project's existing runner such as Playwright, and fixes tests that fail only sometimes. A test counts as done after three passes in a row. |
 | `/tsh-product-testing:auditing-accessibility` | Checks a page or flow against the WCAG 2.1 AA accessibility standard. Every finding names the rule it breaks. |
 
 ## 2. Before you start
@@ -49,7 +49,7 @@ Do this once per computer.
    - `tsh-product-testing`: the testing tools.
 2. The Jira sign-in (step 4 there) is optional, but needed to read stories from Jira and to file bugs. It works with Atlassian Cloud only, and it can do nothing you could not do in Jira yourself.
 
-You need no other access to start. For automated end-to-end tests you also need the [Playwright CLI](/docs/integrations/playwright-cli) on your computer; if it is missing, `e2e-engineer` reports it and you install it.
+You need no other access to start. For automated end-to-end tests the project needs e2e.com: in a project without an end-to-end suite, `e2e-engineer` proposes setting it up and waits for your yes. In a project whose suite runs on Playwright you also need the [Playwright CLI](/docs/integrations/playwright-cli) on your computer; if it is missing, `e2e-engineer` reports it and you install it.
 
 ## 3. First run: test cases for one story
 
@@ -104,7 +104,7 @@ Open the file. The `unit` and `integration` cases are rows of one table per stor
 | Check existing cases against a story | `Check the test cases of PROJ-123 against its acceptance criteria` | Criteria with no case, cases pointing at a criterion that no longer exists or no longer matching it, proposed new cases. Nothing is written until you confirm |
 | Report a failed case as a bug | `TC-004 failed on staging: I did X and saw Y. Write it up as a bug.` Add the error text or the response you saw | A report with steps, Expected quoted from the criterion, Actual as you saw it, and a severity. Once nothing is left to confirm and Jira is connected, the question `Create a Bug in PROJ with this report?` |
 | File that bug in Jira | `yes`, after reading the report | The new Jira key and its link |
-| Automate an end-to-end check | `@tsh-product-testing:e2e-engineer` and the story key or its criteria | Playwright tests and an `E2E Test Summary` |
+| Automate an end-to-end check | `@tsh-product-testing:e2e-engineer` and the story key or its criteria | e2e.com tests, or tests in the project's existing runner, and an `E2E Test Summary` |
 | Check a page's accessibility | `Audit the sign-up page for accessibility` | Findings ordered by severity, each with its WCAG rule and a fix |
 
 ## 5. How to read the results
@@ -143,7 +143,7 @@ The file never records whether a case passed. Results go in your tracker or rele
 | It asks where to keep the cases every time | Check that `docs/quality/README.md` holds the line with your answer, and that you start Claude Code in the same project folder |
 | The Bug was not created | Read the reason it gives. A write can be refused: the Jira guard from `tsh-product-management` reads a `jira-tasks.md`, `extracted-tasks.md` or `.gates.md` in the folder, outside `sessions/`, as a business-analysis session in progress, even when the file is only where the stories come from. The report is then given as text: paste it into Jira by hand, and for the next time ask the business analyst whether the session's files can be archived under `sessions/` |
 | The project already has its own test-case format | The skill keeps your format and IDs, and asks before adding a field such as `Level` |
-| `playwright-cli` is missing | `e2e-engineer` reports it; install it as the [Playwright CLI](/docs/integrations/playwright-cli) page says |
+| `playwright-cli` is missing, in a Playwright suite | `e2e-engineer` reports it; install it as the [Playwright CLI](/docs/integrations/playwright-cli) page says |
 
 ## 7. Where to get help
 

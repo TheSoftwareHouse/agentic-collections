@@ -35,7 +35,8 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-capture-worker.md
   - plugins/tsh-product-engineering/agents/ui-reviewer.md
   - plugins/tsh-product-testing/README.md
-  - plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md
+  - plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com/SKILL.md
   - plugins/tsh-product-testing/skills/auditing-accessibility/SKILL.md
   - plugins/tsh-product-testing/skills/reporting-defects/SKILL.md
   - plugins/tsh-product-testing/skills/writing-test-cases/SKILL.md
@@ -61,7 +62,7 @@ sources:
   - plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md
   - plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md
   - plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md
-sources_hash: "849d46ae7842cdb61cb5759b384809aa704587a60c97c9757ef048333c3661e9"
+sources_hash: "5f08fe2e48f589b0bfdded7e7d0f8858bbedc32d2504c325e2d3ee65be32b05b"
 ---
 
 # Use cases
@@ -122,15 +123,15 @@ Every finding becomes a suggestion you accept or reject individually. All sugges
 
 Subagents never see your conversation, so a plan that lives only in chat cannot be reviewed in a pull request or executed by an implementer. [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) writes the plan as a file at `specifications/<task-id>/<task-name>.plan.md`: phased tasks that each name their files and a verifiable Definition of Done, technical context persisted for the implementers, and explicit parallel groups.
 
-[`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) executes it from the main conversation. Non-trivial work starts only after you have read the plan. Each task goes to the [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) or [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) subagent, in parallel only when the plan marks the tasks as one group and their files are disjoint. Every task report is gated, and the flow stops on any material deviation from the plan. The work closes with [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) and [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) running in parallel: one reviews the code, the other executes the plan's verification document against the running app, with per-scenario evidence.
+[`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) executes it from the main conversation. Non-trivial work starts only after you have read the plan. Each task goes to the [`software-engineer`](/docs/plugins/tsh-product-engineering/agents/software-engineer) or [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) subagent, in parallel only when the plan marks the tasks as one group and their files are disjoint. Every task report is gated, and the flow stops on any material deviation from the plan. The work closes with [`code-reviewer`](/docs/plugins/tsh-product-engineering/agents/code-reviewer) and [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) running in parallel: one reviews the code, the other executes the plan's verification document against the running app, with per-scenario evidence. For a UI task, the plan reads its design (Figma or a Claude Design board), lists what the design leaves open and answers each gap from the project's UI decision register and existing code, asking you only when a gap is critical. What was decided without you is reported when the task closes.
 
 **Start:** ask Claude to "implement this ticket", or run `/tsh-product-engineering:orchestrating-feature-implementation` · Walkthrough: [Feature implementation](/docs/workflows/feature-implementation)
 
-### UI that matches the Figma design
+### UI that matches the design
 
-A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, or for a native iOS app a screenshot and a view hierarchy per state from a capture test run on the iOS Simulator, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
+A clean build does not prove that a screen matches its design. [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) runs one verification pass: [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) collects `actual.png`, `computed-styles.json` and `a11y-snapshot.yml` from the running app with the Playwright CLI, or for a native iOS app a screenshot and a view hierarchy per state from a capture test run on the iOS Simulator, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges them against the Figma design or the Claude Design board. For a board, the same script measures the board rendered locally and the app, and the reviewer reads the measured differences. The verdict is PASS, FAIL or VERIFICATION NOT RUN, with a complete difference table. The pass is read-only and never fixes code.
 
-During feature implementation, every Figma-backed UI task in a web app or a native iOS app goes through this gate, iterated up to five times per item, before final verification starts. Design fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design.
+During feature implementation, every design-backed UI task in a web app or a native iOS app goes through this gate, iterated up to five times per item, before final verification starts. Figma fetching needs the Figma MCP server that `tsh-core` bundles; until you sign in, the reviewer reports VERIFICATION NOT RUN instead of guessing at a design. A Claude Design board needs no Figma sign-in, only its local export; a native iOS screen is judged against Figma only.
 
 **Start:** ask "does this page match the design?", or run `/tsh-product-engineering:reviewing-ui` · Walkthrough: [UI verification](/docs/workflows/ui-verification)
 
@@ -168,15 +169,21 @@ A review reads one change; [`auditing-application-security`](/docs/plugins/tsh-p
 
 ### End-to-end tests from acceptance criteria
 
-[`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) writes Playwright tests from acceptance criteria or a plan task. Given only a Jira issue key, it reads the criteria through the Atlassian MCP tools that `tsh-core` bundles. It confirms locators against the running app with the Playwright CLI before the first test run, and says so in the report when it could not because the dev server was unreachable. It reports a test done only after three or more consecutive headless passes. When the application itself is broken, the test is marked `test.fixme('BUG: …')` and the bug is reported; the agent never modifies application code and never weakens an assertion to go green.
+[`@tsh-product-testing:e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) writes e2e.com tests for web, iOS and Android from acceptance criteria or a plan task. Given only a Jira issue key, it reads the criteria through the Atlassian MCP tools that `tsh-core` bundles. It walks the flow in the running app, drives the UI with agent steps that replay from the committed cache, and reports a test done only after 3 consecutive `--strict-cache` runs with no model available, in which every step replayed from the cache. When the application itself is broken, the test is marked `test.fixme` with a `BUG:` reason and the bug is reported; the agent never modifies application code and never weakens a check to go green. In a repository whose suite already uses another runner, it follows that runner.
 
 **Start:** `@tsh-product-testing:e2e-engineer` with a Jira issue key, a plan task or the acceptance criteria
 
-### A suite that stops flaking
+### A suite that replays without a model
 
-[`writing-playwright-e2e-tests`](/docs/plugins/tsh-product-testing/skills/writing-playwright-e2e-tests) holds the rules that keep a test reliable: user-visible locators (`getByRole`, `getByLabel`, `getByText`), auto-waiting assertions instead of `waitForTimeout()` or `networkidle`, unique test data per run so tests are parallel-safe, and mocks only at genuinely external boundaries. A bounded debug loop with explicit iteration limits and flake detection handles a test that fails sometimes. The same `e2e-engineer` agent diagnoses a flaky suite.
+[`writing-e2e-com-tests`](/docs/plugins/tsh-product-testing/skills/writing-e2e-com-tests) adds to e2e.com's own skill the rules that keep a test reliable and free to replay: UI only through `agent.act`, every run-unique value passed as a `unique()` param, checks with `expect` and never a model's judgment, and test data created in fixtures through the app's API. CI replays the committed recordings with no model, so a test never heals or retries itself there: a step that does not replay fails the job and is re-recorded locally. A bounded debug loop with explicit iteration limits and flake detection handles a test that fails sometimes. In a suite that already runs on Playwright, it writes the test there under TSH's Playwright rules: locator priority, Page Objects, waiting and parallel-safe data. The same `e2e-engineer` agent diagnoses a failing, flaky or non-replaying suite.
 
-**Start:** describe the flaky test, or run `/tsh-product-testing:writing-playwright-e2e-tests`
+**Start:** describe the failing test, or run `/tsh-product-testing:writing-e2e-com-tests`
+
+### Exploratory testing and bug bashes
+
+[`exploring-apps-with-e2e-com`](/docs/plugins/tsh-product-testing/skills/exploring-apps-with-e2e-com) adds TSH's rules to e2e.com's own explore guide: a safe environment, one small explorer run unless you ask for more, and triage of every finding. It reports as a bug only what a failing repro test or a manual reproduction confirms, and lists every other finding with its verdict.
+
+**Start:** ask for a bug bash or a QA pass, or run `/tsh-product-testing:exploring-apps-with-e2e-com`
 
 ### An accessibility audit a developer can act on
 

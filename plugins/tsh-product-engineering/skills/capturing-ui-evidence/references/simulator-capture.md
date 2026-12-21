@@ -37,13 +37,15 @@ names the state — never a verdict, and never a reason to capture it some other
 
 ## Procedure
 
-Run every command from the repository root.
+Run every command from the repository root, one command per Bash call, with
+literal absolute paths: no shell variables, `$(…)`, `&&`, `;` or pipes, as for every
+capture. `<artifact-dir>`, `<tmp>` and `<skill-dir>` below stand for paths you write
+out in full.
 
-0. **Directories.** Create `$ARTIFACT_DIR`, and keep the result bundle out of
-   `specifications/**`: `RESULT="$(mktemp -d)/capture.xcresult"`. `xcodebuild`
-   refuses a result bundle path that already exists, so make a new one for every run.
-   Shell variables do not survive between separate commands: run steps 3 and 4 in
-   the same command as this step, or write the literal paths into each command.
+0. **Directories.** Create `<artifact-dir>`, and keep the result bundle out of
+   `specifications/**`: run `mktemp -d` on its own and use the directory it prints as
+   `<tmp>`. The bundle is `<tmp>/capture.xcresult`; `xcodebuild` refuses a result
+   bundle path that already exists, so make a new `<tmp>` for every run.
 1. **Figma reference first**, exactly as on the web: ensure the shared
    `figma-expected.png` through the Figma MCP before running anything. For every
    other state the state map names its own node for, export that node as
@@ -64,7 +66,7 @@ Run every command from the repository root.
    ```bash
    xcodebuild test -project <path> -scheme <scheme> \
      -destination 'platform=iOS Simulator,id=<udid>' \
-     -resultBundlePath "$RESULT" \
+     -resultBundlePath <tmp>/capture.xcresult \
      -only-testing:<UITestTarget>/<CaptureClass>
    ```
 
@@ -73,20 +75,23 @@ Run every command from the repository root.
    timeout, and a timed-out run is not a failed test: run it with a long timeout
    (up to 600000 ms) or in the background and wait for it to exit.
    A non-zero exit → escalate with the failing test and its message.
-4. **Export the attachments and name them.** `SKILL_DIR` is the folder above
-   `references/` in the path you read this file from; write it out in full, because
-   `${CLAUDE_PLUGIN_ROOT}` is not set in the shell:
+4. **Export the attachments and name them**, as two Bash calls. `<skill-dir>` is the
+   folder above `references/` in the path you read this file from; write it out in
+   full, because `${CLAUDE_PLUGIN_ROOT}` is not set in the shell:
 
    ```bash
-   xcrun xcresulttool export attachments --path "$RESULT" --output-path "$RESULT-attachments"
-   python3 -I SKILL_DIR/scripts/name_capture_attachments.py "$RESULT-attachments" "$ARTIFACT_DIR" --states <state>,<state>
+   xcrun xcresulttool export attachments --path <tmp>/capture.xcresult --output-path <tmp>/attachments
+   ```
+
+   ```bash
+   python3 -I <skill-dir>/scripts/name_capture_attachments.py <tmp>/attachments <artifact-dir> --states <state>,<state>
    ```
 
    `xcresulttool` names each export by a UUID and lists the attachment's own name in
    `manifest.json` as `<name>_<index>_<UUID>.<ext>`; the script strips that suffix,
    writes `actual-<state>.png` and `hierarchy-<state>.txt`, prints each file, and
    exits non-zero naming any requested state left without both.
-5. **Write `device.json`** into `$ARTIFACT_DIR`: `device` and `udid`, `runtime`,
+5. **Write `device.json`** into `<artifact-dir>`: `device` and `udid`, `runtime`,
    `pointSize` (the `Window` frame's width and height, from any hierarchy file),
    `scale` (the screenshot's pixel width, from `sips -g pixelWidth <png>`, divided by
    the point width), `appearance`, `contentSize`, and `states` — the names captured.

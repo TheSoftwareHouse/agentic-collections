@@ -35,10 +35,10 @@
     "plugins/tsh-product-management/skills/reviewing-backlog-quality/SKILL.md",
     "plugins/tsh-product-testing/README.md",
     "plugins/tsh-product-testing/agents/e2e-engineer.md",
-    "plugins/tsh-product-testing/skills/writing-playwright-e2e-tests/SKILL.md",
+    "plugins/tsh-product-testing/skills/writing-e2e-com-tests/SKILL.md",
     "plugins/tsh-stack-aws/skills/auditing-aws-cost/SKILL.md",
     "plugins/tsh-stack-azure/skills/auditing-azure-cost/SKILL.md",
     "plugins/tsh-stack-gcp/skills/auditing-gcp-cost/SKILL.md"
   ],
-  "sources_hash": "ebdc08ddbd1c5d48c63e434e7a794705bf61d23e5367f8bc03523063be2cdbc4"
+  "sources_hash": "5f6856dbb72d820503539d088d9b3e82bc370a4fb1ece7ab08d9b719d50755fa"
 }

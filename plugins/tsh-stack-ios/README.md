@@ -58,7 +58,7 @@ that test on the iOS Simulator and has `ui-reviewer` compare each state's screen
 and view hierarchy with the design, as it does for a web page. The plan's final
 functional check, `feature-verifier`, runs the UI tests the plan wrote for its
 scenarios and examines their screenshots, and reaches the other states through
-`xcrun simctl`. All of this needs `tsh-product-engineering` 0.14.0 or later and a Mac
+`xcrun simctl`. All of this needs `tsh-product-engineering` 0.15.0 or later and a Mac
 with Xcode.
 
 ## Not covered yet

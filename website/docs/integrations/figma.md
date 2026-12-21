@@ -16,7 +16,7 @@ sources:
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/reading-workshop-materials.md
-sources_hash: "94d49b056f1ff5672c3c20ac3eb6c32318ea29924aa4e837acd250b2e2f3500d"
+sources_hash: "ae62564b564b74a4d9023428f2c2cbe0b13982c34504c6cd92a117568af75a18"
 ---
 
 # Figma
@@ -51,17 +51,21 @@ Skip the login and the server shows as needing authentication. Agents that need 
 design report what is missing rather than guessing at one, and the `ui-reviewer`
 reports `VERIFICATION NOT RUN`.
 
+Figma is one of two design sources. A task can name a Claude Design board instead,
+which needs no Figma sign-in: the board's export is rendered locally. See
+[`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence).
+
 ## What uses it
 
 | Component | What it does with Figma |
 | :-- | :-- |
-| [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Fetches and studies the design before writing any markup, layout or styling for a Figma-backed task; stops and reports if no Figma MCP is connected |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png` when given a Figma URL, before capture begins |
+| [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Fetches and studies the design before writing any markup, layout or styling for a Figma-backed task (a Claude Design board is read from its local export instead); stops and reports if no Figma MCP is connected |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png` when given a Figma URL, before capture begins, and on a native iOS item one `figma-expected-<state>.png` per state from that state's node. A Claude Design item does not use it |
 | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) | EXPECTED comes only from the Figma MCP; if it is unavailable or the node cannot be resolved, the result is `VERIFICATION NOT RUN` |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | One UI verification pass against a Figma URL, delegating capture and judgment to the two agents above |
 | [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed UI task in a web app or a native iOS app through the UI verification gate, and a React Native, Flutter or Compose Multiplatform screen as `VERIFICATION NOT RUN` once the user acknowledges it |
 | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) | For a Figma-backed task, fetching the design through the Figma MCP is a hard gate before any markup or styling |
-| [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow, since accessible names inform locators. It does not judge visual styling |
+| [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow. It does not judge visual styling |
 | [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | Reads Figma and FigJam links in workshop materials, such as user flows and annotations. With no Figma MCP connected, design analysis is reported as blocked rather than silently skipped |
 
 Capture and design access are separate: EXPECTED comes from Figma, while ACTUAL comes
