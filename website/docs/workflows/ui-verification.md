@@ -22,7 +22,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/shared/native-ios-screens.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "cc78a132fce4a0e77b861a4547b44cd8a6dadf2321cd780beda51e6dc7367bb6"
+sources_hash: "c36aefd27b49a645a16467c2384640d9e2ab51230ec32d18b276c8e932e5c1bf"
 ---
 
 # UI verification

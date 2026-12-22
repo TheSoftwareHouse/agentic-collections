@@ -110,8 +110,9 @@ after 5 completed FAIL iterations with remaining mismatches: the escalation gate
 - **A FAIL with nothing to fix**: a `Clarification Needed` item goes to the user before
   any fix, and the screen stays FAIL until they answer. A FAIL that blames the evidence
   is VERIFICATION NOT RUN: capture again, no iteration consumed.
-- **A pass that ended in a blocker keeps its own `iteration-<N>/`**; the directory
-  numbers may outrun the iteration count.
+- **Every pass gets a new `iteration-<N>/`**, one above the highest that exists, also
+  after a blocker, a reopened gate or Continue; the directory numbers may outrun the
+  iteration count.
 - **A capture test that fails or misses a state is a capture blocker**, not an
   iteration: route it to `ui-engineer` with the failing state and the test's failure
   output, to fix whatever stops the state being reached — the test or the screen —

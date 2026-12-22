@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate-ios.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "569a716765ce5f9b63d6b821bf9a0606cb3ef656266c98489c0ab4fd30b470b1"
+sources_hash: "6a5e87a820f38ff38b001bbc3bb040f9699053b5e2db79f54e3c4fa41b89c69d"
 ---
 
 # Troubleshooting

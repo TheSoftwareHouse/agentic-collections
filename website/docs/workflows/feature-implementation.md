@@ -15,7 +15,7 @@ sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/recheck-and-scope.md
-sources_hash: "bd1acc6fc2e2f85305afe8c5366fc42b625075a3f125dbe92d9af52bcd17b545"
+sources_hash: "90af4032844aa65bc5b963bf5339dbb44aa0d39cd0e9648c88639e4591f2e000"
 ---
 
 # Feature implementation
@@ -120,7 +120,7 @@ A legacy plan without a final verification phase gets a single full-scope `code-
 
 Findings are fixed in rounds, at most two, never one by one. Once the full pass has returned, every actionable finding, failed scenario, in-scope Minor design difference and shared-file fix the view checkers ask for (`SHARED FIX NEEDED`) goes to the implementer that owns it — `ui-engineer` for UI, `software-engineer` otherwise — in one follow-up each; a file the task did not change is reported, never fixed. Round 2 fixes only the blockers, majors and failed scenarios that round 1's re-checks raise; after it everything open goes to the close report. After each round, `recheck-views.mjs diff` names the views whose own files changed and the shared components to check once per width, and in one message those are re-checked while a scoped `code-reviewer` reviews the fix's files and a scoped `feature-verifier` re-runs only the scenarios that exercise them. A re-check gets at most three of the view's remaining iterations. A passed view is not re-checked because a shared file changed. There is never a second full review or verification pass, and a finding that invalidates part of the plan is a material deviation.
 
-The orchestrator closes by building `final-results/` for the pull request (each ESCALATED view and each screen no check can capture is named in `--include-unresolved <view-id>[,<view-id>…]`), runs `cleanup-task.mjs` to remove the saved sign-ins and any leftover self-check screenshots, then reports to the user: what shipped, each view's verdict and summary, the report paths, anything recorded in the plan as a deviation or follow-up, the shared components the task changed with every view each appears in, and **Decisions taken without you**: each non-critical design gap an implementer settled on a platform-convention recommendation. The user keeps or changes each one, and a decision that holds beyond one module can enter the UI decision register. The user also picks which out-of-scope differences and unfixed shared items go into the design-discrepancy register, `specifications/design-discrepancies.md`.
+The orchestrator closes by building `final-results/` for the pull request (each ESCALATED view and each screen no check can capture is named in `--include-unresolved <view-id>[,<view-id>…]`), runs `cleanup-task.mjs` to remove the saved sign-ins and any leftover self-check screenshots, then reports to the user: what shipped, each view's or iOS screen's verdict and report, the report paths, anything recorded in the plan as a deviation or follow-up, the shared components the task changed with every view each appears in, and **Decisions taken without you**: each non-critical design gap an implementer settled on a platform-convention recommendation. The user keeps or changes each one, and a decision that holds beyond one module can enter the UI decision register. The user also picks which out-of-scope differences and unfixed shared items go into the design-discrepancy register, `specifications/design-discrepancies.md`.
 
 ## The verification pyramid
 
