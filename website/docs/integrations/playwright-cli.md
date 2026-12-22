@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "c644b4331c100806c10790e20c64056b3fa1860fd2947b4ad33d50fe6d4f4c92"
+sources_hash: "aafd460714c035d943c62ee0499b4c2af3bb3f14ec364eab9d997d8352e07806"
 ---
 
 # Playwright CLI

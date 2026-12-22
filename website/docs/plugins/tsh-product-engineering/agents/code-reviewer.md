@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-engineering/agents/code-reviewer.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
   - plugins/tsh-product-engineering/hooks/hooks.json
-sources_hash: "1288be5a4f5c7fb4949bd8d5a02c59c0c5d5e7a73f04cd001970b8ac0fd5797c"
+sources_hash: "c5d99184bbebaf8bea675d345637007afecc2881b30c1970be03faeb67b3de10"
 ---
 
 # Code Reviewer

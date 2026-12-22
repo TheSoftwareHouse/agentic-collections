@@ -62,8 +62,8 @@ alone reaches nobody.
   Write of a Markdown file named `report…`, `summary…`, `findings…` or `analysis…`.
 - **Plans always sit at `specifications/<task-id>/` from the repository root,** even
   where the project has its own plan folder: the report guard accepts reviewers'
-  reports nowhere else. It resolves paths from the directory the session runs in, so
-  start the session at the repository root.
+  reports nowhere else. It finds that root itself, also when the session stands in a
+  subfolder of the repository.
 - **Each step of a view's check is a fresh agent.** The view checker never resumes a
   capture worker or a judge: in a headless run a resumed nested agent reports to the
   orchestrator, not to its checker, and the check stalls.

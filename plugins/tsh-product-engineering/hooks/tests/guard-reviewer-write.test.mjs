@@ -1,14 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOK = fileURLToPath(new URL('../guard-reviewer-write.mjs', import.meta.url));
 const CWD = '/work/app';
 
-function run(payload) {
-  const r = spawnSync('node', [HOOK], { input: typeof payload === 'string' ? payload : JSON.stringify(payload), encoding: 'utf8' });
+// CLAUDE_PROJECT_DIR is set only by the test that needs it, never taken from the caller's session.
+function run(payload, projectDir) {
+  const { CLAUDE_PROJECT_DIR: _, ...env } = process.env;
+  if (projectDir) env.CLAUDE_PROJECT_DIR = projectDir;
+  const r = spawnSync('node', [HOOK], { input: typeof payload === 'string' ? payload : JSON.stringify(payload), encoding: 'utf8', env });
   return { status: r.status, out: r.stdout ? JSON.parse(r.stdout) : null };
 }
 const write = (agent_type, file_path, extra = {}) =>
@@ -89,6 +94,39 @@ test('reviewer: dot-dot segments and outside paths are normalised, then denied',
 
 test('reviewer: a dot-dot path that resolves back into an allowed file is allowed', () => {
   assert.equal(write(PE('code-reviewer'), 'specifications/t1/src/../reports/a.md').out, null);
+});
+
+// The orchestrator may have `cd`-ed before it launched the reviewer, and the reviewer starts there.
+function repo({ git = true, worktree = false } = {}) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'guard-')));
+  if (git && worktree) writeFileSync(join(root, '.git'), 'gitdir: /elsewhere\n');
+  else if (git) mkdirSync(join(root, '.git'));
+  for (const d of ['src/app', 'specifications/t1/ui-verification']) mkdirSync(join(root, d), { recursive: true });
+  return root;
+}
+const VISUAL = 'specifications/t1/ui-verification/cart/iteration-2/visual.json';
+
+test('reviewer in a subfolder of the repository: its own report is allowed, everything else denied', () => {
+  for (const worktree of [false, true]) {
+    const root = repo({ worktree });
+    for (const sub of ['src/app', 'specifications/t1/ui-verification']) {
+      const cwd = join(root, sub);
+      assert.equal(write(PE('ui-visual-reviewer'), join(root, VISUAL), { cwd }).out, null, sub);
+      for (const p of ['src/app/page.tsx', 'specifications/t1/ui-verification/cart/iteration-2/numeric-design-review.md', 'specifications/t1/plan.md', 'specifications/../src/x.ts']) {
+        assert.ok(denied(write(PE('ui-visual-reviewer'), `${root}/${p}`, { cwd })), `${sub}: ${p}`);
+      }
+      assert.ok(denied(write(PE('ui-visual-reviewer'), join(repo(), VISUAL), { cwd })), 'another repository');
+      assert.ok(denied(write(PE('ui-visual-reviewer'), join(root, 'src/app', VISUAL), { cwd })), 'a specifications folder below the root');
+    }
+  }
+});
+
+test('reviewer whose session stands outside the project: the project directory still counts', () => {
+  const root = repo({ git: false });
+  const payload = (p) => ({ tool_name: 'Write', cwd: repo(), agent_type: PE('ui-visual-reviewer'), tool_input: { file_path: p } });
+  assert.equal(run(payload(join(root, VISUAL)), root).out, null);
+  assert.ok(denied(run(payload(join(root, 'src/app/page.tsx')), root)));
+  assert.ok(denied(run(payload(join(root, VISUAL)))), 'without the project directory it is another folder');
 });
 
 test('reviewer: a missing file_path is denied', () => {

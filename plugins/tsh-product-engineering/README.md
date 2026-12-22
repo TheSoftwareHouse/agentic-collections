@@ -50,8 +50,8 @@ can invoke; `verifying-ui`'s description sends "does this page match the design?
 
 The plugin installs one hook, a `PreToolUse` guard on `Write`: the four read-only
 reviewers — `ui-reviewer`, `ui-visual-reviewer`, `code-reviewer` and `feature-verifier`
-— may write only their own report under `specifications/`, resolved from the
-directory the session runs in. Every other caller passes through untouched.
+— may write only their own report under the repository root's `specifications/`, also
+when the session stands in a subfolder. Every other caller passes through untouched.
 
 Release notes live in [`CHANGELOG.md`](CHANGELOG.md).
 

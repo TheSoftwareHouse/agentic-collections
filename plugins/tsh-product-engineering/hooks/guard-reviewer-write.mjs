@@ -10,10 +10,13 @@
  *   ui-reviewer                       specifications/**\/iteration-*\/numeric-design-review.md
  *   ui-visual-reviewer                specifications/**\/iteration-*\/visual.json
  *   code-reviewer, feature-verifier   specifications/*\/reports/*.md
- * (relative to the session's working directory), and denied anywhere else, so one
- * judge cannot overwrite or pre-empt another's report. The path
- * is resolved first, so `specifications/../src/x.ts` and an absolute path outside
- * the project are denied like any other.
+ * and denied anywhere else, so one judge cannot overwrite or pre-empt another's report.
+ * These paths start at the project's root: the repository or worktree the call's `cwd`
+ * lies in, or the directory the session started in (`CLAUDE_PROJECT_DIR`). The `cwd` is
+ * not taken as the root itself: a subagent starts where the main conversation last
+ * `cd`-ed to, which may be a subfolder. The path is resolved first, so
+ * `specifications/../src/x.ts` and an absolute path outside the project are denied like
+ * any other.
  *
  * Cost: hooks.json runs this for the Write tool only. For any caller that is not
  * one of the four reviewers (the main conversation, every other agent) the process
@@ -30,8 +33,8 @@
  * people out.
  */
 
-import { readFileSync } from "node:fs";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 const NUMERIC_REPORT = {
   pattern: /^specifications\/(?:[^/]+\/)*iteration-[^/]+\/numeric-design-review\.md$/,
@@ -82,15 +85,24 @@ const own = Object.hasOwn(OWN_REPORT, payload?.agent_type) ? OWN_REPORT[payload.
 if (!own) process.exit(0);
 
 const filePath = payload.tool_input?.file_path;
-const cwd = payload.cwd || process.cwd();
-const rel =
-  typeof filePath === "string" && filePath !== ""
-    ? relative(resolve(cwd), isAbsolute(filePath) ? resolve(filePath) : resolve(cwd, filePath))
-        .split(sep)
-        .join("/")
-    : null;
+const cwd = resolve(payload.cwd || process.cwd());
 
-if (rel === null || !own.pattern.test(rel)) {
+// The closest folder at or above `dir` that holds `.git` (a folder, or a file in a worktree).
+function repositoryRoot(dir) {
+  for (let d = dir; ; d = dirname(d)) {
+    if (existsSync(join(d, ".git"))) return d;
+    if (d === dirname(d)) return null;
+  }
+}
+
+const roots = [repositoryRoot(cwd) ?? cwd];
+if (process.env.CLAUDE_PROJECT_DIR) roots.push(resolve(process.env.CLAUDE_PROJECT_DIR));
+
+const target = typeof filePath === "string" && filePath !== "" ? resolve(cwd, filePath) : null;
+const allowed =
+  target !== null && roots.some((root) => own.pattern.test(relative(root, target).split(sep).join("/")));
+
+if (!allowed) {
   deny(
     `${payload.agent_type} is read-only: it may write only its own report, ${own.path}. ` +
       `Refused: ${filePath ?? "(no file_path)"}. Return the finding in your report instead of changing files.`

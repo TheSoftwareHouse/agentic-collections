@@ -7,7 +7,7 @@ sources:
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
   - plugins/tsh-product-engineering/hooks/hooks.json
-sources_hash: "038930cd35db787397c3d728b889143ea87e525275b640331b4bbaaaea150f3f"
+sources_hash: "538e1870d04d8fcdda0ac44f66150acf36022a589a8b67a7cdcef9eeff72e754"
 ---
 
 # Feature Verifier

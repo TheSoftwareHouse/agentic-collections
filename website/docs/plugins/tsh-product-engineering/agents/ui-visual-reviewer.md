@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/verifying-ui/SKILL.md
-sources_hash: "b9f1d7b272d3d2026d5d429a06663217c3ab79c213d5bfa3dba6205fdb67f2af"
+sources_hash: "d5b1f259c40c8e462a9c2b67ec541549841c2894a1a981037688c7511711d120"
 ---
 
 # UI Visual Reviewer
