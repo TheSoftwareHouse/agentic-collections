@@ -46,10 +46,16 @@ the report with a **Decisions taken without you** section — one entry per assu
 - <what was decided> — <why: the convention or the code it follows> — <how to change it: file, setting>
 ```
 
+The same entries go into `final-results/summary.md`: write them to
+`specifications/<task-id>/reports/decisions.md` and pass that file to
+`build-final-results.mjs --decisions`.
+
 The user answers per entry: OK, or change. For a change, the orchestrator delegates
-the scoped fix to the owning implementer, then re-verifies only that part: a changed
-rendered-UI entry reopens that item's gate; anything else gets the checks scoped to
-the fix. No second full review or verification pass.
+the scoped fix to the owning implementer, then re-verifies only that part: it runs
+`recheck-views.mjs diff` and launches what it lists, with a scoped `code-reviewer` and
+`feature-verifier` for the fix's files ([re-check by diff](./recheck-and-scope.md#re-check-by-diff-after-each-fix-round));
+then it rebuilds `final-results/`. No second full review or verification pass. Only
+after this round does it stop the design server and delete the design copy.
 
 ## The UI decision register
 
@@ -69,5 +75,6 @@ decisions the user answered or confirmed (an OK counts), and only those that hol
 beyond one module; a one-off stays in the report.
 
 The planner and `ui-engineer` read the index explicitly by path: a path-scoped rule
-fires only when an agent reads a matching file, and planning may read none. Tell
-`ui-engineer` the path in every delegation under the gate once the register exists.
+fires only when an agent reads a matching file, and planning may read none. Once the
+register exists, give its path to `ui-engineer` in every delegation, and its entries
+for a view to that view's `ui-view-checker` among the forwarded decisions.

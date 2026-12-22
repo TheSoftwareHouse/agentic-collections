@@ -1,0 +1,34 @@
+{
+  "uiSource": ["src/**/*.tsx", "src/**/*.css"],
+  "sharedUi": ["src/styles/*.css"],
+  "views": [
+    {
+      "id": "notes",
+      "route": "/notes",
+      "source": "figma",
+      "files": ["src/ui/NotesPage.tsx"],
+      "pairs": [
+        {
+          "id": "375-light-en-default",
+          "viewport": 375,
+          "theme": "light",
+          "locale": "en",
+          "state": "default",
+          "steps": "Open /notes",
+          "signIn": false,
+          "design": "https://figma.example/design/EXAMPLEKEY/Notes?node-id=1-2"
+        },
+        {
+          "id": "375-dark-en-default",
+          "viewport": 375,
+          "theme": "dark",
+          "locale": "en",
+          "state": "default",
+          "steps": "Open /notes",
+          "signIn": false,
+          "design": "https://figma.example/design/EXAMPLEKEY/Notes?node-id=1-3"
+        }
+      ]
+    }
+  ]
+}

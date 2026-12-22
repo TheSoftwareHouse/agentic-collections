@@ -11,7 +11,7 @@ wins.
 ## Evidence
 
 ```text
-specifications/<task-id>/ui-verification/<board>/
+specifications/<task-id>/ui-verification/<board>/                  # a dark pair: <board>-dark/
   expected/        expected.png, inventory.json, a11y-snapshot.yml   # the board, once per version
                    version.txt                                       # the version it was rendered from
   iteration-<N>/   actual.png, inventory.json, a11y-snapshot.yml     # the app, this pass

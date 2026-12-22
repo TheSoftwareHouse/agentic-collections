@@ -47,9 +47,9 @@ When the pinned page redirects to a **standard credential form**:
    label text. Normalize the chosen key to uppercase snake case and prefix it with
    `TSH_UI_LOGIN_`. Examples: `email` → `TSH_UI_LOGIN_EMAIL`, `userName` →
    `TSH_UI_LOGIN_USER_NAME`, `company-code` → `TSH_UI_LOGIN_COMPANY_CODE`.
-2. **If repo-root `.env` already provides those exact vars**, load them at runtime
-   and log in as an ordinary user would (fill the real form, submit). Never print
-   the values.
+2. **If repo-root `.env` already provides those exact vars**, open the session with
+   it as the secrets file and log in as an ordinary user would (fill the real form by
+   variable name, submit). The file's values are never read or printed.
 3. **If the vars are missing**, stop capture and return the exact derived names to
    the caller. The caller asks the user with this message pattern:
 
@@ -61,39 +61,48 @@ When the pinned page redirects to a **standard credential form**:
    After you save the file, I will rerun capture and reload `.env` automatically.
    ```
 
-4. **On the rerun, reload `.env` before the auth attempt** so values the user just
+4. **On the rerun, open a new session with `.env`** so values the user just
    saved are picked up immediately — the user never pastes secrets into chat.
 
-Open the session, go to the sign-in page and read the field refs, one command per call
-as `SKILL.md` requires:
+The values are never typed. The session opens with the secrets file in its environment,
+and the agent fills each field with the variable's **name**: the tool looks the value up
+itself and shows only `<secret>NAME</secret>` in its output and snapshots. Open the
+session through the script, one command, `<scripts>` written out as an absolute path:
 
 ```bash
-playwright-cli open -s <session-name>
+node <scripts>/open-session.mjs --session <session-name> --secrets <secrets-file> --theme light
+```
+
+`<secrets-file>` is the file the caller pinned; repo-root `.env` is only the default the
+orchestrator proposes.
+
+It refuses a secrets file that git tracks, never prints a value, and lists the variable
+names to fill. Then go to the sign-in page, read the field refs and fill by name, one
+command per call:
+
+```bash
 playwright-cli goto "https://example.com/sign-in" -s <session-name>
 playwright-cli snapshot -s <session-name>
+playwright-cli fill <emailRef> TSH_UI_LOGIN_EMAIL -s <session-name>
+playwright-cli fill <passwordRef> TSH_UI_LOGIN_PASSWORD --submit -s <session-name>
 ```
 
-Then log in with the one call that `SKILL.md`'s one-command rule allows as its single
-exception. It must stay one Bash call: the values exist only in the shell that loaded
-`.env`, and no shell state survives between calls. The user approves it once. Run it
-in the same working directory as the session's `open` call, and never `cd` inside it:
-the session writes its snapshots to `.playwright-cli/` in the folder `open` ran in, so
-that is the folder the call below cleans. Use the refs from the snapshot just taken,
-keep the `.env` path absolute (`<repo-root>/.env`), and for rung 3 put the project's
-own variable names in place of `TSH_UI_LOGIN_*`:
-
-```bash
-( mkdir -p .playwright-cli && touch .playwright-cli/login-start && set -a && source <repo-root>/.env && set +a && playwright-cli fill <emailRef> "$TSH_UI_LOGIN_EMAIL" -s <session-name> && playwright-cli fill <passwordRef> "$TSH_UI_LOGIN_PASSWORD" --submit -s <session-name>; rc=$?; find .playwright-cli -name 'page-*.yml' -newer .playwright-cli/login-start -delete; rm .playwright-cli/login-start; exit $rc ) > /dev/null 2>&1
-```
-
-`fill` prints the value it typed, `source` prints a malformed `.env` line, and
-`--submit` writes a page snapshot to `.playwright-cli/page-*.yml` with the typed values
-unmasked. So the whole call's output is discarded, and the call deletes the snapshot
-files it wrote; only the exit status comes back: non-zero means `.env` did not load or
-a `fill` failed, zero says nothing about whether the login was accepted. With more
+For rung 3 put the project's own variable names in place of `TSH_UI_LOGIN_*`. With more
 derived variables, add one `fill` each, in form order, before the last, which keeps
-`--submit`. Then confirm the login took, with one `run-code` call that returns only a
-path or a boolean, never a field's value. Which call depends on where the form lives.
+`--submit`. Only `fill` resolves a name: `type` types the name itself. A reply showing
+`fill('TSH_UI_LOGIN_PASSWORD')` instead of `fill(process.env['TSH_UI_LOGIN_PASSWORD'])`
+means the session was opened without the secrets file: stop, report the tool's version,
+and never type the value instead.
+
+The masking is plain-text matching: a value that contains `"` or `\` comes back in
+clear, JSON-escaped, from anything that prints it encoded. Never read a credential
+field back with `eval` or `--raw eval`, and never print the sign-in request or its
+response with `request`, `request-body` or `response-body`: `request-body` of the
+sign-in request prints the password that way, and a response can carry a session
+token. `requests`, the list without bodies, is safe.
+
+Confirm the login took with one `run-code` call that returns only a path or a boolean,
+never a field's value. Which call depends on where the form lives.
 
 **The sign-in form has its own path**, different from the pinned page's path (the app
 redirected to `/sign-in`, say). With `<sign-in-path>` that path:
@@ -115,21 +124,32 @@ playwright-cli --raw run-code 'async page => { const field = page.locator("input
 
 It waits up to 15 s for the password field to disappear and prints only `true` (gone:
 logged in) or `false` (still there: the login failed). On either failure see "When auth
-still blocks". Never `snapshot` the sign-in page after the login call: the form still
-holds the values typed in it.
+still blocks". Never `snapshot` the sign-in page after a failed login: the form may
+still hold what was typed in it.
 
 ## Login once, reuse the session
 
 After one successful real login, save the authenticated session to a secret path
-**outside `specifications/**`** and reuse it in later iterations instead of logging
-in again:
+**outside `specifications/**`** and load it in later sessions instead of logging in
+again. The path is `/tmp/<worktree>-<task-id>-auth/<view>.json`, one folder per task,
+which the orchestrator deletes when the task closes:
 
 ```bash
-playwright-cli state-save /tmp/<session-name>-auth.json -s <session-name>
-# later iterations:
-playwright-cli state-load /tmp/<session-name>-auth.json -s <session-name>
+playwright-cli state-save /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>
+# a later session, opened with or without the secrets file:
+playwright-cli state-load /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>
 playwright-cli goto "https://example.com/protected-screen" -s <session-name>
 ```
+
+Before the first sign-in the file does not exist: `state-load` fails with `Error
+reading storage state` and `ENOENT`. That one failure is expected — sign in, never
+escalate it.
+
+The file keeps cookies and tokens as the app set them. `state-save` writes
+`<secret>NAME</secret>` only in place of a stored value equal to a secret, such as an
+email the app keeps for "remember me", so the file never holds a credential. If a
+restored page shows `<secret>` text or lands on the sign-in form, log in again in that
+session instead.
 
 ## Fallbacks for non-standard auth
 
@@ -147,7 +167,9 @@ it. Do not start with a broad questionnaire — the `.env` contract is the defau
   `playwright-cli install` adds it to `.gitignore` — and its snapshots and console
   logs hold whatever the page showed.
 - Treat any storage-state file as a secret: keep it out of `specifications/**`, out
-  of version control, and never persist it beyond the caller-provided path.
+  of version control, and never write it anywhere but the path above or the
+  caller-provided one.
+- Never `git add` the secrets file; `open-session.mjs` refuses one that git tracks.
 - Never write credentials into plans, task specs, reports, or committed files.
 
 ## When auth still blocks

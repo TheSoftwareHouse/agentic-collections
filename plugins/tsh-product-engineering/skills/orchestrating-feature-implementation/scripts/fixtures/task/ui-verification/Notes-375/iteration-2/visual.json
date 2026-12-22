@@ -1,0 +1,30 @@
+{
+  "view": "notes",
+  "pair": "375-light-en-default",
+  "verdict": "PASS",
+  "images": {
+    "expected": {
+      "w": 40,
+      "h": 30
+    },
+    "actual": {
+      "w": 40,
+      "h": 32
+    }
+  },
+  "findings": [
+    {
+      "region": [
+        0,
+        0,
+        40,
+        4
+      ],
+      "category": "Components",
+      "description": "The global header differs from the design",
+      "scope": "out-of-scope",
+      "severity": "major",
+      "reason": "the plan does not touch the header"
+    }
+  ]
+}

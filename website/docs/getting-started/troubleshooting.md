@@ -8,11 +8,13 @@ sources:
   - plugins/tsh-core/README.md
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/SKILL.md
+  - plugins/tsh-product-engineering/skills/capturing-ui-evidence/references/authenticated-capture.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/references/design-gaps.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate-ios.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "01e5ebf43b0023e12555f8436a4633594e07ac8e4d7b3cd2b2aa9ed1dd6eceac"
+sources_hash: "133c5aaa5375b30de37ce2c1bc3997cee664eab1cc72883e9d3a9a81eef30bf3"
 ---
 
 # Troubleshooting
@@ -75,8 +77,10 @@ and verify again. For a Figma blocker, sign in to `figma` through `/mcp`. For a 
 workflow asks for a local folder holding the board's export when the Claude Design
 (artifacts) connector is unavailable or will not serve the board runtime; with no export the item stays
 `VERIFICATION NOT RUN`. For a login
-redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to `.env`;
-the login that uses them asks for your approval once, and a login is never bypassed.
+redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to the
+secrets file (repo-root `.env` unless you pinned another). The session opens with that
+file and each form field is filled by the variable's name, so no value is typed or
+printed, and a login is never bypassed. A secrets file that git tracks is refused. The saved sign-in state lives in `/tmp/<worktree>-<task-id>-auth/` and is deleted when the task closes. No agent prints the sign-in request's body, which would show the password.
 On a native iOS item, a capture test that fails or misses a state, or a Simulator
 whose point width differs from the Figma frame, is a blocker too: it goes back to
 `ui-engineer` to fix whatever stops the state being reached, the test or the screen,
@@ -84,10 +88,20 @@ and after two such rounds the user is asked; a mismatched device is replaced by 
 whose width matches the frame, unless you rule that a stretch-width comparison is
 acceptable.
 
-**`playwright-cli` is missing.** The UI verification workflows, and E2E test writing in
-an existing Playwright suite, check for it before first use and ask whether to install it for you or wait while you do. If an
-agent cannot ask, it reports the missing prerequisite instead. See
+When the plan links a Figma node of a single component rather than a full-width frame, the plan records a gap and the pair is not checked until you supply the frame that holds it.
+
+**`playwright-cli` is missing or too old.** UI verification needs version 0.1.26 or
+newer. The UI verification workflows, and E2E test writing in an existing Playwright
+suite, check for it before first use and ask whether to install it for you or wait
+while you do. If an agent cannot ask the user, it reports the missing prerequisite instead. See
 [Playwright CLI](/docs/integrations/playwright-cli).
+
+**The browser preflight prints a `FAIL` line.** Once per task, before an agent starts
+the first capture, the workflow runs the preflight script. It checks the CLI version,
+each command the flow uses, a masked sign-in on a local login page, the colour scheme
+(light, then a switch to dark that must read back as dark) and a short recording, one line per check. Any `FAIL` line reaches you first, and
+nothing is worked around. When the CLI is missing or too old, the fix is
+`npm install -g @playwright/cli@latest`.
 
 **The `aws-documentation` server fails to start.** It is launched with `uvx`, so
 `uv` must be installed. Without it only that server fails; everything else keeps

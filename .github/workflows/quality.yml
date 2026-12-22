@@ -114,6 +114,19 @@ jobs:
       - name: Test the knowledge-base write guard
         run: node --test tests/project-context-write-guard/guard-project-context-write.test.mjs
 
+  reviewer-write-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      # The tsh-product-engineering PreToolUse guard that limits each read-only reviewer to its
+      # own report; the tests spawn it locally and need no network.
+      - name: Test the reviewer write guard
+        run: node --test plugins/tsh-product-engineering/hooks/tests/guard-reviewer-write.test.mjs
+
   ui-verification-script-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -130,6 +143,9 @@ jobs:
         run: node --test "plugins/tsh-product-engineering/skills/verifying-ui/scripts/tests/"*.test.mjs
       - name: Test the plan register check
         run: node --test "plugins/tsh-product-engineering/skills/creating-implementation-plans/scripts/tests/"*.test.mjs
+      # Build-final-results, guard-readonly and recheck-views; they build local git repositories.
+      - name: Test the final-phase orchestration scripts
+        run: node --test "plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/scripts/tests/"*.test.mjs
 
   project-context-tests:
     runs-on: ubuntu-latest

@@ -16,13 +16,31 @@ npm install -g @playwright/cli@latest    # install globally when neither works
 ```
 
 When only the local version is available, run every command as `npx playwright cli <cmd>`
-in place of `playwright-cli <cmd>`.
+in place of `playwright-cli <cmd>`. When the preflight's `binary` line names another
+binary than the `playwright-cli` on PATH, write that path in its place.
+
+**Minimum version 0.1.26.** It is the lowest version every check of
+`<scripts>/preflight-browser.mjs` passes on, and the only one it was tested on; an older
+one may pass too, but nothing here vouches for it. 0.1.18 has no `set-color-scheme`.
+Run the preflight once per task, before the first capture: it prints one line per check
+(version, the commands the flow uses, a secrets-file `fill` on a local login page, the
+colour scheme, a 2-second `.mp4`) and exits 1 when any fails. A failed check is a
+pre-verification blocker: report it, never work around it.
 
 ## Sessions
 
 Always use a named session so parallel work cannot cross-contaminate, and always
-close it. Sessions are machine-wide: derive the name from the caller's session prefix
-`<worktree>-<item>` as `SKILL.md` step 2 says, so two worktrees never share a browser.
+close it. Sessions are machine-wide: derive the name `<worktree>-<view>` as `SKILL.md`
+step 2 says, so two worktrees never share a browser.
+
+A session that signs in, or needs a theme, opens through the script, one command:
+
+```bash
+node <scripts>/open-session.mjs --session <session-name> --secrets <secrets-file> --theme light
+```
+
+`<secrets-file>` is the caller's pinned file (`.env` is only the orchestrator's proposed
+default). `--secrets` and `--theme` are each optional. Without the script:
 
 ```bash
 playwright-cli open -s <session-name>
@@ -42,11 +60,23 @@ playwright-cli reload -s <session-name>
 Quote full URLs. On Windows, `cmd.exe`/PowerShell treat `&` as a separator — escape
 with `^&` (cmd) or use `--%` (PowerShell).
 
+## Colour scheme
+
+Set it explicitly to the pair's theme; never leave it to the machine.
+
+```bash
+playwright-cli set-color-scheme dark -s <session-name>     # or: light
+```
+
+It survives `reload` and `goto`. Do not use `clear-color-scheme` as a way back to light: it
+returns to the operating system's preference, and on a machine in dark mode the capture
+comes out dark. Set `light` instead.
+
 ## Snapshots and element refs
 
 ```bash
 playwright-cli snapshot -s <session-name>                     # page snapshot with refs (e1, e2, …)
-playwright-cli --raw snapshot -s <session-name> > a11y-snapshot.yml
+node <scripts>/cli-to-file.mjs <artifact-dir>/a11y-snapshot.yml --raw snapshot -s <session-name>
 playwright-cli snapshot --boxes -s <session-name>             # include bounding boxes
 playwright-cli snapshot "#main" -s <session-name>             # snapshot an element
 ```
@@ -62,12 +92,33 @@ playwright-cli press Enter -s <session-name>
 playwright-cli click "getByRole('button', { name: 'Submit' })" -s <session-name>
 ```
 
+### Rows and cards: target by text, at click time
+
+A list that re-renders can reuse its DOM nodes, so a ref taken before a change may point
+at another row afterwards, silently. Never click a ref taken before something changed the
+list. Target the row by its text in the click itself, and check afterwards that the
+intended row changed:
+
+```bash
+playwright-cli click "getByRole('listitem').filter({ hasText: 'Milk' }).getByRole('button', { name: 'Delete' })" -s <session-name>
+playwright-cli find "Milk" -s <session-name>              # the row is gone, and no other row changed
+```
+
+A locator that matches several rows fails with a strict-mode error naming each
+candidate: make the text more specific rather than picking one.
+
+### Cookie banners
+
+Dismiss a cookie or consent banner the way a user would, with its own button, unless the
+pair's design draws the banner. Record in the capture summary that you dismissed it and
+how. A capture taken under a banner measures the banner.
+
 ## Screenshots
 
 ```bash
-playwright-cli screenshot --filename="<artifact-dir>/actual.png" -s <session-name>
-# Fallback with explicit full-page control:
 playwright-cli run-code -s <session-name> "async page => { await page.screenshot({ path: '<artifact-dir>/actual.png', fullPage: true }); }"
+# Viewport only — never for actual.png:
+playwright-cli screenshot --filename="<artifact-dir>/viewport.png" -s <session-name>
 ```
 
 Never leave a screenshot at the default `.playwright-cli/` location — always pass an
@@ -77,11 +128,12 @@ explicit `--filename`/`path`.
 
 ```bash
 playwright-cli eval "document.title" -s <session-name>
-playwright-cli --raw eval -s <session-name> "(() => ({ ... }))()" > "<artifact-dir>/computed-styles.json"
+node <scripts>/cli-to-file.mjs <artifact-dir>/computed-styles.json --raw eval -s <session-name> "(() => ({ ... }))()"
 ```
 
-`--raw` strips page status and snapshot sections, returning only the result value —
-required when piping to a file. The expression returns an object or array; `--raw`
+`cli-to-file.mjs <out-file> <playwright-cli arguments…>` runs the preflight's binary and
+writes its output to `<out-file>`; never a `>` redirection. `--raw` strips page status
+and snapshot sections, returning only the result value — required when writing to a file. The expression returns an object or array; `--raw`
 prints it as plain JSON, whereas a serialised string would be written quoted. Example measurement payload shape:
 
 The payload contract — object shape, required fields, no nulls, CSS-only selectors —
@@ -207,11 +259,13 @@ Use mocks to remove nondeterministic backend data, never to hide real UI defects
 ## Storage state (authenticated session reuse)
 
 ```bash
-playwright-cli state-save /tmp/<session-name>-auth.json -s <session-name>   # after a real login
-playwright-cli state-load /tmp/<session-name>-auth.json -s <session-name>   # later iterations
+playwright-cli state-save /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>   # after a real login
+playwright-cli state-load /tmp/<worktree>-<task-id>-auth/<view>.json -s <session-name>   # later runs
 ```
 
-Keep state files outside `specifications/**` and out of version control — see
+It works for a session opened with the secrets file too: only a stored value equal to a
+secret is replaced by `<secret>NAME</secret>`. Keep state files outside
+`specifications/**` and out of version control — see
 [authenticated-capture.md](./authenticated-capture.md).
 
 ## Diagnostics
@@ -220,3 +274,23 @@ Keep state files outside `specifications/**` and out of version control — see
 playwright-cli console -s <session-name>        # console messages
 playwright-cli requests -s <session-name>       # network requests
 ```
+
+Never run `console --clear` (or `requests --clear`) before the action whose load errors
+matter: it throws away the errors the page raised while loading. Read the lists first,
+clear afterwards if you need a clean slate for the next action.
+
+## Video
+
+One recording per file, started after sign-in so the form is not on it.
+
+```bash
+playwright-cli video-start "<artifact-dir>/demo.mp4" --size=1280x800 -s <session-name>
+playwright-cli video-show-actions -s <session-name>          # callout naming each action
+playwright-cli video-chapter "Add an item to the cart" -s <session-name>
+playwright-cli video-stop -s <session-name>
+```
+
+Use `.mp4`: it records without ffmpeg (AV1 video track), and the preflight proves it on the
+installed version. `.webm` needs `playwright-cli install-browser ffmpeg` first and fails
+with `FFmpeg is not installed` until then. The recording may show seeded or personal
+data: keep it out of git.

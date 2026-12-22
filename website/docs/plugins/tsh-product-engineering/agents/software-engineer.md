@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Implements delegated implementation-plan tasks exactly as specified and verifies each with the plan's own Definition of Done commands.
 sources:
   - plugins/tsh-product-engineering/agents/software-engineer.md
-sources_hash: "25581e609dbb747c459dd52d017279024047d851415b5e75d9c00f26f941a67a"
+sources_hash: "1386a86e799ac33d8eaae9cc5b60e741611ac231bb146ed1047cb2caad492659"
 ---
 
 # Software Engineer
@@ -36,6 +36,10 @@ The delegation must name the plan file path and the task IDs it owns. If either 
 - A module move or rename is finished when every importer points at the new path and the old file is gone. A file left behind that only re-exports the new location is a second path to the same code. The exceptions are a package that other code consumes across a boundary, where the old export is kept, marked `@deprecated` and reported, and a plan that stages the move and names the re-export as transitional, where it is kept and the removing task is reported.
 - Follow the plan strictly. A deviation it believes necessary is a report, not its own decision.
 - When researching an external library, it reads the project manifest for the exact version first and consults documentation for that version through `context7`, which `tsh-core` bundles, when available.
+
+### Commands
+
+It runs one command per Bash call with absolute paths, and never `cd`, chains commands with `&&`, `;` or `|`, or uses shell variables, `$(…)`, subshells or loops, because the permission check cannot read them, so the command waits for the user's approval, or is refused in an unattended run (`-p`, CI). It reads files with Read and lists them with Glob. Anything that needs several steps is a bundled script, or it reports that one is missing.
 
 ### Version-control safety
 

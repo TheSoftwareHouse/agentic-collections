@@ -10,7 +10,7 @@ sources:
   - plugins/tsh-product-testing/README.md
   - plugins/tsh-stack-aws/README.md
   - plugins/tsh-stack-gcp/.mcp.json
-sources_hash: "ff45d650968c91f76af2e7c0f46c095155b2fa94adafe4a5078535b8b148fd90"
+sources_hash: "843293ced366dee7a9cd5b97e17a7a6de9b1dd139986ee7583b64e14133818de"
 ---
 
 # Prerequisites
@@ -50,7 +50,7 @@ feature that uses it fails.
 
 | Tool | Needed for | What the source says |
 | :-- | :-- | :-- |
-| `playwright-cli` (Node.js required) | UI evidence in `tsh-product-engineering`; locator checks in an existing Playwright suite in `tsh-product-testing` | Workflows check for it before first use and ask whether to install it for you. See [Playwright CLI](/docs/integrations/playwright-cli). |
+| `playwright-cli` (Node.js required) | UI evidence in `tsh-product-engineering`; locator checks in an existing Playwright suite in `tsh-product-testing` | Workflows check for it before first use and ask whether to install it for you; `tsh-product-engineering` needs version 0.1.26 or newer. See [Playwright CLI](/docs/integrations/playwright-cli). |
 | Xcode, on a Mac | Building and checking a native iOS screen in `tsh-product-engineering`'s feature workflow | The workflow pins a scheme whose Test action includes the UI test target (the first iOS task adds it) and a Simulator device whose width matches the Figma frame instead of a dev server URL; no Playwright CLI is needed for it. |
 | Node.js | A Claude Design board as the design source in `tsh-product-engineering` | The board's export is served locally and measured against the app by Node scripts the plugin ships. The export comes through the Claude Design (artifacts) connector, or from a local folder of the export, imported as a copy under `.claude-design/` so the original is never changed. See the [plugin page](/docs/plugins/tsh-product-engineering/). |
 | `uv` | The `aws-documentation` server in `tsh-stack-aws` | Without it that one server fails to start and everything else works. See [AWS Documentation](/docs/integrations/aws-documentation). |

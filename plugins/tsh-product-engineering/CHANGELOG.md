@@ -12,6 +12,91 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
+## [0.16.0] - 2026-12-22
+
+### Changed
+
+- **Final-phase fixes run in rounds, at most two.** Every finding of the full pass is
+  fixed in one round, then re-checked once; a second round takes only the blockers,
+  majors and failed scenarios that re-check raises, and everything still open goes to
+  the close report. Before, each fix triggered its own re-review and re-verification,
+  which kept finding smaller issues, so the final phase could go round without end.
+- **Minor design differences are fixed in the first fix round** instead of waiting for
+  you at close; they still never block a pass. A view has 8 check iterations in the
+  whole task before the escalation gate — 5 for its first check, the rest for
+  re-checks — where before every re-check started a fresh budget of 5.
+- **Design fidelity is checked once per view, at the end of the task.** A design-backed
+  UI task no longer runs a capture-and-review loop after every task. In the final
+  verification phase each view gets its own `ui-view-checker`, launched in the same
+  message as `code-reviewer` and `feature-verifier`; it runs the view's capture, judging
+  and fixes itself and returns one short result. When nested agents are unavailable, the
+  orchestrator runs that view's loop through `reviewing-ui` instead.
+- **Two judges per pair.** `ui-reviewer` judges the measurements and the new
+  `ui-visual-reviewer` judges only the images, in parallel. A pair passes only when both
+  pass; a script merges the two verdicts. The image-only judge runs on Haiku, chosen by
+  a measurement on seeded defects.
+- **A passed view is checked again only when its own files change.** After a fix, a
+  script names those views from git's hashes of the files each view depends on, and the
+  fix's files get a scoped code review and a scoped feature verification instead of a
+  second full pass.
+- **A changed shared component or global style is checked once per width, at one
+  place**, not in every view that uses it. The close report lists every view it appears
+  in, the ones checked automatically, and asks you to check the rest in manual testing
+  and human review.
+- **Shared fixes run in one batch, at most one round per task.** View checkers never
+  edit a shared file; one `ui-engineer` applies every shared fix after they finish. A
+  file the task did not change is never fixed, only reported.
+- **Every loop stops when an iteration makes no progress**, with the open differences
+  reported, instead of spending the remaining budget.
+- **Differences in what the task did not build are reported as actions, never fixed in
+  the loop.** Only differences in elements the task created or changed can fail a view.
+- **Minor differences no longer block a pass.** They are listed in the summary; only
+  Critical and Major ones in the task's own work fail a view.
+- **`feature-verifier` runs in parallel with the view checks**, never deferred behind
+  them (unless data isolation requires it), and after a fix re-runs only the scenarios
+  that the fix's files touch.
+- **Every reviewer writes its full report to a file** under `specifications/<task-id>/`
+  and returns only the verdict, the difference table and the path. A plugin hook allows
+  a reviewer's Write only to its report paths. The numeric judge's report is now
+  `numeric-design-review.md` (was `report.md`): Claude Code can refuse a subagent's
+  Write of a Markdown file named `report…`, `summary…`, `findings…` or `analysis…`.
+- **Plans always sit at `specifications/<task-id>/` from the repository root,** even
+  where the project has its own plan folder: the report guard accepts reviewers'
+  reports nowhere else. It finds that root itself, also when the session stands in a
+  subfolder of the repository.
+- **Each step of a view's check is a fresh agent.** The view checker never resumes a
+  capture worker or a judge: in a headless run a resumed nested agent reports to the
+  orchestrator, not to its checker, and the check stalls.
+- **Sign-in during capture uses a secrets file.** The browser session opens with the
+  file in its environment and each field is filled by the variable's name, so no
+  credential value is typed, read back or printed. A secrets file git tracks is refused,
+  and no agent may print the sign-in request's body, which would show the password. The
+  saved sign-in state is deleted when the task closes, by one script,
+  `cleanup-task.mjs`, which also removes `ui-engineer`'s self-check screenshots.
+- **A Figma pair is a full-width frame at the pair's viewport.** A Figma link to a single
+  component is recorded in the plan as a gap, to be resolved with the frame that holds it.
+- **`playwright-cli` 0.1.26 or newer is required.** Before the first browser delegation,
+  a preflight script checks the version, each command the flow uses, the masked sign-in
+  and a short recording, and any failure reaches you before an agent starts.
+- **A native iOS screen keeps the path 0.15.0 gave it**: checked right after its task, on
+  the Simulator, by `ui-reviewer` alone. That path now has its own files, for the
+  orchestrator and for `ui-engineer`, so a web task never loads them. Two shared rules reach it: the reviewer writes its own report, and
+  Minor differences are listed without failing the screen.
+
+### Added
+
+- **A design-discrepancy register**, `specifications/design-discrepancies.md`. At close
+  you choose which out-of-scope differences and unfixed shared items to record; later
+  tasks report those as "known, see register" instead of as new findings.
+- **`final-results/` for the pull request:** design, implementation and side-by-side
+  images for every pair, the demo video the verifier records (AV1, which some players
+  cannot decode), and one `summary.md`. The
+  views you accept without a pass, and screens the check cannot capture (React Native,
+  Flutter, Compose Multiplatform), go in when named in
+  `--include-unresolved <view-id>,…`, listed as unresolved; any other unpassed pair stops
+  the build.
+- Behavioural evals `visual-judge-region` and `ui-check-in-final-phase`.
+
 ## [0.15.0] - 2026-12-21
 
 ### Added

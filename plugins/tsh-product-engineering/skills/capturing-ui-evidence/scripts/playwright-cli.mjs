@@ -6,6 +6,19 @@ import { fileURLToPath } from 'node:url';
 
 export const INVENTORY_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'inventory.pw.js');
 
+// The lowest playwright-cli on which every preflight-browser.mjs check passes; 0.1.26 is the one it
+// was tested on. The real-browser tests skip below it.
+export const MIN_VERSION = '0.1.26';
+
+// True when the dotted version `v` is at least `min`; false for anything that is not a version.
+export function versionAtLeast(v, min) {
+  if (!/^\d+\.\d+\.\d+$/.test(v)) return false;
+  const a = v.split('.').map(Number);
+  const b = min.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return true;
+}
+
 // Network idle (at most 5 s: an app that keeps polling never goes idle), fonts, 500 ms.
 export const WAIT_SCRIPT = "async page => { await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(500); }";
 

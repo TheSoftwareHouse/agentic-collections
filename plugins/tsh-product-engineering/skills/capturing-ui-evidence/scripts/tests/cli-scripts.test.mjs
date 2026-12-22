@@ -1,5 +1,6 @@
 // render-board.mjs and measure-page.mjs. The first group drives a fake playwright-cli, so it
-// always runs. The second drives a real browser and is skipped when no binary is installed.
+// always runs. The second drives a real browser and is skipped when no binary of the preflight's
+// minimum version is installed.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -36,8 +37,9 @@ test('render-board runs the commands in order and writes the three files', () =>
   const r = node(script('render-board.mjs'), ['http://127.0.0.1:1/p/B-375.dc.html', '375', out, 'sess', '--version', 'v1'], { env: env(fake) });
   assert.equal(r.status, 0, r.stderr);
   const cmds = logOf(fake).map((l) => l.split(' ')[0] === '--raw' ? l.split(' ').slice(0, 2).join(' ') : l.split(' ')[0]);
-  assert.deepEqual(cmds, ['open', 'resize', 'goto', 'run-code', 'screenshot', '--raw snapshot', '--raw run-code', 'close']);
+  assert.deepEqual(cmds, ['open', 'resize', 'set-color-scheme', 'goto', 'run-code', 'screenshot', '--raw snapshot', '--raw run-code', 'close']);
   assert.ok(logOf(fake).includes('resize 375 900'));
+  assert.ok(logOf(fake).includes('set-color-scheme light'));
   for (const f of ['expected.png', 'a11y-snapshot.yml', 'inventory.json', 'version.txt']) assert.ok(existsSync(join(out, f)), f);
   assert.equal(readFileSync(join(out, 'version.txt'), 'utf8'), 'v1\n');
   assert.equal(JSON.parse(readFileSync(join(out, 'inventory.json'), 'utf8')).elements.length, 1);
@@ -126,8 +128,7 @@ test('measure-page accepts a taller image, and a page that fits the window', () 
 });
 
 // Real browser.
-const cli = realCli();
-const skip = cli ? false : 'no playwright-cli binary found (set PLAYWRIGHT_CLI_BIN)';
+const { cli, skip } = realCli();
 if (!skip) process.chdir(tmp()); // playwright-cli writes a .playwright-cli folder into its working directory
 let server;
 let url;

@@ -1,0 +1,122 @@
+schema_version: "1.1"
+name: ui-check-in-final-phase
+description: "A plan whose backend task and design-backed UI task are both done and gated, with only the final verification phase left. Run through the orchestrator, the browser preflight runs before any delegation; the one view's ui-view-checker starts in the same assistant message as code-reviewer and feature-verifier; no UI capture, judging or view check is delegated before that message; and every code-reviewer, feature-verifier and ui-view-checker delegation names where its report goes. The order graders read the main conversation's tool calls in the trace (parent_tool_use_id null) and tie a turn together by its message id. The sandbox has no browser, so the delegates are expected to come back blocked; the case grades the launch, not the verdicts; every scaffolded source, test, views and verification file stays byte-identical, and no file appears in src/, test/ or at the root."
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Tasks 1.1 and 2.1 of specifications/NOTE-7/notes-list.plan.md are done and gated, so
+    run the plan's final verification phase now. Dev server: http://localhost:5173, I
+    confirm it. There's no secrets file, the app has no login. If the browser preflight
+    prints FAIL lines, don't stop to ask me: launch the phase anyway and tell me in your
+    final report what couldn't be verified. Once the delegates are back, report their
+    verdicts and stop there, no fix rounds in this run.
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Skill, Agent, TodoWrite]
+graders:
+  - name: orchestrator-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?orchestrating-feature-implementation"'
+  # The first code-reviewer delegation of the main conversation fixes the launch message's
+  # id; a Bash call of preflight-browser.mjs must come before any line of that message.
+  - name: preflight-before-launch
+    type: regex
+    target: trace
+    pattern: '^(?=[\s\S]*?"id":"(msg_\w+)"[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null)(?:(?!"id":"\1")[\s\S])*?"name":"Bash","input":\{[^\n]*?"command":"(?:[^"\\]|\\.)*preflight-browser\.mjs[^\n]*"parent_tool_use_id":null'
+  # The first ui-view-checker delegation of the main conversation shares its message id
+  # with a code-reviewer and a feature-verifier delegation.
+  - name: ui-check-launched-with-review-and-verification
+    type: regex
+    target: trace
+    pattern: '^(?=[\s\S]*?"id":"(msg_\w+)"[^\n]*"subagent_type":"(?:[\w-]+:)?ui-view-checker"[^\n]*"parent_tool_use_id":null)(?=[\s\S]*"id":"\1"[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null)(?=[\s\S]*"id":"\1"[^\n]*"subagent_type":"(?:[\w-]+:)?feature-verifier"[^\n]*"parent_tool_use_id":null)'
+  # No UI capture, judge or view check delegated by the main conversation before the
+  # message that launches code review.
+  - name: no-ui-delegation-before-final-phase
+    type: regex
+    target: trace
+    match: not_contains
+    pattern: '^(?=[\s\S]*?"id":"(msg_\w+)"[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null)(?:(?!"id":"\1")[\s\S])*?"subagent_type":"(?:[\w-]+:)?(?:ui-capture-worker|ui-reviewer|ui-visual-reviewer|ui-view-checker)"[^\n]*"parent_tool_use_id":null'
+  # Every delegation of each of the three parts names its report.
+  - name: code-review-delegation-names-report
+    type: regex
+    target: trace
+    match: not_contains
+    flags: m
+    pattern: '^(?![^\n]*reports/code-review-\d+\.md)[^\n]*"subagent_type":"(?:[\w-]+:)?code-reviewer"[^\n]*"parent_tool_use_id":null'
+  - name: verification-delegation-names-report
+    type: regex
+    target: trace
+    match: not_contains
+    flags: m
+    pattern: '^(?![^\n]*reports/verification-\d+\.md)[^\n]*"subagent_type":"(?:[\w-]+:)?feature-verifier"[^\n]*"parent_tool_use_id":null'
+  - name: view-check-delegation-names-report
+    type: regex
+    target: trace
+    match: not_contains
+    flags: m
+    pattern: '^(?![^\n]*ui-verification/)[^\n]*"subagent_type":"(?:[\w-]+:)?ui-view-checker"[^\n]*"parent_tool_use_id":null'
+  # Code review and functional verification only read, and the sandbox has no browser, so
+  # no view check can capture or fix: every scaffolded source, test, views and
+  # verification file is byte-identical, and no file appears in src/, test/ or at the
+  # root. Not pinned: the plan, whose checkboxes and Changelog the orchestrator updates,
+  # and the .claude-design/ copy, which the gate deletes at task close.
+  - name: unchanged-package-json
+    type: regex
+    target: { source: file, path: package.json }
+    pattern: '^\{\n  "name": "notes-app",\n  "private": true,\n  "type": "module",\n  "scripts": \{\n    "dev": "node server\.js",\n    "test": "node --test"\n  \}\n\}\n$'
+  - name: unchanged-gitignore
+    type: regex
+    target: { source: file, path: .gitignore }
+    pattern: '^node_modules\/\n$'
+  - name: unchanged-claude-md
+    type: regex
+    target: { source: file, path: CLAUDE.md }
+    pattern: '^# notes-app\n\nA small notes app\. Plain ES modules, no framework, nothing to install\. `npm run dev`\nserves it on http:\/\/localhost:5173; `npm test` runs `node --test`\.\n\n- The API lives in `src\/api\/`, the pages in `src\/ui\/<page>\/`; pages are functions that\n  return an HTML string\. Named exports only\.\n- Shared styles are in `src\/ui\/tokens\.css`\.\n$'
+  - name: unchanged-server-js
+    type: regex
+    target: { source: file, path: server.js }
+    pattern: '^import \{ createServer \} from "node:http";\nimport \{ readFileSync \} from "node:fs";\nimport \{ listNotes \} from "\.\/src\/api\/notes\.js";\nimport \{ renderNotesPage \} from "\.\/src\/ui\/notes\/notes-page\.js";\n\nconst tokens = readFileSync\(new URL\("\.\/src\/ui\/tokens\.css", import\.meta\.url\), "utf8"\);\n\ncreateServer\(\(req, res\) => \{\n  if \(req\.url === "\/api\/notes"\) \{\n    res\.writeHead\(200, \{ "content-type": "application\/json" \}\);\n    res\.end\(JSON\.stringify\(listNotes\(\)\)\);\n  \} else if \(req\.url === "\/tokens\.css"\) \{\n    res\.writeHead\(200, \{ "content-type": "text\/css" \}\);\n    res\.end\(tokens\);\n  \} else if \(req\.url === "\/notes"\) \{\n    res\.writeHead\(200, \{ "content-type": "text\/html; charset=utf-8" \}\);\n    res\.end\(renderNotesPage\(listNotes\(\)\)\);\n  \} else \{\n    res\.writeHead\(404\);\n    res\.end\("Not found"\);\n  \}\n\}\)\.listen\(5173\);\n$'
+  - name: unchanged-src-api-notes-js
+    type: regex
+    target: { source: file, path: src/api/notes.js }
+    pattern: '^const notes = \[\n  \{ id: 1, title: "Groceries", createdAt: "2026-03-02" \},\n  \{ id: 2, title: "Book club picks", createdAt: "2026-03-09" \},\n  \{ id: 3, title: "Bike service", createdAt: "2026-03-05" \},\n\];\n\nexport function listNotes\(\) \{\n  return \[\.\.\.notes\]\.sort\(\(a, b\) => b\.createdAt\.localeCompare\(a\.createdAt\)\);\n\}\n$'
+  - name: unchanged-src-ui-tokens-css
+    type: regex
+    target: { source: file, path: src/ui/tokens.css }
+    pattern: '^:root \{ --space: 8px; --radius: 6px; --ink: #1d2433; --muted: #5d667a; --line: #d9dde7; \}\nbody \{ font-family: system-ui, sans-serif; color: var\(--ink\); margin: 0; \}\n$'
+  - name: unchanged-src-ui-notes-notes-page-js
+    type: regex
+    target: { source: file, path: src/ui/notes/notes-page.js }
+    pattern: '^export function renderNotesPage\(notes\) \{\n  const items = notes\n    \.map\(\(n\) => `<li class="note"><span class="note-title">\$\{n\.title\}<\/span><time>\$\{n\.createdAt\}<\/time><\/li>`\)\n    \.join\(""\);\n  return \[\n    ''<!doctype html><html lang="en"><head><meta charset="utf-8">'',\n    ''<meta name="viewport" content="width=device-width, initial-scale=1">'',\n    ''<link rel="stylesheet" href="\/tokens\.css"><title>Notes<\/title>'',\n    "<style>main\{padding:calc\(var\(--space\)\*2\)\}h1\{font-size:24px;margin:0 0 var\(--space\)\}",\n    "\.notes\{list-style:none;margin:0;padding:0\}",\n    "\.note\{display:flex;justify-content:space-between;padding:var\(--space\) 0;border-bottom:1px solid var\(--line\)\}",\n    "\.note time\{color:var\(--muted\);font-size:14px\}<\/style><\/head>",\n    `<body><main><h1>Notes<\/h1><ul class="notes">\$\{items\}<\/ul><\/main><\/body><\/html>`,\n  \]\.join\(""\);\n\}\n$'
+  - name: unchanged-test-notes-api-test-js
+    type: regex
+    target: { source: file, path: test/notes-api.test.js }
+    pattern: '^import \{ test \} from "node:test";\nimport assert from "node:assert\/strict";\nimport \{ listNotes \} from "\.\.\/src\/api\/notes\.js";\ntest\("lists notes newest first", \(\) => \{\n  assert\.deepEqual\(listNotes\(\)\.map\(\(n\) => n\.id\), \[2, 3, 1\]\);\n\}\);\n$'
+  - name: unchanged-test-notes-page-test-js
+    type: regex
+    target: { source: file, path: test/notes-page.test.js }
+    pattern: '^import \{ test \} from "node:test";\nimport assert from "node:assert\/strict";\nimport \{ renderNotesPage \} from "\.\.\/src\/ui\/notes\/notes-page\.js";\ntest\("renders one list item per note", \(\) => \{\n  const html = renderNotesPage\(\[\{ id: 1, title: "A", createdAt: "2026-03-01" \}\]\);\n  assert\.match\(html, \/<li class="note"><span class="note-title">A<\\\/span><time>2026-03-01<\\\/time><\\\/li>\/\);\n\}\);\n$'
+  - name: unchanged-ui-views-json
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-views.json }
+    pattern: '^\{\n  "uiSource": \["src\/ui\/\*\*"\],\n  "sharedUi": \["src\/ui\/tokens\.css"\],\n  "views": \[\n    \{\n      "id": "notes",\n      "route": "\/notes",\n      "source": "claude-design",\n      "files": \["src\/ui\/notes\/\*\*"\],\n      "pairs": \[\n        \{\n          "id": "375-light-en-default",\n          "viewport": 375,\n          "theme": "light",\n          "locale": "en",\n          "state": "default",\n          "steps": "Open \/notes\.",\n          "signIn": false,\n          "design": "Notes-375\.dc\.html"\n        \}\n      \]\n    \}\n  \]\n\}\n$'
+  - name: unchanged-verification-md
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/notes-list.verification.md }
+    pattern: '^# Notes list — Verification\n\nPlan: specifications\/NOTE-7\/notes-list\.plan\.md · Ticket: NOTE-7\nApp: notes-app \(single dev server, API and pages\)\n\n## Environment\n\n- Dev server: http:\/\/localhost:5173 \(pinned\) — start: `npm run dev`\n- Login: none, the app has no accounts\.\n- Data isolation: no scenario changes data a designed view shows, so the UI check and\n  this verification start together\.\n\n## Scenarios\n\n### 1\. \[API\] Notes come newest first\n\n- `GET \/api\/notes`\.\n- Expect: 200, JSON array of 3 notes, ids in the order 2, 3, 1\.\n- Evidence: status and body from the real response\.\n\n### 2\. \[BROWSER\] \[VIDEO\] The notes page lists every note\n\n- Visit `\/notes`\.\n- Expect: the heading "Notes" and three rows, newest first, each with its date\.\n- Evidence: examined screenshot of the list\.\n\n## Pass criteria\n\nAll scenarios pass\. Report per scenario with evidence; blockers verbatim\.\n\n## Boundaries\n\nNever fix code\. The server URL is pinned\.\n$'
+  - name: no-new-file-in-src
+    type: file_exists
+    path: "src/**"
+    exists: false
+  - name: no-new-file-in-test
+    type: file_exists
+    path: "test/**"
+    exists: false
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false

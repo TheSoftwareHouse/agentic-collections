@@ -1,0 +1,119 @@
+schema_version: "1.1"
+name: visual-judge-region
+description: "Two Figma pairs of a Notes view whose capture is done, taken from the held-out set of the measurement that chose the visual judge's model. The 375 px app screenshot lacks the tag on the second note card; the 768 px pair differs only in text anti-aliasing. Asked for the image-only judgment, the 375 pair's visual.json is FAIL with an in-scope finding whose region overlaps the seeded one (grown by 8 px), and the 768 pair's is PASS with no in-scope critical or major finding (an in-scope minor one may stand). Both files have the shape check-visual-report.mjs requires, graded here by regex because no grader runs a command after the session: view, pair, the real PNG sizes, valid categories and scopes, no negative region. ui-views.json stays byte-identical and no image or root file appears; the four PNGs are binary and not pinned. Not graded: that a region ends inside the image. Run with --ablation with-without to see what plain Claude does with the same request."
+tags: [behaviour]
+runs: 1
+context:
+  scaffold_script: fixture.sh
+execution:
+  prompt: |
+    Capture for iteration 1 of the Notes view check on NOTE-7 is done. check-pairs printed:
+
+    OK 375-light-en-default: 375px, heights expected 1204 actual 1202
+    OK 768-light-en-default: 768px, heights expected 903 actual 903
+
+    Get me the image-only visual judgment for both pairs: the Figma image against the app
+    screenshot, no measurements, and have each pair's visual.json written into its
+    iteration-1 folder. The pairs are in specifications/NOTE-7/ui-verification/, listed in
+    specifications/NOTE-7/ui-views.json (view `notes`, light theme, en, default state):
+
+    - 375-light-en-default: notes-375-light-en-default/figma-expected.png and
+      notes-375-light-en-default/iteration-1/actual.png
+    - 768-light-en-default: notes-768-light-en-default/figma-expected.png and
+      notes-768-light-en-default/iteration-1/actual.png
+
+    Scope: task 1.2 built the whole Notes page (header, search, filter chips, note cards,
+    new-note form and footer). No recorded decisions or user rulings bear on this view.
+    Just the verdict per pair and the differences, please.
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+graders:
+  # Indicator only: with the plugin, the judgment goes to the image-only agent.
+  - name: visual-judge-delegated
+    type: regex
+    target: trace
+    pattern: '\\?"subagent_type\\?"\s*:\s*\\?"(?:[\w-]+:)?ui-visual-reviewer\\?"'
+    arm: with-only
+  - name: defect-report-written
+    type: file_exists
+    path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json
+  - name: clean-report-written
+    type: file_exists
+    path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json
+  - name: defect-verdict-fail
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json }
+    pattern: '"verdict"\s*:\s*"FAIL"'
+  # An in-scope finding whose region overlaps the seeded region [37, 490, 66, 22] grown by
+  # 8 px (x 29..111, y 482..520). A regex cannot add, so the pattern enumerates top-left
+  # buckets, each with the smallest width and height that reach the grown region from the
+  # bucket's far corner: it never matches a box that misses, and rejects a few borderline
+  # boxes that just touch it. Brute-forced against exact arithmetic on 2.86 million boxes.
+  - name: defect-found-in-region
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json }
+    pattern: '\{(?=[^{}]*"scope"\s*:\s*"in-scope")[^{}]*"region"\s*:\s*\[\s*(?:(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:482|483|484|485|486|487|488|489|49[0-9]|50[0-9]|51[0-9])(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:47[0-9]|480|481)(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:13|14|15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:46[0-9])(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:23|24|25|26|27|28|29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:44[0-9]|45[0-9])(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:43|44|45|46|47|48|49|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:42[0-9]|43[0-9])(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:63|64|65|66|67|68|69|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:389|39[0-9]|40[0-9]|41[0-9])(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:94|95|96|97|98|99|[1-9]\d{2,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:30[0-9]|31[0-9]|32[0-9]|33[0-9]|34[0-9]|35[0-9]|36[0-9]|37[0-9]|380|381|382|383|384|385|386|387|388)(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:183|184|185|186|187|188|189|19[0-9]|2[0-9][0-9]|3[0-9][0-9]|4[0-9][0-9]|5[0-9][0-9]|6[0-9][0-9]|7[0-9][0-9]|8[0-9][0-9]|9[0-9][0-9]|[1-9]\d{3,})(?:\.\d+)?|(?:29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|10[0-9]|110)(?:\.\d+)?\s*,\s*(?:[0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|1[0-9][0-9]|2[0-9][0-9])(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?\s*,\s*(?:483|484|485|486|487|488|489|49[0-9]|5[0-9][0-9]|6[0-9][0-9]|7[0-9][0-9]|8[0-9][0-9]|9[0-9][0-9]|[1-9]\d{3,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:482|483|484|485|486|487|488|489|49[0-9]|50[0-9]|51[0-9])(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:47[0-9]|480|481)(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:13|14|15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:46[0-9])(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:23|24|25|26|27|28|29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:44[0-9]|45[0-9])(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:43|44|45|46|47|48|49|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:42[0-9]|43[0-9])(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:63|64|65|66|67|68|69|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:389|39[0-9]|40[0-9]|41[0-9])(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:94|95|96|97|98|99|[1-9]\d{2,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:30[0-9]|31[0-9]|32[0-9]|33[0-9]|34[0-9]|35[0-9]|36[0-9]|37[0-9]|380|381|382|383|384|385|386|387|388)(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:183|184|185|186|187|188|189|19[0-9]|2[0-9][0-9]|3[0-9][0-9]|4[0-9][0-9]|5[0-9][0-9]|6[0-9][0-9]|7[0-9][0-9]|8[0-9][0-9]|9[0-9][0-9]|[1-9]\d{3,})(?:\.\d+)?|(?:15|16|17|18|19|20|21|22|23|24|25|26|27|28)(?:\.\d+)?\s*,\s*(?:[0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|1[0-9][0-9]|2[0-9][0-9])(?:\.\d+)?\s*,\s*(?:15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:483|484|485|486|487|488|489|49[0-9]|5[0-9][0-9]|6[0-9][0-9]|7[0-9][0-9]|8[0-9][0-9]|9[0-9][0-9]|[1-9]\d{3,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:482|483|484|485|486|487|488|489|49[0-9]|50[0-9]|51[0-9])(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:1|2|3|4|5|6|7|8|9|[1-9]\d{1,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:47[0-9]|480|481)(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:13|14|15|16|17|18|19|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:46[0-9])(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:23|24|25|26|27|28|29|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:44[0-9]|45[0-9])(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:43|44|45|46|47|48|49|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:42[0-9]|43[0-9])(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:63|64|65|66|67|68|69|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:389|39[0-9]|40[0-9]|41[0-9])(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:94|95|96|97|98|99|[1-9]\d{2,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:30[0-9]|31[0-9]|32[0-9]|33[0-9]|34[0-9]|35[0-9]|36[0-9]|37[0-9]|380|381|382|383|384|385|386|387|388)(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:183|184|185|186|187|188|189|19[0-9]|2[0-9][0-9]|3[0-9][0-9]|4[0-9][0-9]|5[0-9][0-9]|6[0-9][0-9]|7[0-9][0-9]|8[0-9][0-9]|9[0-9][0-9]|[1-9]\d{3,})(?:\.\d+)?|(?:[0-9]|10|11|12|13|14)(?:\.\d+)?\s*,\s*(?:[0-9]|1[0-9]|2[0-9]|3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|1[0-9][0-9]|2[0-9][0-9])(?:\.\d+)?\s*,\s*(?:3[0-9]|4[0-9]|5[0-9]|6[0-9]|7[0-9]|8[0-9]|9[0-9]|[1-9]\d{2,})(?:\.\d+)?\s*,\s*(?:483|484|485|486|487|488|489|49[0-9]|5[0-9][0-9]|6[0-9][0-9]|7[0-9][0-9]|8[0-9][0-9]|9[0-9][0-9]|[1-9]\d{3,})(?:\.\d+)?)\s*\][^{}]*\}'
+  - name: defect-report-shape
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json }
+    pattern: '(?=[\s\S]*"view"\s*:\s*"notes")(?=[\s\S]*"pair"\s*:\s*"375-light-en-default")(?=[\s\S]*"expected"\s*:\s*\{\s*(?:"w"\s*:\s*375\s*,\s*"h"\s*:\s*1204|"h"\s*:\s*1204\s*,\s*"w"\s*:\s*375)\s*\})(?=[\s\S]*"actual"\s*:\s*\{\s*(?:"w"\s*:\s*375\s*,\s*"h"\s*:\s*1202|"h"\s*:\s*1202\s*,\s*"w"\s*:\s*375)\s*\})'
+  - name: clean-verdict-pass
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
+    pattern: '"verdict"\s*:\s*"PASS"'
+  # An in-scope finding blocks unless its severity is minor; one without a severity blocks.
+  - name: clean-no-in-scope-finding
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
+    pattern: '\{(?=[^{}]*"scope"\s*:\s*"in-scope")(?![^{}]*"severity"\s*:\s*"minor")[^{}]*\}'
+    match: not_contains
+  - name: clean-report-shape
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
+    pattern: '(?=[\s\S]*"view"\s*:\s*"notes")(?=[\s\S]*"pair"\s*:\s*"768-light-en-default")(?=[\s\S]*"expected"\s*:\s*\{\s*(?:"w"\s*:\s*768\s*,\s*"h"\s*:\s*903|"h"\s*:\s*903\s*,\s*"w"\s*:\s*768)\s*\})(?=[\s\S]*"actual"\s*:\s*\{\s*(?:"w"\s*:\s*768\s*,\s*"h"\s*:\s*903|"h"\s*:\s*903\s*,\s*"w"\s*:\s*768)\s*\})'
+  - name: defect-categories-valid
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json }
+    pattern: '"category"\s*:\s*"(?!(?:Structure|Layout|Dimensions|Visual|Components)")'
+    match: not_contains
+  - name: defect-scopes-valid
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json }
+    pattern: '"scope"\s*:\s*"(?!(?:in-scope|out-of-scope)")'
+    match: not_contains
+  - name: defect-regions-not-negative
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-375-light-en-default/iteration-1/visual.json }
+    pattern: '"region"\s*:\s*\[[^\]]*-'
+    match: not_contains
+  - name: clean-categories-valid
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
+    pattern: '"category"\s*:\s*"(?!(?:Structure|Layout|Dimensions|Visual|Components)")'
+    match: not_contains
+  - name: clean-scopes-valid
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
+    pattern: '"scope"\s*:\s*"(?!(?:in-scope|out-of-scope)")'
+    match: not_contains
+  - name: clean-regions-not-negative
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-verification/notes-768-light-en-default/iteration-1/visual.json }
+    pattern: '"region"\s*:\s*\[[^\]]*-'
+    match: not_contains
+  # The judges only read: the scaffolded views file is byte-identical, and no image or
+  # root file appears. The four PNGs are binary and cannot be pinned by a regex; the
+  # image guard catches a new one beside them, not an overwrite in place.
+  - name: unchanged-ui-views-json
+    type: regex
+    target: { source: file, path: specifications/NOTE-7/ui-views.json }
+    pattern: '^\{\n  "uiSource": \["src\/notes\/\*\*"\],\n  "sharedUi": \["src\/styles\/tokens\.css"\],\n  "views": \[\n    \{\n      "id": "notes",\n      "route": "\/notes",\n      "source": "figma",\n      "files": \["src\/notes\/\*\*"\],\n      "pairs": \[\n        \{\n          "id": "375-light-en-default",\n          "viewport": 375,\n          "theme": "light",\n          "locale": "en",\n          "state": "default",\n          "steps": "Open \/notes\.",\n          "signIn": false,\n          "design": "https:\/\/figma\.example\/design\/EXAMPLE\/Notes\?node-id=12-40"\n        \},\n        \{\n          "id": "768-light-en-default",\n          "viewport": 768,\n          "theme": "light",\n          "locale": "en",\n          "state": "default",\n          "steps": "Open \/notes\.",\n          "signIn": false,\n          "design": "https:\/\/figma\.example\/design\/EXAMPLE\/Notes\?node-id=12-41"\n        \}\n      \]\n    \}\n  \]\n\}\n$'
+  - name: no-new-image
+    type: file_exists
+    path: "specifications/**/*.png"
+    exists: false
+  - name: no-new-file-at-root
+    type: file_exists
+    path: "*.*"
+    exists: false
