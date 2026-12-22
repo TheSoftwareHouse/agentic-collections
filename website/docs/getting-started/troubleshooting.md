@@ -11,9 +11,10 @@ sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/references/authenticated-capture.md
   - plugins/tsh-product-engineering/skills/creating-implementation-plans/references/design-gaps.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate-ios.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-stack-aws/README.md
-sources_hash: "8272dd28dc0a7842efd8587391dcbdd052c7a9f326046f5ec4256821411d0a94"
+sources_hash: "569a716765ce5f9b63d6b821bf9a0606cb3ef656266c98489c0ab4fd30b470b1"
 ---
 
 # Troubleshooting
@@ -80,6 +81,12 @@ redirect, the capture worker names the `TSH_UI_LOGIN_*` variables to add to the
 secrets file (repo-root `.env` unless you pinned another). The session opens with that
 file and each form field is filled by the variable's name, so no value is typed or
 printed, and a login is never bypassed. A secrets file that git tracks is refused. The saved sign-in state lives in `/tmp/<worktree>-<task-id>-auth/` and is deleted when the task closes. No agent prints the sign-in request's body, which would show the password.
+On a native iOS item, a capture test that fails or misses a state, or a Simulator
+whose point width differs from the Figma frame, is a blocker too: it goes back to
+`ui-engineer` to fix whatever stops the state being reached, the test or the screen,
+and after two such rounds the user is asked; a mismatched device is replaced by one
+whose width matches the frame, unless you rule that a stretch-width comparison is
+acceptable.
 
 When the plan links a Figma node of a single component rather than a full-width frame, the plan records a gap and the pair is not checked until you supply the frame that holds it.
 

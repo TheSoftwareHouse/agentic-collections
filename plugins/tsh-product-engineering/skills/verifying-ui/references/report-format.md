@@ -67,6 +67,10 @@ Rules:
 - Never omit `Verification Result`, `Component`, `Artifact Directory`,
   `Artifact Status`, or `Blocker Resolution`. If a value cannot be known, write
   `UNKNOWN` and explain why.
+- A native iOS item lists `actual-<state>.png` and `hierarchy-<state>.txt` for every
+  state, then `device.json`, in `Artifact Status` in place of the three web rows, and
+  gives the project, scheme and device as the verified page. No visual judge runs on
+  it: its `Visual judge` line is `none (native iOS)`.
 - **List ALL differences found across ALL verification categories.** Do not drop
   lower-severity items because critical ones exist — the engineer needs the complete
   list to fix everything in one iteration.

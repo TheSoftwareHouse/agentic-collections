@@ -2,10 +2,10 @@
 title: Reviewing UI
 sidebar_label: reviewing-ui
 sidebar_position: 7
-description: Runs one UI verification pass against Figma or a Claude Design board by delegating fresh capture to ui-capture-worker and the design comparison to two judges in parallel, ui-reviewer on measurements and ui-visual-reviewer on the images, returning PASS, FAIL or VERIFICATION NOT RUN.
+description: Runs one UI verification pass against Figma or a Claude Design board by delegating fresh capture to ui-capture-worker, in a browser or on the iOS Simulator for a native iOS app, and the design comparison to two judges in parallel, ui-reviewer on measurements and ui-visual-reviewer on the images, returning PASS, FAIL or VERIFICATION NOT RUN.
 sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/
-sources_hash: "33359af067ec078c6181a5992b7b2006ef985d1190c3e87548626d10abbd4454"
+sources_hash: "c8fa8280d0c278de229c1f5f6949b7966987167d34fba6eac0827415ad247746"
 ---
 
 # Reviewing UI
@@ -19,6 +19,8 @@ One verification pass comparing a view of the running app against its design, Fi
 Use it to verify implemented UI against a Figma design or a Claude Design board, or to check whether a page matches its design. Judging code quality is [`reviewing-code`](/docs/plugins/tsh-product-engineering/skills/reviewing-code). During feature delivery the view's loop (iteration budget, fixes, escalation) belongs to `ui-view-checker` and the final UI check in `orchestrating-feature-implementation`, and this skill is the single pass they repeat.
 
 Inside a task the skill takes the task directory, the view id, its `ui-views.json`, the pinned inputs (dev server URL, secrets file path or "none", the `preflight-browser.mjs` result, the task id; a Claude Design view adds the design server URL, the export path, its version and the Claude Design link), the iteration number, the task scope and the forwarded decisions. Standalone, with no `ui-views.json`, it takes the design, the exact full dev server URL, the route, theme, locale, state with its steps and the sign-in need from the user, asks for whatever is missing and never infers the dev server URL from config files, running processes or port scans. It then writes one view with that one ad-hoc pair to `specifications/<page-slug>/ui-views.json` so the same scripts run. A Figma pair is a full-width frame drawn at the pair's viewport, whose scale-1 export `check-pairs.mjs` requires to be the viewport wide. A component-only node is never a pair: inside a task it is a gap the plan records, and standalone the skill finds the frame that holds it or asks the user for one.
+
+A native iOS app takes another pass, described under [Native iOS items](/docs/workflows/ui-verification#native-ios-items): the skill follows the iOS gate's pinned inputs and single pass instead of everything below, with `ui-reviewer` as the only judge, and asks the user for each input that gate pins.
 
 ## Key Areas
 

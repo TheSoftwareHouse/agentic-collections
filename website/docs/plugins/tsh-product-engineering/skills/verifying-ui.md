@@ -5,7 +5,7 @@ sidebar_position: 8
 description: The judging standard for comparing implemented UI against its Figma design or Claude Design board across five categories under strict tolerances, ending in PASS, FAIL or VERIFICATION NOT RUN; it is the numeric judge's standard, and a pair passes only when the image-only judge passes too.
 sources:
   - plugins/tsh-product-engineering/skills/verifying-ui/
-sources_hash: "a69a7891d6083fdd0848b67206f74c706244d72efc0476559c8cdbbbaf99eaac"
+sources_hash: "eeef440d9ec1b72782b2f5380657fdd017c36f4ffed8fffeafaf11b430eeaf71"
 ---
 
 # Verifying UI
@@ -19,6 +19,8 @@ The judging standard for comparing an implemented UI against its design, a Figma
 There are two accepted sources of EXPECTED, one rung each: the Figma MCP, and a Claude Design board rendered locally into the pair's `expected/` directory. Everything else the standard defines (the five categories, the tolerances, the PASS gate and the report format) is independent of where EXPECTED came from. Adding a source means adding a rung to this skill, not a second copy of it. Local repository rules and project-defined visual tolerances outrank the skill.
 
 The standard defaults to raising, not guessing. When a real, complete verification on the full artifact base cannot be run, the subagent returns a `VERIFICATION NOT RUN` blocker report to the caller, and in the main conversation the user is asked. Values are never fabricated and the verdict never rests on partial evidence.
+
+A native iOS item is judged on different ACTUAL artifacts: a screenshot and a view hierarchy per state, from an XCUITest capture test on the iOS Simulator, plus `device.json`. The reference `native-ios-evidence.md` maps each rule that names `actual.png`, `computed-styles.json` or `a11y-snapshot.yml` onto those files; everything else holds unchanged. See [Native iOS evidence](#native-ios-evidence).
 
 ## Key Areas
 
@@ -71,15 +73,25 @@ For a Claude Design pair the directory is `<board>/` (a dark pair: `<board>-dark
 
 `figma-expected.png` is never duplicated into `iteration-<N>/` and never re-exported per iteration. A Figma pair's node is a full-width frame drawn at the pair's viewport and `figma-expected.png` is that whole frame; a component-only node is a plan gap, never a pair or a crop. Evidence for another locale, language or text direction goes in a labeled sibling directory such as `ui-verification/rtl-arabic/` and is judged as its own item. When no task ID exists, the root is `specifications/<page-slug>/ui-verification/`.
 
+## Native iOS evidence
+
+| Artifact | Holds | Stands in for |
+| :-- | :-- | :-- |
+| `actual-<state>.png` | One Simulator screenshot per state, at device scale | `actual.png` |
+| `hierarchy-<state>.txt` | The view hierarchy: element types, identifiers, labels, values and each element's frame in points | `a11y-snapshot.yml` for structure, and `computed-styles.json` for frames |
+| `device.json` | Device, runtime, point size, scale, appearance, text size, the states captured | Viewport and locale facts |
+
+Every state the design defines needs its own screenshot and hierarchy; a state without that pair is unmeasured and gives `VERIFICATION NOT RUN`. EXPECTED per state comes from the state map the delegation carries: the shared `figma-expected.png` for the default state and `figma-expected-<state>.png`, exported from the state's own Figma node, for every other one. A state is never judged against another state's frame; one with no node in the map or no image gives `VERIFICATION NOT RUN`. Figma frames and hierarchy frames are compared directly in points, never in screenshot pixels, with a PASS tolerance of 2 points; a device whose point width differs from the Figma frame's gives `VERIFICATION NOT RUN` asking for a matching device, unless the delegation forwards a user ruling that allows a stretch-width comparison, which the report cites. Structure, Layout and Dimensions come from the hierarchy. Visual is judged from the screenshot side by side with the design, because the hierarchy has no fonts or colours, so each visual claim is stated as seen and the category's confidence is capped at MEDIUM. Components come from both. The status bar's time, battery and carrier are not differences, and a keyboard on the screenshot that the design does not show is a capture defect. The report keeps the same skeleton, listing the per-state pair and `device.json` under `Artifact Status` and giving the project, scheme and device as the verified page.
+
 ## Report format
 
 The reference `report-format.md` defines the report skeleton. The judge writes it to the `numeric-design-review.md` path it was given and checks it with `check-report.mjs`. Every section is always present, even for `VERIFICATION NOT RUN`, with `UNKNOWN` for values that cannot be known: the literal `## Verification Result: [PASS | FAIL | VERIFICATION NOT RUN]` heading, Component with a confidence level, Sources (including the design source: the Figma URL and node, or the Claude Design link, version and board), Artifact Directory (with a line pointing at `visual.json`, which the numeric judge never reads), Artifact Status, Differences, Clarification Needed, Blocker Resolution and Recommended Fixes.
 
 ## How it works
 
-1. **Validate inputs** (Figma item; a Claude Design item follows its own reference): the Figma URL of the pair's full-width frame, the pinned dev server URL, the component name, the iteration artifact directory and the `numeric-design-review.md` path to write.
+1. **Validate inputs** (Figma item; a Claude Design item follows its own reference): the Figma URL of the pair's full-width frame, the pinned dev server URL (for a native iOS app, the project, scheme and Simulator device), the component name, the iteration artifact directory and the `numeric-design-review.md` path to write.
 2. **Ensure EXPECTED:** use the pair's `figma-expected.png` when it is present and the node is unchanged, otherwise return `VERIFICATION NOT RUN`. Extract the design specs to compare from Figma.
-3. **Confirm ACTUAL:** the three capture artifacts for this iteration only.
+3. **Confirm ACTUAL:** the three capture artifacts for this iteration only, or for a native iOS app the per-state pair for every state plus `device.json`.
 4. **Compare category by category** with the criteria reference.
 5. **Report** in the exact skeleton, with expected and actual values for every difference, written to the `numeric-design-review.md` path and checked with `check-report.mjs`.
 
@@ -89,6 +101,7 @@ The reference `report-format.md` defines the report skeleton. The judge writes i
 | :-- | :-- |
 | `verification-criteria.md` | About to compare EXPECTED versus ACTUAL, every pass |
 | `report-format.md` | Writing any verdict or blocker report |
+| `native-ios-evidence.md` | The item is a screen of a native iOS app |
 | `claude-design-source.md` | The item's design is a Claude Design board |
 
 ## Related skills

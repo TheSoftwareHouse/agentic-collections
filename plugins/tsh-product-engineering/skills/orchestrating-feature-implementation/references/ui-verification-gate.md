@@ -22,13 +22,15 @@ The views and their comparison pairs (viewport × theme × locale × state, only
 design draws) come from `<task-dir>/ui-views.json`, written and validated at planning.
 A view missing from it is a plan gap: stop and update the plan.
 
-**A React Native screen is outside this check** — a screen of an app whose
-`package.json` depends on `react-native`, Expo included, even when it also builds for
-the web: it renders on a device, and a web build of it is not what ships. Delegate the
-task to `ui-engineer` as usual — it still reads the design first — then close the view
-as **VERIFICATION NOT RUN (React Native screen)**: tell the user which screens and
-states need checking on an iOS simulator and an Android emulator, and continue only
-once they acknowledge it. Never run the browser capture against it.
+**A native iOS screen is never a view here**: [its own
+gate](./ui-verification-gate-ios.md) is its whole path. **A React Native (`react-native`
+in `package.json`, Expo included), Flutter or other cross-platform (as Compose
+Multiplatform) screen is outside both checks**, also with a web build or an `ios/`
+project. `ui-engineer` builds it as usual, then the view closes as **VERIFICATION NOT
+RUN (React Native screen)** (or the framework it uses): tell the user which screens and
+states to check on a simulator and an emulator, and continue once they acknowledge it;
+never run the browser capture on it. A Capacitor, Ionic or Cordova app's screens are web
+views.
 
 ## Inputs pinned before the first UI delegation
 
@@ -209,12 +211,11 @@ Hard rules:
 On FAIL, the fix goes to `ui-engineer` in fix-application mode with the view's
 **complete** open in-scope Critical and Major differences from both judges and the
 instruction to fix **ALL** of them, in the view's own files only; then fresh capture,
-fresh judges. Minor ones go to fix round 1. Confidence:
-**HIGH** — fix as reported; **MEDIUM** — fix the obvious, ask the user about the rest;
-**LOW** — ask the user before any change; a view checker returns such flagged items to
-you as a blocker for the user. Judges that keep returning LOW confidence or tool
-errors: ask the user whether they can verify manually, record it in the plan's
-Changelog, and continue or escalate.
+fresh judges. Minor ones go to fix round 1. Confidence: **HIGH** — fix as reported;
+**MEDIUM** — fix the obvious, ask the user about the rest; **LOW** — ask the user before
+any change; a view checker returns such flagged items to you as a blocker for the user.
+Judges that keep returning LOW confidence or tool errors: ask the user whether they can
+verify manually, record it in the plan's Changelog, and continue or escalate.
 
 ## Shared files and re-checks
 
@@ -245,7 +246,7 @@ escalation gate. Resolve it with the user, rerun with the same pinned URL, re-ve
   reference image only after a delegate itself reported the Figma side blocked —
   never from this conversation's own tool access.
 - A view becomes ESCALATED from a blocker only when the user explicitly acknowledges
-  it as unresolved. **A React Native screen** is the one blocker with no rerun.
+  it as unresolved. **A screen outside both checks** is the one blocker with no rerun.
 - **Every iteration directory ends with a verdict.** A capture round superseded before
   any judge saw it gets its `verdict.json` from `merge-verdicts.mjs <iteration-dir>`
   (missing reports → VERIFICATION NOT RUN) — never a hand-written `numeric-design-review.md`.
@@ -271,29 +272,29 @@ are incomplete verifications, never valid escalations.
 
 ## `final-results/` and closing
 
-Every view ends **PASSED**, explicitly **ESCALATED**, or **VERIFICATION NOT RUN (React
-Native screen)**, individually, marked in the plan and todo. The UI result is reported apart from code review: views, verdicts,
-iterations, design gaps and how they were handled, deviations with the user's decisions,
-the in-scope Minor differences still open after fix round 1, each changed shared
-component's places and the actions for unfixed shared items. Then the user picks what
-goes to the [design-discrepancy register](./recheck-and-scope.md#the-design-discrepancy-register).
+Every view ends **PASSED**, explicitly **ESCALATED**, or, outside both checks,
+**VERIFICATION NOT RUN**, individually, marked in the plan and todo. Report the UI
+result apart from code review: views, verdicts, iterations, design gaps, deviations and
+the user's decisions, the in-scope Minor differences still open after fix round 1, each
+changed shared component's places and the actions for unfixed shared items. The user
+picks what goes to the
+[register](./recheck-and-scope.md#the-design-discrepancy-register).
 
 At close, write any "Decisions taken without you" entries to
 `<task-dir>/reports/decisions.md` and, when the plan has `ui-views.json`, run
 `node ${CLAUDE_PLUGIN_ROOT}/skills/orchestrating-feature-implementation/scripts/build-final-results.mjs <task-dir> --decisions <task-dir>/reports/decisions.md`
-(no `--decisions` without entries). From each pair's last iteration, which must be
-PASS, it copies both images and renders them side by side, takes the verifier's
-`final-results/demo.mp4` (AV1; none: `summary.md` says "Demo video: not recorded"), writes
-`final-results/summary.md` and excludes the folder from git; the developer pastes
-`summary.md` into the pull request and attaches images and video by hand. Name each ESCALATED or
-React Native view in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last
-verdict under "Unresolved pairs" ("no images" when nothing was captured). Any other unpassed pair
-stops the build before it writes anything: report `final-results/` as not built, with its list.
+(no `--decisions` without entries). It takes both images of each pair's last iteration,
+which must be PASS, and the verifier's `final-results/demo.mp4` (none: `summary.md` says
+so), writes `final-results/summary.md` and excludes the folder from git; the developer
+adds `summary.md`, the images and the video to the pull request by hand. Name each
+ESCALATED view and each screen outside both checks in `--include-unresolved
+<view-id>[,<view-id>…]`: its pairs are listed as unresolved, with their last verdict.
+Any other unpassed pair stops the build before it writes anything: report
+`final-results/` as not built, with its list.
 
 When the task closes — every view settled, fix rounds and the user's answers to
 "Decisions taken without you" included — this conversation runs `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/cleanup-task.mjs <task-dir>`
 (the saved sign-ins and any self-check screenshots), stops the design server it started and
 deletes the copy: `node ${CLAUDE_PLUGIN_ROOT}/skills/capturing-ui-evidence/scripts/design-copy.mjs remove <export-dir>`
-(also `.claude-design/` when no other copy is left). A user's local folder is never
-touched; the `expected/` renders stay in `specifications/`. A fix round after that
-signs in and downloads again, as a clone without the copy does.
+(also `.claude-design/` when no other copy is left). Never touch a user's local folder;
+`expected/` renders stay in `specifications/`. A later fix round signs in and downloads again.

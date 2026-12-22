@@ -14,11 +14,12 @@ sources:
   - plugins/tsh-product-engineering/skills/reviewing-ui/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/SKILL.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate-ios.md
   - plugins/tsh-stack-frontend/skills/implementing-frontend/SKILL.md
   - plugins/tsh-product-testing/agents/e2e-engineer.md
   - plugins/tsh-product-management/README.md
   - plugins/tsh-product-management/skills/orchestrating-business-analysis/references/reading-workshop-materials.md
-sources_hash: "c883a68efacea1b97980fb475810ffb6e012974ed885ccabb9e3443016e822f7"
+sources_hash: "adb741cfde2f0cb17a931b330cf225532dededdfc1aaa88819f13fa876fc94f8"
 ---
 
 # Figma
@@ -62,16 +63,16 @@ which needs no Figma sign-in: the board's export is rendered locally. See
 | Component | What it does with Figma |
 | :-- | :-- |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Fetches and studies the design before writing any markup, layout or styling for a Figma-backed task (a Claude Design board is read from its local export instead); stops and reports if no Figma MCP is connected |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png`, the whole full-width frame at the pair's viewport, when given a Figma URL, before browser capture begins. A Claude Design item does not use it |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) | Exports the shared reference image `figma-expected.png`, the whole full-width frame at the pair's viewport, when given a Figma URL, before browser capture begins. On a native iOS screen it exports one image per state from that state's node. A Claude Design item does not use it |
 | [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) | EXPECTED comes only from the Figma MCP; if it is unavailable or the node cannot be resolved, the result is `VERIFICATION NOT RUN` |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) | One UI verification pass against a Figma frame URL (a component-only node is a gap, not a pair), delegating capture to `ui-capture-worker` and judgment to `ui-reviewer` and `ui-visual-reviewer`, which reads only the two images of each pair |
-| [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Closes every Figma-backed web UI task through the UI verification gate, which checks each view once in the final verification phase; a React Native screen closes as `VERIFICATION NOT RUN (React Native screen)` once the user acknowledges it |
+| [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Checks each view of a Figma-backed web UI task once, in the final verification phase, and a native iOS screen [right after its task](/docs/workflows/ui-verification#native-ios-items); a React Native, Flutter or Compose Multiplatform screen closes as `VERIFICATION NOT RUN` once the user acknowledges it |
 | [`implementing-frontend`](/docs/plugins/tsh-stack-frontend/skills/implementing-frontend) | For a Figma-backed task, fetching the design through the Figma MCP is a hard gate before any markup or styling |
 | [`e2e-engineer`](/docs/plugins/tsh-product-testing/agents/e2e-engineer) | Where a Figma MCP is connected and a design is referenced, reads the intended labels and flow. It does not judge visual styling |
 | [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | Reads Figma and FigJam links in workshop materials, such as user flows and annotations. With no Figma MCP connected, design analysis is reported as blocked rather than silently skipped |
 
 Capture and design access are separate: EXPECTED comes from Figma, while ACTUAL comes
-from the running app through the [Playwright CLI](/docs/integrations/playwright-cli).
+from the running app, through the [Playwright CLI](/docs/integrations/playwright-cli) for a web app or a capture test on the iOS Simulator for a native iOS app.
 The UI agents never open figma.com in a browser to fetch a design.
 
 The worker agents of `tsh-product-management` have no design-tool access. Figma

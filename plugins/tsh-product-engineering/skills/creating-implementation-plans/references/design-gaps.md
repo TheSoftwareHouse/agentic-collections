@@ -98,6 +98,13 @@ section 7.
 
 **Figma** — read it live through the Figma MCP; record the link and the read date.
 
+**A native iOS screen takes Figma only.** The UI verification gate measures a Claude
+Design board against the app's DOM, which a native screen does not have, so a board
+cannot verify it. When the user offers a board for one, ask for the Figma frame; with
+none, record that the screen will close as VERIFICATION NOT RUN and be checked by hand.
+It never goes into `ui-views.json` (section 7): record each state's Figma node in the
+Design Reference block and name its capture test in the task instead.
+
 **Claude Design** — download a local copy through the Claude Design (artifacts)
 connector from the artifact link the user gave. The connector behaviour below is what
 its `list_files` and `read_file` tool descriptions state as of December 2026; where the

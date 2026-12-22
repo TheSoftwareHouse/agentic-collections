@@ -1,7 +1,7 @@
 ---
 name: capturing-ui-evidence
-description: "The mechanical capture contract for UI verification: drives the playwright-cli against the pinned dev server URL and writes this iteration's evidence files with explicit paths, every pair of a view in one session. Works with no design reference; given a Figma URL it also exports the shared reference image, given a Claude Design export it renders that export locally and diffs its measurements against the app. Evidence collection only — judging the result is the ui-reviewer agent's job."
-when_to_use: "Trigger on: collecting ACTUAL evidence from a running app for UI verification, running playwright-cli capture commands, exporting the shared Figma reference image, rendering a Claude Design board and diffing it against the app, or resolving a capture blocker such as a login redirect. Judging the artifacts is the ui-reviewer agent's job; running a full capture-and-judge pass is reviewing-ui."
+description: "The mechanical capture contract for UI verification: drives the playwright-cli against the pinned dev server URL and writes this iteration's evidence files with explicit paths, every pair of a view in one session — or, for a native iOS app, runs the project's XCUITest capture test on the iOS Simulator and exports its screenshots and view hierarchies. Works with no design reference; given a Figma URL it also exports the shared reference image, given a Claude Design export it renders that export locally and diffs its measurements against the app. Evidence collection only — judging the result is the ui-reviewer agent's job."
+when_to_use: "Trigger on: collecting ACTUAL evidence from a running app for UI verification, running playwright-cli capture commands, running an iOS capture test and exporting its attachments, exporting the shared Figma reference image, rendering a Claude Design board and diffing it against the app, or resolving a capture blocker such as a login redirect. Judging the artifacts is the ui-reviewer agent's job; running a full capture-and-judge pass is reviewing-ui."
 user-invocable: false
 ---
 
@@ -15,6 +15,14 @@ judges whether the UI matches the design — that is the `ui-reviewer` agent, ap
 [`verifying-ui`](../verifying-ui/SKILL.md) standard it preloads.
 
 ## Applicability and Precedence
+
+**A native iOS app is captured differently:** read
+[`./references/simulator-capture.md`](./references/simulator-capture.md) and follow it
+instead of the Capture Procedure below. The rules that name the URL, the browser,
+`computed-styles.json` or `a11y-snapshot.yml` are the web's; the rules on the Figma
+reference, explicit artifact paths, escalation, and never judging apply to both,
+with the verification root the caller names in place of the pair directory
+(`pair-dirs.mjs` and `check-pairs.mjs` need `ui-views.json`, which iOS does not have).
 
 Local repository rules outrank this skill. When the preflight result's `binary` line
 names another binary than the `playwright-cli` on PATH, write that path wherever this
@@ -138,6 +146,7 @@ consumes no iteration budget, and capture reruns after the blocker is resolved.
 | Reference | Load when | Covers |
 | --- | --- | --- |
 | [playwright-cli commands](./references/playwright-cli-commands.md) | Before running any playwright-cli command, or when a command's exact syntax or fallback is needed | Install and minimum version, sessions via `open-session.mjs`, colour scheme, rows by text, cookie banners, screenshots, eval, run-code, mocking, state, console, video |
+| [Simulator capture](./references/simulator-capture.md) | The item is a screen of a native iOS app | The capture test contract, the `xcodebuild test` run, exporting and naming the attachments, `device.json`, variants |
 | [Claude Design source](./references/claude-design-source.md) | The caller's design source is a Claude Design board | `render-board.mjs` for EXPECTED, state steps, `measure-page.mjs` for ACTUAL and the diff, `check-evidence.mjs` |
 | [Authenticated capture](./references/authenticated-capture.md) | The page redirects to login, a secrets file was provided, or an access gate blocks capture | The secrets-file login by variable name, the `TSH_UI_LOGIN_*` derivation, landing checks, login once and reuse, non-standard auth, secret handling |
 

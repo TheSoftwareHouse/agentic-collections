@@ -138,7 +138,9 @@ Each **task** carries:
 - **Description** — near-imperative, naming the files and the behavior to change.
 - **Files:** — every file touched, each labeled `create` / `modify` / `reuse`. If a
   file was created by an earlier task, back-reference it: `(modify — created in
-  Task 1.1)`.
+  Task 1.1)`. A Figma-backed screen of a native iOS app also lists its capture test
+  in the UI test target, which the UI verification gate runs; name its class and the
+  design's states in the task.
 - **Definition of Done** — a checkbox list; rules below.
 - **Stop Rule** *(optional)* — one sentence telling the implementer to stop and
   report instead of improvising when an expected seam is missing or the task cannot
@@ -208,9 +210,11 @@ verifier exercises the running app, and the UI check fixes only each view's own 
   drafted at planning time with the user — see
   [the verification-document reference](./verification-doc.md)). It executes the
   document's scenarios against the running app: browser walkthroughs with examined
-  screenshots, real API calls, database and log checks, seeding where the document
-  says so, and the demo video of the scenarios tagged `[VIDEO]`.
-- **UI check** *(only when a task is design-backed)* — one `ui-view-checker` per view
+  screenshots — on a native iOS app, XCUITest runs and Simulator screens, with the
+  UI tests written by an earlier task of the plan — real API calls, database and log
+  checks, seeding where the document says so, and the demo video of the scenarios
+  tagged `[VIDEO]`.
+- **UI check** *(only when a task is design-backed; a native iOS screen is checked after its task instead)* — one `ui-view-checker` per view
   in `specifications/<task-id>/ui-views.json`, written at planning (see
   [design gaps](./design-gaps.md#7-comparison-pairs-and-ui-viewsjson)). Each checks
   every comparison pair of its view against the design with two judges, one numeric

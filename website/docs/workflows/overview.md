@@ -18,7 +18,7 @@ sources:
   - plugins/tsh-product-management/skills/navigating-project-context/SKILL.md
   - plugins/tsh-core/skills/init/SKILL.md
   - plugins/tsh-core/skills/managing-claude-context/SKILL.md
-sources_hash: "3154c98d6ade810f21a70658973d82cce243a50e4a9d979b65406a55913f11fd"
+sources_hash: "dfb66eb40a2614eb3cf8405a9a6d8358241fa674e06589d80788273e329b2919"
 ---
 
 # Workflows overview
@@ -32,7 +32,7 @@ A workflow here is a chain of skills and agents that takes one kind of work from
 | Workflow | Starts with | Plugins it needs |
 | :-- | :-- | :-- |
 | [Feature implementation](./feature-implementation) | [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation), which writes a plan first through [`creating-implementation-plans`](/docs/plugins/tsh-product-engineering/skills/creating-implementation-plans) | `tsh-product-engineering`; `tsh-core` for the Figma MCP server when a task is backed by a Figma design (a Claude Design board needs only its local export); the Playwright CLI (0.1.26 or newer) on the machine when a task is UI work or the verification document has browser scenarios |
-| [UI verification](./ui-verification) | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) for one pass, or the final UI check inside feature implementation | `tsh-product-engineering` and, for Figma, `tsh-core` (Figma MCP), or Node.js for a Claude Design board, plus the Playwright CLI on the machine |
+| [UI verification](./ui-verification) | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) for one pass, or the final UI check inside feature implementation | `tsh-product-engineering` and, for Figma, `tsh-core` (Figma MCP), or Node.js for a Claude Design board, plus the Playwright CLI on the machine, or Xcode on a Mac for a native iOS app |
 | [Debugging](./debugging) | [`debugging-code`](/docs/plugins/tsh-product-engineering/skills/debugging-code) | `tsh-product-engineering` |
 | [Business analysis](./business-analysis) | [`analyze-materials`](/docs/plugins/tsh-product-management/skills/analyze-materials) or [`explore-materials`](/docs/plugins/tsh-product-management/skills/explore-materials), both running [`orchestrating-business-analysis`](/docs/plugins/tsh-product-management/skills/orchestrating-business-analysis) | `tsh-product-management`; `tsh-core` for the Atlassian MCP server (Jira) and the Figma MCP server (designs) |
 | [Project context](./project-context) | [`/tsh-core:init`](/docs/plugins/tsh-core/skills/init) for a repository's own Claude Code context; [`initializing-project-context`](/docs/plugins/tsh-product-management/skills/initializing-project-context) for a project's shared knowledge base | `tsh-core` for the repository side; `tsh-product-management` for the knowledge-base side |

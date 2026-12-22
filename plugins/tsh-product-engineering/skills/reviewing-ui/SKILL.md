@@ -1,6 +1,6 @@
 ---
 name: reviewing-ui
-description: "Runs one UI verification pass against Figma or a Claude Design board: delegates fresh Playwright-CLI capture of the running app to ui-capture-worker, then the design comparison to two judges in parallel — ui-reviewer on measurements, ui-visual-reviewer on the images — and returns PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table. Read-only — it never fixes code. Use when asked to verify implemented UI against a Figma design or a Claude Design board, or check whether a page matches its design."
+description: "Runs one UI verification pass against Figma or a Claude Design board: delegates fresh capture of the running app to ui-capture-worker — in a browser, or on the iOS Simulator for a native iOS app — then the design comparison to two judges in parallel, ui-reviewer on measurements and ui-visual-reviewer on the images (native iOS: ui-reviewer alone), and returns PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table. Read-only — it never fixes code. Use when asked to verify implemented UI against a Figma design or a Claude Design board, or check whether a page matches its design."
 when_to_use: "Trigger on: 'verify this UI against Figma', 'verify this UI against the Claude Design board', 'does this page match the design', 'review the UI', re-verifying a component after a fix, or one iteration of a view's check in the final verification phase. Judging code quality is reviewing-code; the full verify-fix loop of a view is the ui-view-checker agent's, run by orchestrating-feature-implementation."
 ---
 
@@ -13,6 +13,12 @@ numeric judgment to `ui-reviewer`, the image-only judgment to `ui-visual-reviewe
 the verdict to `merge-verdicts.mjs`, and no code changes happen here. It is run by the
 `ui-view-checker` agent (one per view, final verification phase), by the orchestrator
 when nesting is unavailable, and from the main conversation on its own.
+
+**A native iOS app takes another pass:** follow "Inputs pinned" and "One pass" in
+[the iOS gate](../orchestrating-feature-implementation/references/ui-verification-gate-ios.md)
+instead of everything below — also standalone, with the verification root
+`specifications/<screen>/ui-verification/<screen>/`, asking the user for each input it
+pins. Report its verdict, differences and report path, and stop.
 
 Inputs, inside a task: the task dir `specifications/<task-id>/`, the view id, its
 `ui-views.json`, the pinned inputs (dev server URL, secrets file path or "none", the

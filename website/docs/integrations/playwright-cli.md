@@ -14,7 +14,7 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-engineer.md
   - plugins/tsh-product-engineering/agents/feature-verifier.md
   - plugins/tsh-product-testing/README.md
-sources_hash: "1fb300641b5243ad1c70f23cf7bf191ee420e264ae0527d4fd131ed4c393f4c7"
+sources_hash: "c644b4331c100806c10790e20c64056b3fa1860fd2947b4ad33d50fe6d4f4c92"
 ---
 
 # Playwright CLI
@@ -61,10 +61,12 @@ and never guesses locators blind.
 
 | Component | What it does with the CLI |
 | :-- | :-- |
-| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification, and render a Claude Design board locally for its EXPECTED side |
+| [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) and its contract [`capturing-ui-evidence`](/docs/plugins/tsh-product-engineering/skills/capturing-ui-evidence) | Collect the ACTUAL artifacts for UI verification of a web app, and render a Claude Design board locally for its EXPECTED side |
 | [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui) and [`orchestrating-feature-implementation`](/docs/plugins/tsh-product-engineering/skills/orchestrating-feature-implementation) | Run the preflight before a capture or the UI verification gate runs |
 | [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) | Light self-check screenshots of its own implementation, saved under the plan's `self-check/` folder and removed when the task closes |
 | [`feature-verifier`](/docs/plugins/tsh-product-engineering/agents/feature-verifier) | Browser walkthroughs, with per-step screenshots as evidence and a recording of the scenarios tagged for video |
+
+A native iOS app is captured and verified without it: the UI verification gate runs the project's XCUITest capture test on the iOS Simulator, and `feature-verifier` runs UI tests and `xcrun simctl` there.
 
 ## How UI evidence is captured
 

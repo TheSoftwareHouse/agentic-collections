@@ -2,13 +2,14 @@
 title: UI verification
 sidebar_label: UI verification
 sidebar_position: 3
-description: How implemented UI is judged against its Figma design or Claude Design board — one view checker per view in the final verification phase, fresh Playwright-CLI capture of every comparison pair, two judges in parallel (measurements and images), a verdict of PASS, FAIL or VERIFICATION NOT RUN, a per-view verify-fix loop with an iteration budget, a no-progress exit and an escalation gate, scope and re-check rules, a design-discrepancy register, and a final-results folder for the pull request.
+description: How implemented UI is judged against its Figma design or Claude Design board — one view checker per view in the final verification phase, fresh Playwright-CLI capture of every comparison pair, two judges in parallel (measurements and images), a verdict of PASS, FAIL or VERIFICATION NOT RUN, a per-view verify-fix loop with an iteration budget, a no-progress exit and an escalation gate, scope and re-check rules, a design-discrepancy register, a final-results folder for the pull request, and the separate path of a native iOS screen.
 sources:
   - plugins/tsh-product-engineering/README.md
   - plugins/tsh-product-engineering/skills/reviewing-ui/
   - plugins/tsh-product-engineering/skills/verifying-ui/
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate.md
+  - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/ui-verification-gate-ios.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/references/recheck-and-scope.md
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/scripts/build-final-results.mjs
   - plugins/tsh-product-engineering/skills/orchestrating-feature-implementation/scripts/recheck-views.mjs
@@ -19,15 +20,18 @@ sources:
   - plugins/tsh-product-engineering/agents/ui-visual-reviewer.md
   - plugins/tsh-product-engineering/agents/ui-view-checker.md
   - plugins/tsh-product-engineering/agents/ui-engineer.md
+  - plugins/tsh-product-engineering/shared/native-ios-screens.md
   - plugins/tsh-product-engineering/hooks/guard-reviewer-write.mjs
-sources_hash: "6b334fca66da740cca1d89a8bb5c3f46ade04651955156ae3615093f26e04302"
+sources_hash: "cc78a132fce4a0e77b861a4547b44cd8a6dadf2321cd780beda51e6dc7367bb6"
 ---
 
 # UI verification
 
-**Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:reviewing-ui` for one standalone pass ("does this page match the design?"), or let [feature implementation](./feature-implementation) run it as the final UI check of every design-backed view, Figma or Claude Design.
+**Plugin:** [`tsh-product-engineering`](/docs/plugins/tsh-product-engineering/) · **Start with:** `/tsh-product-engineering:reviewing-ui` for one standalone pass ("does this page match the design?"), or let [feature implementation](./feature-implementation) run it as the final UI check of every design-backed web view, Figma or Claude Design.
 
-UI verification compares the running application against its design, a Figma node or a Claude Design board. The design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a view. The capture drives a browser, so a React Native screen is outside this workflow: in feature implementation it closes as `VERIFICATION NOT RUN (React Native screen)` once the user acknowledges it.
+UI verification compares the running application against its design, a Figma node or a Claude Design board. The design is the source of truth for every comparison: when in doubt, the design wins. Type checks, builds, unit tests and code review are never UI verification — "it compiles" and "code review passed" never close a view.
+
+A native iOS screen takes a separate path, described under [Native iOS items](#native-ios-items); the rest of this page is about web apps. A React Native, Flutter or Compose Multiplatform screen is outside both: in feature implementation it closes as `VERIFICATION NOT RUN` once the user acknowledges it, even when the project has an `ios/` Xcode project. A Capacitor, Ionic or Cordova app is web UI in an iOS shell and is checked as a web app.
 
 In feature implementation the check happens once per view, in the plan's final verification phase, not after every UI task. Implementation tasks run only a light self-check, and one `ui-view-checker` per view then runs the whole check beside `code-reviewer` and `feature-verifier`.
 
@@ -158,7 +162,7 @@ The decision is recorded in the plan's Changelog. `ESCALATED` is narrow: unresol
 
 ### Closing
 
-Every view ends PASSED, ESCALATED or, for a React Native screen, `VERIFICATION NOT RUN`, individually. The orchestrator then closes the task with `cleanup-task.mjs`, one script that removes the saved sign-ins and `ui-engineer`'s self-check screenshots. A Claude Design task also has the orchestrator, which started the design server, stop it before deleting the copy, which also deletes `.claude-design/` once no other copy is left; the rendered `expected/` evidence stays in `specifications/`. A fix round after the close signs in and downloads again. The UI result is reported apart from code review: views, verdicts, iterations, design gaps and how they were handled, and deviations from the design with the user's decisions. For every shared component the task changed, the report lists each view it appears in, the views checked automatically, and asks for the rest to be covered in manual tests and human review.
+Every view ends PASSED, ESCALATED or, for a screen no check can capture, `VERIFICATION NOT RUN`, individually. The orchestrator then closes the task with `cleanup-task.mjs`, one script that removes the saved sign-ins and `ui-engineer`'s self-check screenshots. A Claude Design task also has the orchestrator, which started the design server, stop it before deleting the copy, which also deletes `.claude-design/` once no other copy is left; the rendered `expected/` evidence stays in `specifications/`. A fix round after the close signs in and downloads again. The UI result is reported apart from code review: views, verdicts, iterations, design gaps and how they were handled, and deviations from the design with the user's decisions. For every shared component the task changed, the report lists each view it appears in, the views checked automatically, and asks for the rest to be covered in manual tests and human review.
 
 ### The design-discrepancy register
 
@@ -166,7 +170,24 @@ At close the orchestrator shows the user every out-of-scope finding and every sh
 
 ## `final-results/` for the pull request
 
-`build-final-results.mjs` builds `specifications/<task-id>/final-results/` from each pair's last iteration, which must have passed: the design image, the implementation image and the two rendered side by side, the demo video that `feature-verifier` recorded (`demo.mp4`, AV1, which some players cannot decode), and one `summary.md`, with the "Decisions taken without you" text when there is any. The folder is kept out of git; the developer pastes `summary.md` into the pull request and attaches the images and video by hand. Each view the user accepted without a pass, and each React Native view, is named in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last verdict under "Unresolved pairs", marked "no images" when nothing was captured. Any other pair that did not pass, or has no verdict, stops the build before it writes anything, and `final-results/` is reported as not built, with that list. A missing video does not stop it: `summary.md` says the demo video was not recorded.
+`build-final-results.mjs` builds `specifications/<task-id>/final-results/` from each pair's last iteration, which must have passed: the design image, the implementation image and the two rendered side by side, the demo video that `feature-verifier` recorded (`demo.mp4`, AV1, which some players cannot decode), and one `summary.md`, with the "Decisions taken without you" text when there is any. The folder is kept out of git; the developer pastes `summary.md` into the pull request and attaches the images and video by hand. Each view the user accepted without a pass, and each screen no check can capture, is named in `--include-unresolved <view-id>[,<view-id>…]`: its pairs go in with their last verdict under "Unresolved pairs", marked "no images" when nothing was captured. Any other pair that did not pass, or has no verdict, stops the build before it writes anything, and `final-results/` is reported as not built, with that list. A missing video does not stop it: `summary.md` says the demo video was not recorded.
+
+## Native iOS items
+
+A native iOS screen has no dev server and no DOM, so it goes through none of the view checkers, the visual judge or the pair scripts above. Its loop runs in the main conversation, per screen, right after the task that builds it and before the final verification phase: [`ui-engineer`](/docs/plugins/tsh-product-engineering/agents/ui-engineer) adds a capture test for the screen, [`ui-capture-worker`](/docs/plugins/tsh-product-engineering/agents/ui-capture-worker) runs it on the iOS Simulator, and [`ui-reviewer`](/docs/plugins/tsh-product-engineering/agents/ui-reviewer) judges the result against Figma, up to five iterations, then the same escalation question. One pass runs at a time on the pinned device. Critical and Major differences fail a screen; Minor ones are listed. A later fix that changes the screen reopens its gate, and `final-results/` holds no iOS screen.
+
+It pins these inputs in place of the preflight, the dev server URL and the locale:
+
+- **Xcode**, checked once before the first UI delegation with `xcodebuild -version` and `xcrun simctl list devices available`. When neither responds, the user is asked; the blocker never surfaces first inside a subagent.
+- **The project or workspace, the scheme and the UI test target**, from the plan's Technical Context, confirmed by the user. When there is no UI test target yet, the first iOS UI task adds one, and a testable in the shared scheme's Test action when the project has one; a `project.pbxproj` that only Xcode should edit makes that a question for the user before the loop.
+- **The Simulator device, by UDID**, whose point width matches the Figma frame's width (402 points is an iPhone 17 Pro, for example). When none matches, the user picks a device of matching width or rules that a stretch-width comparison is acceptable; the answer goes into the plan, and a stretch ruling is forwarded verbatim to every reviewer delegation.
+- **Per item, the capture test class and the state map**: each state the design defines, with the Figma node that draws it, the default state's node being the item's URL. A state with no node of its own is a question for the user before the loop: the node they name is recorded, or the state is dropped from the map and the capture test. The capture and reviewer delegations carry the map, and every `ui-engineer` delegation for the item names the class and the states, so the engineer writes or extends the capture test and leaves the comparison to the gate.
+- **A Figma design source.** A Claude Design board is measured against the app's DOM, which a native screen does not have. When the plan names only a board, the user is asked for the Figma frame; without one, the item closes as `VERIFICATION NOT RUN` and its screens are checked by hand against the board.
+- **A dark-appearance or text-size variant** the design defines is its own item, with its own directory.
+
+The capture test reaches each state through launch arguments, a deep link or a debug route, waits for an element that identifies the state, and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. `ui-capture-worker` starts the pinned device with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` can fail on a Simulator that is not running, then runs it with `xcodebuild test` under a long Bash timeout or in the background, exports the attachments with `xcresulttool`, names them with the skill's script and writes `actual-<state>.png`, `hierarchy-<state>.txt` and `device.json` into the iteration directory. It never writes or edits the test. A capture test that fails or misses a state is a capture blocker, not an iteration: it goes back to `ui-engineer` with the failing state, to fix whatever stops the state being reached — the test or the screen — never by loosening the test's check that the state was reached. After two such rounds on one item the user is asked. The main conversation gates on the states: every state the design defines needs both files and `device.json` must name the pinned device before the reviewer runs.
+
+`ui-reviewer` judges the item by the native iOS evidence reference of `verifying-ui`. Frames in points from the hierarchy stand in for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`; Figma frames and hierarchy frames are compared directly in points, with a PASS tolerance of 2 points. The hierarchy has no fonts or colours, so colours and typography are judged from the screenshot, with confidence capped at MEDIUM. A device whose point width differs from the Figma frame's, without a user ruling that allows a stretch-width comparison, or a keyboard on a screenshot the design does not show, is `VERIFICATION NOT RUN`. The reviewer writes its report to `numeric-design-review.md` in the iteration directory, checked with `check-report.mjs`. A question it lists under `Clarification Needed` goes to the user before any fix.
 
 ## Logins
 
@@ -176,7 +197,7 @@ Capture never bypasses, fakes or injects authentication state. It reuses what th
 
 | Point | What the user decides |
 | :-- | :-- |
-| Pinned inputs | Confirms the dev server URL, the secrets file, how the app selects a locale, and any design-versus-ticket conflict — in one question round |
+| Pinned inputs | Confirms the dev server URL, the secrets file, how the app selects a locale, and any design-versus-ticket conflict — in one question round; on a native iOS app, the project, scheme, UI test target and Simulator device |
 | Missing or old Playwright CLI | Install it now, or wait while they install it |
 | Blockers | Resolves each `VERIFICATION NOT RUN` blocker — saving `.env` values, enabling the Figma MCP, supplying a local folder with a Claude Design export, supplying a missing URL |
 | Clarification Needed | Whether environment-dependent content should match the design |
@@ -204,8 +225,11 @@ specifications/<task-id>/                     (specifications/<page-slug>/… wi
   final-results/              images per pair, demo.mp4, summary.md — for the pull request
 ```
 
+A native iOS screen has its own root, `ui-verification/<screen>/`: `figma-expected.png` plus `figma-expected-<state>.png` for each state with its own node, and per iteration `actual-<state>.png` and `hierarchy-<state>.txt` for every state, `device.json` and `numeric-design-review.md`. A dark-appearance or text-size variant gets a root of its own.
+
 ## What it needs
 
 - **`tsh-core`**, for the Figma MCP server it bundles — run `/mcp` once to sign in. Until then the numeric judge reports `VERIFICATION NOT RUN`. Capture itself needs no design reference. See [Figma](/docs/integrations/figma).
 - **The Playwright CLI** 0.1.26 or newer on the machine: `npm install -g @playwright/cli@latest`, or a project-local install reached through `npx playwright cli`. See [Playwright CLI](/docs/integrations/playwright-cli).
 - **The app already running**, and the exact dev server URL.
+- **For a native iOS app**, instead of the Playwright CLI and a dev server: a Mac with Xcode, a scheme whose Test action includes the UI test target (the first iOS task adds it) and a Simulator device whose width matches the Figma frame.

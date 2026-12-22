@@ -12,7 +12,7 @@ under `[Unreleased]` would be false the moment it was pushed.
 Teammates receive these updates by running `/plugin update` — a change to this file
 alone reaches nobody.
 
-## [0.15.0] - 2026-12-18
+## [0.16.0] - 2026-12-22
 
 ### Changed
 
@@ -78,6 +78,10 @@ alone reaches nobody.
 - **`playwright-cli` 0.1.26 or newer is required.** Before the first browser delegation,
   a preflight script checks the version, each command the flow uses, the masked sign-in
   and a short recording, and any failure reaches you before an agent starts.
+- **A native iOS screen keeps the path 0.15.0 gave it**: checked right after its task, on
+  the Simulator, by `ui-reviewer` alone. That path now has its own files, for the
+  orchestrator and for `ui-engineer`, so a web task never loads them. Two shared rules reach it: the reviewer writes its own report, and
+  Minor differences are listed without failing the screen.
 
 ### Added
 
@@ -87,10 +91,66 @@ alone reaches nobody.
 - **`final-results/` for the pull request:** design, implementation and side-by-side
   images for every pair, the demo video the verifier records (AV1, which some players
   cannot decode), and one `summary.md`. The
-  views you accept without a pass, and React Native screens, go in when named in
+  views you accept without a pass, and screens the check cannot capture (React Native,
+  Flutter, Compose Multiplatform), go in when named in
   `--include-unresolved <view-id>,…`, listed as unresolved; any other unpassed pair stops
   the build.
 - Behavioural evals `visual-judge-region` and `ui-check-in-final-phase`.
+
+## [0.15.0] - 2026-12-21
+
+### Added
+
+- **A Figma-backed screen in a native iOS app is built with iOS conventions and
+  verified like a web page.** `ui-engineer` used to load only the web or React Native
+  stack skills and verify in a browser, so a SwiftUI screen got no iOS conventions and a
+  check it could not pass. It now loads `tsh-stack-ios`'s `implementing-ios` when that
+  plugin is installed and adds a capture test for the screen to the project's UI test
+  target. The UI verification gate runs that test on the iOS Simulator:
+  `ui-capture-worker` exports a screenshot and a view hierarchy per state the design
+  defines, and `ui-reviewer` judges them against Figma, comparing frames in points
+  and judging colours and typography from the screenshot. The loop, the 5-iteration
+  budget and the escalation gate are the web's. The delegations name the project,
+  scheme, UI test target and Simulator device in place of a dev server URL, and the
+  Figma node of each state, so an empty or error state is judged against its own
+  frame. When no Simulator matches the Figma frame's width, you choose a device that
+  does or rule that a stretch-width comparison is acceptable. Without
+  the gate, `ui-engineer` still compares its own Simulator screenshots through
+  `xcrun simctl`.
+- **`feature-verifier` verifies a native iOS app.** A scenario that taps, types or
+  scrolls runs as a UI test an earlier task of the plan wrote, and passes only when
+  the test passes and the screenshots it attached show the expected result; a state
+  reached without interaction is launched and screenshotted through `xcrun simctl`.
+  `creating-implementation-plans` adds `[XCUITEST]` and `[SIMULATOR]` scenarios to
+  the verification document and an iOS Environment block, and asks for the task that
+  writes those UI tests.
+- **A React Native app is never taken for a native iOS one**, even with the `ios/`
+  Xcode project React Native generates: a `package.json` that depends on
+  `react-native` keeps it on the React Native path 0.12.4 added. A Flutter app is
+  closed the same way, as is a screen drawn by Compose Multiplatform, and a Capacitor,
+  Ionic or Cordova app is verified as the web UI it is.
+- **A native iOS screen whose plan names only a Claude Design board is not judged
+  against it.** The Claude Design path measures the app's DOM, which a native screen
+  does not have: the gate asks for the Figma frame and, with none, closes the item as
+  VERIFICATION NOT RUN so you check those screens by hand. Planning already asks for
+  Figma, not a board, when a UI task on a native iOS screen has no design link.
+
+### Fixed
+
+- **A feature request loads `orchestrating-feature-implementation` before the
+  codebase is explored.** The description said to load it "before the first file is
+  edited", so on a feature request Claude often spent its first turn searching the
+  repository without loading any skill, and once loaded the stack skill instead of the
+  orchestrator. It now says to load it before exploring the codebase when the change
+  clearly spans layers or files. Measured on Sonnet with the routing cases:
+  `frontend-feature-orchestrated` went from 5 of 6 (Claude Code 2.1.335) to 12 of 12
+  and leaves quarantine, and `ios-feature-orchestrated`, alongside `tsh-stack-ios`,
+  from 8 of 12 (2.1.323) to 12 of 12; both "after" figures on 2.1.348.
+  A one-file UI change, `one-file-ui-neither-orchestration-nor-plan`, still keeps the
+  orchestrator out, 6 of 6; an unconditional "load it first" took it to 2 of 6.
+  Re-measured on 2.1.353 with the descriptions merged with 0.14.0's Claude Design
+  wording: both cases 12 of 12 again, and a single component built from Figma
+  (`figma-component-not-orchestrated`) still stays out of the orchestrator, 6 of 6.
 
 ## [0.14.0] - 2026-12-17
 

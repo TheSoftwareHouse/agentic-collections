@@ -1,6 +1,6 @@
 ---
 name: ui-reviewer
-description: Judges implemented UI against its Figma design or its Claude Design board from live capture artifacts — multimodal screenshot comparison plus computed styles or the measured board-versus-app diff, and the accessibility snapshot — writes its full report to the path it is given, and returns PASS, FAIL, or VERIFICATION NOT RUN with the difference table and the report path. Use after ui-capture-worker has produced the iteration artifacts, never before.
+description: Judges implemented UI against its Figma design or its Claude Design board from live capture artifacts — multimodal screenshot comparison plus computed styles, the measured board-versus-app diff or the iOS view hierarchy, and the accessibility snapshot — writes its full report to the path it is given, and returns PASS, FAIL, or VERIFICATION NOT RUN with the difference table and the report path. Use after ui-capture-worker has produced the iteration artifacts, never before.
 model: sonnet
 disallowedTools: Edit
 skills:
@@ -52,6 +52,13 @@ standalone pass sends `none: standalone pass, every difference is in scope` for 
 and then every difference is in scope. Missing input → report `VERIFICATION NOT RUN`
 naming exactly what is missing.
 
+For a native iOS app the delegation names the project, scheme and Simulator device in
+place of the dev server URL, plus the state map naming each state's Figma node and
+any user ruling on device width; the iteration directory holds `actual-<state>.png`
+and `hierarchy-<state>.txt` per state plus `device.json`. Judge it by the native iOS
+evidence reference of `verifying-ui`: frames in points from the hierarchy stand in
+for `computed-styles.json`, and the hierarchy for `a11y-snapshot.yml`.
+
 ## Sources of truth
 
 - **Claude Design item — EXPECTED comes only from the board's `expected/` directory**
@@ -91,6 +98,7 @@ naming exactly what is missing.
   exist wastes an iteration.
 - Back every dimension claim with a measured value from `computed-styles.json` and
   every structure claim with `a11y-snapshot.yml`; the accessibility tree has no CSS.
+  On a native iOS item both come from that state's hierarchy, as frames in points.
   Claude Design item: the measured values are `inventory.json` and `diff.json`, and
   every `diff.json` entry is confirmed against both screenshots.
 - Never report PASS while any structure, layout, or >2px dimension difference

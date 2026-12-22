@@ -23,20 +23,20 @@ conversation, and a delegated review gate at the end.
 | `debugging-code` | `/tsh-product-engineering:debugging-code` | Fixes a bug at its root cause: assess, reproduce, secure a failing test — existing, corrected or new — name the causal chain with evidence, measure the reach of the fix, apply it minimally, keep the test as a regression guard, report sibling occurrences |
 | `reviewing-code` | `/tsh-product-engineering:reviewing-code` | TSH's structured review: plan comparison, executed test suites, anti-patterns, a universal security baseline (framework-agnostic OWASP classes, applied on top of the project's own rules and the installed stack skill's checks), and scalability |
 | `auditing-application-security` | `/tsh-product-engineering:auditing-application-security` | A security audit of a whole service or a named surface — maps the attack surface, runs only the scanners the project already has, applies the baseline plus any named standard (OWASP, ASVS, pen-test prep), triages dependency advisories by reachability, and reports ranked by severity. Reviewing one change is `reviewing-code`; cloud and IaC posture is platform's `infrastructure-auditor` |
-| `reviewing-ui` | `/tsh-product-engineering:reviewing-ui` | One UI verification pass: fresh Playwright-CLI capture judged against the Figma design or the Claude Design board by two judges in parallel, one on measurements and one on the images — PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table |
+| `reviewing-ui` | `/tsh-product-engineering:reviewing-ui` | One UI verification pass: fresh Playwright-CLI capture judged against the Figma design or the Claude Design board by two judges in parallel, one on measurements and one on the images — PASS, FAIL, or VERIFICATION NOT RUN with a complete difference table. A native iOS screen is captured on the iOS Simulator and judged by the measurements judge alone |
 | `verifying-ui` | model-invoked only — preloaded by `ui-reviewer` | The judging standard behind UI verification: categories, strict tolerances, PASS gate, report format |
-| `capturing-ui-evidence` | model-invoked only | The Playwright-CLI capture contract: artifact directory rules, stabilization, and authentication that reuses the project's own login path before proposing one — preloaded by `ui-capture-worker`. Runs with or without a design reference; for a Claude Design board it renders the board locally and measures it and the app with the same scripts |
+| `capturing-ui-evidence` | model-invoked only | The capture contract: Playwright CLI for a web app, with artifact directory rules, stabilization, and authentication that reuses the project's own login path before proposing one; the iOS Simulator capture test and its exported screenshots and view hierarchies for a native iOS app — preloaded by `ui-capture-worker`. Runs with or without a design reference; for a Claude Design board it renders the board locally and measures it and the app with the same scripts |
 | `discovering-technical-context` | `/tsh-product-engineering:discovering-technical-context` | Project conventions in priority order: plan context → instructions → codebase patterns → external docs |
 | `capturing-project-checks` | `/tsh-product-engineering:capturing-project-checks` | Writes the project's own verification and security-invariant skills into `.claude/skills/` — checks per kind of change, the full gate as CI runs it, boundaries, and security rules traced to their sources — and names them in `CLAUDE.md`, so reviews, plans, fixes and audits apply the project's bar without a plan |
 | `software-engineer` (agent) | `@tsh-product-engineering:software-engineer` | Implements delegated plan tasks — code, tests, config — and verifies with the plan's commands |
-| `ui-engineer` (agent) | `@tsh-product-engineering:ui-engineer` | Implements UI from a design reference — a Figma node, a Claude Design board from its local export, or an exported reference image when Figma is not connected; a UI task with no design reference at all is implemented from the plan and stays outside the verification gate. Under the gate it implements and fixes, while capture and judgment run in the agents below |
-| `ui-capture-worker` (agent) | `@tsh-product-engineering:ui-capture-worker` | Mechanical evidence collector: Playwright-CLI screenshot, computed styles, and a11y snapshot into the iteration directory, plus the shared design reference export when a Figma URL is supplied; for a Claude Design board, the board rendered locally and the app measured by the same script |
+| `ui-engineer` (agent) | `@tsh-product-engineering:ui-engineer` | Implements UI from a design reference — a Figma node, a Claude Design board from its local export, or an exported reference image when Figma is not connected; a UI task with no design reference at all is implemented from the plan and stays outside the verification gate. Under the gate it implements and fixes — on a native iOS app it also writes the screen's capture test — while capture and judgment run in the agents below |
+| `ui-capture-worker` (agent) | `@tsh-product-engineering:ui-capture-worker` | Mechanical evidence collector: Playwright-CLI screenshot, computed styles, and a11y snapshot — or, for a native iOS app, a screenshot and view hierarchy per state from the capture test on the iOS Simulator — into the iteration directory, plus the shared design reference export when a Figma URL is supplied; for a Claude Design board, the board rendered locally and the app measured by the same script |
 | `ui-reviewer` (agent) | `@tsh-product-engineering:ui-reviewer` | Read-only numeric design judge: compares capture artifacts and measurements against the Figma design or the Claude Design board and returns PASS / FAIL / VERIFICATION NOT RUN with recommended fixes |
 | `ui-visual-reviewer` (agent) | `@tsh-product-engineering:ui-visual-reviewer` | Read-only image judge: looks only at each pair's design image and app screenshot and writes every visible difference with its region. A pair passes only when both judges pass |
 | `ui-view-checker` (agent) | `@tsh-product-engineering:ui-view-checker` | Runs one view's design check in the final verification phase — capture, both judges, a fix by `ui-engineer` in the view's own files, again, stopping when an iteration makes no progress — through nested agents, and returns the view's verdict and summary path. A changed shared component is re-checked once per width, as an ordinary re-check of the views chosen for it |
 | `code-reviewer` (agent) | `@tsh-product-engineering:code-reviewer` | Read-only reviewer: runs the checks itself and returns a structured findings report |
 | `security-auditor` (agent) | `@tsh-product-engineering:security-auditor` | Read-only security auditor: maps the surface, runs the installed scanners, triages dependencies, and returns a severity-ranked audit report |
-| `feature-verifier` (agent) | `@tsh-product-engineering:feature-verifier` | Executes a plan's verification document against the running app — E2E suites, browser walkthroughs with examined screenshots, API/DB/log checks — with per-scenario evidence |
+| `feature-verifier` (agent) | `@tsh-product-engineering:feature-verifier` | Executes a plan's verification document against the running app — E2E suites, browser walkthroughs or, on a native iOS app, UI test runs and Simulator screens with examined screenshots, API/DB/log checks — with per-scenario evidence |
 
 Every skill is model-invocable, and their descriptions are written
 to route on the work you describe rather than on the skill's name — "implement this
@@ -91,6 +91,8 @@ serve it and measure it against the app. The copy is never committed (a
 `.claude-design/.gitignore` of `*` keeps it out of every clone) and is removed when
 the task closes. Figma and Claude Design are the two design sources; a task names one
 of them, or "no design".
+A native iOS screen needs a Figma frame: the board is measured against the app's
+DOM, so with only a board the gate closes the screen as VERIFICATION NOT RUN.
 
 **Authentication, when the page needs it,** reuses whatever the project already has
 — a documented auth recipe, an existing E2E setup (`global.setup`, storage state),
@@ -102,7 +104,11 @@ back or printed, and a secrets file that git tracks is refused. Nothing is ever
 bypassed, and credentials never travel through the chat.
 
 Have the target app already running and know the exact dev server URL: the
-workflow asks you to confirm it once and pins it for the whole loop.
+workflow asks you to confirm it once and pins it for the whole loop. A native iOS
+app needs none of this — no Playwright CLI and no dev server — but a Mac with Xcode,
+a scheme whose Test action includes the UI test target (the first iOS task adds it)
+and a Simulator device whose width matches the Figma frame, which the workflow pins
+in the same way.
 
 ## Not covered yet
 

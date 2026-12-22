@@ -1,6 +1,6 @@
 ---
 name: ui-capture-worker
-description: Collects UI verification evidence from a running app with the Playwright CLI into the iteration artifact directories — for a Figma pair the screenshot, computed styles and accessibility snapshot plus the shared Figma reference image, for a Claude Design pair the rendered board and the app measured by the same script. One run captures every pair of a view. Use during UI verification, always before ui-reviewer judges design fidelity.
+description: Collects UI verification evidence from a running app into the iteration artifact directories — with the Playwright CLI for a web app (for a Figma pair the screenshot, computed styles and accessibility snapshot plus the shared Figma reference image, for a Claude Design pair the rendered board and the app measured by the same script; one run captures every pair of a view), or by running the project's XCUITest capture test on the iOS Simulator for a native iOS app. Use during UI verification, always before ui-reviewer judges design fidelity.
 model: haiku
 effort: low
 disallowedTools: Write, Edit
@@ -85,6 +85,23 @@ session, `<worktree>-<view>-<board>-exp`, which `render-board.mjs` opens and clo
 
 Use the binary the preflight result's `binary` line names wherever these steps write
 `playwright-cli`, when it differs from the `playwright-cli` on PATH.
+
+## A native iOS app
+
+None of the inputs and session rules above apply: no view id, `ui-views.json`, URL,
+secrets file, preflight result or browser session, and never `pair-dirs.mjs`,
+`check-pairs.mjs` or `check-evidence.mjs`. The delegation names instead the project or
+workspace path, the scheme, the UI test target, the pinned Simulator device's UDID, the
+capture test class, the state names, the **verification root** and the **iteration
+directory** — plus, with a Figma URL, the state map naming each state's Figma node, and
+an appearance or text-size variant when one is pinned. A missing one is a blocker. A
+reference-only run needs only the state map and the verification root: export the Figma
+images there and stop.
+
+Follow the skill's Simulator capture reference instead of the browser procedure, and
+return what its "Output additions" lists, with any blocker. Write its `device.json` with
+one `printf '%s' '<json>' > <iteration-dir>/device.json`, the only redirection you use.
+You run the capture test; you never write, edit or skip parts of it.
 
 ## Boundaries
 

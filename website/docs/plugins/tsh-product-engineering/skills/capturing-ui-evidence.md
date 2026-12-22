@@ -2,10 +2,10 @@
 title: Capturing UI Evidence
 sidebar_label: capturing-ui-evidence
 sidebar_position: 1
-description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL, every pair of a view in one session, to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a Claude Design board, the rendered board and the app measured by the same script.
+description: The mechanical capture contract for UI verification, driving Playwright CLI against the pinned dev server URL, every pair of a view in one session, to collect a full-page screenshot, computed styles and an accessibility snapshot, or, for a Claude Design board, the rendered board and the app measured by the same script; for a native iOS app it runs the project's XCUITest capture test on the iOS Simulator and exports its screenshots and view hierarchies.
 sources:
   - plugins/tsh-product-engineering/skills/capturing-ui-evidence/
-sources_hash: "daccb5e1d30b86f2657f98c68a092ada67aa5a5d8656860fbee066e2ed9f7a23"
+sources_hash: "b658fc2d352c7389c92d97d5afcfe2c451e75b133a6b5936bf910e6cb8fea802"
 ---
 
 # Capturing UI Evidence
@@ -17,6 +17,8 @@ sources_hash: "daccb5e1d30b86f2657f98c68a092ada67aa5a5d8656860fbee066e2ed9f7a23"
 The capture side of UI verification: mechanical evidence collection with the Playwright CLI, plus preparing the shared design reference when the caller supplies one: a Figma URL or a Claude Design board. The ACTUAL artifacts come purely from the running application, so capture runs with or without a design reference. Capture never judges whether the UI matches the design; that is the `ui-reviewer` agent, applying the [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui) standard it preloads.
 
 Local repository rules outrank the skill. If `playwright-cli` is not on PATH, the skill uses `npx playwright cli` (never `npx playwright-cli`, which fetches a deprecated package). When the preflight result's `binary` line names another binary than the one on PATH, that path is written wherever the skill writes `playwright-cli`. If nothing works, that is a blocker to escalate, with the fix `npm install -g @playwright/cli@latest`, never a reason to improvise another capture method.
+
+A native iOS app is captured differently: the skill's Simulator capture reference replaces the capture procedure below. The rules that name the URL, the browser, `computed-styles.json` or `a11y-snapshot.yml` are the web's; the rules on the Figma reference, explicit artifact paths, escalation and never judging apply to both. See [Native iOS capture](#native-ios-capture).
 
 ## Key Areas
 
@@ -56,6 +58,19 @@ Local repository rules outrank the skill. If `playwright-cli` is not on PATH, th
 
 Non-zero exit from `open` or `goto`, a login redirect, unexpected content or a missing target component are pre-verification blockers. The pass result is `VERIFICATION NOT RUN`, it consumes no iteration budget, and capture reruns once the blocker is resolved.
 
+## Native iOS capture
+
+The reference `simulator-capture.md` applies when the item is a screen of a native iOS app. The evidence comes from the project's own UI test target, run on the iOS Simulator: a capture test, which `ui-engineer` owns and the capture worker never writes or edits, brings the app to each state the design defines and attaches a screenshot named `<state>` and the view hierarchy as `<state>-hierarchy`. The delegation names the project or workspace, the scheme, the UI test target, the pinned Simulator device's UDID, the capture test class and the state names, and with a Figma URL the state map naming each state's Figma node; a missing input is a blocker.
+
+1. **Ensure the Figma reference first**, as on the web. Every state other than the default that the state map gives its own node is exported from that node as `figma-expected-<state>.png` at the shared root, never from another state's node.
+2. **Start the device and wait for it** with `xcrun simctl bootstatus <udid> -b`, because `xcodebuild test` can fail on a Simulator that is not running. **Set a pinned variant**, dark appearance or a text size, with `xcrun simctl ui`, capture into the labeled sibling directory, and reset the device straight after, because both settings persist.
+3. **Run the capture test** with `xcodebuild test … -destination 'platform=iOS Simulator,id=<udid>' -only-testing:<UITestTarget>/<CaptureClass>` and a new result bundle outside `specifications/**`, with a long Bash timeout (up to 600000 ms) or in the background, because the app build can outlast the default two minutes. A non-zero exit is escalated with the failing test and its message.
+4. **Export the attachments** with `xcrun xcresulttool export attachments`, then run the skill's `scripts/name_capture_attachments.py`, which reads `manifest.json`, copies the files as `actual-<state>.png` and `hierarchy-<state>.txt`, and exits non-zero naming any requested state left without both.
+5. **Write `device.json`**: device, UDID, runtime, point size, scale, appearance, content size and the states captured.
+6. **Confirm** every requested state has both files and that `device.json` exists. A missing pair is an incomplete capture, reported with the state named. A missing state or a failing test is a capture blocker, never a verdict and never a reason to capture it some other way.
+
+The hierarchy carries structure and frames in points, not fonts or colours; the reviewer judges those from the screenshot.
+
 ## Authenticated capture
 
 The reference `authenticated-capture.md` is loaded the moment a login redirect appears. A genuine login through the application's real sign-in UI, with inputs the user explicitly provided, is allowed; bypassing the gate never is. The ladder, stopping at the first hit:
@@ -79,6 +94,7 @@ After one real login the session is saved with `state-save` to `/tmp/<worktree>-
 | `playwright-cli-commands.md` | Before running any playwright-cli command, or when exact syntax or a fallback is needed | Install and minimum version, sessions through `open-session.mjs`, colour scheme, rows by text, cookie banners, screenshots, eval, run-code, route mocking, state, console and video |
 | `claude-design-source.md` | The caller's design source is a Claude Design board | `render-board.mjs` for EXPECTED, state steps, `measure-page.mjs` for ACTUAL and the diff, `check-evidence.mjs` |
 | `authenticated-capture.md` | The page redirects to login, a secrets file was provided, or an access gate blocks capture | The secrets-file login by variable name, the `TSH_UI_LOGIN_*` derivation, landing checks, login once and reuse, non-standard auth, secret handling |
+| `simulator-capture.md` | The item is a screen of a native iOS app | The capture test contract, the `xcodebuild test` run, exporting and naming the attachments, `device.json`, variants |
 
 ## Browser preflight
 
@@ -89,7 +105,7 @@ After one real login the session is saved with `state-save` to `/tmp/<worktree>-
 - [`verifying-ui`](/docs/plugins/tsh-product-engineering/skills/verifying-ui): the judging standard these artifacts feed.
 - [`reviewing-ui`](/docs/plugins/tsh-product-engineering/skills/reviewing-ui): orchestrates capture plus judgment as one pass.
 
-Capture depends on the [Playwright CLI](/docs/integrations/playwright-cli) integration.
+Web capture depends on the [Playwright CLI](/docs/integrations/playwright-cli) integration; native iOS capture needs Xcode and the iOS Simulator.
 
 ## Source
 
